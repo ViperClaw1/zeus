@@ -1,18 +1,22 @@
 name: OCPP simulator
 
+# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
+# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
 on:
-  pull_request:
-    paths:
-      - "backend/csms/**"
-      - "backend/libs/ocpp-contracts/**"
-      - "backend/api/src/sessions/**"
-      - "backend/api/src/stations/**"
-      - "tools/ocpp-sim/**"
-      - "infra/compose/ci.yml"
-      - ".github/workflows/ocpp-sim.yml"
-  schedule:
-    - cron: "0 22 * * *"   # 03:00 Asia/Almaty
   workflow_dispatch:
+
+#   pull_request:
+#     paths:
+#       - "backend/csms/**"
+#       - "backend/libs/ocpp-contracts/**"
+#       - "backend/api/src/sessions/**"
+#       - "backend/api/src/stations/**"
+#       - "tools/ocpp-sim/**"
+#       - "infra/compose/ci.yml"
+#       - ".github/workflows/ocpp-sim.yml"
+#   schedule:
+#     - cron: "0 22 * * *"   # 03:00 Asia/Almaty
+#   workflow_dispatch:
 
 permissions:
   contents: read

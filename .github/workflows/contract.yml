@@ -40,6 +40,8 @@ jobs:
           docker run --rm -v "$PWD":/w -v /tmp:/t tufin/oasdiff breaking /t/base.yaml /w/docs/specs/api/openapi.yaml --fail-on ERR
 
   client-up-to-date:
+    # TEMPORARILY DISABLED until packages/zeus_api / backend TS code exists.
+    if: false
     name: Generated Dart client is up to date
     runs-on: ubuntu-latest
     steps:

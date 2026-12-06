@@ -2,16 +2,20 @@ name: Deploy
 
 # staging: every push to main (after CI is green on the PR).
 # production: tag v* + manual approval in the "production" environment.
+# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
+# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
-      - ".cursor/**"
-      - ".claude/**"
   workflow_dispatch:
+
+#   push:
+#     branches: [main]
+#     tags: ["v*"]
+#     paths-ignore:
+#       - "docs/**"
+#       - "**/*.md"
+#       - ".cursor/**"
+#       - ".claude/**"
+#   workflow_dispatch:
 
 permissions:
   contents: read

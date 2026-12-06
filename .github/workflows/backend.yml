@@ -1,19 +1,23 @@
 name: Backend
 
+# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
+# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
 on:
-  pull_request:
-    paths:
-      - "backend/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "package.json"
-      - "infra/docker/**"
-      - ".github/workflows/backend.yml"
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - "pnpm-lock.yaml"
+  workflow_dispatch:
+
+#   pull_request:
+#     paths:
+#       - "backend/**"
+#       - "pnpm-lock.yaml"
+#       - "pnpm-workspace.yaml"
+#       - "package.json"
+#       - "infra/docker/**"
+#       - ".github/workflows/backend.yml"
+#   push:
+#     branches: [main]
+#     paths:
+#       - "backend/**"
+#       - "pnpm-lock.yaml"
 
 permissions:
   contents: read

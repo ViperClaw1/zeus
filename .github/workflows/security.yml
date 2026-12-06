@@ -35,6 +35,8 @@ jobs:
           fail-on-severity: high
 
   codeql:
+    # TEMPORARILY DISABLED until backend TS code exists.
+    if: false
     name: CodeQL (TypeScript)
     runs-on: ubuntu-latest
     steps:

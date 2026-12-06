@@ -5,6 +5,8 @@
 
 ## Проверки на PR
 
+> **Временно (стадия «только документация»):** `flutter.yml`, `backend.yml`, `ocpp-sim.yml`, `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); в `contract.yml` отключён job `client-up-to-date`, в `security.yml` — `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
+
 | Workflow | Когда | Что проверяет | Блокирует merge |
 |---|---|---|---|
 | `pr-checks.yml` | каждый PR | Conventional-заголовок со scope; размер PR (warning > 800 строк без сгенерированного кода) | да (title) |

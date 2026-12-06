@@ -1,7 +1,3 @@
-# env
-.env
-.env.local
-
 # ── Secrets (never commit) ───────────────────────────────────────────────
 .env
 .env.*

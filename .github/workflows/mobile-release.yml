@@ -1,16 +1,20 @@
 name: Mobile release (Android)
 
 # iOS builds run in Codemagic (codemagic.yaml, workflow ios-release) — ADR-0013.
+# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
+# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
 on:
-  push:
-    tags: ["mobile-v*"]
   workflow_dispatch:
-    inputs:
-      track:
-        description: Google Play track
-        type: choice
-        options: [internal, production]
-        default: internal
+
+#   push:
+#     tags: ["mobile-v*"]
+#   workflow_dispatch:
+#     inputs:
+#       track:
+#         description: Google Play track
+#         type: choice
+#         options: [internal, production]
+#         default: internal
 
 permissions:
   contents: read

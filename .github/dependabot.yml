@@ -11,10 +11,11 @@ updates:
     open-pull-requests-limit: 5
     groups:
       minor-patch: { update-types: [minor, patch] }
-  - package-ecosystem: pub
-    directories: ["/apps/mobile", "/apps/admin", "/packages/zeus_ui", "/packages/zeus_core"]
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
-  - package-ecosystem: docker
-    directory: /infra/docker
-    schedule: { interval: monthly }
+  # TEMPORARILY DISABLED: Flutter packages and infra/docker do not exist yet.
+# - package-ecosystem: pub
+#   directories: ["/apps/mobile", "/apps/admin", "/packages/zeus_ui", "/packages/zeus_core"]
+#   schedule: { interval: weekly }
+#   open-pull-requests-limit: 5
+# - package-ecosystem: docker
+#   directory: /infra/docker
+#   schedule: { interval: monthly }

@@ -40,6 +40,7 @@ Thumbs.db
 CLAUDE.local.md
 .cursor/*
 !.cursor/rules/
+!.cursor/commands/
 
 # ── Dart / Flutter ───────────────────────────────────────────────────────
 .dart_tool/
@@ -51,16 +52,13 @@ build/
 .flutter-plugins-dependencies
 **/coverage/
 *.lcov
-
 # build_runner output is regenerated (`melos run gen:dart`) everywhere, CI included
 *.g.dart
 *.freezed.dart
 *.gr.dart
 *.mocks.dart
-
 # but the OpenAPI client package is committed and checked by contract.yml
 !packages/zeus_api/lib/**/*.dart
-
 # integration test / golden failures
 **/test/**/failures/
 **/integration_test/screenshots/

@@ -7,7 +7,7 @@ packages:
 command:
   bootstrap:
     environment:
-      sdk: ">=3.5.0 <4.0.0"
+      sdk: '>=3.5.0 <4.0.0'
 
 scripts:
   gen:
@@ -39,6 +39,22 @@ scripts:
 
   format:check:
     run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -e '^packages/zeus_api/' -e '\.g\.dart$' -e '\.freezed\.dart$')
+
+  format:
+    run: dart format $(git ls-files '*.dart' | grep -v -e '^packages/zeus_api/' -e '\.g\.dart$' -e '\.freezed\.dart$')
+
+  deps:check:
+    description: Unused / missing pubspec dependencies (dependency_validator)
+    run: dart run dependency_validator
+    exec:
+      concurrency: 4
+    packageFilters:
+      ignore: zeus_api
+      dependsOn: dependency_validator
+
+  verify:
+    description: All local quality gates — see tools/verify/verify.sh
+    run: tools/verify/verify.sh
 
   test:
     run: flutter test

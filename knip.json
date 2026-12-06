@@ -1,0 +1,29 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": { "entry": [], "project": [] },
+    "backend/api": {
+      "entry": ["src/main.ts", "prisma/seed.ts", "test/**/*.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
+    "backend/workers": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
+    "backend/csms": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },
+    "backend/libs/*": { "entry": ["src/index.ts"], "project": ["src/**/*.ts"] },
+    "tools/ocpp-sim": { "entry": ["src/main.ts", "scenarios/**/*.ts"], "project": ["**/*.ts"] }
+  },
+  "ignore": ["**/dist/**", "**/generated/**", "**/prisma/migrations/**"],
+  "ignoreDependencies": ["@stoplight/spectral-cli", "prettier", "dependency-cruiser", "knip"],
+  "ignoreExportsUsedInFile": true,
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "warn",
+    "unlisted": "error",
+    "unresolved": "error",
+    "exports": "error",
+    "types": "warn",
+    "duplicates": "error",
+    "enumMembers": "warn",
+    "classMembers": "off"
+  }
+}

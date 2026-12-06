@@ -11,14 +11,14 @@ workflows:
       xcode: latest
       cocoapods: default
       groups:
-        - zeus_prod          # DGIS_KEY, SENTRY_DSN
+        - zeus_prod # DGIS_KEY, SENTRY_DSN
       ios_signing:
         distribution_type: app_store
         bundle_identifier: kz.zeus.app
     triggering:
       events: [tag]
       tag_patterns:
-        - pattern: "mobile-v*"
+        - pattern: 'mobile-v*'
           include: true
     scripts:
       - name: Bootstrap
@@ -47,7 +47,7 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
-        submit_to_app_store: false   # App Store submission is manual — runbooks/mobile-release.md
+        submit_to_app_store: false # App Store submission is manual — runbooks/mobile-release.md
 
   ios-pr:
     name: iOS build check (manual)

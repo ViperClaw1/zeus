@@ -1,4 +1,4 @@
-extends: ["spectral:oas"]
+extends: ['spectral:oas']
 rules:
   operation-operationId: error
   operation-tags: error
@@ -8,8 +8,8 @@ rules:
   zeus-money-is-int64:
     description: Поля денег должны ссылаться на Money
     severity: warn
-    resolved: false   # check the raw $ref, before resolution
-    given: "$.components.schemas..properties[?(@property.match(/(amount|balance|cost|revenue|price|fee|share|payout)/i))]"
+    resolved: false # check the raw $ref, before resolution
+    given: '$.components.schemas..properties[?(@property.match(/(amount|balance|cost|revenue|price|fee|share|payout)/i))]'
     then:
-      field: "$ref"
+      field: '$ref'
       function: truthy

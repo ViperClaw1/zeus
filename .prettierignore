@@ -1,0 +1,7 @@
+packages/zeus_api/
+**/*.md
+**/dist/
+**/build/
+**/node_modules/
+pnpm-lock.yaml
+backend/**/prisma/migrations/

@@ -21,8 +21,8 @@ jobs:
     name: Spectral lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - run: npx --yes @stoplight/spectral-cli@6 lint docs/specs/api/openapi.yaml --fail-severity=error
@@ -31,7 +31,7 @@ jobs:
     name: Breaking changes vs main
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: oasdiff breaking
@@ -45,8 +45,8 @@ jobs:
     name: Generated Dart client is up to date
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"

@@ -1,0 +1,10 @@
+config:
+  default: true
+  MD013: false        # long Russian lines and tables
+  MD033: false        # inline HTML (<details>, anchors)
+  MD041: false        # files may start with front matter
+  MD024: { siblings_only: true }
+  MD060: false        # table pipe spacing (|---| separators are fine)
+ignores:
+  - "**/node_modules/**"
+  - "packages/zeus_api/**"

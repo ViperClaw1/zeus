@@ -1,0 +1,50 @@
+# CI/CD
+
+Все проверки — GitHub Actions (`.github/workflows/`), iOS-сборки — Codemagic (`codemagic.yaml`, ADR-0013).
+Ветка `main` защищена: merge только через PR, обязательные проверки ниже, 1 approve от CODEOWNERS.
+
+## Проверки на PR
+
+| Workflow | Когда | Что проверяет | Блокирует merge |
+|---|---|---|---|
+| `pr-checks.yml` | каждый PR | Conventional-заголовок со scope; размер PR (warning > 800 строк без сгенерированного кода) | да (title) |
+| `flutter.yml` | `apps/**`, `packages/**` | `dart format`, `dart analyze --fatal-infos`, тесты + coverage, сборка APK (staging) и веб-админки | да |
+| `backend.yml` | `backend/**` | lint, typecheck, миграции на чистой БД, drift схемы Prisma, unit, e2e (Postgres 16 + Redis 7), property-тесты ledger, docker build api/workers/csms | да |
+| `contract.yml` | `openapi.yaml`, `zeus_api`, DTO | Spectral (включая правило `zeus-money-is-int64`), oasdiff breaking changes против `main`, сгенерированный Dart-клиент актуален | да |
+| `ocpp-sim.yml` | `backend/csms/**`, сессии, станции, `tools/ocpp-sim/**`; nightly 03:00 Алматы | Полный стек в compose + сценарии симулятора станций: Boot, старт/стоп, MeterValues, обрыв связи, отказ станции | да (на PR) |
+| `docs.yml` | `docs/**`, `*.md`, skills, rules | markdownlint, ссылки (lychee, offline), каждый ADR/спека есть в README-индексе, front matter у skills и Cursor rules | да |
+| `security.yml` | каждый PR, push в `main`, еженедельно | gitleaks, dependency-review (high+), CodeQL (TS), Trivy (fs, IaC, секреты) | да |
+
+Обязательные checks в branch protection: `Conventional PR title`, `Format · analyze · test`, `Lint · typecheck · unit · e2e`, `Spectral lint`, `Generated Dart client is up to date`, `Charging scenarios on simulated stations`, `Markdown lint`, `Gitleaks`.
+Workflows с `paths`-фильтром не запускаются на нерелевантных PR — в branch protection отметить их как required только после первого запуска (иначе GitHub ждёт вечно) либо добавить job-заглушку.
+
+## Доставка
+
+| Workflow | Триггер | Результат |
+|---|---|---|
+| `deploy.yml` → `staging` | push в `main` | образы в GHCR (тег = short SHA), веб-админка, `prisma migrate deploy`, `docker compose up -d`, smoke `/api/health` |
+| `deploy.yml` → `production` | тег `v*` + ручной approve в environment `production` | бэкап БД, затем то же, что staging |
+| `mobile-release.yml` | тег `mobile-v*` или вручную | AAB → Google Play (`internal` по умолчанию) |
+| Codemagic `ios-release` | тег `mobile-v*` | IPA → TestFlight; отправка в App Store вручную ([runbook](runbooks/mobile-release.md)) |
+
+## Секреты и переменные
+
+| Где | Имя | Назначение |
+|---|---|---|
+| GitHub secrets | `DEPLOY_SSH_KEY`, `DEPLOY_HOST` | SSH на VPS (environments `staging`, `production` — разные значения) |
+| GitHub secrets | `DGIS_KEY_STAGING`, `DGIS_KEY_PROD` | ключи 2ГИС SDK |
+| GitHub secrets | `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PROPERTIES`, `PLAY_SERVICE_ACCOUNT_JSON` | подпись и публикация Android |
+| GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки |
+| Codemagic | integration `ZEUS ASC API key`, group `zeus_prod` | App Store Connect, `DGIS_KEY`, `SENTRY_DSN` |
+| Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`) |
+
+Обновления зависимостей — Dependabot (`.github/dependabot.yml`): actions, npm, pub, docker.
+
+## Локально перед push
+
+```bash
+melos run format:check && melos run analyze && melos run test
+pnpm -r lint && pnpm -r typecheck && pnpm -r test
+npx @stoplight/spectral-cli lint docs/specs/api/openapi.yaml
+npx markdownlint-cli2 "docs/**/*.md" "*.md"
+```

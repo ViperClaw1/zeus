@@ -1,0 +1,63 @@
+# iOS builds (no macOS in the team) — ADR-0013. Android ships via GitHub Actions.
+workflows:
+  ios-release:
+    name: iOS release → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: ZEUS ASC API key
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - zeus_prod          # DGIS_KEY, SENTRY_DSN
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: kz.zeus.app
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: "mobile-v*"
+          include: true
+    scripts:
+      - name: Bootstrap
+        script: |
+          dart pub global activate melos
+          melos bootstrap
+          melos run gen:dart
+      - name: Tests
+        script: melos run test
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Pods
+        script: cd apps/mobile/ios && pod install
+      - name: Build IPA
+        script: |
+          cd apps/mobile
+          BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
+          flutter build ipa --release --flavor prod -t lib/main_prod.dart \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=DGIS_KEY=$DGIS_KEY \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - apps/mobile/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false   # App Store submission is manual — runbooks/mobile-release.md
+
+  ios-pr:
+    name: iOS build check (manual)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Build without signing
+        script: |
+          dart pub global activate melos && melos bootstrap && melos run gen:dart
+          cd apps/mobile && flutter build ios --debug --no-codesign --flavor staging -t lib/main_staging.dart

@@ -1,0 +1,6 @@
+packages:
+  - backend/api
+  - backend/workers
+  - backend/csms
+  - backend/libs/*
+  - tools/ocpp-sim

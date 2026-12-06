@@ -1,0 +1,63 @@
+name: API contract
+
+on:
+  pull_request:
+    paths:
+      - "docs/specs/api/**"
+      - "packages/zeus_api/**"
+      - ".spectral.yaml"
+      - "backend/api/src/**/dto/**"
+      - ".github/workflows/contract.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Spectral lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npx --yes @stoplight/spectral-cli@6 lint docs/specs/api/openapi.yaml --fail-severity=error
+
+  breaking:
+    name: Breaking changes vs main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: oasdiff breaking
+        run: |
+          git show origin/${{ github.base_ref }}:docs/specs/api/openapi.yaml > /tmp/base.yaml || exit 0
+          docker run --rm -v "$PWD":/w -v /tmp:/t tufin/oasdiff breaking /t/base.yaml /w/docs/specs/api/openapi.yaml --fail-on ERR
+
+  client-up-to-date:
+    name: Generated Dart client is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: dart pub global activate melos && melos bootstrap
+      - name: Regenerate zeus_api
+        run: melos run gen:api
+      - name: Fail if generated code differs
+        run: |
+          if ! git diff --exit-code -- packages/zeus_api; then
+            echo "::error::packages/zeus_api is out of date. Run 'melos run gen:api' and commit."
+            exit 1
+          fi

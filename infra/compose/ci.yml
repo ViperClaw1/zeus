@@ -1,0 +1,42 @@
+# Full stack for CI scenarios (ocpp-sim.yml): infra + csms + api + workers.
+name: zeus-ci
+include:
+  - dev.yml
+services:
+  csms:
+    build: { context: ../.., dockerfile: infra/docker/csms.Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://zeus:zeus@postgres:5432/zeus
+    ports: ["8180:8180"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8180/health"]
+      interval: 5s
+      retries: 20
+  api:
+    build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
+    environment:
+      NODE_ENV: test
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://zeus:zeus@postgres:5432/zeus
+      OTP_TEST_MODE: "true"
+      JWT_ACCESS_SECRET: ci
+      JWT_REFRESH_SECRET: ci
+    command: sh -c "pnpm prisma migrate deploy && node dist/main.js"
+    ports: ["3000:3000"]
+    depends_on:
+      csms: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 5s
+      retries: 20
+  workers:
+    build: { context: ../.., dockerfile: infra/docker/workers.Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://zeus:zeus@postgres:5432/zeus
+    depends_on:
+      api: { condition: service_healthy }

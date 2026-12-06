@@ -1,0 +1,522 @@
+openapi: 3.1.0
+info:
+  title: ZEUS API
+  version: 0.1.0
+  description: |
+    Контракт API ZEUS. Единственный источник правды (ADR-0006).
+    Деньги — целые тиыны (1 ₸ = 100 тиын), валюта KZT.
+servers:
+  - url: https://api.staging.zeus.example.kz/v1
+    description: staging
+  - url: http://localhost:3000/v1
+    description: local
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: stations
+  - name: sessions
+  - name: wallet
+  - name: payments
+  - name: partner
+  - name: admin
+  - name: support
+paths:
+  /auth/otp:
+    post:
+      tags: [auth]
+      operationId: requestOtp
+      summary: Запросить код входа (клиент или админ)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OtpRequest' }
+      responses:
+        '204': { description: Код отправлен }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/partner/otp:
+    post:
+      tags: [auth]
+      operationId: requestPartnerOtp
+      summary: Запросить код входа партнёра
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OtpRequest' }
+      responses:
+        '204': { description: Код отправлен }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /auth/verify:
+    post:
+      tags: [auth]
+      operationId: verifyOtp
+      summary: Проверить код и получить токены
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OtpVerifyRequest' }
+      responses:
+        '200':
+          description: Токены
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshTokens
+      summary: Обновить токены
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: Токены
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /stations:
+    get:
+      tags: [stations]
+      operationId: listStations
+      summary: Станции в области карты, с поиском и фильтрами
+      parameters:
+        - name: bbox
+          in: query
+          description: 'minLon,minLat,maxLon,maxLat'
+          schema: { type: string }
+        - name: q
+          in: query
+          description: Поиск по номеру, названию, адресу
+          schema: { type: string, maxLength: 100 }
+        - name: connectorType
+          in: query
+          schema:
+            type: array
+            items: { $ref: '#/components/schemas/ConnectorType' }
+          style: form
+          explode: false
+        - name: fast
+          in: query
+          description: Только DC ≥ 50 кВт
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Станции
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StationSummary' }
+  /stations/{stationId}:
+    get:
+      tags: [stations]
+      operationId: getStation
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+      responses:
+        '200':
+          description: Карточка станции
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Station' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /sessions:
+    post:
+      tags: [sessions]
+      operationId: startSession
+      summary: Начать зарядку
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartSessionRequest' }
+      responses:
+        '201':
+          description: Сессия создана
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChargingSession' }
+        '402': { description: Недостаточно средств, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '409': { description: Коннектор занят, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    get:
+      tags: [sessions]
+      operationId: listSessions
+      summary: История зарядок
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница сессий
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/ChargingSession' }
+                  nextCursor: { type: [string, 'null'] }
+  /sessions/{sessionId}:
+    get:
+      tags: [sessions]
+      operationId: getSession
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Снимок сессии
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChargingSession' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /sessions/{sessionId}/stop:
+    post:
+      tags: [sessions]
+      operationId: stopSession
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '202': { description: Команда остановки отправлена }
+        '409': { description: Сессия уже остановлена, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  /wallet:
+    get:
+      tags: [wallet]
+      operationId: getWallet
+      responses:
+        '200':
+          description: Баланс
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Wallet' }
+  /wallet/topups:
+    post:
+      tags: [wallet]
+      operationId: createTopup
+      summary: Пополнение картой через эквайера
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { $ref: '#/components/schemas/Money' }
+                savedCardId: { type: string }
+      responses:
+        '201':
+          description: Платёж создан, нужен редирект на 3DS
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [topupId, status]
+                properties:
+                  topupId: { type: string, format: uuid }
+                  status: { type: string, enum: [pending, succeeded, failed] }
+                  redirectUrl: { type: string, format: uri }
+  /payments/kaspi:
+    get:
+      tags: [payments]
+      operationId: kaspiProviderProtocol
+      summary: Протокол поставщика Kaspi (check / pay)
+      security:
+        - kaspiIpAllowlist: []
+      parameters:
+        - { name: command, in: query, required: true, schema: { type: string, enum: [check, pay] } }
+        - { name: txn_id, in: query, required: true, schema: { type: string } }
+        - { name: account, in: query, required: true, schema: { type: string } }
+        - { name: sum, in: query, schema: { type: string } }
+        - { name: txn_date, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Ответ по протоколу Kaspi (формат — по документации Kaspi)
+          content:
+            application/xml:
+              schema: { type: string }
+  /partner/stations:
+    get:
+      tags: [partner]
+      operationId: listPartnerStations
+      summary: Станции текущего партнёра
+      responses:
+        '200':
+          description: Станции
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StationSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /partner/stations/{stationId}/reset:
+    post:
+      tags: [partner]
+      operationId: resetPartnerStation
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+      responses:
+        '202': { description: Команда отправлена }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /partner/dashboard:
+    get:
+      tags: [partner]
+      operationId: getPartnerDashboard
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [day, week, month] } }
+      responses:
+        '200':
+          description: Сводка партнёра
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerDashboard' }
+  /admin/refunds:
+    post:
+      tags: [admin]
+      operationId: createRefund
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessionId, amount, reason]
+              properties:
+                sessionId: { type: string, format: uuid }
+                amount: { $ref: '#/components/schemas/Money' }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '201': { description: Возврат создан }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /support/tickets:
+    post:
+      tags: [support]
+      operationId: createTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 4000 }
+                sessionId: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Обращение создано
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicket' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    kaspiIpAllowlist:
+      type: apiKey
+      in: header
+      name: X-Forwarded-For
+      description: Доступ только с IP Kaspi (проверка на прокси)
+  parameters:
+    StationId:
+      name: stationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+  responses:
+    BadRequest:
+      description: Неверный запрос
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Unauthorized:
+      description: Нет или истёк токен
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    Forbidden:
+      description: Нет прав
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    NotFound:
+      description: Не найдено (в т.ч. чужой ресурс партнёра)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    TooManyRequests:
+      description: Превышен лимит
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string, description: Машиночитаемый код ошибки }
+    Money:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Сумма в тиынах (KZT × 100)
+    Phone:
+      type: string
+      pattern: '^\+7\d{10}$'
+    Role:
+      type: string
+      enum: [client, partner, admin]
+    OtpRequest:
+      type: object
+      required: [phone]
+      properties:
+        phone: { $ref: '#/components/schemas/Phone' }
+    OtpVerifyRequest:
+      type: object
+      required: [phone, code]
+      properties:
+        phone: { $ref: '#/components/schemas/Phone' }
+        code: { type: string, pattern: '^\d{4,6}$' }
+        mode: { type: string, enum: [client, partner, admin], default: client }
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, role]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    ConnectorType:
+      type: string
+      enum: [CCS2, TYPE2, GBT, CHADEMO]
+    ConnectorStatus:
+      type: string
+      enum: [available, occupied, charging, faulted, unavailable, offline]
+    Connector:
+      type: object
+      required: [id, type, powerKw, status]
+      properties:
+        id: { type: string, format: uuid }
+        ocppConnectorId: { type: integer }
+        type: { $ref: '#/components/schemas/ConnectorType' }
+        powerKw: { type: number }
+        currentType: { type: string, enum: [AC, DC] }
+        status: { $ref: '#/components/schemas/ConnectorStatus' }
+    Tariff:
+      type: object
+      required: [pricePerKwh]
+      properties:
+        pricePerKwh: { $ref: '#/components/schemas/Money' }
+        idleFeePerMinute: { $ref: '#/components/schemas/Money' }
+    StationSummary:
+      type: object
+      required: [id, number, name, lat, lon, online, maxPowerKw, availableConnectors, totalConnectors]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, examples: ['ZEUS #24'] }
+        name: { type: string }
+        address: { type: string }
+        lat: { type: number }
+        lon: { type: number }
+        online: { type: boolean }
+        maxPowerKw: { type: number }
+        availableConnectors: { type: integer }
+        totalConnectors: { type: integer }
+    Station:
+      allOf:
+        - $ref: '#/components/schemas/StationSummary'
+        - type: object
+          required: [connectors, tariff]
+          properties:
+            photos: { type: array, items: { type: string, format: uri } }
+            connectors: { type: array, items: { $ref: '#/components/schemas/Connector' } }
+            tariff: { $ref: '#/components/schemas/Tariff' }
+    StartSessionRequest:
+      type: object
+      required: [connectorId, limit]
+      properties:
+        connectorId: { type: string, format: uuid }
+        limit:
+          oneOf:
+            - type: object
+              required: [amount]
+              properties: { amount: { $ref: '#/components/schemas/Money' } }
+            - type: object
+              required: [energyWh]
+              properties: { energyWh: { type: integer, minimum: 1000 } }
+    SessionStatus:
+      type: string
+      enum: [pending, authorized, charging, stopping, completed, failed]
+    ChargingSession:
+      type: object
+      required: [id, status, connectorId, stationId, startedAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/SessionStatus' }
+        stationId: { type: string, format: uuid }
+        connectorId: { type: string, format: uuid }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+        energyWh: { type: integer }
+        powerW: { type: integer }
+        socPercent: { type: [integer, 'null'], minimum: 0, maximum: 100 }
+        cost: { $ref: '#/components/schemas/Money' }
+        receiptUrl: { type: [string, 'null'], format: uri }
+        failureReason: { type: [string, 'null'] }
+    Wallet:
+      type: object
+      required: [balance, held]
+      properties:
+        balance: { $ref: '#/components/schemas/Money' }
+        held: { $ref: '#/components/schemas/Money' }
+    PartnerDashboard:
+      type: object
+      required: [revenue, partnerShare, sessions, energyWh, stationsOnline, stationsTotal]
+      properties:
+        revenue: { $ref: '#/components/schemas/Money' }
+        partnerShare: { $ref: '#/components/schemas/Money' }
+        nextPayout: { $ref: '#/components/schemas/Money' }
+        sessions: { type: integer }
+        energyWh: { type: integer }
+        stationsOnline: { type: integer }
+        stationsTotal: { type: integer }
+    SupportTicket:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [open, waiting, closed] }
+        createdAt: { type: string, format: date-time }

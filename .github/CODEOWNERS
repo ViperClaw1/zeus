@@ -1,0 +1,13 @@
+# F = Flutter developer, B = Backend developer — замените на GitHub-логины
+*                         @zeus-F @zeus-B
+/apps/                    @zeus-F
+/packages/                @zeus-F
+/codemagic.yaml           @zeus-F
+/backend/                 @zeus-B
+/infra/                   @zeus-B
+/tools/ocpp-sim/          @zeus-B
+/docs/specs/api/          @zeus-F @zeus-B
+/backend/api/src/wallet/   @zeus-B @zeus-F
+/backend/api/src/payments/ @zeus-B @zeus-F
+/backend/api/src/fiscal/   @zeus-B @zeus-F
+/.github/                 @zeus-B @zeus-F

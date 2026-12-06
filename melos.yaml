@@ -1,0 +1,57 @@
+name: zeus
+
+packages:
+  - apps/*
+  - packages/*
+
+command:
+  bootstrap:
+    environment:
+      sdk: ">=3.5.0 <4.0.0"
+
+scripts:
+  gen:
+    description: build_runner in all packages + regenerate zeus_api from OpenAPI
+    run: melos run gen:api && melos run gen:dart
+
+  gen:api:
+    description: Regenerate packages/zeus_api from docs/specs/api/openapi.yaml
+    run: |
+      npx --yes @openapitools/openapi-generator-cli@2 generate \
+        -i docs/specs/api/openapi.yaml -g dart-dio -o packages/zeus_api \
+        --additional-properties=pubName=zeus_api,serializationLibrary=json_serializable,nullableFields=true && \
+      cd packages/zeus_api && dart pub get && dart run build_runner build --delete-conflicting-outputs
+
+  gen:dart:
+    description: build_runner (freezed, json_serializable, riverpod_generator)
+    run: dart run build_runner build --delete-conflicting-outputs
+    exec:
+      concurrency: 1
+    packageFilters:
+      dependsOn: build_runner
+
+  analyze:
+    run: dart analyze --fatal-infos
+    exec:
+      concurrency: 4
+    packageFilters:
+      ignore: zeus_api
+
+  format:check:
+    run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -e '^packages/zeus_api/' -e '\.g\.dart$' -e '\.freezed\.dart$')
+
+  test:
+    run: flutter test
+    exec:
+      concurrency: 2
+    packageFilters:
+      dirExists: test
+      ignore: zeus_api
+
+  test:coverage:
+    run: flutter test --coverage
+    exec:
+      concurrency: 2
+    packageFilters:
+      dirExists: test
+      ignore: zeus_api

@@ -1,0 +1,136 @@
+name: Deploy
+
+# staging: every push to main (after CI is green on the PR).
+# production: tag v* + manual approval in the "production" environment.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - ".cursor/**"
+      - ".claude/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+
+jobs:
+  images:
+    name: Build & push images
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [api, workers, csms]
+    outputs:
+      tag: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_PREFIX }}/${{ matrix.service }}
+          tags: |
+            type=sha,format=short,prefix=
+            type=ref,event=tag
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/${{ matrix.service }}.Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  admin-web:
+    name: Build admin web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: dart pub global activate melos && melos bootstrap && melos run gen:dart
+      - name: Build
+        working-directory: apps/admin
+        run: |
+          flutter build web --release \
+            --dart-define=API_BASE_URL=${{ startsWith(github.ref, 'refs/tags/') && vars.API_BASE_URL_PROD || vars.API_BASE_URL_STAGING }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin-web
+          path: apps/admin/build/web
+
+  staging:
+    name: Deploy → staging
+    if: github.ref == 'refs/heads/main'
+    needs: [images, admin-web]
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.zeus.kz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-web
+          path: admin-web
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          TAG: ${{ needs.images.outputs.tag }}
+        run: |
+          install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
+          SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
+          rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
+          $SSH "cd /srv/zeus && export TAG=$TAG && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans"
+      - name: Smoke test
+        run: curl -fsS --retry 10 --retry-delay 6 https://staging.zeus.kz/api/health
+
+  production:
+    name: Deploy → production
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [images, admin-web]
+    runs-on: ubuntu-latest
+    environment:
+      name: production   # requires manual approval (Settings → Environments)
+      url: https://zeus.kz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: admin-web
+          path: admin-web
+      - name: Backup DB, then deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          TAG: ${{ needs.images.outputs.tag }}
+        run: |
+          install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
+          SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
+          $SSH "/srv/zeus/bin/backup.sh pre-deploy-$TAG"
+          rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
+          $SSH "cd /srv/zeus && export TAG=$TAG && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans"
+      - name: Smoke test
+        run: curl -fsS --retry 10 --retry-delay 6 https://zeus.kz/api/health

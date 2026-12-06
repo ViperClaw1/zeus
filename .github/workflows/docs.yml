@@ -1,0 +1,62 @@
+name: Docs
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "**/*.md"
+      - ".cursor/rules/**"
+      - ".claude/**"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npx --yes markdownlint-cli2 "docs/**/*.md" "*.md" "#**/node_modules"
+
+  links:
+    name: Link check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress "docs/**/*.md" "*.md" ".claude/**/*.md"
+          fail: true
+
+  indexes:
+    name: ADR/spec indexes and agent files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every ADR and spec is listed in its README
+        run: |
+          rc=0
+          for f in docs/adr/[0-9][0-9][0-9][0-9]-*.md; do
+            n=$(basename "$f")
+            [ "$n" = "0000-template.md" ] && continue
+            grep -q "$n" docs/adr/README.md || { echo "::error file=$f::not listed in docs/adr/README.md"; rc=1; }
+          done
+          for f in docs/specs/*.md; do
+            n=$(basename "$f")
+            case "$n" in README.md|0000-template.md) continue;; esac
+            grep -q "$n" docs/specs/README.md || { echo "::error file=$f::not listed in docs/specs/README.md"; rc=1; }
+          done
+          exit $rc
+      - name: Skills and Cursor rules have front matter
+        run: |
+          rc=0
+          for f in .claude/skills/*/SKILL.md .cursor/rules/*.mdc; do
+            head -1 "$f" | grep -q '^---$' || { echo "::error file=$f::missing front matter"; rc=1; }
+            grep -q '^description:' "$f" || { echo "::error file=$f::missing description"; rc=1; }
+          done
+          exit $rc

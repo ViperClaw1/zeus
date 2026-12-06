@@ -1,0 +1,34 @@
+Copyright (c) 2026 ZEUS Energy. All rights reserved.
+
+PROPRIETARY AND CONFIDENTIAL
+
+This repository and all files in it (source code, documentation, designs,
+configuration, build scripts and generated artifacts) are the proprietary
+property of the copyright holder named above.
+
+No licence is granted. Without prior written permission of the copyright
+holder you may not copy, modify, merge, publish, distribute, sublicense,
+sell, or create derivative works from any part of this repository, in whole
+or in part, by any means.
+
+Access to this repository is granted only to persons authorised under a
+written agreement with the copyright holder, and only for the purposes set
+out in that agreement. Unauthorised access, use or disclosure is prohibited.
+
+Third-party components are distributed under their own licences, listed in
+THIRD_PARTY_NOTICES.md. Nothing in this file restricts rights granted by
+those licences.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, EXCEPT AS EXPRESSLY AGREED IN WRITING BETWEEN THE PARTIES.
+
+---
+
+Авторские права (c) 2026 ZEUS Energy. Все права защищены.
+
+Репозиторий и все файлы в нём являются конфиденциальной собственностью
+правообладателя. Лицензия не предоставляется. Копирование, изменение,
+распространение и создание производных работ без письменного разрешения
+правообладателя запрещены. Доступ — только лицам, уполномоченным письменным
+договором с правообладателем, и только в целях этого договора.
+Сторонние компоненты — на условиях их лицензий (THIRD_PARTY_NOTICES.md).

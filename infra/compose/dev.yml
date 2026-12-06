@@ -1,0 +1,29 @@
+# Local infrastructure for development: `docker compose -f infra/compose/dev.yml up -d`
+name: zeus-dev
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: zeus
+      POSTGRES_PASSWORD: zeus
+      POSTGRES_DB: zeus
+    ports: ["5432:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "zeus"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  mediamtx:
+    image: bluenviron/mediamtx:1
+    ports: ["8554:8554", "8889:8889", "9997:9997"]
+    volumes: [../mediamtx/mediamtx.yml:/mediamtx.yml:ro]
+    profiles: [video]
+volumes:
+  pg: {}

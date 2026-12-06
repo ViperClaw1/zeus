@@ -1,0 +1,259 @@
+# ZEUS — архитектура
+
+> Статус: принята · Решения — в [ADR](adr/README.md) · Функциональные требования — в [спеках](specs/README.md)
+
+## 1. Контекст
+
+ZEUS — сеть зарядных станций для электромобилей в Алматы. Система обслуживает три типа пользователей:
+
+| Роль | Интерфейс | Что делает |
+| --- | --- | --- |
+| Клиент | Мобильное приложение, режим клиента | Находит станцию, заряжает, платит, видит историю, пишет в поддержку |
+| Партнёр (владелец площадки) | То же приложение, режим партнёра (отдельный вход) | Видит только свои станции: статусы, сессии, доход, выплаты; перезагружает станцию |
+| Администратор (2–3 человека) | Веб-админка | Станции, пользователи, тарифы, финансы, камеры, LED, поддержка |
+
+## 2. Компоненты
+
+```mermaid
+flowchart TB
+  subgraph Clients["Flutter · один код на Dart"]
+    APP["Мобильное приложение<br/>iOS / Android<br/>роли: client, partner"]
+    ADM["Веб-админка<br/>Flutter Web"]
+  end
+
+  subgraph Backend["Backend · сервер в РК"]
+    API["API (NestJS)<br/>REST + WebSocket"]
+    WRK["Воркеры (BullMQ)<br/>платежи, чеки, начисления, push"]
+    CSMS["CSMS<br/>OCPP 1.6J"]
+    VID["Видеошлюз<br/>MediaMTX"]
+    PG[("PostgreSQL 16")]
+    RD[("Redis 7<br/>кэш, очереди, streams")]
+    S3[("S3-совместимое<br/>хранилище")]
+  end
+
+  subgraph External["Внешние системы"]
+    ST["Станции ZEUS<br/>OCPP по WebSocket"]
+    NVR["Видеорегистраторы<br/>RTSP"]
+    LED["Облако LED-контроллеров"]
+    KASPI["Kaspi"]
+    ACQ["Банк-эквайер"]
+    WK["Webkassa / ОФД"]
+    SMS["SMS-шлюз"]
+    PUSH["FCM / APNs"]
+    GIS["2ГИС SDK"]
+  end
+
+  APP -- HTTPS / WSS --> API
+  ADM -- HTTPS / WSS --> API
+  ADM -- WebRTC / HLS --> VID
+  APP -. карта .-> GIS
+  API <--> PG
+  API <--> RD
+  API --> S3
+  WRK <--> RD
+  WRK <--> PG
+  CSMS <-- события / команды --> RD
+  CSMS <--> PG
+  ST <-- OCPP 1.6J --> CSMS
+  VID <-- RTSP --> NVR
+  WRK --> LED
+  WRK --> KASPI
+  WRK --> ACQ
+  WRK --> WK
+  WRK --> SMS
+  WRK --> PUSH
+  KASPI -- check / pay --> API
+```
+
+### 2.1 Ответственность компонентов
+
+| Компонент | Отвечает за | Не отвечает за |
+| --- | --- | --- |
+| **API** | Авторизация и роли, справочники, сессии зарядки (бизнес-уровень), кошелёк, доли партнёров, админ-операции, realtime для клиентов, аудит | Протокол OCPP, долгие внешние вызовы |
+| **Воркеры** | Внешние интеграции с ретраями: эквайер, Webkassa, SMS, push, LED; начисления партнёрам; агрегаты | Синхронные ответы клиенту |
+| **CSMS** | Соединения станций, OCPP-сообщения, транзакции на уровне станции, удалённые команды | Деньги, пользователи, тарифы |
+| **Видеошлюз** | Перевод RTSP с NVR в WebRTC/HLS, выдача потока по токену | Хранение архива (архив — на NVR) |
+
+### 2.2 Связь API ↔ CSMS
+
+CSMS и API общаются через Redis Streams (ADR-0012):
+
+- `ocpp.events` — CSMS публикует: `StationConnected`, `StationDisconnected`, `ConnectorStatusChanged`, `TransactionStarted`, `MeterValuesReceived`, `TransactionStopped`.
+- `ocpp.commands` — API публикует: `RemoteStart`, `RemoteStop`, `Reset`, `UnlockConnector`; CSMS отвечает в `ocpp.command-results` с `correlationId`.
+
+Так CSMS можно заменить (CitrineOS ↔ SteVe ↔ свой на `ocpp-rpc`), не трогая API: меняется только адаптер.
+
+## 3. Репозиторий
+
+Монорепозиторий (ADR-0001):
+
+```text
+zeus/
+├── apps/
+│   ├── mobile/                 # Flutter: iOS + Android, роли client/partner
+│   └── admin/                  # Flutter Web: админка
+├── packages/
+│   ├── zeus_ui/                # дизайн-система: токены, компоненты
+│   ├── zeus_core/              # модели (freezed), auth, конфиг, ошибки
+│   └── zeus_api/               # сгенерированный клиент OpenAPI (dio) — не редактировать руками
+├── backend/
+│   ├── api/                    # NestJS: REST + WS, модули по доменам
+│   ├── workers/                # BullMQ-воркеры
+│   ├── csms/                   # адаптер выбранного CSMS + конфиг
+│   └── libs/                   # общие: ledger, ocpp-contracts, observability
+├── infra/
+│   ├── docker/                 # Dockerfile'ы
+│   ├── compose/                # docker-compose: dev, staging, prod
+│   ├── mediamtx/               # конфиг видеошлюза
+│   └── monitoring/             # Prometheus, Grafana, алерты
+├── tools/
+│   └── ocpp-sim/               # сценарии симулятора станций для CI
+├── docs/
+│   ├── implementation_plan.md
+│   ├── architecture.md
+│   ├── adr/                    # архитектурные решения
+│   ├── specs/                  # функциональные спеки + api/openapi.yaml
+│   └── runbooks/               # эксплуатация: деплой, инциденты, бэкапы
+├── .claude/                    # skills и настройки Claude Code
+├── .cursor/rules/              # правила Cursor
+├── .github/workflows/          # CI, см. docs/ci.md
+├── CLAUDE.md                   # инструкции для AI-агентов (корень)
+├── AGENTS.md                   # то же для других агентов (ссылка на CLAUDE.md)
+├── melos.yaml                  # Flutter-воркспейс
+├── pnpm-workspace.yaml         # backend-воркспейс
+└── codemagic.yaml              # iOS-сборки
+```
+
+## 4. Стек
+
+| Слой | Технологии | ADR |
+| --- | --- | --- |
+| Мобайл и админка | Flutter (stable), Dart 3, Riverpod 2, go_router, dio, freezed + json_serializable, melos | 0002, 0003, 0011 |
+| Карта | `dgis_mobile_sdk` (2ГИС Mobile SDK), «Открыть в 2ГИС» по deeplink | — |
+| QR, push | `mobile_scanner`, `firebase_messaging` | — |
+| Backend | Node.js 22 LTS, TypeScript, NestJS, Prisma, class-validator, BullMQ | 0004 |
+| Данные | PostgreSQL 16, Redis 7, S3-совместимое хранилище | 0004, 0008 |
+| CSMS | CitrineOS или SteVe (решение по итогам спайка в Н1) | 0005 |
+| Realtime | WebSocket (NestJS Gateway, `ws`), Redis pub/sub для масштабирования | 0012 |
+| Платежи | Kaspi (протокол поставщика), эквайер (токенизация), Webkassa | 0007 |
+| Видео | MediaMTX (RTSP → WebRTC/HLS) | 0009 |
+| LED | облачный API производителя контроллеров | 0010 |
+| Контракт | OpenAPI 3.1, Spectral, openapi-generator (dart-dio) | 0006 |
+| Инфраструктура | Docker Compose на VPS в РК, Caddy (TLS), GHCR | 0008 |
+| Наблюдаемость | Sentry, Prometheus, Grafana, Loki | — |
+| CI/CD | GitHub Actions, Codemagic (iOS) | 0013 |
+
+## 5. Модель данных (ядро)
+
+```mermaid
+erDiagram
+  USER ||--o{ VEHICLE : has
+  USER ||--o| WALLET : owns
+  WALLET ||--o{ LEDGER_ENTRY : records
+  PARTNER ||--o{ STATION : owns
+  PARTNER ||--o{ PARTNER_ACCRUAL : earns
+  STATION ||--o{ CONNECTOR : has
+  STATION ||--o{ CAMERA : has
+  STATION ||--o{ LED_SCREEN : has
+  CONNECTOR ||--o{ CHARGING_SESSION : serves
+  TARIFF ||--o{ CONNECTOR : prices
+  USER ||--o{ CHARGING_SESSION : starts
+  CHARGING_SESSION ||--o{ METER_SAMPLE : logs
+  CHARGING_SESSION ||--o| PAYMENT_HOLD : reserves
+  CHARGING_SESSION ||--o| FISCAL_RECEIPT : produces
+  CHARGING_SESSION ||--o| PARTNER_ACCRUAL : creates
+  USER ||--o{ SUPPORT_TICKET : opens
+  SUPPORT_TICKET ||--o{ SUPPORT_MESSAGE : contains
+```
+
+Ключевые правила:
+
+- **Деньги** хранятся в тиынах (`bigint`), валюта `KZT`. Баланс кошелька — сумма проводок, а не поле (ADR-0007).
+- **Сессия зарядки** имеет конечный автомат: `pending → authorized → charging → stopping → completed | failed`. Переходы только через доменный сервис; каждый переход — запись в `session_events`.
+- **Партнёрский доступ** — фильтр по `partner_id` на уровне репозитория, проверяется e2e-тестом на каждый эндпоинт партнёра.
+
+## 6. Ключевые потоки
+
+### 6.1 Зарядка с оплатой из кошелька
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as Приложение
+  participant API
+  participant RD as Redis Streams
+  participant CSMS
+  participant ST as Станция
+  participant W as Воркеры
+
+  App->>API: POST /sessions {connectorId, limit}
+  API->>API: проверка баланса, холд на лимит (ledger)
+  API->>RD: ocpp.commands RemoteStart
+  RD->>CSMS: RemoteStart
+  CSMS->>ST: RemoteStartTransaction
+  ST-->>CSMS: Accepted
+  ST->>CSMS: StartTransaction
+  CSMS->>RD: TransactionStarted
+  RD->>API: TransactionStarted → session.charging
+  API-->>App: WS session.update
+  loop каждые N секунд
+    ST->>CSMS: MeterValues
+    CSMS->>RD: MeterValuesReceived
+    RD->>API: пересчёт суммы
+    API-->>App: WS session.update (кВт, кВт·ч, ₸, SoC)
+  end
+  App->>API: POST /sessions/{id}/stop
+  API->>RD: RemoteStop
+  ST->>CSMS: StopTransaction
+  CSMS->>RD: TransactionStopped
+  RD->>API: финализация: списание по факту, снятие холда
+  API->>W: job fiscal-receipt, partner-accrual, push
+  W-->>App: push «Зарядка завершена»
+```
+
+### 6.2 Пополнение через Kaspi
+
+Kaspi вызывает наш endpoint по протоколу поставщика:
+
+1. `GET /payments/kaspi?command=check&account=<walletId>&...` — проверка существования счёта.
+2. `GET /payments/kaspi?command=pay&txn_id=...&sum=...` — зачисление. Обработчик **идемпотентен** по `txn_id`, отвечает в пределах 15 с, проводка в ledger + job на чек Webkassa.
+
+### 6.3 Камеры
+
+Админка запрашивает `POST /cameras/{id}/stream-token` → API выдаёт короткоживущий токен → браузер открывает WebRTC/HLS у MediaMTX, который проверяет токен через `authHTTPAddress` API. Архив: API проксирует запрос воспроизведения к NVR по интервалу времени.
+
+## 7. Окружения
+
+| Окружение | Где | Данные | Деплой |
+| --- | --- | --- | --- |
+| `dev` | локально, Docker Compose | сиды + симулятор станций | вручную |
+| `staging` | VPS в РК | тестовые, симулятор + тестовая станция | автоматически из `main` |
+| `prod` | VPS в РК | боевые | по тегу `v*` с ручным подтверждением |
+
+Мобильные флейворы `dev | staging | prod` смотрят в соответствующие API. Секреты — в GitHub Environments и Codemagic, не в репозитории.
+
+## 8. Безопасность и соответствие
+
+- Персональные данные граждан РК хранятся на серверах в Казахстане (закон о персональных данных) — ADR-0008.
+- JWT access (15 мин) + refresh (30 дней, ротация), refresh в secure storage.
+- OTP: 4–6 цифр, TTL 3 мин, ≤ 5 попыток, rate-limit по номеру и IP.
+- Станции: OCPP Security Profile 1 (Basic Auth + TLS) минимум; профиль 2 — если поддерживают станции.
+- Админка: только роль `admin`, журнал аудита всех изменяющих операций.
+- Платёжные данные карт не хранятся: только токен эквайера.
+- Зависимости и секреты сканируются в CI (gitleaks, dependency-review, Trivy).
+
+## 9. Наблюдаемость
+
+- Sentry: мобайл, админка, API, воркеры, CSMS.
+- Prometheus-метрики: станции онлайн/офлайн, активные сессии, ошибки OCPP, длительность ответов Kaspi, длина очередей.
+- Алерты в Telegram: станция офлайн > 5 мин, ошибка оплаты > 3 подряд, сверка ledger ≠ 0, очередь чеков > 50.
+
+## 10. Документация и процесс
+
+| Что | Где | Когда обновлять |
+| --- | --- | --- |
+| Решение, влияющее на архитектуру/стек | `docs/adr/NNNN-*.md` | до реализации |
+| Поведение фичи | `docs/specs/*.md` | до начала фичи, с изменением API |
+| Контракт API | `docs/specs/api/openapi.yaml` | в том же PR, что и реализация |
+| Эксплуатация | `docs/runbooks/*.md` | при изменении деплоя/инфраструктуры |
+| Правила для AI-агентов | `CLAUDE.md`, `.claude/skills`, `.cursor/rules` | при изменении конвенций |

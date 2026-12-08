@@ -105,7 +105,7 @@ dart pub global activate melos
 melos bootstrap
 melos run gen                                     # build_runner + zeus_api from OpenAPI
 cd apps/mobile && flutter run --flavor staging -t lib/main_staging.dart --dart-define=DGIS_KEY=<key>
-cd apps/admin  && flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000
+cd apps/admin  && flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000/v1
 
 # Virtual station instead of a real one
 pnpm --filter ocpp-sim start -- --station SIM-001 --connectors 2

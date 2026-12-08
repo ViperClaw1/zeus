@@ -6,7 +6,9 @@ info:
     Контракт API ZEUS. Единственный источник правды (ADR-0006).
     Деньги — целые тиыны (1 ₸ = 100 тиын), валюта KZT.
 servers:
-  - url: https://api.staging.zeus.example.kz/v1
+  - url: https://zeus.kz/api/v1
+    description: production
+  - url: https://staging.zeus.kz/api/v1
     description: staging
   - url: http://localhost:3000/v1
     description: local
@@ -14,6 +16,7 @@ security:
   - bearerAuth: []
 tags:
   - name: auth
+  - name: users
   - name: stations
   - name: sessions
   - name: wallet
@@ -35,7 +38,12 @@ paths:
             schema: { $ref: '#/components/schemas/OtpRequest' }
       responses:
         '204': { description: Код отправлен }
-        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+          description: |
+            `otp_resend_too_early` — повтор раньше 60 с; `otp_hourly_limit` — больше 5 SMS в час;
+            `otp_locked` — номер заблокирован после 5 неверных кодов.
   /auth/partner/otp:
     post:
       tags: [auth]
@@ -49,7 +57,10 @@ paths:
             schema: { $ref: '#/components/schemas/OtpRequest' }
       responses:
         '204': { description: Код отправлен }
-        '404': { $ref: '#/components/responses/NotFound' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+          description: '`partner_not_found` — номер не привязан к партнёру, код не отправляется'
         '429': { $ref: '#/components/responses/TooManyRequests' }
   /auth/verify:
     post:
@@ -69,6 +80,15 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AuthTokens' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          description: '`otp_invalid` — неверный код; `otp_expired` — код истёк (TTL 3 мин) или не запрашивался'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+          description: '`role_mismatch` — `mode: admin` или `partner` для номера без этой роли'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+          description: '`otp_locked` — 5 неверных кодов подряд, блокировка 15 мин'
   /auth/refresh:
     post:
       tags: [auth]
@@ -79,18 +99,43 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [refreshToken]
-              properties:
-                refreshToken: { type: string }
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
       responses:
         '200':
           description: Токены
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AuthTokens' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          description: '`refresh_invalid` — токен истёк, отозван или уже использован (тогда отзывается вся цепочка ротации)'
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Выйти — отозвать refresh-токен
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '204': { description: 'Токен отозван (тот же ответ, если токен уже недействителен)' }
+  /me:
+    delete:
+      tags: [users]
+      operationId: deleteMe
+      summary: Удалить свой аккаунт клиента (требование App Store)
+      responses:
+        '204': { description: Аккаунт удалён }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+          description: '`role_mismatch` — удаление доступно только роли `client`'
+        '409':
+          description: '`balance_not_zero` — на балансе есть деньги, «обратитесь в поддержку»'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /stations:
     get:
       tags: [stations]
@@ -377,6 +422,10 @@ components:
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     TooManyRequests:
       description: Превышен лимит
+      headers:
+        Retry-After:
+          description: Через сколько секунд можно повторить
+          schema: { type: integer, minimum: 1 }
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   schemas:
     Problem:
@@ -416,9 +465,18 @@ components:
       type: object
       required: [accessToken, refreshToken, role]
       properties:
-        accessToken: { type: string }
-        refreshToken: { type: string }
+        accessToken: { type: string, description: 'JWT, живёт 15 мин' }
+        refreshToken: { type: string, description: 'Живёт 30 дней, одноразовый (ротация)' }
         role: { $ref: '#/components/schemas/Role' }
+      examples:
+        - accessToken: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiY2xpZW50In0.mock
+          refreshToken: mock-refresh-token
+          role: client
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
     ConnectorType:
       type: string
       enum: [CCS2, TYPE2, GBT, CHADEMO]

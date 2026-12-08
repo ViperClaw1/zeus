@@ -17,3 +17,4 @@
 | [0011](0011-flutter-architecture.md) | Архитектура Flutter-кода | Accepted |
 | [0012](0012-realtime-and-csms-bus.md) | Realtime и шина API ↔ CSMS | Accepted |
 | [0013](0013-ios-builds-codemagic.md) | iOS-сборки в Codemagic | Accepted |
+| [0014](0014-sms-gateway.md) | SMS-шлюз для кодов входа | Proposed |

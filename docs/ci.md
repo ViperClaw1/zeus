@@ -36,9 +36,10 @@ Workflows с `paths`-фильтром не запускаются на нере�
 | GitHub secrets | `DEPLOY_SSH_KEY`, `DEPLOY_HOST` | SSH на VPS (environments `staging`, `production` — разные значения) |
 | GitHub secrets | `DGIS_KEY_STAGING`, `DGIS_KEY_PROD` | ключи 2ГИС SDK |
 | GitHub secrets | `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PROPERTIES`, `PLAY_SERVICE_ACCOUNT_JSON` | подпись и публикация Android |
-| GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки |
+| GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки: `https://staging.zeus.kz/api/v1`, `https://zeus.kz/api/v1` |
 | Codemagic | integration `ZEUS ASC API key`, group `zeus_prod` | App Store Connect, `DGIS_KEY`, `SENTRY_DSN` |
-| Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`) |
+| Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`); там же `GH_REPO` и `DOMAIN` для `compose.yml` и Caddy |
+| Сервер | `docker login ghcr.io` (PAT `read:packages`) | один раз — иначе `docker compose pull` из приватного GHCR упадёт |
 
 Обновления зависимостей — Dependabot (`.github/dependabot.yml`): actions, npm, pub, docker.
 

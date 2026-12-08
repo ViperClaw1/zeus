@@ -1,0 +1,18 @@
+# GENERATED client (melos run gen:api) — but this file is ours, see .openapi-generator-ignore.
+name: zeus_api
+version: 1.0.0
+description: ZEUS API client generated from docs/specs/api/openapi.yaml.
+publish_to: none
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  dio: ^5.7.0
+  copy_with_extension: ^7.1.0
+  json_annotation: ^4.9.0
+
+dev_dependencies:
+  build_runner: any
+  copy_with_extension_gen: ^7.1.0
+  json_serializable: ^6.9.3

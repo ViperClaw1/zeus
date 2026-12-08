@@ -1,0 +1,132 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:zeus_api/src/model/connector.dart';
+import 'package:zeus_api/src/model/tariff.dart';
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'station.g.dart';
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class Station {
+  /// Returns a new [Station] instance.
+  Station({
+    required this.id,
+
+    required this.number,
+
+    required this.name,
+
+    this.address,
+
+    required this.lat,
+
+    required this.lon,
+
+    required this.online,
+
+    required this.maxPowerKw,
+
+    required this.availableConnectors,
+
+    required this.totalConnectors,
+
+    this.photos,
+
+    required this.connectors,
+
+    required this.tariff,
+  });
+
+  @JsonKey(name: r'id', required: true, includeIfNull: false)
+  final String id;
+
+  @JsonKey(name: r'number', required: true, includeIfNull: false)
+  final String number;
+
+  @JsonKey(name: r'name', required: true, includeIfNull: false)
+  final String name;
+
+  @JsonKey(name: r'address', required: false, includeIfNull: false)
+  final String? address;
+
+  @JsonKey(name: r'lat', required: true, includeIfNull: false)
+  final num lat;
+
+  @JsonKey(name: r'lon', required: true, includeIfNull: false)
+  final num lon;
+
+  @JsonKey(name: r'online', required: true, includeIfNull: false)
+  final bool online;
+
+  @JsonKey(name: r'maxPowerKw', required: true, includeIfNull: false)
+  final num maxPowerKw;
+
+  @JsonKey(name: r'availableConnectors', required: true, includeIfNull: false)
+  final int availableConnectors;
+
+  @JsonKey(name: r'totalConnectors', required: true, includeIfNull: false)
+  final int totalConnectors;
+
+  @JsonKey(name: r'photos', required: false, includeIfNull: false)
+  final List<String>? photos;
+
+  @JsonKey(name: r'connectors', required: true, includeIfNull: false)
+  final List<Connector> connectors;
+
+  @JsonKey(name: r'tariff', required: true, includeIfNull: false)
+  final Tariff tariff;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Station &&
+          other.id == id &&
+          other.number == number &&
+          other.name == name &&
+          other.address == address &&
+          other.lat == lat &&
+          other.lon == lon &&
+          other.online == online &&
+          other.maxPowerKw == maxPowerKw &&
+          other.availableConnectors == availableConnectors &&
+          other.totalConnectors == totalConnectors &&
+          other.photos == photos &&
+          other.connectors == connectors &&
+          other.tariff == tariff;
+
+  @override
+  int get hashCode =>
+      id.hashCode +
+      number.hashCode +
+      name.hashCode +
+      address.hashCode +
+      lat.hashCode +
+      lon.hashCode +
+      online.hashCode +
+      maxPowerKw.hashCode +
+      availableConnectors.hashCode +
+      totalConnectors.hashCode +
+      photos.hashCode +
+      connectors.hashCode +
+      tariff.hashCode;
+
+  factory Station.fromJson(Map<String, dynamic> json) =>
+      _$StationFromJson(json);
+
+  Map<String, dynamic> toJson() => _$StationToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+}

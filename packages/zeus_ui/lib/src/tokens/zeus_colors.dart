@@ -1,0 +1,23 @@
+import 'package:flutter/painting.dart';
+
+/// Colour tokens from Figma «UI kit · Цвета» (node 220:560). Names mirror the
+/// Figma variables: `text/primary` → [textPrimary].
+abstract final class ZeusColors {
+  static const textPrimary = Color(0xFF151616);
+  static const textSecondary = Color(0xFF66717A);
+  static const textMuted = Color(0xFF94A5B0);
+
+  static const backgroundApp = Color(0xFFEEEEEE);
+  static const surfaceCard = Color(0xFFFFFFFF);
+  static const surfaceInput = Color(0xFFF5F7F8);
+  static const borderDefault = Color(0xFFDADADA);
+
+  static const brandCyan = Color(0xFF45E0FF);
+  static const brandTeal = Color(0xFF00B9AA);
+  static const actionLink = Color(0xFF2F6FE4);
+
+  static const statusAvailable = Color(0xFF3DBE7A);
+  static const statusError = Color(0xFFD64545);
+  static const statusEnergy = Color(0xFFF2C94C);
+  static const statusSuccessText = Color(0xFF007D64);
+}

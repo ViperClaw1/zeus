@@ -1,0 +1,9 @@
+# Workspace root for melos (melos.yaml); not an app or a package.
+name: zeus_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+dev_dependencies:
+  melos: ^6.3.3

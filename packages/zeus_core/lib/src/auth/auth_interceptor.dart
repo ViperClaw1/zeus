@@ -1,0 +1,90 @@
+import 'package:dio/dio.dart';
+import 'package:zeus_core/src/auth/role.dart';
+import 'package:zeus_core/src/auth/token_storage.dart';
+
+/// Adds `Authorization: Bearer` and, on 401, refreshes tokens once and retries.
+///
+/// [QueuedInterceptor] handles errors one at a time, so parallel 401s wait for
+/// the first refresh and then just retry with the new token (refresh tokens
+/// are single-use — a second refresh would revoke the whole chain).
+class AuthInterceptor extends QueuedInterceptor {
+  AuthInterceptor({
+    required TokenStorage storage,
+    required Dio plainDio,
+    required void Function() onSessionExpired,
+  }) : _storage = storage,
+       _plain = plainDio,
+       _onSessionExpired = onSessionExpired;
+
+  final TokenStorage _storage;
+
+  /// Same base URL, no interceptors: used for `/auth/refresh` and retries.
+  final Dio _plain;
+  final void Function() _onSessionExpired;
+
+  static bool _isAuthCall(RequestOptions o) => o.path.startsWith('/auth/');
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final token = _storage.accessToken;
+    if (token != null && !_isAuthCall(options)) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final request = err.requestOptions;
+    if (err.response?.statusCode != 401 || _isAuthCall(request)) {
+      return handler.next(err);
+    }
+
+    final current = _storage.accessToken;
+    final refreshedMeanwhile =
+        current != null &&
+        request.headers['Authorization'] != 'Bearer $current';
+    if (!refreshedMeanwhile && !await _refresh()) return handler.next(err);
+
+    try {
+      request.headers['Authorization'] = 'Bearer ${_storage.accessToken}';
+      handler.resolve(await _plain.fetch<dynamic>(request));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+
+  /// `false` → caller passes the original 401 on. Network errors keep the
+  /// session; only a rejected refresh token signs the user out.
+  Future<bool> _refresh() async {
+    final refreshToken = await _storage.readRefreshToken();
+    if (refreshToken == null) {
+      await _expire();
+      return false;
+    }
+    try {
+      final res = await _plain.post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: {'refreshToken': refreshToken},
+      );
+      final body = res.data!;
+      await _storage.save(
+        accessToken: body['accessToken'] as String,
+        refreshToken: body['refreshToken'] as String,
+        role: Role.tryParse(body['role'] as String?) ?? Role.client,
+      );
+      return true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) await _expire();
+      return false;
+    }
+  }
+
+  Future<void> _expire() async {
+    await _storage.clear();
+    _onSessionExpired();
+  }
+}

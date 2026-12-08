@@ -1,0 +1,73 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zeus_core/zeus_core.dart';
+
+DioException http(int status, {String? code, String? retryAfter}) {
+  final options = RequestOptions(path: '/auth/verify');
+  return DioException.badResponse(
+    statusCode: status,
+    requestOptions: options,
+    response: Response(
+      requestOptions: options,
+      statusCode: status,
+      data: {
+        'type': 'about:blank',
+        'title': 't',
+        'status': status,
+        'code': ?code,
+      },
+      headers: Headers.fromMap({
+        if (retryAfter != null) 'retry-after': [retryAfter],
+      }),
+    ),
+  );
+}
+
+void main() {
+  test('maps Problem.code from docs/specs/auth.md', () {
+    expect(
+      AppFailure.from(http(401, code: 'otp_invalid')),
+      isA<OtpInvalidFailure>(),
+    );
+    expect(
+      AppFailure.from(http(401, code: 'otp_expired')),
+      isA<OtpExpiredFailure>(),
+    );
+    expect(
+      AppFailure.from(http(404, code: 'partner_not_found')),
+      isA<PartnerNotFoundFailure>(),
+    );
+    expect(
+      AppFailure.from(http(403, code: 'role_mismatch')),
+      isA<ForbiddenFailure>(),
+    );
+  });
+
+  test('429 carries Retry-After', () {
+    final locked = AppFailure.from(
+      http(429, code: 'otp_locked', retryAfter: '840'),
+    );
+    expect(
+      (locked as OtpLockedFailure).retryAfter,
+      const Duration(seconds: 840),
+    );
+
+    final early = AppFailure.from(
+      http(429, code: 'otp_resend_too_early', retryAfter: '42'),
+    );
+    expect(
+      (early as RateLimitedFailure).retryAfter,
+      const Duration(seconds: 42),
+    );
+  });
+
+  test('no response → network failure; other errors → unknown', () {
+    final noResponse = DioException.connectionError(
+      requestOptions: RequestOptions(),
+      reason: 'offline',
+    );
+    expect(AppFailure.from(noResponse), isA<NetworkFailure>());
+    expect(AppFailure.from(StateError('x')), isA<UnknownFailure>());
+    expect(AppFailure.from(http(500)), isA<UnknownFailure>());
+  });
+}

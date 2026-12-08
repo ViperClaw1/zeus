@@ -1,0 +1,28 @@
+name: zeus_mobile
+description: ZEUS mobile app (iOS/Android), roles client and partner.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  intl: any
+  zeus_core:
+    path: ../../packages/zeus_core
+  zeus_ui:
+    path: ../../packages/zeus_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^9.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

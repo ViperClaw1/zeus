@@ -64,6 +64,8 @@ build/
 **/integration_test/screenshots/
 .melos_tool/
 pubspec_overrides.yaml
+# libraries do not commit lock files; apps and the workspace root do
+packages/*/pubspec.lock
 
 # Android
 **/android/.gradle/

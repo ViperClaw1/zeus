@@ -8,6 +8,7 @@
 | --- | --- | --- | --- |
 | Flutter, Dart SDK | `apps/*`, `packages/*` | BSD-3-Clause | Атрибуция в приложении (экран лицензий) |
 | Riverpod, go_router, dio, freezed | `apps/*`, `packages/*` | MIT / BSD-3-Clause | Атрибуция в приложении |
+| Шрифт Onest | `packages/zeus_ui/fonts` | SIL OFL 1.1 | Статические начертания сделаны из вариативного шрифта (fontTools instancer); `OFL.txt` лежит рядом, шрифт не продавать отдельно |
 | 2GIS Mobile SDK (`dgis_mobile_sdk`) | `apps/mobile` | Коммерческая лицензия 2ГИС | Ключ и договор с 2ГИС на имя заказчика; условия 2ГИС |
 | Firebase Cloud Messaging SDK | `apps/mobile` | Apache-2.0 + условия Google | Атрибуция; условия Firebase |
 | NestJS, BullMQ, pino, zod | `backend/*` | MIT | Сохранять copyright-уведомления |

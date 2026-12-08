@@ -84,7 +84,7 @@ docs/                plan, architecture, ADRs, specs, runbooks
 
 ## Quick start
 
-**Requirements:** Flutter (stable) + Dart 3.5+, Node 22, pnpm 9, Docker, JDK 17 (Android). iOS is built in Codemagic.
+**Requirements:** Flutter (stable) + Dart 3.8+, Node 22, pnpm 9, Docker, JDK 17 (Android). iOS is built in Codemagic.
 
 ```bash
 git clone <repo-url> zeus && cd zeus

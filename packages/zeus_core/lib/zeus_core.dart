@@ -1,0 +1,8 @@
+/// ZEUS shared core: config, auth session, errors.
+library;
+
+export 'src/auth/auth_interceptor.dart';
+export 'src/auth/role.dart';
+export 'src/auth/token_storage.dart';
+export 'src/config/app_config.dart';
+export 'src/errors/app_failure.dart';

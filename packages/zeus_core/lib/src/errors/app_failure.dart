@@ -1,0 +1,74 @@
+import 'package:dio/dio.dart';
+
+/// Every error the UI can show. Built from RFC 9457 `Problem.code`
+/// (codes: docs/specs/auth.md) or from transport errors.
+sealed class AppFailure implements Exception {
+  const AppFailure();
+
+  factory AppFailure.from(Object error) {
+    if (error is AppFailure) return error;
+    if (error is! DioException) return UnknownFailure(error);
+    final response = error.response;
+    if (response == null) return const NetworkFailure();
+
+    final data = response.data;
+    final code = data is Map<String, dynamic> ? data['code'] as String? : null;
+    final retryAfter = int.tryParse(
+      response.headers.value('retry-after') ?? '',
+    );
+
+    return switch ((response.statusCode, code)) {
+      (_, 'otp_invalid') => const OtpInvalidFailure(),
+      (_, 'otp_expired') => const OtpExpiredFailure(),
+      (_, 'otp_locked') => OtpLockedFailure(
+        Duration(seconds: retryAfter ?? 900),
+      ),
+      (_, 'partner_not_found') => const PartnerNotFoundFailure(),
+      (_, 'role_mismatch') => const ForbiddenFailure(),
+      (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
+      (401, _) => const UnauthorizedFailure(),
+      (403, _) => const ForbiddenFailure(),
+      _ => UnknownFailure(error),
+    };
+  }
+}
+
+final class NetworkFailure extends AppFailure {
+  const NetworkFailure();
+}
+
+final class UnauthorizedFailure extends AppFailure {
+  const UnauthorizedFailure();
+}
+
+final class ForbiddenFailure extends AppFailure {
+  const ForbiddenFailure();
+}
+
+/// `otp_resend_too_early`, `otp_hourly_limit` or any other 429.
+final class RateLimitedFailure extends AppFailure {
+  const RateLimitedFailure(this.retryAfter);
+  final Duration retryAfter;
+}
+
+final class OtpInvalidFailure extends AppFailure {
+  const OtpInvalidFailure();
+}
+
+final class OtpExpiredFailure extends AppFailure {
+  const OtpExpiredFailure();
+}
+
+final class OtpLockedFailure extends AppFailure {
+  const OtpLockedFailure(this.retryAfter);
+  final Duration retryAfter;
+}
+
+final class PartnerNotFoundFailure extends AppFailure {
+  const PartnerNotFoundFailure();
+}
+
+final class UnknownFailure extends AppFailure {
+  const UnknownFailure(this.cause);
+  final Object cause;
+}

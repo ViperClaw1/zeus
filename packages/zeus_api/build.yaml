@@ -1,0 +1,11 @@
+# Ours, not generated (see .openapi-generator-ignore).
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          checked: true
+          explicit_to_json: true
+          include_if_null: false
+          # Unknown keys must be ignored: the API may add optional fields (contract rule).
+          disallow_unrecognized_keys: false

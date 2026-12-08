@@ -1,0 +1,10 @@
+# Files owned by us, not by openapi-generator (melos run gen:api keeps them).
+# pubspec.yaml: SDK >=3.8 — json_serializable emits null-aware elements.
+pubspec.yaml
+# build.yaml: disallow_unrecognized_keys must stay false, otherwise a new optional
+# field added by the backend crashes app builds already in the stores.
+build.yaml
+# Generated docs and empty test stubs are noise.
+README.md
+doc/**
+test/**

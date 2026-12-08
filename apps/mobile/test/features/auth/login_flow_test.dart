@@ -16,6 +16,7 @@ void main() {
 
   Future<void> enterPhone(WidgetTester tester) async {
     await tester.enterText(find.byKey(const Key('phone')), '7001234567');
+    await tester.tap(find.byType(Checkbox));
     await tester.pump();
     await tester.tap(find.byType(ZeusButton));
     await tester.pumpAndSettle();
@@ -29,6 +30,16 @@ void main() {
     await tester.pump();
     expect(nextEnabled(tester), isFalse, reason: '10 digits required');
 
+    await tester.enterText(find.byKey(const Key('phone')), '7001234567');
+    await tester.pump();
+    expect(nextEnabled(tester), isFalse, reason: 'terms not accepted');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    expect(nextEnabled(tester), isTrue);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    expect(nextEnabled(tester), isFalse, reason: 'unchecking blocks again');
+
     await enterPhone(tester);
     expect(repo.calls, ['otp +77001234567 client']);
     expect(find.text('Введите код подтверждения'), findsOneWidget);
@@ -39,6 +50,25 @@ void main() {
     expect(repo.calls.last, 'verify +77001234567 000000 client');
     expect(container.read(sessionProvider), Role.client);
     expect(find.text('Карта станций появится здесь'), findsOneWidget);
+  });
+
+  testWidgets('terms link opens placeholder and does not check the box', (
+    tester,
+  ) async {
+    await pumpZeusApp(tester, repo: repo);
+    await tester.enterText(find.byKey(const Key('phone')), '7001234567');
+    await tester.tap(find.byKey(const Key('termsLink')));
+    await tester.pumpAndSettle();
+    expect(find.text('Coming soon...'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(nextEnabled(tester), isFalse, reason: 'only the checkbox unlocks');
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('phone'))).controller!.text,
+      '7001234567',
+      reason: 'input kept',
+    );
   });
 
   testWidgets('partner: unknown number stays on phone screen', (tester) async {

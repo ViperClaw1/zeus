@@ -164,6 +164,30 @@ abstract class AppLocalizations {
   /// **'Я клиент'**
   String get switchToClient;
 
+  /// No description provided for @termsPrefix.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я согласен с '**
+  String get termsPrefix;
+
+  /// No description provided for @termsLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'условиями использования'**
+  String get termsLink;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Условия использования'**
+  String get termsTitle;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Coming soon...'**
+  String get comingSoon;
+
   /// No description provided for @codeTitle.
   ///
   /// In ru, this message translates to:

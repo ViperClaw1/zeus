@@ -6,6 +6,7 @@ import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
+import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 /// Signed out → `/login*` only; signed in → the shell of the role (ADR-0003).
@@ -35,6 +36,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'partner',
             builder: (_, _) => const PhoneScreen(mode: Role.partner),
           ),
+          GoRoute(path: 'terms', builder: (_, _) => const TermsScreen()),
           GoRoute(
             path: 'code',
             builder: (_, state) => CodeScreen(

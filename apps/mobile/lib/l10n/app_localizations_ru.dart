@@ -42,6 +42,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get switchToClient => 'Я клиент';
 
   @override
+  String get termsPrefix => 'Я согласен с ';
+
+  @override
+  String get termsLink => 'условиями использования';
+
+  @override
+  String get termsTitle => 'Условия использования';
+
+  @override
+  String get comingSoon => 'Coming soon...';
+
+  @override
   String get codeTitle => 'Введите код подтверждения';
 
   @override

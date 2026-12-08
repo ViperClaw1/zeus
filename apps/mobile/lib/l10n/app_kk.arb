@@ -12,6 +12,10 @@
   "phoneSubtitle": "Біз сізге растау кодын жібереміз",
   "switchToPartner": "Мен серіктеспін",
   "switchToClient": "Мен клиентпін",
+  "termsPrefix": "Мен ",
+  "termsLink": "пайдалану шарттарымен келісемін",
+  "termsTitle": "Пайдалану шарттары",
+  "comingSoon": "Coming soon...",
 
   "codeTitle": "Растау кодын енгізіңіз",
   "codeSubtitle": "Код {phone} нөміріне жіберілді",

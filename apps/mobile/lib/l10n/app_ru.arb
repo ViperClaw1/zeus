@@ -12,6 +12,10 @@
   "phoneSubtitle": "Мы отправим Вам код для подтверждения",
   "switchToPartner": "Я партнёр",
   "switchToClient": "Я клиент",
+  "termsPrefix": "Я согласен с ",
+  "termsLink": "условиями использования",
+  "termsTitle": "Условия использования",
+  "comingSoon": "Coming soon...",
 
   "codeTitle": "Введите код подтверждения",
   "codeSubtitle": "Код отправлен на номер {phone}",

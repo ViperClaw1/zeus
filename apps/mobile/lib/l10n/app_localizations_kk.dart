@@ -42,6 +42,18 @@ class AppLocalizationsKk extends AppLocalizations {
   String get switchToClient => 'Мен клиентпін';
 
   @override
+  String get termsPrefix => 'Мен ';
+
+  @override
+  String get termsLink => 'пайдалану шарттарымен келісемін';
+
+  @override
+  String get termsTitle => 'Пайдалану шарттары';
+
+  @override
+  String get comingSoon => 'Coming soon...';
+
+  @override
   String get codeTitle => 'Растау кодын енгізіңіз';
 
   @override

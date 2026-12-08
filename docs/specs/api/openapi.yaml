@@ -459,7 +459,7 @@ components:
       required: [phone, code]
       properties:
         phone: { $ref: '#/components/schemas/Phone' }
-        code: { type: string, pattern: '^\d{4,6}$' }
+        code: { type: string, pattern: '^\d{6}$' }
         mode:
           type: string
           enum: [client, partner, admin]

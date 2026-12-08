@@ -111,7 +111,7 @@ cd apps/admin  && flutter run -d chrome --dart-define=API_BASE_URL=http://localh
 pnpm --filter ocpp-sim start -- --station SIM-001 --connectors 2
 ```
 
-In dev, `OTP_TEST_MODE=true`: the SMS code is `0000`.
+In dev, `OTP_TEST_MODE=true`: the SMS code is `000000`.
 
 **Checks before push** (same as CI) — `tools/verify/verify.sh`, or step by step:
 

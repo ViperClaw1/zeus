@@ -9,6 +9,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'auth_tokens.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -19,38 +20,67 @@ part 'auth_tokens.g.dart';
 class AuthTokens {
   /// Returns a new [AuthTokens] instance.
   AuthTokens({
-    required this.accessToken,
 
-    required this.refreshToken,
+    required  this.accessToken,
 
-    required this.role,
+    required  this.refreshToken,
+
+    required  this.role,
   });
 
-  /// JWT, живёт 15 мин
-  @JsonKey(name: r'accessToken', required: true, includeIfNull: false)
+      /// JWT, живёт 15 мин
+  @JsonKey(
+    
+    name: r'accessToken',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String accessToken;
 
-  /// Живёт 30 дней, одноразовый (ротация)
-  @JsonKey(name: r'refreshToken', required: true, includeIfNull: false)
+
+
+      /// Живёт 30 дней, одноразовый (ротация)
+  @JsonKey(
+    
+    name: r'refreshToken',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String refreshToken;
 
-  @JsonKey(name: r'role', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'role',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final Role role;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AuthTokens &&
-          other.accessToken == accessToken &&
-          other.refreshToken == refreshToken &&
-          other.role == role;
 
-  @override
-  int get hashCode =>
-      accessToken.hashCode + refreshToken.hashCode + role.hashCode;
 
-  factory AuthTokens.fromJson(Map<String, dynamic> json) =>
-      _$AuthTokensFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is AuthTokens &&
+      other.accessToken == accessToken &&
+      other.refreshToken == refreshToken &&
+      other.role == role;
+
+    @override
+    int get hashCode =>
+        accessToken.hashCode +
+        refreshToken.hashCode +
+        role.hashCode;
+
+  factory AuthTokens.fromJson(Map<String, dynamic> json) => _$AuthTokensFromJson(json);
 
   Map<String, dynamic> toJson() => _$AuthTokensToJson(this);
 
@@ -58,4 +88,6 @@ class AuthTokens {
   String toString() {
     return toJson().toString();
   }
+
 }
+

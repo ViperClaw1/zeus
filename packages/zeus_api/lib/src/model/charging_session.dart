@@ -9,6 +9,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'charging_session.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -19,105 +20,213 @@ part 'charging_session.g.dart';
 class ChargingSession {
   /// Returns a new [ChargingSession] instance.
   ChargingSession({
-    required this.id,
 
-    required this.status,
+    required  this.id,
 
-    required this.stationId,
+    required  this.status,
 
-    required this.connectorId,
+    required  this.stationId,
 
-    required this.startedAt,
+    required  this.connectorId,
 
-    this.endedAt,
+    required  this.startedAt,
 
-    this.energyWh,
+     this.endedAt,
 
-    this.powerW,
+     this.energyWh,
 
-    this.socPercent,
+     this.powerW,
 
-    this.cost,
+     this.socPercent,
 
-    this.receiptUrl,
+     this.cost,
 
-    this.failureReason,
+     this.receiptUrl,
+
+     this.failureReason,
   });
 
-  @JsonKey(name: r'id', required: true, includeIfNull: false)
+  @JsonKey(
+    
+    name: r'id',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String id;
 
-  @JsonKey(name: r'status', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'status',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final SessionStatus status;
 
-  @JsonKey(name: r'stationId', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'stationId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String stationId;
 
-  @JsonKey(name: r'connectorId', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'connectorId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String connectorId;
 
-  @JsonKey(name: r'startedAt', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'startedAt',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final DateTime startedAt;
 
-  @JsonKey(name: r'endedAt', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'endedAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final DateTime? endedAt;
 
-  @JsonKey(name: r'energyWh', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'energyWh',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final int? energyWh;
 
-  @JsonKey(name: r'powerW', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'powerW',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final int? powerW;
 
-  // minimum: 0
-  // maximum: 100
-  @JsonKey(name: r'socPercent', required: false, includeIfNull: false)
+
+
+          // minimum: 0
+          // maximum: 100
+  @JsonKey(
+    
+    name: r'socPercent',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final int? socPercent;
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'cost', required: false, includeIfNull: false)
+
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'cost',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final int? cost;
 
-  @JsonKey(name: r'receiptUrl', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'receiptUrl',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final String? receiptUrl;
 
-  @JsonKey(name: r'failureReason', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'failureReason',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final String? failureReason;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ChargingSession &&
-          other.id == id &&
-          other.status == status &&
-          other.stationId == stationId &&
-          other.connectorId == connectorId &&
-          other.startedAt == startedAt &&
-          other.endedAt == endedAt &&
-          other.energyWh == energyWh &&
-          other.powerW == powerW &&
-          other.socPercent == socPercent &&
-          other.cost == cost &&
-          other.receiptUrl == receiptUrl &&
-          other.failureReason == failureReason;
 
-  @override
-  int get hashCode =>
-      id.hashCode +
-      status.hashCode +
-      stationId.hashCode +
-      connectorId.hashCode +
-      startedAt.hashCode +
-      (endedAt == null ? 0 : endedAt.hashCode) +
-      energyWh.hashCode +
-      powerW.hashCode +
-      (socPercent == null ? 0 : socPercent.hashCode) +
-      cost.hashCode +
-      (receiptUrl == null ? 0 : receiptUrl.hashCode) +
-      (failureReason == null ? 0 : failureReason.hashCode);
 
-  factory ChargingSession.fromJson(Map<String, dynamic> json) =>
-      _$ChargingSessionFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is ChargingSession &&
+      other.id == id &&
+      other.status == status &&
+      other.stationId == stationId &&
+      other.connectorId == connectorId &&
+      other.startedAt == startedAt &&
+      other.endedAt == endedAt &&
+      other.energyWh == energyWh &&
+      other.powerW == powerW &&
+      other.socPercent == socPercent &&
+      other.cost == cost &&
+      other.receiptUrl == receiptUrl &&
+      other.failureReason == failureReason;
+
+    @override
+    int get hashCode =>
+        id.hashCode +
+        status.hashCode +
+        stationId.hashCode +
+        connectorId.hashCode +
+        startedAt.hashCode +
+        (endedAt == null ? 0 : endedAt.hashCode) +
+        energyWh.hashCode +
+        powerW.hashCode +
+        (socPercent == null ? 0 : socPercent.hashCode) +
+        cost.hashCode +
+        (receiptUrl == null ? 0 : receiptUrl.hashCode) +
+        (failureReason == null ? 0 : failureReason.hashCode);
+
+  factory ChargingSession.fromJson(Map<String, dynamic> json) => _$ChargingSessionFromJson(json);
 
   Map<String, dynamic> toJson() => _$ChargingSessionToJson(this);
 
@@ -125,4 +234,6 @@ class ChargingSession {
   String toString() {
     return toJson().toString();
   }
+
 }
+

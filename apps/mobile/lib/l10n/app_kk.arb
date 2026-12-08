@@ -3,5 +3,30 @@
   "appTitle": "ZEUS",
   "errorNetwork": "Интернет байланысы жоқ",
   "errorUnknown": "Бірдеңе дұрыс болмады. Қайталап көріңіз",
-  "retry": "Қайталау"
+  "retry": "Қайталау",
+  "next": "Әрі қарай",
+  "logout": "Шығу",
+
+  "phoneTitle": "Телефон нөмірін енгізіңіз",
+  "phoneTitlePartner": "Серіктестерге кіру",
+  "phoneSubtitle": "Біз сізге растау кодын жібереміз",
+  "switchToPartner": "Мен серіктеспін",
+  "switchToClient": "Мен клиентпін",
+
+  "codeTitle": "Растау кодын енгізіңіз",
+  "codeSubtitle": "Код {phone} нөміріне жіберілді",
+  "changeNumber": "Нөмірді өзгерту",
+  "resendIn": "СМС-ті қайта жіберу {seconds} сек кейін",
+  "noCode": "Код келмеді ме?",
+  "resend": "Қайта жіберу",
+
+  "errorOtpInvalid": "Код қате енгізілді",
+  "errorOtpExpired": "Кодтың мерзімі өтті, жаңасын сұраңыз",
+  "errorOtpLocked": "Нөмір {minutes} минутқа бұғатталды",
+  "errorRateLimited": "Әрекет тым көп. {seconds} сек кейін қайталаңыз",
+  "errorPartnerNotFound": "Нөмір серіктес ретінде тіркелмеген",
+  "errorForbidden": "Қолжетімділік жоқ",
+
+  "clientHome": "Станциялар картасы осында болады",
+  "partnerHome": "Серіктес кабинеті осында болады"
 }

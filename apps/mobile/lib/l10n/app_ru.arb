@@ -3,5 +3,34 @@
   "appTitle": "ZEUS",
   "errorNetwork": "Нет подключения к интернету",
   "errorUnknown": "Что-то пошло не так. Попробуйте ещё раз",
-  "retry": "Повторить"
+  "retry": "Повторить",
+  "next": "Далее",
+  "logout": "Выйти",
+
+  "phoneTitle": "Введите номер телефона",
+  "phoneTitlePartner": "Вход для партнёров",
+  "phoneSubtitle": "Мы отправим Вам код для подтверждения",
+  "switchToPartner": "Я партнёр",
+  "switchToClient": "Я клиент",
+
+  "codeTitle": "Введите код подтверждения",
+  "codeSubtitle": "Код отправлен на номер {phone}",
+  "@codeSubtitle": { "placeholders": { "phone": { "type": "String" } } },
+  "changeNumber": "Изменить номер",
+  "resendIn": "Повторная отправка смс через {seconds} сек",
+  "@resendIn": { "placeholders": { "seconds": { "type": "int" } } },
+  "noCode": "Не получили код?",
+  "resend": "Отправить повторно",
+
+  "errorOtpInvalid": "Код введен неверно",
+  "errorOtpExpired": "Код истёк, запросите новый",
+  "errorOtpLocked": "Номер заблокирован на {minutes} мин",
+  "@errorOtpLocked": { "placeholders": { "minutes": { "type": "int" } } },
+  "errorRateLimited": "Слишком много попыток. Повторите через {seconds} сек",
+  "@errorRateLimited": { "placeholders": { "seconds": { "type": "int" } } },
+  "errorPartnerNotFound": "Номер не зарегистрирован как партнёр",
+  "errorForbidden": "Нет доступа",
+
+  "clientHome": "Карта станций появится здесь",
+  "partnerHome": "Кабинет партнёра появится здесь"
 }

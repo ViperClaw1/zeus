@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'otp_request.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -17,20 +18,34 @@ part 'otp_request.g.dart';
 )
 class OtpRequest {
   /// Returns a new [OtpRequest] instance.
-  OtpRequest({required this.phone});
+  OtpRequest({
 
-  @JsonKey(name: r'phone', required: true, includeIfNull: false)
+    required  this.phone,
+  });
+
+  @JsonKey(
+    
+    name: r'phone',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String phone;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is OtpRequest && other.phone == phone;
 
-  @override
-  int get hashCode => phone.hashCode;
 
-  factory OtpRequest.fromJson(Map<String, dynamic> json) =>
-      _$OtpRequestFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is OtpRequest &&
+      other.phone == phone;
+
+    @override
+    int get hashCode =>
+        phone.hashCode;
+
+  factory OtpRequest.fromJson(Map<String, dynamic> json) => _$OtpRequestFromJson(json);
 
   Map<String, dynamic> toJson() => _$OtpRequestToJson(this);
 
@@ -38,4 +53,6 @@ class OtpRequest {
   String toString() {
     return toJson().toString();
   }
+
 }
+

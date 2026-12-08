@@ -9,20 +9,22 @@ import 'dart:convert';
 import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+
 class PaymentsApi {
+
   final Dio _dio;
 
   const PaymentsApi(this._dio);
 
   /// Протокол поставщика Kaspi (check / pay)
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [command]
-  /// * [txnId]
-  /// * [account]
-  /// * [sum]
-  /// * [txnDate]
+  /// * [command] 
+  /// * [txnId] 
+  /// * [account] 
+  /// * [sum] 
+  /// * [txnDate] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -32,7 +34,7 @@ class PaymentsApi {
   ///
   /// Returns a [Future] containing a [Response] with a [String] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<String>> kaspiProviderProtocol({
+  Future<Response<String>> kaspiProviderProtocol({ 
     required String command,
     required String txnId,
     required String account,
@@ -48,7 +50,9 @@ class PaymentsApi {
     final _path = r'/payments/kaspi';
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
           {
@@ -83,10 +87,9 @@ class PaymentsApi {
     String? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<String, String>(rawData, 'String', growable: true);
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<String, String>(rawData, 'String', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -108,4 +111,5 @@ class PaymentsApi {
       extra: _response.extra,
     );
   }
+
 }

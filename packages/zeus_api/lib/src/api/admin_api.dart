@@ -13,16 +13,17 @@ import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/problem.dart';
 
 class AdminApi {
+
   final Dio _dio;
 
   const AdminApi(this._dio);
 
   /// createRefund
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [idempotencyKey]
-  /// * [createRefundRequest]
+  /// * [idempotencyKey] 
+  /// * [createRefundRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -32,7 +33,7 @@ class AdminApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> createRefund({
+  Future<Response<void>> createRefund({ 
     required String idempotencyKey,
     required CreateRefundRequest createRefundRequest,
     CancelToken? cancelToken,
@@ -51,7 +52,11 @@ class AdminApi {
       },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -63,9 +68,13 @@ class AdminApi {
 
     try {
       _bodyData = jsonEncode(createRefundRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -83,4 +92,5 @@ class AdminApi {
 
     return _response;
   }
+
 }

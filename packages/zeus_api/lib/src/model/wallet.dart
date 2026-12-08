@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'wallet.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -17,25 +18,52 @@ part 'wallet.g.dart';
 )
 class Wallet {
   /// Returns a new [Wallet] instance.
-  Wallet({required this.balance, required this.held});
+  Wallet({
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'balance', required: true, includeIfNull: false)
+    required  this.balance,
+
+    required  this.held,
+  });
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'balance',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int balance;
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'held', required: true, includeIfNull: false)
+
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'held',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int held;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Wallet && other.balance == balance && other.held == held;
 
-  @override
-  int get hashCode => balance.hashCode + held.hashCode;
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is Wallet &&
+      other.balance == balance &&
+      other.held == held;
+
+    @override
+    int get hashCode =>
+        balance.hashCode +
+        held.hashCode;
 
   factory Wallet.fromJson(Map<String, dynamic> json) => _$WalletFromJson(json);
 
@@ -45,4 +73,6 @@ class Wallet {
   String toString() {
     return toJson().toString();
   }
+
 }
+

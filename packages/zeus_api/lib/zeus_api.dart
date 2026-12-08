@@ -8,6 +8,7 @@ export 'package:zeus_api/src/auth/basic_auth.dart';
 export 'package:zeus_api/src/auth/bearer_auth.dart';
 export 'package:zeus_api/src/auth/oauth.dart';
 
+
 export 'package:zeus_api/src/api/admin_api.dart';
 export 'package:zeus_api/src/api/auth_api.dart';
 export 'package:zeus_api/src/api/partner_api.dart';
@@ -44,3 +45,4 @@ export 'package:zeus_api/src/model/station_summary.dart';
 export 'package:zeus_api/src/model/support_ticket.dart';
 export 'package:zeus_api/src/model/tariff.dart';
 export 'package:zeus_api/src/model/wallet.dart';
+

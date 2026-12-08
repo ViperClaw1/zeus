@@ -16,15 +16,16 @@ import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
 
 class AuthApi {
+
   final Dio _dio;
 
   const AuthApi(this._dio);
 
   /// Выйти — отозвать refresh-токен
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [refreshRequest]
+  /// * [refreshRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -34,7 +35,7 @@ class AuthApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> logout({
+  Future<Response<void>> logout({ 
     required RefreshRequest refreshRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -46,8 +47,13 @@ class AuthApi {
     final _path = r'/auth/logout';
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
-      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
       contentType: 'application/json',
       validateStatus: validateStatus,
     );
@@ -56,9 +62,13 @@ class AuthApi {
 
     try {
       _bodyData = jsonEncode(refreshRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -78,10 +88,10 @@ class AuthApi {
   }
 
   /// Обновить токены
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [refreshRequest]
+  /// * [refreshRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -91,7 +101,7 @@ class AuthApi {
   ///
   /// Returns a [Future] containing a [Response] with a [AuthTokens] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<AuthTokens>> refreshTokens({
+  Future<Response<AuthTokens>> refreshTokens({ 
     required RefreshRequest refreshRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -103,8 +113,13 @@ class AuthApi {
     final _path = r'/auth/refresh';
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
-      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
       contentType: 'application/json',
       validateStatus: validateStatus,
     );
@@ -113,9 +128,13 @@ class AuthApi {
 
     try {
       _bodyData = jsonEncode(refreshRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -134,14 +153,9 @@ class AuthApi {
     AuthTokens? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<AuthTokens, AuthTokens>(
-              rawData,
-              'AuthTokens',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AuthTokens, AuthTokens>(rawData, 'AuthTokens', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -165,10 +179,10 @@ class AuthApi {
   }
 
   /// Запросить код входа (клиент или админ)
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [otpRequest]
+  /// * [otpRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -178,7 +192,7 @@ class AuthApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> requestOtp({
+  Future<Response<void>> requestOtp({ 
     required OtpRequest otpRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -190,8 +204,13 @@ class AuthApi {
     final _path = r'/auth/otp';
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
-      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
       contentType: 'application/json',
       validateStatus: validateStatus,
     );
@@ -200,9 +219,13 @@ class AuthApi {
 
     try {
       _bodyData = jsonEncode(otpRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -222,10 +245,10 @@ class AuthApi {
   }
 
   /// Запросить код входа партнёра
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [otpRequest]
+  /// * [otpRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -235,7 +258,7 @@ class AuthApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> requestPartnerOtp({
+  Future<Response<void>> requestPartnerOtp({ 
     required OtpRequest otpRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -247,8 +270,13 @@ class AuthApi {
     final _path = r'/auth/partner/otp';
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
-      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
       contentType: 'application/json',
       validateStatus: validateStatus,
     );
@@ -257,9 +285,13 @@ class AuthApi {
 
     try {
       _bodyData = jsonEncode(otpRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -279,10 +311,10 @@ class AuthApi {
   }
 
   /// Проверить код и получить токены
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [otpVerifyRequest]
+  /// * [otpVerifyRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -292,7 +324,7 @@ class AuthApi {
   ///
   /// Returns a [Future] containing a [Response] with a [AuthTokens] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<AuthTokens>> verifyOtp({
+  Future<Response<AuthTokens>> verifyOtp({ 
     required OtpVerifyRequest otpVerifyRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -304,8 +336,13 @@ class AuthApi {
     final _path = r'/auth/verify';
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
-      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
       contentType: 'application/json',
       validateStatus: validateStatus,
     );
@@ -314,9 +351,13 @@ class AuthApi {
 
     try {
       _bodyData = jsonEncode(otpVerifyRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -335,14 +376,9 @@ class AuthApi {
     AuthTokens? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<AuthTokens, AuthTokens>(
-              rawData,
-              'AuthTokens',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AuthTokens, AuthTokens>(rawData, 'AuthTokens', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -364,4 +400,5 @@ class AuthApi {
       extra: _response.extra,
     );
   }
+
 }

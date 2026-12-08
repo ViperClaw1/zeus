@@ -15,15 +15,16 @@ import 'package:zeus_api/src/model/station.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
 
 class StationsApi {
+
   final Dio _dio;
 
   const StationsApi(this._dio);
 
   /// getStation
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [stationId]
+  /// * [stationId] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -33,7 +34,7 @@ class StationsApi {
   ///
   /// Returns a [Future] containing a [Response] with a [Station] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<Station>> getStation({
+  Future<Response<Station>> getStation({ 
     required String stationId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -42,18 +43,19 @@ class StationsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/stations/{stationId}'.replaceAll(
-      '{'
-      r'stationId'
-      '}',
-      Uri.encodeComponent(stationId.toString()),
-    );
+    final _path = r'/stations/{stationId}'.replaceAll('{' r'stationId' '}', Uri.encodeComponent(stationId.toString()),);
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -71,10 +73,9 @@ class StationsApi {
     Station? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<Station, Station>(rawData, 'Station', growable: true);
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<Station, Station>(rawData, 'Station', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -98,12 +99,12 @@ class StationsApi {
   }
 
   /// Станции в области карты, с поиском и фильтрами
-  ///
+  /// 
   ///
   /// Parameters:
   /// * [bbox] - minLon,minLat,maxLon,maxLat
   /// * [q] - Поиск по номеру, названию, адресу
-  /// * [connectorType]
+  /// * [connectorType] 
   /// * [fast] - Только DC ≥ 50 кВт
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -114,7 +115,7 @@ class StationsApi {
   ///
   /// Returns a [Future] containing a [Response] with a [List<StationSummary>] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<StationSummary>>> listStations({
+  Future<Response<List<StationSummary>>> listStations({ 
     String? bbox,
     String? q,
     List<ConnectorType>? connectorType,
@@ -129,10 +130,16 @@ class StationsApi {
     final _path = r'/stations';
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -158,14 +165,9 @@ class StationsApi {
     List<StationSummary>? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<List<StationSummary>, StationSummary>(
-              rawData,
-              'List<StationSummary>',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<StationSummary>, StationSummary>(rawData, 'List<StationSummary>', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -187,4 +189,5 @@ class StationsApi {
       extra: _response.extra,
     );
   }
+
 }

@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'start_session_request_limit_one_of.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -17,23 +18,36 @@ part 'start_session_request_limit_one_of.g.dart';
 )
 class StartSessionRequestLimitOneOf {
   /// Returns a new [StartSessionRequestLimitOneOf] instance.
-  StartSessionRequestLimitOneOf({required this.amount});
+  StartSessionRequestLimitOneOf({
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'amount', required: true, includeIfNull: false)
+    required  this.amount,
+  });
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'amount',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int amount;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StartSessionRequestLimitOneOf && other.amount == amount;
 
-  @override
-  int get hashCode => amount.hashCode;
 
-  factory StartSessionRequestLimitOneOf.fromJson(Map<String, dynamic> json) =>
-      _$StartSessionRequestLimitOneOfFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is StartSessionRequestLimitOneOf &&
+      other.amount == amount;
+
+    @override
+    int get hashCode =>
+        amount.hashCode;
+
+  factory StartSessionRequestLimitOneOf.fromJson(Map<String, dynamic> json) => _$StartSessionRequestLimitOneOfFromJson(json);
 
   Map<String, dynamic> toJson() => _$StartSessionRequestLimitOneOfToJson(this);
 
@@ -41,4 +55,6 @@ class StartSessionRequestLimitOneOf {
   String toString() {
     return toJson().toString();
   }
+
 }
+

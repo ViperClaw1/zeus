@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'support_ticket.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -18,35 +19,65 @@ part 'support_ticket.g.dart';
 class SupportTicket {
   /// Returns a new [SupportTicket] instance.
   SupportTicket({
-    required this.id,
 
-    required this.status,
+    required  this.id,
 
-    required this.createdAt,
+    required  this.status,
+
+    required  this.createdAt,
   });
 
-  @JsonKey(name: r'id', required: true, includeIfNull: false)
+  @JsonKey(
+    
+    name: r'id',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String id;
 
-  @JsonKey(name: r'status', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'status',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final SupportTicketStatusEnum status;
 
-  @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'createdAt',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final DateTime createdAt;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SupportTicket &&
-          other.id == id &&
-          other.status == status &&
-          other.createdAt == createdAt;
 
-  @override
-  int get hashCode => id.hashCode + status.hashCode + createdAt.hashCode;
 
-  factory SupportTicket.fromJson(Map<String, dynamic> json) =>
-      _$SupportTicketFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is SupportTicket &&
+      other.id == id &&
+      other.status == status &&
+      other.createdAt == createdAt;
+
+    @override
+    int get hashCode =>
+        id.hashCode +
+        status.hashCode +
+        createdAt.hashCode;
+
+  factory SupportTicket.fromJson(Map<String, dynamic> json) => _$SupportTicketFromJson(json);
 
   Map<String, dynamic> toJson() => _$SupportTicketToJson(this);
 
@@ -54,20 +85,23 @@ class SupportTicket {
   String toString() {
     return toJson().toString();
   }
+
 }
 
 enum SupportTicketStatusEnum {
-  @JsonValue(r'open')
-  open(r'open'),
-  @JsonValue(r'waiting')
-  waiting(r'waiting'),
-  @JsonValue(r'closed')
-  closed(r'closed');
+@JsonValue(r'open')
+open(r'open'),
+@JsonValue(r'waiting')
+waiting(r'waiting'),
+@JsonValue(r'closed')
+closed(r'closed');
 
-  const SupportTicketStatusEnum(this.value);
+const SupportTicketStatusEnum(this.value);
 
-  final String value;
+final String value;
 
-  @override
-  String toString() => value;
+@override
+String toString() => value;
 }
+
+

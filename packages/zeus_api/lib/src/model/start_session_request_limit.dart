@@ -10,6 +10,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'start_session_request_limit.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -19,29 +20,53 @@ part 'start_session_request_limit.g.dart';
 )
 class StartSessionRequestLimit {
   /// Returns a new [StartSessionRequestLimit] instance.
-  StartSessionRequestLimit({required this.amount, required this.energyWh});
+  StartSessionRequestLimit({
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'amount', required: true, includeIfNull: false)
+    required  this.amount,
+
+    required  this.energyWh,
+  });
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'amount',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int amount;
 
-  // minimum: 1000
-  @JsonKey(name: r'energyWh', required: true, includeIfNull: false)
+
+
+          // minimum: 1000
+  @JsonKey(
+    
+    name: r'energyWh',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int energyWh;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StartSessionRequestLimit &&
-          other.amount == amount &&
-          other.energyWh == energyWh;
 
-  @override
-  int get hashCode => amount.hashCode + energyWh.hashCode;
 
-  factory StartSessionRequestLimit.fromJson(Map<String, dynamic> json) =>
-      _$StartSessionRequestLimitFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is StartSessionRequestLimit &&
+      other.amount == amount &&
+      other.energyWh == energyWh;
+
+    @override
+    int get hashCode =>
+        amount.hashCode +
+        energyWh.hashCode;
+
+  factory StartSessionRequestLimit.fromJson(Map<String, dynamic> json) => _$StartSessionRequestLimitFromJson(json);
 
   Map<String, dynamic> toJson() => _$StartSessionRequestLimitToJson(this);
 
@@ -49,4 +74,6 @@ class StartSessionRequestLimit {
   String toString() {
     return toJson().toString();
   }
+
 }
+

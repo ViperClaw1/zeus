@@ -15,15 +15,16 @@ import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/start_session_request.dart';
 
 class SessionsApi {
+
   final Dio _dio;
 
   const SessionsApi(this._dio);
 
   /// getSession
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [sessionId]
+  /// * [sessionId] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -33,7 +34,7 @@ class SessionsApi {
   ///
   /// Returns a [Future] containing a [Response] with a [ChargingSession] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<ChargingSession>> getSession({
+  Future<Response<ChargingSession>> getSession({ 
     required String sessionId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -42,18 +43,19 @@ class SessionsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/sessions/{sessionId}'.replaceAll(
-      '{'
-      r'sessionId'
-      '}',
-      Uri.encodeComponent(sessionId.toString()),
-    );
+    final _path = r'/sessions/{sessionId}'.replaceAll('{' r'sessionId' '}', Uri.encodeComponent(sessionId.toString()),);
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -71,14 +73,9 @@ class SessionsApi {
     ChargingSession? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<ChargingSession, ChargingSession>(
-              rawData,
-              'ChargingSession',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ChargingSession, ChargingSession>(rawData, 'ChargingSession', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -102,10 +99,10 @@ class SessionsApi {
   }
 
   /// История зарядок
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [cursor]
+  /// * [cursor] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -115,7 +112,7 @@ class SessionsApi {
   ///
   /// Returns a [Future] containing a [Response] with a [ListSessions200Response] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<ListSessions200Response>> listSessions({
+  Future<Response<ListSessions200Response>> listSessions({ 
     String? cursor,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -127,10 +124,16 @@ class SessionsApi {
     final _path = r'/sessions';
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -153,14 +156,9 @@ class SessionsApi {
     ListSessions200Response? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<ListSessions200Response, ListSessions200Response>(
-              rawData,
-              'ListSessions200Response',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ListSessions200Response, ListSessions200Response>(rawData, 'ListSessions200Response', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -184,11 +182,11 @@ class SessionsApi {
   }
 
   /// Начать зарядку
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [idempotencyKey]
-  /// * [startSessionRequest]
+  /// * [idempotencyKey] 
+  /// * [startSessionRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -198,7 +196,7 @@ class SessionsApi {
   ///
   /// Returns a [Future] containing a [Response] with a [ChargingSession] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<ChargingSession>> startSession({
+  Future<Response<ChargingSession>> startSession({ 
     required String idempotencyKey,
     required StartSessionRequest startSessionRequest,
     CancelToken? cancelToken,
@@ -217,7 +215,11 @@ class SessionsApi {
       },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -229,9 +231,13 @@ class SessionsApi {
 
     try {
       _bodyData = jsonEncode(startSessionRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -250,14 +256,9 @@ class SessionsApi {
     ChargingSession? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<ChargingSession, ChargingSession>(
-              rawData,
-              'ChargingSession',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ChargingSession, ChargingSession>(rawData, 'ChargingSession', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -281,10 +282,10 @@ class SessionsApi {
   }
 
   /// stopSession
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [sessionId]
+  /// * [sessionId] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -294,7 +295,7 @@ class SessionsApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> stopSession({
+  Future<Response<void>> stopSession({ 
     required String sessionId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -303,18 +304,19 @@ class SessionsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/sessions/{sessionId}/stop'.replaceAll(
-      '{'
-      r'sessionId'
-      '}',
-      Uri.encodeComponent(sessionId.toString()),
-    );
+    final _path = r'/sessions/{sessionId}/stop'.replaceAll('{' r'sessionId' '}', Uri.encodeComponent(sessionId.toString()),);
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -331,4 +333,5 @@ class SessionsApi {
 
     return _response;
   }
+
 }

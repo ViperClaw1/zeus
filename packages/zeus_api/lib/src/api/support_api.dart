@@ -13,15 +13,16 @@ import 'package:zeus_api/src/model/create_ticket_request.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
 
 class SupportApi {
+
   final Dio _dio;
 
   const SupportApi(this._dio);
 
   /// createTicket
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [createTicketRequest]
+  /// * [createTicketRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -31,7 +32,7 @@ class SupportApi {
   ///
   /// Returns a [Future] containing a [Response] with a [SupportTicket] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<SupportTicket>> createTicket({
+  Future<Response<SupportTicket>> createTicket({ 
     required CreateTicketRequest createTicketRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -43,10 +44,16 @@ class SupportApi {
     final _path = r'/support/tickets';
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -58,9 +65,13 @@ class SupportApi {
 
     try {
       _bodyData = jsonEncode(createTicketRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -79,14 +90,9 @@ class SupportApi {
     SupportTicket? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<SupportTicket, SupportTicket>(
-              rawData,
-              'SupportTicket',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<SupportTicket, SupportTicket>(rawData, 'SupportTicket', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -108,4 +114,5 @@ class SupportApi {
       extra: _response.extra,
     );
   }
+
 }

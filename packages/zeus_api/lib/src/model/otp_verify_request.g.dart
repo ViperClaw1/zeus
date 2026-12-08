@@ -88,9 +88,7 @@ OtpVerifyRequest _$OtpVerifyRequestFromJson(Map<String, dynamic> json) =>
         code: $checkedConvert('code', (v) => v as String),
         mode: $checkedConvert(
           'mode',
-          (v) =>
-              $enumDecodeNullable(_$OtpVerifyRequestModeEnumEnumMap, v) ??
-              'client',
+          (v) => $enumDecodeNullable(_$OtpVerifyRequestModeEnumEnumMap, v),
         ),
       );
       return val;

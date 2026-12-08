@@ -12,12 +12,13 @@ import 'package:dio/dio.dart';
 import 'package:zeus_api/src/model/problem.dart';
 
 class UsersApi {
+
   final Dio _dio;
 
   const UsersApi(this._dio);
 
   /// Удалить свой аккаунт клиента (требование App Store)
-  ///
+  /// 
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -29,7 +30,7 @@ class UsersApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> deleteMe({
+  Future<Response<void>> deleteMe({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -40,10 +41,16 @@ class UsersApi {
     final _path = r'/me';
     final _options = Options(
       method: r'DELETE',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -60,4 +67,5 @@ class UsersApi {
 
     return _response;
   }
+
 }

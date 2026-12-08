@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'station_summary.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -18,87 +19,177 @@ part 'station_summary.g.dart';
 class StationSummary {
   /// Returns a new [StationSummary] instance.
   StationSummary({
-    required this.id,
 
-    required this.number,
+    required  this.id,
 
-    required this.name,
+    required  this.number,
 
-    this.address,
+    required  this.name,
 
-    required this.lat,
+     this.address,
 
-    required this.lon,
+    required  this.lat,
 
-    required this.online,
+    required  this.lon,
 
-    required this.maxPowerKw,
+    required  this.online,
 
-    required this.availableConnectors,
+    required  this.maxPowerKw,
 
-    required this.totalConnectors,
+    required  this.availableConnectors,
+
+    required  this.totalConnectors,
   });
 
-  @JsonKey(name: r'id', required: true, includeIfNull: false)
+  @JsonKey(
+    
+    name: r'id',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String id;
 
-  @JsonKey(name: r'number', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'number',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String number;
 
-  @JsonKey(name: r'name', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'name',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String name;
 
-  @JsonKey(name: r'address', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'address',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final String? address;
 
-  @JsonKey(name: r'lat', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'lat',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final num lat;
 
-  @JsonKey(name: r'lon', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'lon',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final num lon;
 
-  @JsonKey(name: r'online', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'online',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final bool online;
 
-  @JsonKey(name: r'maxPowerKw', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'maxPowerKw',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final num maxPowerKw;
 
-  @JsonKey(name: r'availableConnectors', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'availableConnectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int availableConnectors;
 
-  @JsonKey(name: r'totalConnectors', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'totalConnectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int totalConnectors;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StationSummary &&
-          other.id == id &&
-          other.number == number &&
-          other.name == name &&
-          other.address == address &&
-          other.lat == lat &&
-          other.lon == lon &&
-          other.online == online &&
-          other.maxPowerKw == maxPowerKw &&
-          other.availableConnectors == availableConnectors &&
-          other.totalConnectors == totalConnectors;
 
-  @override
-  int get hashCode =>
-      id.hashCode +
-      number.hashCode +
-      name.hashCode +
-      address.hashCode +
-      lat.hashCode +
-      lon.hashCode +
-      online.hashCode +
-      maxPowerKw.hashCode +
-      availableConnectors.hashCode +
-      totalConnectors.hashCode;
 
-  factory StationSummary.fromJson(Map<String, dynamic> json) =>
-      _$StationSummaryFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is StationSummary &&
+      other.id == id &&
+      other.number == number &&
+      other.name == name &&
+      other.address == address &&
+      other.lat == lat &&
+      other.lon == lon &&
+      other.online == online &&
+      other.maxPowerKw == maxPowerKw &&
+      other.availableConnectors == availableConnectors &&
+      other.totalConnectors == totalConnectors;
+
+    @override
+    int get hashCode =>
+        id.hashCode +
+        number.hashCode +
+        name.hashCode +
+        address.hashCode +
+        lat.hashCode +
+        lon.hashCode +
+        online.hashCode +
+        maxPowerKw.hashCode +
+        availableConnectors.hashCode +
+        totalConnectors.hashCode;
+
+  factory StationSummary.fromJson(Map<String, dynamic> json) => _$StationSummaryFromJson(json);
 
   Map<String, dynamic> toJson() => _$StationSummaryToJson(this);
 
@@ -106,4 +197,6 @@ class StationSummary {
   String toString() {
     return toJson().toString();
   }
+
 }
+

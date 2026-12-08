@@ -9,6 +9,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'list_sessions200_response.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -18,27 +19,50 @@ part 'list_sessions200_response.g.dart';
 )
 class ListSessions200Response {
   /// Returns a new [ListSessions200Response] instance.
-  ListSessions200Response({required this.items, this.nextCursor});
+  ListSessions200Response({
 
-  @JsonKey(name: r'items', required: true, includeIfNull: false)
+    required  this.items,
+
+     this.nextCursor,
+  });
+
+  @JsonKey(
+    
+    name: r'items',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final List<ChargingSession> items;
 
-  @JsonKey(name: r'nextCursor', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'nextCursor',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final String? nextCursor;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ListSessions200Response &&
-          other.items == items &&
-          other.nextCursor == nextCursor;
 
-  @override
-  int get hashCode =>
-      items.hashCode + (nextCursor == null ? 0 : nextCursor.hashCode);
 
-  factory ListSessions200Response.fromJson(Map<String, dynamic> json) =>
-      _$ListSessions200ResponseFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is ListSessions200Response &&
+      other.items == items &&
+      other.nextCursor == nextCursor;
+
+    @override
+    int get hashCode =>
+        items.hashCode +
+        (nextCursor == null ? 0 : nextCursor.hashCode);
+
+  factory ListSessions200Response.fromJson(Map<String, dynamic> json) => _$ListSessions200ResponseFromJson(json);
 
   Map<String, dynamic> toJson() => _$ListSessions200ResponseToJson(this);
 
@@ -46,4 +70,6 @@ class ListSessions200Response {
   String toString() {
     return toJson().toString();
   }
+
 }
+

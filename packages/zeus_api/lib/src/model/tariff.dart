@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'tariff.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -17,27 +18,52 @@ part 'tariff.g.dart';
 )
 class Tariff {
   /// Returns a new [Tariff] instance.
-  Tariff({required this.pricePerKwh, this.idleFeePerMinute});
+  Tariff({
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'pricePerKwh', required: true, includeIfNull: false)
+    required  this.pricePerKwh,
+
+     this.idleFeePerMinute,
+  });
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'pricePerKwh',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int pricePerKwh;
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'idleFeePerMinute', required: false, includeIfNull: false)
+
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'idleFeePerMinute',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final int? idleFeePerMinute;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Tariff &&
-          other.pricePerKwh == pricePerKwh &&
-          other.idleFeePerMinute == idleFeePerMinute;
 
-  @override
-  int get hashCode => pricePerKwh.hashCode + idleFeePerMinute.hashCode;
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is Tariff &&
+      other.pricePerKwh == pricePerKwh &&
+      other.idleFeePerMinute == idleFeePerMinute;
+
+    @override
+    int get hashCode =>
+        pricePerKwh.hashCode +
+        idleFeePerMinute.hashCode;
 
   factory Tariff.fromJson(Map<String, dynamic> json) => _$TariffFromJson(json);
 
@@ -47,4 +73,6 @@ class Tariff {
   String toString() {
     return toJson().toString();
   }
+
 }
+

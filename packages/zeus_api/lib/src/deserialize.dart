@@ -25,135 +25,99 @@ final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
 final _regMap = RegExp(r'^Map<String,(.*)>$');
 
-ReturnType deserialize<ReturnType, BaseType>(
-  dynamic value,
-  String targetType, {
-  bool growable = true,
-}) {
-  switch (targetType) {
-    case 'String':
-      return '$value' as ReturnType;
-    case 'int':
-      return (value is int ? value : int.parse('$value')) as ReturnType;
-    case 'bool':
-      if (value is bool) {
-        return value as ReturnType;
-      }
-      final valueString = '$value'.toLowerCase();
-      return (valueString == 'true' || valueString == '1') as ReturnType;
-    case 'double':
-      return (value is double ? value : double.parse('$value')) as ReturnType;
-    case 'AuthTokens':
-      return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
-    case 'ChargingSession':
-      return ChargingSession.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'Connector':
-      return Connector.fromJson(value as Map<String, dynamic>) as ReturnType;
-    case 'ConnectorStatus':
-    case 'ConnectorType':
-    case 'CreateRefundRequest':
-      return CreateRefundRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'CreateTicketRequest':
-      return CreateTicketRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'CreateTopup201Response':
-      return CreateTopup201Response.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'CreateTopupRequest':
-      return CreateTopupRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'ListSessions200Response':
-      return ListSessions200Response.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'OtpRequest':
-      return OtpRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
-    case 'OtpVerifyRequest':
-      return OtpVerifyRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'PartnerDashboard':
-      return PartnerDashboard.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'Problem':
-      return Problem.fromJson(value as Map<String, dynamic>) as ReturnType;
-    case 'RefreshRequest':
-      return RefreshRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'Role':
-    case 'SessionStatus':
-    case 'StartSessionRequest':
-      return StartSessionRequest.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'StartSessionRequestLimit':
-      return StartSessionRequestLimit.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'StartSessionRequestLimitOneOf':
-      return StartSessionRequestLimitOneOf.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'StartSessionRequestLimitOneOf1':
-      return StartSessionRequestLimitOneOf1.fromJson(
-            value as Map<String, dynamic>,
-          )
-          as ReturnType;
-    case 'Station':
-      return Station.fromJson(value as Map<String, dynamic>) as ReturnType;
-    case 'StationSummary':
-      return StationSummary.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'SupportTicket':
-      return SupportTicket.fromJson(value as Map<String, dynamic>)
-          as ReturnType;
-    case 'Tariff':
-      return Tariff.fromJson(value as Map<String, dynamic>) as ReturnType;
-    case 'Wallet':
-      return Wallet.fromJson(value as Map<String, dynamic>) as ReturnType;
-    default:
-      RegExpMatch? match;
+  ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType, {bool growable= true}) {
+      switch (targetType) {
+        case 'String':
+          return '$value' as ReturnType;
+        case 'int':
+          return (value is int ? value : int.parse('$value')) as ReturnType;
+        case 'bool':
+          if (value is bool) {
+            return value as ReturnType;
+          }
+          final valueString = '$value'.toLowerCase();
+          return (valueString == 'true' || valueString == '1') as ReturnType;
+        case 'double':
+          return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AuthTokens':
+          return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ChargingSession':
+          return ChargingSession.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Connector':
+          return Connector.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConnectorStatus':
+          
+          
+        case 'ConnectorType':
+          
+          
+        case 'CreateRefundRequest':
+          return CreateRefundRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateTicketRequest':
+          return CreateTicketRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateTopup201Response':
+          return CreateTopup201Response.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateTopupRequest':
+          return CreateTopupRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ListSessions200Response':
+          return ListSessions200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OtpRequest':
+          return OtpRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OtpVerifyRequest':
+          return OtpVerifyRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PartnerDashboard':
+          return PartnerDashboard.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Problem':
+          return Problem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'RefreshRequest':
+          return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Role':
+          
+          
+        case 'SessionStatus':
+          
+          
+        case 'StartSessionRequest':
+          return StartSessionRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StartSessionRequestLimit':
+          return StartSessionRequestLimit.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StartSessionRequestLimitOneOf':
+          return StartSessionRequestLimitOneOf.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StartSessionRequestLimitOneOf1':
+          return StartSessionRequestLimitOneOf1.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Station':
+          return Station.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StationSummary':
+          return StationSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SupportTicket':
+          return SupportTicket.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Tariff':
+          return Tariff.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Wallet':
+          return Wallet.fromJson(value as Map<String, dynamic>) as ReturnType;
+        default:
+          RegExpMatch? match;
 
-      if (value is List && (match = _regList.firstMatch(targetType)) != null) {
-        targetType = match![1]!; // ignore: parameter_assignments
-        return value
-                .map<BaseType>(
-                  (dynamic v) => deserialize<BaseType, BaseType>(
-                    v,
-                    targetType,
-                    growable: growable,
-                  ),
-                )
-                .toList(growable: growable)
-            as ReturnType;
-      }
-      if (value is Set && (match = _regSet.firstMatch(targetType)) != null) {
-        targetType = match![1]!; // ignore: parameter_assignments
-        return value
-                .map<BaseType>(
-                  (dynamic v) => deserialize<BaseType, BaseType>(
-                    v,
-                    targetType,
-                    growable: growable,
-                  ),
-                )
-                .toSet()
-            as ReturnType;
-      }
-      if (value is Map && (match = _regMap.firstMatch(targetType)) != null) {
-        targetType = match![1]!.trim(); // ignore: parameter_assignments
-        return Map<String, BaseType>.fromIterables(
+          if (value is List && (match = _regList.firstMatch(targetType)) != null) {
+            targetType = match![1]!; // ignore: parameter_assignments
+            return value
+              .map<BaseType>((dynamic v) => deserialize<BaseType, BaseType>(v, targetType, growable: growable))
+              .toList(growable: growable) as ReturnType;
+          }
+          if (value is Set && (match = _regSet.firstMatch(targetType)) != null) {
+            targetType = match![1]!; // ignore: parameter_assignments
+            return value
+              .map<BaseType>((dynamic v) => deserialize<BaseType, BaseType>(v, targetType, growable: growable))
+              .toSet() as ReturnType;
+          }
+          if (value is Map && (match = _regMap.firstMatch(targetType)) != null) {
+            targetType = match![1]!.trim(); // ignore: parameter_assignments
+            return Map<String, BaseType>.fromIterables(
               value.keys as Iterable<String>,
-              value.values.map(
-                (dynamic v) => deserialize<BaseType, BaseType>(
-                  v,
-                  targetType,
-                  growable: growable,
-                ),
-              ),
-            )
-            as ReturnType;
-      }
-      break;
+              value.values.map((dynamic v) => deserialize<BaseType, BaseType>(v, targetType, growable: growable)),
+            ) as ReturnType;
+          }
+          break;
+    }
+    throw Exception('Cannot deserialize');
   }
-  throw Exception('Cannot deserialize');
-}

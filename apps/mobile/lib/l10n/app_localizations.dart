@@ -121,6 +121,132 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Повторить'**
   String get retry;
+
+  /// No description provided for @next.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get next;
+
+  /// No description provided for @logout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get logout;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите номер телефона'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneTitlePartner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход для партнёров'**
+  String get phoneTitlePartner;
+
+  /// No description provided for @phoneSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы отправим Вам код для подтверждения'**
+  String get phoneSubtitle;
+
+  /// No description provided for @switchToPartner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я партнёр'**
+  String get switchToPartner;
+
+  /// No description provided for @switchToClient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я клиент'**
+  String get switchToClient;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код подтверждения'**
+  String get codeTitle;
+
+  /// No description provided for @codeSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код отправлен на номер {phone}'**
+  String codeSubtitle(String phone);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить номер'**
+  String get changeNumber;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторная отправка смс через {seconds} сек'**
+  String resendIn(int seconds);
+
+  /// No description provided for @noCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получили код?'**
+  String get noCode;
+
+  /// No description provided for @resend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить повторно'**
+  String get resend;
+
+  /// No description provided for @errorOtpInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код введен неверно'**
+  String get errorOtpInvalid;
+
+  /// No description provided for @errorOtpExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код истёк, запросите новый'**
+  String get errorOtpExpired;
+
+  /// No description provided for @errorOtpLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер заблокирован на {minutes} мин'**
+  String errorOtpLocked(int minutes);
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Повторите через {seconds} сек'**
+  String errorRateLimited(int seconds);
+
+  /// No description provided for @errorPartnerNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер не зарегистрирован как партнёр'**
+  String get errorPartnerNotFound;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа'**
+  String get errorForbidden;
+
+  /// No description provided for @clientHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта станций появится здесь'**
+  String get clientHome;
+
+  /// No description provided for @partnerHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кабинет партнёра появится здесь'**
+  String get partnerHome;
 }
 
 class _AppLocalizationsDelegate

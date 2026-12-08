@@ -14,15 +14,16 @@ import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
 
 class PartnerApi {
+
   final Dio _dio;
 
   const PartnerApi(this._dio);
 
   /// getPartnerDashboard
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [period]
+  /// * [period] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -32,7 +33,7 @@ class PartnerApi {
   ///
   /// Returns a [Future] containing a [Response] with a [PartnerDashboard] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<PartnerDashboard>> getPartnerDashboard({
+  Future<Response<PartnerDashboard>> getPartnerDashboard({ 
     String? period,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -44,10 +45,16 @@ class PartnerApi {
     final _path = r'/partner/dashboard';
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -70,14 +77,9 @@ class PartnerApi {
     PartnerDashboard? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<PartnerDashboard, PartnerDashboard>(
-              rawData,
-              'PartnerDashboard',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<PartnerDashboard, PartnerDashboard>(rawData, 'PartnerDashboard', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -101,7 +103,7 @@ class PartnerApi {
   }
 
   /// Станции текущего партнёра
-  ///
+  /// 
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -113,7 +115,7 @@ class PartnerApi {
   ///
   /// Returns a [Future] containing a [Response] with a [List<StationSummary>] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<StationSummary>>> listPartnerStations({
+  Future<Response<List<StationSummary>>> listPartnerStations({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -124,10 +126,16 @@ class PartnerApi {
     final _path = r'/partner/stations';
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -145,14 +153,9 @@ class PartnerApi {
     List<StationSummary>? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<List<StationSummary>, StationSummary>(
-              rawData,
-              'List<StationSummary>',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<StationSummary>, StationSummary>(rawData, 'List<StationSummary>', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -176,10 +179,10 @@ class PartnerApi {
   }
 
   /// resetPartnerStation
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [stationId]
+  /// * [stationId] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -189,7 +192,7 @@ class PartnerApi {
   ///
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> resetPartnerStation({
+  Future<Response<void>> resetPartnerStation({ 
     required String stationId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -198,18 +201,19 @@ class PartnerApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/partner/stations/{stationId}/reset'.replaceAll(
-      '{'
-      r'stationId'
-      '}',
-      Uri.encodeComponent(stationId.toString()),
-    );
+    final _path = r'/partner/stations/{stationId}/reset'.replaceAll('{' r'stationId' '}', Uri.encodeComponent(stationId.toString()),);
     final _options = Options(
       method: r'POST',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -226,4 +230,5 @@ class PartnerApi {
 
     return _response;
   }
+
 }

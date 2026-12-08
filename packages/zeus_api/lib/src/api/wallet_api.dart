@@ -14,16 +14,17 @@ import 'package:zeus_api/src/model/create_topup_request.dart';
 import 'package:zeus_api/src/model/wallet.dart';
 
 class WalletApi {
+
   final Dio _dio;
 
   const WalletApi(this._dio);
 
   /// Пополнение картой через эквайера
-  ///
+  /// 
   ///
   /// Parameters:
-  /// * [idempotencyKey]
-  /// * [createTopupRequest]
+  /// * [idempotencyKey] 
+  /// * [createTopupRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -33,7 +34,7 @@ class WalletApi {
   ///
   /// Returns a [Future] containing a [Response] with a [CreateTopup201Response] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<CreateTopup201Response>> createTopup({
+  Future<Response<CreateTopup201Response>> createTopup({ 
     required String idempotencyKey,
     required CreateTopupRequest createTopupRequest,
     CancelToken? cancelToken,
@@ -52,7 +53,11 @@ class WalletApi {
       },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -64,9 +69,13 @@ class WalletApi {
 
     try {
       _bodyData = jsonEncode(createTopupRequest);
-    } catch (error, stackTrace) {
+
+    } catch(error, stackTrace) {
       throw DioException(
-        requestOptions: _options.compose(_dio.options, _path),
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
         type: DioExceptionType.unknown,
         error: error,
         stackTrace: stackTrace,
@@ -85,14 +94,9 @@ class WalletApi {
     CreateTopup201Response? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<CreateTopup201Response, CreateTopup201Response>(
-              rawData,
-              'CreateTopup201Response',
-              growable: true,
-            );
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<CreateTopup201Response, CreateTopup201Response>(rawData, 'CreateTopup201Response', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -116,7 +120,7 @@ class WalletApi {
   }
 
   /// getWallet
-  ///
+  /// 
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -128,7 +132,7 @@ class WalletApi {
   ///
   /// Returns a [Future] containing a [Response] with a [Wallet] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<Wallet>> getWallet({
+  Future<Response<Wallet>> getWallet({ 
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -139,10 +143,16 @@ class WalletApi {
     final _path = r'/wallet';
     final _options = Options(
       method: r'GET',
-      headers: <String, dynamic>{...?headers},
+      headers: <String, dynamic>{
+        ...?headers,
+      },
       extra: <String, dynamic>{
         'secure': <Map<String, String>>[
-          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
         ],
         ...?extra,
       },
@@ -160,10 +170,9 @@ class WalletApi {
     Wallet? _responseData;
 
     try {
-      final rawData = _response.data;
-      _responseData = rawData == null
-          ? null
-          : deserialize<Wallet, Wallet>(rawData, 'Wallet', growable: true);
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<Wallet, Wallet>(rawData, 'Wallet', growable: true);
+
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -185,4 +194,5 @@ class WalletApi {
       extra: _response.extra,
     );
   }
+
 }

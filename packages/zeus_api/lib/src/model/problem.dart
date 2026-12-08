@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'problem.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -18,53 +19,98 @@ part 'problem.g.dart';
 class Problem {
   /// Returns a new [Problem] instance.
   Problem({
-    required this.type,
 
-    required this.title,
+    required  this.type,
 
-    required this.status,
+    required  this.title,
 
-    this.detail,
+    required  this.status,
 
-    this.code,
+     this.detail,
+
+     this.code,
   });
 
-  @JsonKey(name: r'type', required: true, includeIfNull: false)
+  @JsonKey(
+    
+    name: r'type',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String type;
 
-  @JsonKey(name: r'title', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'title',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String title;
 
-  @JsonKey(name: r'status', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'status',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int status;
 
-  @JsonKey(name: r'detail', required: false, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'detail',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final String? detail;
 
-  /// Машиночитаемый код ошибки
-  @JsonKey(name: r'code', required: false, includeIfNull: false)
+
+
+      /// Машиночитаемый код ошибки
+  @JsonKey(
+    
+    name: r'code',
+    required: false,
+    includeIfNull: false,
+  )
+
+
   final String? code;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Problem &&
-          other.type == type &&
-          other.title == title &&
-          other.status == status &&
-          other.detail == detail &&
-          other.code == code;
 
-  @override
-  int get hashCode =>
-      type.hashCode +
-      title.hashCode +
-      status.hashCode +
-      detail.hashCode +
-      code.hashCode;
 
-  factory Problem.fromJson(Map<String, dynamic> json) =>
-      _$ProblemFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is Problem &&
+      other.type == type &&
+      other.title == title &&
+      other.status == status &&
+      other.detail == detail &&
+      other.code == code;
+
+    @override
+    int get hashCode =>
+        type.hashCode +
+        title.hashCode +
+        status.hashCode +
+        detail.hashCode +
+        code.hashCode;
+
+  factory Problem.fromJson(Map<String, dynamic> json) => _$ProblemFromJson(json);
 
   Map<String, dynamic> toJson() => _$ProblemToJson(this);
 
@@ -72,4 +118,6 @@ class Problem {
   String toString() {
     return toJson().toString();
   }
+
 }
+

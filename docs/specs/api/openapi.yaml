@@ -460,7 +460,12 @@ components:
       properties:
         phone: { $ref: '#/components/schemas/Phone' }
         code: { type: string, pattern: '^\d{4,6}$' }
-        mode: { type: string, enum: [client, partner, admin], default: client }
+        mode:
+          type: string
+          enum: [client, partner, admin]
+          # No `default:` — openapi-generator dart-dio emits non-compiling code for enum defaults.
+          description: Режим входа; если не передан — `client`
+
     AuthTokens:
       type: object
       required: [accessToken, refreshToken, role]

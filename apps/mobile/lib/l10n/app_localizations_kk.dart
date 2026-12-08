@@ -19,4 +19,75 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get retry => 'Қайталау';
+
+  @override
+  String get next => 'Әрі қарай';
+
+  @override
+  String get logout => 'Шығу';
+
+  @override
+  String get phoneTitle => 'Телефон нөмірін енгізіңіз';
+
+  @override
+  String get phoneTitlePartner => 'Серіктестерге кіру';
+
+  @override
+  String get phoneSubtitle => 'Біз сізге растау кодын жібереміз';
+
+  @override
+  String get switchToPartner => 'Мен серіктеспін';
+
+  @override
+  String get switchToClient => 'Мен клиентпін';
+
+  @override
+  String get codeTitle => 'Растау кодын енгізіңіз';
+
+  @override
+  String codeSubtitle(String phone) {
+    return 'Код $phone нөміріне жіберілді';
+  }
+
+  @override
+  String get changeNumber => 'Нөмірді өзгерту';
+
+  @override
+  String resendIn(int seconds) {
+    return 'СМС-ті қайта жіберу $seconds сек кейін';
+  }
+
+  @override
+  String get noCode => 'Код келмеді ме?';
+
+  @override
+  String get resend => 'Қайта жіберу';
+
+  @override
+  String get errorOtpInvalid => 'Код қате енгізілді';
+
+  @override
+  String get errorOtpExpired => 'Кодтың мерзімі өтті, жаңасын сұраңыз';
+
+  @override
+  String errorOtpLocked(int minutes) {
+    return 'Нөмір $minutes минутқа бұғатталды';
+  }
+
+  @override
+  String errorRateLimited(int seconds) {
+    return 'Әрекет тым көп. $seconds сек кейін қайталаңыз';
+  }
+
+  @override
+  String get errorPartnerNotFound => 'Нөмір серіктес ретінде тіркелмеген';
+
+  @override
+  String get errorForbidden => 'Қолжетімділік жоқ';
+
+  @override
+  String get clientHome => 'Станциялар картасы осында болады';
+
+  @override
+  String get partnerHome => 'Серіктес кабинеті осында болады';
 }

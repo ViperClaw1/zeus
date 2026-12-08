@@ -19,4 +19,75 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retry => 'Повторить';
+
+  @override
+  String get next => 'Далее';
+
+  @override
+  String get logout => 'Выйти';
+
+  @override
+  String get phoneTitle => 'Введите номер телефона';
+
+  @override
+  String get phoneTitlePartner => 'Вход для партнёров';
+
+  @override
+  String get phoneSubtitle => 'Мы отправим Вам код для подтверждения';
+
+  @override
+  String get switchToPartner => 'Я партнёр';
+
+  @override
+  String get switchToClient => 'Я клиент';
+
+  @override
+  String get codeTitle => 'Введите код подтверждения';
+
+  @override
+  String codeSubtitle(String phone) {
+    return 'Код отправлен на номер $phone';
+  }
+
+  @override
+  String get changeNumber => 'Изменить номер';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Повторная отправка смс через $seconds сек';
+  }
+
+  @override
+  String get noCode => 'Не получили код?';
+
+  @override
+  String get resend => 'Отправить повторно';
+
+  @override
+  String get errorOtpInvalid => 'Код введен неверно';
+
+  @override
+  String get errorOtpExpired => 'Код истёк, запросите новый';
+
+  @override
+  String errorOtpLocked(int minutes) {
+    return 'Номер заблокирован на $minutes мин';
+  }
+
+  @override
+  String errorRateLimited(int seconds) {
+    return 'Слишком много попыток. Повторите через $seconds сек';
+  }
+
+  @override
+  String get errorPartnerNotFound => 'Номер не зарегистрирован как партнёр';
+
+  @override
+  String get errorForbidden => 'Нет доступа';
+
+  @override
+  String get clientHome => 'Карта станций появится здесь';
+
+  @override
+  String get partnerHome => 'Кабинет партнёра появится здесь';
 }

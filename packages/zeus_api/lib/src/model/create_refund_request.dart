@@ -8,6 +8,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'create_refund_request.g.dart';
 
+
 @CopyWith()
 @JsonSerializable(
   checked: true,
@@ -18,37 +19,67 @@ part 'create_refund_request.g.dart';
 class CreateRefundRequest {
   /// Returns a new [CreateRefundRequest] instance.
   CreateRefundRequest({
-    required this.sessionId,
 
-    required this.amount,
+    required  this.sessionId,
 
-    required this.reason,
+    required  this.amount,
+
+    required  this.reason,
   });
 
-  @JsonKey(name: r'sessionId', required: true, includeIfNull: false)
+  @JsonKey(
+    
+    name: r'sessionId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String sessionId;
 
-  /// Сумма в тиынах (KZT × 100)
-  // minimum: 0
-  @JsonKey(name: r'amount', required: true, includeIfNull: false)
+
+
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'amount',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final int amount;
 
-  @JsonKey(name: r'reason', required: true, includeIfNull: false)
+
+
+  @JsonKey(
+    
+    name: r'reason',
+    required: true,
+    includeIfNull: false,
+  )
+
+
   final String reason;
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CreateRefundRequest &&
-          other.sessionId == sessionId &&
-          other.amount == amount &&
-          other.reason == reason;
 
-  @override
-  int get hashCode => sessionId.hashCode + amount.hashCode + reason.hashCode;
 
-  factory CreateRefundRequest.fromJson(Map<String, dynamic> json) =>
-      _$CreateRefundRequestFromJson(json);
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is CreateRefundRequest &&
+      other.sessionId == sessionId &&
+      other.amount == amount &&
+      other.reason == reason;
+
+    @override
+    int get hashCode =>
+        sessionId.hashCode +
+        amount.hashCode +
+        reason.hashCode;
+
+  factory CreateRefundRequest.fromJson(Map<String, dynamic> json) => _$CreateRefundRequestFromJson(json);
 
   Map<String, dynamic> toJson() => _$CreateRefundRequestToJson(this);
 
@@ -56,4 +87,6 @@ class CreateRefundRequest {
   String toString() {
     return toJson().toString();
   }
+
 }
+

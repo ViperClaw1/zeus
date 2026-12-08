@@ -48,6 +48,7 @@
 #### Н1 (Д1–7)
 
 - [x] **З:** доступ к Figma — получен 2026-12-08, реестр макетов: [design.md](design.md).
+- [x] **З:** модель станций — SCU EVMS Pro (320P–480P), руководство получено 2026-12-08: [hardware/stations.md](hardware/stations.md). OCPP-спецификация производителя — ещё нужна (там же, список вопросов).
 - [ ] **З:** доступы Apple Developer (D-U-N-S), Google Play Console, домен; контакты Kaspi и эквайера; модель станций и OCPP-документация вендора; подписанный список упрощений.
 - [ ] **F 20 ч** · монорепо (melos), пакеты `zeus_ui`, `zeus_core`, `zeus_api`; дизайн-токены из Figma.
 - [ ] **F 14 ч** · CI/CD мобайла: GitHub Actions (Android, Web), Codemagic (iOS → TestFlight), флейворы `dev | staging | prod`.

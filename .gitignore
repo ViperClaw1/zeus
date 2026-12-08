@@ -133,3 +133,6 @@ backups/
 tmp/
 .cache/
 *.zip
+
+# station docs
+EVMS*

@@ -24,7 +24,6 @@ services:
       DATABASE_URL: postgresql://zeus:zeus@postgres:5432/zeus
       OTP_TEST_MODE: "true"
       JWT_ACCESS_SECRET: ci
-      JWT_REFRESH_SECRET: ci
     command: sh -c "pnpm prisma migrate deploy && node dist/main.js"
     ports: ["3000:3000"]
     depends_on:

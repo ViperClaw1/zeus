@@ -1,0 +1,146 @@
+import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type Redis from 'ioredis';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
+import { PrismaService, REDIS } from '../src/infra/infra.module';
+
+const CLIENT = '+77001110000';
+const PARTNER = '+77002220000';
+const CODE = '000000';
+
+describe('auth (e2e, spec docs/specs/auth.md)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let redis: Redis;
+  const http = () => request(app.getHttpServer());
+
+  const otp = (phone: string, path = '/v1/auth/otp') => http().post(path).send({ phone });
+  const verify = (phone: string, code = CODE, mode?: string) =>
+    http()
+      .post('/v1/auth/verify')
+      .send({ phone, code, ...(mode ? { mode } : {}) });
+  const login = async (phone: string, mode?: string) => {
+    await otp(phone, mode === 'partner' ? '/v1/auth/partner/otp' : '/v1/auth/otp').expect(204);
+    return (await verify(phone, CODE, mode).expect(200)).body as {
+      accessToken: string;
+      refreshToken: string;
+      role: string;
+    };
+  };
+
+  // A fresh app per test: per-IP throttler counters start from zero.
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
+    configureApp(app);
+    await app.init();
+    prisma = app.get(PrismaService);
+    redis = app.get(REDIS);
+    await prisma.$executeRawUnsafe('TRUNCATE users CASCADE');
+    await redis.flushdb();
+    await prisma.user.create({ data: { phone: PARTNER, role: 'partner' } });
+  });
+
+  afterEach(() => app.close());
+
+  it('GET /health → 200 without token and without /v1', async () => {
+    await http().get('/health').expect(200, { status: 'ok' });
+  });
+
+  it('new number + right code → client account and tokens', async () => {
+    const tokens = await login(CLIENT);
+    expect(tokens.role).toBe('client');
+    expect(await prisma.user.count({ where: { phone: CLIENT, role: 'client' } })).toBe(1);
+  });
+
+  it('errors are problem+json with a code; phone must be +7 and 10 digits', async () => {
+    const res = await otp('+996700000000').expect(400);
+    expect(res.headers['content-type']).toMatch(/application\/problem\+json/);
+    expect(res.body).toMatchObject({ status: 400, code: 'validation_failed' });
+    await verify(CLIENT, '0000').expect(400);
+  });
+
+  it('code never requested → 401 otp_expired', async () => {
+    const res = await verify(CLIENT).expect(401);
+    expect(res.body.code).toBe('otp_expired');
+  });
+
+  it('5 wrong codes → locked 15 min, also for new codes', async () => {
+    await otp(CLIENT).expect(204);
+    for (let i = 0; i < 4; i++) {
+      expect((await verify(CLIENT, '111111').expect(401)).body.code).toBe('otp_invalid');
+    }
+    const locked = await verify(CLIENT, '111111').expect(429);
+    expect(locked.body.code).toBe('otp_locked');
+    expect(Number(locked.headers['retry-after'])).toBe(900);
+
+    expect((await verify(CLIENT).expect(429)).body.code).toBe('otp_locked');
+    await redis.del(`otp:resend:${CLIENT}`);
+    expect((await otp(CLIENT).expect(429)).body.code).toBe('otp_locked');
+  });
+
+  it('resend only after 60 s, at most 5 SMS per hour', async () => {
+    await otp(CLIENT).expect(204);
+    const early = await otp(CLIENT).expect(429);
+    expect(early.body.code).toBe('otp_resend_too_early');
+    expect(Number(early.headers['retry-after'])).toBeGreaterThan(55);
+
+    for (let i = 2; i <= 5; i++) {
+      await redis.del(`otp:resend:${CLIENT}`);
+      await otp(CLIENT).expect(204);
+    }
+    await redis.del(`otp:resend:${CLIENT}`);
+    expect((await otp(CLIENT).expect(429)).body.code).toBe('otp_hourly_limit');
+  });
+
+  it('partner: unknown number → 404, no code; known → partner role', async () => {
+    const res = await otp(CLIENT, '/v1/auth/partner/otp').expect(404);
+    expect(res.body.code).toBe('partner_not_found');
+    expect(await redis.exists(`otp:code:${CLIENT}`)).toBe(0);
+
+    expect((await login(PARTNER, 'partner')).role).toBe('partner');
+  });
+
+  it('admin/partner mode without that role → 403 role_mismatch', async () => {
+    await otp(CLIENT).expect(204);
+    expect((await verify(CLIENT, CODE, 'admin').expect(403)).body.code).toBe('role_mismatch');
+  });
+
+  it('refresh rotates; reusing an old token revokes the whole chain', async () => {
+    const first = await login(CLIENT);
+    const second = (await http().post('/v1/auth/refresh').send({ refreshToken: first.refreshToken }).expect(200))
+      .body as typeof first;
+    expect(second.refreshToken).not.toBe(first.refreshToken);
+
+    const reuse = await http().post('/v1/auth/refresh').send({ refreshToken: first.refreshToken }).expect(401);
+    expect(reuse.body.code).toBe('refresh_invalid');
+    await http().post('/v1/auth/refresh').send({ refreshToken: second.refreshToken }).expect(401);
+  });
+
+  it('logout revokes the refresh token', async () => {
+    const tokens = await login(CLIENT);
+    await http().post('/v1/auth/logout').send({ refreshToken: tokens.refreshToken }).expect(204);
+    await http().post('/v1/auth/logout').send({ refreshToken: tokens.refreshToken }).expect(204);
+    await http().post('/v1/auth/refresh').send({ refreshToken: tokens.refreshToken }).expect(401);
+  });
+
+  it('DELETE /me: 401 without token, 403 for partner, client account deleted', async () => {
+    await http().delete('/v1/me').expect(401);
+
+    const partner = await login(PARTNER, 'partner');
+    const forbidden = await http().delete('/v1/me').set('Authorization', `Bearer ${partner.accessToken}`).expect(403);
+    expect(forbidden.body.code).toBe('role_mismatch');
+
+    const client = await login(CLIENT);
+    await http().delete('/v1/me').set('Authorization', `Bearer ${client.accessToken}`).expect(204);
+    expect(await prisma.user.count({ where: { phone: CLIENT } })).toBe(0);
+    await http().post('/v1/auth/refresh').send({ refreshToken: client.refreshToken }).expect(401);
+  });
+
+  it('tampered access token → 401', async () => {
+    const { accessToken } = await login(CLIENT);
+    await http().delete('/v1/me').set('Authorization', `Bearer ${accessToken}x`).expect(401);
+  });
+});

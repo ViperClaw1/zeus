@@ -91,12 +91,13 @@ git clone <repo-url> zeus && cd zeus
 cp .env.example .env                              # fill in dev keys
 
 # Infrastructure: PostgreSQL, Redis (+ MediaMTX: --profile video)
-docker compose -f infra/compose/dev.yml up -d
+docker compose -f infra/compose/dev.yml up -d     # port 5432 taken by a local Postgres? PG_PORT=5433 + same port in DATABASE_URL
 
-# Backend
+# Backend (scripts read the root .env)
 pnpm install
-pnpm --filter api exec prisma migrate dev
-pnpm --filter api start:dev                       # API on :3000
+pnpm --filter api prisma migrate dev
+pnpm --filter api prisma db seed                  # admin/partner from SEED_ADMIN_PHONE, SEED_PARTNER_PHONE
+pnpm --filter api start:dev                       # API on :3000, health: curl localhost:3000/health
 pnpm --filter csms start:dev                      # CSMS on :8180 (ws://localhost:8180/ocpp)
 pnpm --filter workers start:dev
 

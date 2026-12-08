@@ -9,6 +9,7 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    env_file: .env # DOMAIN for the Caddyfile
     ports: ["80:80", "443:443"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
@@ -18,19 +19,24 @@ services:
     <<: *app
     image: ghcr.io/${GH_REPO:-zeus/zeus}/api:${TAG}
     depends_on: [postgres, redis]
+  # Not built yet: enabled with `--profile later` once the image exists
+  # (and added to the deploy.yml matrix).
   workers:
     <<: *app
     image: ghcr.io/${GH_REPO:-zeus/zeus}/workers:${TAG}
     depends_on: [postgres, redis]
+    profiles: [later]
   csms:
     <<: *app
     image: ghcr.io/${GH_REPO:-zeus/zeus}/csms:${TAG}
     ports: ["8180:8180"]
     depends_on: [postgres, redis]
+    profiles: [later]
   mediamtx:
     image: bluenviron/mediamtx:1
     restart: unless-stopped
     volumes: [./mediamtx.yml:/mediamtx.yml:ro]
+    profiles: [later] # phase 4 (cameras)
   postgres:
     image: postgres:16
     restart: unless-stopped

@@ -1,23 +1,20 @@
 name: Backend
 
-# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
-# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
 on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - "infra/docker/**"
+      - ".github/workflows/backend.yml"
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
-
-#   pull_request:
-#     paths:
-#       - "backend/**"
-#       - "pnpm-lock.yaml"
-#       - "pnpm-workspace.yaml"
-#       - "package.json"
-#       - "infra/docker/**"
-#       - ".github/workflows/backend.yml"
-#   push:
-#     branches: [main]
-#     paths:
-#       - "backend/**"
-#       - "pnpm-lock.yaml"
 
 permissions:
   contents: read
@@ -70,8 +67,9 @@ jobs:
         run: pnpm -r test -- --coverage
       - name: E2E + contract tests
         run: pnpm --filter api test:e2e
-      - name: Ledger invariants (property-based)
-        run: pnpm --filter ledger test:property
+      # Re-enable with backend/libs/ledger (Н6):
+      # - name: Ledger invariants (property-based)
+      #   run: pnpm --filter ledger test:property
 
   docker:
     name: Docker build (no push)
@@ -79,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [api, workers, csms]
+        service: [api] # + workers, csms when they exist
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

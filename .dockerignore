@@ -1,0 +1,15 @@
+# Docker build context = repo root. Images copy only what they need from backend/.
+**/node_modules
+**/dist
+**/.dart_tool
+**/build
+apps
+packages
+docs
+.git
+.github
+.claude
+.cursor
+**/.env
+**/.env.*
+**/*.log

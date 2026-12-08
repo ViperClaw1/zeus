@@ -14,7 +14,7 @@
 | Гейты приёмки  | Д10, Д30, Д52, Д70, Д86, Д100 (демо + чек-лист приёмки)                                                       |
 | Демо заказчику | каждые 2 недели: Д14, Д28, Д42, Д56, Д70, Д84, Д98                                                            |
 
-Связанные документы: [architecture.md](architecture.md) · [ADR](adr/README.md) · [спеки](specs/README.md) · [OpenAPI](specs/api/openapi.yaml).
+Связанные документы: [architecture.md](architecture.md) · [макеты](design.md) · [ADR](adr/README.md) · [спеки](specs/README.md) · [OpenAPI](specs/api/openapi.yaml).
 
 ## 1. Принципы исполнения
 
@@ -47,7 +47,8 @@
 
 #### Н1 (Д1–7)
 
-- [ ] **З:** доступы Figma, Apple Developer (D-U-N-S), Google Play Console, домен; контакты Kaspi и эквайера; модель станций и OCPP-документация вендора; подписанный список упрощений.
+- [x] **З:** доступ к Figma — получен 2026-12-08, реестр макетов: [design.md](design.md).
+- [ ] **З:** доступы Apple Developer (D-U-N-S), Google Play Console, домен; контакты Kaspi и эквайера; модель станций и OCPP-документация вендора; подписанный список упрощений.
 - [ ] **F 20 ч** · монорепо (melos), пакеты `zeus_ui`, `zeus_core`, `zeus_api`; дизайн-токены из Figma.
 - [ ] **F 14 ч** · CI/CD мобайла: GitHub Actions (Android, Web), Codemagic (iOS → TestFlight), флейворы `dev | staging | prod`.
 - [ ] **F 6 ч** · онбординг: 4 экрана.

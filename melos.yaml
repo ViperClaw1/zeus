@@ -16,11 +16,8 @@ scripts:
 
   gen:api:
     description: Regenerate packages/zeus_api from docs/specs/api/openapi.yaml
-    run: |
-      npx --yes @openapitools/openapi-generator-cli@2 generate \
-        -i docs/specs/api/openapi.yaml -g dart-dio -o packages/zeus_api \
-        --additional-properties=pubName=zeus_api,serializationLibrary=json_serializable,nullableFields=true && \
-      cd packages/zeus_api && dart pub get && dart run build_runner build --delete-conflicting-outputs
+    # One line: on Windows melos runs scripts in cmd.exe, which has no `\` line continuation
+    run: npx --yes @openapitools/openapi-generator-cli@2 generate -i docs/specs/api/openapi.yaml -g dart-dio -o packages/zeus_api --additional-properties=pubName=zeus_api,serializationLibrary=json_serializable,nullableFields=true && cd packages/zeus_api && dart pub get && dart run build_runner build --delete-conflicting-outputs
 
   gen:dart:
     description: build_runner (freezed, json_serializable, riverpod_generator)

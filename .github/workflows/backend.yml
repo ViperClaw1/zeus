@@ -57,6 +57,8 @@ jobs:
           node-version: "22"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Prisma client (types for lint/typecheck)
+        run: pnpm --filter api exec prisma generate
       - run: pnpm -r lint
       - run: pnpm -r typecheck
       - name: Migrations apply on a fresh DB

@@ -37,6 +37,15 @@ has() { [ "$MODE" = all ] && return 0; echo "$CHANGED" | grep -Eq "$1"; }
 files() { echo "$CHANGED" | grep -E "$1" || true; }
 want() { [ -z "$ONLY" ] || [[ ",$ONLY," == *",$1,"* ]]; }
 tool() { command -v "$1" >/dev/null 2>&1; }
+PY=$(command -v python3 || command -v python || echo python3)  # Windows has only `python`
+# Windows (Git Bash): melos is melos.bat in the pub cache, often not on PATH; melos scripts run in cmd.exe.
+if ! tool melos && tool dart; then
+  for d in "${PUB_CACHE:-}/bin" "${LOCALAPPDATA:-}/Pub/Cache/bin" "$(dirname "$(command -v dart)")/../.pub-cache/bin"; do
+    d=$(cygpath -u "$d" 2>/dev/null || echo "$d")  # C:\... would split PATH at the colon
+    if [ -f "$d/melos.bat" ]; then PATH="$d:$PATH"; melos() { melos.bat "$@"; }; export -f melos; break; fi
+  done
+fi
+DART_FILES() { git ls-files --cached --others --exclude-standard '*.dart' | grep -v -e '^packages/zeus_api/' -e '\.g\.dart$' -e '\.freezed\.dart$' -e '/l10n/app_localizations'; }
 has_dart() { [ -f melos.yaml ] && ls apps/*/pubspec.yaml packages/*/pubspec.yaml >/dev/null 2>&1; }
 has_ts() { [ -f pnpm-workspace.yaml ] && ls backend/*/package.json >/dev/null 2>&1; }
 
@@ -59,7 +68,10 @@ why() { # kind(dart|ts) — reason a stack step is skipped
 # ── 1. format ───────────────────────────────────────────────────────────────
 if want format; then
   if has "$DART_RX" && has_dart; then
-    if [ $FIX = 1 ]; then run "format:dart" melos run format; else run "format:dart" melos run format:check; fi
+    # dart format directly: melos scripts run in cmd.exe on Windows, where $(...) does not work
+    mapfile -t DF < <(DART_FILES)
+    if [ $FIX = 1 ]; then run "format:dart" dart format "${DF[@]}"
+    else run "format:dart" dart format --output=none --set-exit-if-changed "${DF[@]}"; fi
   else skip "format:dart" "$(why dart)"; fi
   if has "$TS_RX|\.(json|ya?ml)$" && tool npx; then
     PF=$( [ "$MODE" = all ] && echo "." || files '\.(ts|json|ya?ml|mjs|cjs)$' | grep -v '^packages/zeus_api/' | tr '\n' ' ')
@@ -73,7 +85,7 @@ fi
 
 # ── 2. lint ─────────────────────────────────────────────────────────────────
 if want lint; then
-  if has "$DART_RX" && has_dart; then run "lint:dart" melos run analyze; else skip "lint:dart" "$(why dart)"; fi
+  if has "$DART_RX" && has_dart; then run "lint:dart" melos run analyze --no-select; else skip "lint:dart" "$(why dart)"; fi
   if has "$TS_RX" && has_ts; then
     if [ $FIX = 1 ]; then run "lint:ts" pnpm -r lint -- --fix; else run "lint:ts" pnpm -r lint; fi
   else skip "lint:ts" "$(why ts)"; fi
@@ -91,22 +103,24 @@ fi
 
 # ── 4. loc — size limits (tools/verify/limits.yaml) ────────────────────────
 if want loc; then
-  if [ "$MODE" = all ]; then run "loc" python3 tools/verify/loc_limits.py
+  if [ "$MODE" = all ]; then run "loc" "$PY" tools/verify/loc_limits.py
   elif has '\.(dart|ts)$|limits\.yaml$'; then
-    if has 'limits\.yaml$'; then run "loc" python3 tools/verify/loc_limits.py
-    else mapfile -t F < <(files '\.(dart|ts)$'); run "loc" python3 tools/verify/loc_limits.py "${F[@]}"; fi
+    if has 'limits\.yaml$'; then run "loc" "$PY" tools/verify/loc_limits.py
+    else mapfile -t F < <(files '\.(dart|ts)$'); run "loc" "$PY" tools/verify/loc_limits.py "${F[@]}"; fi
   else skip "loc" "no source changes"; fi
 fi
 
 # ── 5. boundaries — imports (dart_boundaries.py, dependency-cruiser) ───────
 if want boundaries; then
   if has "\.dart$"; then
-    if [ "$MODE" = all ]; then run "boundaries:dart" python3 tools/verify/dart_boundaries.py
-    else mapfile -t F < <(files '\.dart$'); run "boundaries:dart" python3 tools/verify/dart_boundaries.py "${F[@]}"; fi
+    if [ "$MODE" = all ]; then run "boundaries:dart" "$PY" tools/verify/dart_boundaries.py
+    else mapfile -t F < <(files '\.dart$'); run "boundaries:dart" "$PY" tools/verify/dart_boundaries.py "${F[@]}"; fi
   else skip "boundaries:dart" "no Dart changes"; fi
   if has "$TS_RX|dependency-cruiser" && has_ts; then
     # whole graph: a change in one file can create a cycle elsewhere
-    run "boundaries:ts (depcruise)" npx --yes -p typescript@5 -p dependency-cruiser@16 depcruise backend tools/ocpp-sim --config .dependency-cruiser.cjs --output-type err
+    TS_DIRS=$(ls -d backend tools/ocpp-sim 2>/dev/null | tr '\n' ' ')
+    # shellcheck disable=SC2086
+    run "boundaries:ts (depcruise)" npx --yes -p typescript@5 -p dependency-cruiser@16 depcruise $TS_DIRS --config .dependency-cruiser.cjs --output-type err
   else skip "boundaries:ts" "$(why ts)"; fi
 fi
 
@@ -136,7 +150,7 @@ fi
 # ── 9. canaries — prove the checkers still catch known violations ──────────
 if want canaries; then
   if [ "$MODE" = all ] || has '^tools/verify/|limits\.yaml$|dependency-cruiser|\.spectral\.yaml$|analysis_options\.yaml$|eslint\.config'; then
-    run "canaries" tools/verify/canaries.sh
+    run "canaries" bash tools/verify/canaries.sh
   else skip "canaries" "checker configs unchanged"; fi
 fi
 

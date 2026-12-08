@@ -1,0 +1,32 @@
+name: Structure
+
+# Code structure gates from tools/verify/verify.sh (skill verify):
+# size limits, import boundaries (Dart + dependency-cruiser), knip, canaries.
+# Format/lint/typecheck/tests run in flutter.yml and backend.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: structure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  structure:
+    name: Size limits · boundaries · knip · canaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Dart lint canary is skipped here (no Flutter SDK); flutter.yml runs dart analyze.
+      - run: bash tools/verify/verify.sh --all --only loc,boundaries,knip,canaries

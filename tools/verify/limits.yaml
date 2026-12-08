@@ -1,0 +1,34 @@
+# Size limits for /verify step `loc` (tools/verify/loc_limits.py).
+# Counted: non-blank, non-comment lines. First matching rule wins; `max: 0` = not checked.
+# Glob: `*` stays within one folder, `**` crosses folders. Paths are repo-relative, `/`-separated.
+# Format: one `- {key: value, ...}` per line (parsed without PyYAML — keep it that way).
+#
+# Changing a limit or adding an exception needs the user's / reviewer's approval
+# (CLAUDE.md rule 8). Exception: `- {path: ..., max: N, reason: "...", issue: "<link>"}`.
+
+rules:
+  # Generated or vendored — never hand-edited
+  - { glob: 'packages/zeus_api/**', max: 0 }
+  - { glob: '**/*.g.dart', max: 0 }
+  - { glob: '**/*.freezed.dart', max: 0 }
+  - { glob: 'apps/*/lib/l10n/app_localizations*.dart', max: 0 }
+  - { glob: 'backend/**/prisma/migrations/**', max: 0 }
+
+  # Tests
+  - { glob: 'backend/**/*.e2e-spec.ts', max: 800 }
+  - { glob: '**/*.spec.ts', max: 600 }
+  - { glob: '**/test/**', max: 600 }
+
+  # Flutter: screens and widgets — `build()` too
+  - { glob: 'apps/*/lib/features/**/presentation/**.dart', max: 250, build: 80 }
+  - { glob: 'packages/zeus_ui/lib/**.dart', max: 250, build: 80 }
+  - { glob: 'apps/*/lib/**.dart', max: 400 }
+  - { glob: 'packages/*/lib/**.dart', max: 400 }
+
+  # Backend (function length, complexity, depth — ESLint, backend/api/eslint.config.mjs)
+  - { glob: 'backend/**/*.controller.ts', max: 200 }
+  - { glob: 'backend/**/src/**.ts', max: 400 }
+  - { glob: 'backend/**/prisma/**.ts', max: 400 }
+  - { glob: 'tools/**.ts', max: 400 }
+
+exceptions: []

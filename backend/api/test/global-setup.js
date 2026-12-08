@@ -10,7 +10,7 @@ module.exports = async () => {
   redis.pathname = '/15';
   process.env.REDIS_URL = redis.toString();
 
-  process.env.JWT_ACCESS_SECRET ??= 'e2e-secret';
+  process.env.JWT_ACCESS_SECRET ||= 'e2e-secret'; // `||=`: an empty value from .env counts as unset
   process.env.OTP_TEST_MODE = 'true';
   process.env.NODE_ENV = 'test';
 

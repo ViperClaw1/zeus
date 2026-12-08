@@ -11,8 +11,14 @@
     "test": "pnpm -r test",
     "dev:infra": "docker compose -f infra/compose/dev.yml up -d",
     "spectral": "spectral lint docs/specs/api/openapi.yaml",
-    "verify": "tools/verify/verify.sh",
-    "verify:all": "tools/verify/verify.sh --all"
+    "verify": "bash tools/verify/verify.sh",
+    "verify:all": "bash tools/verify/verify.sh --all"
+  },
+  "pnpm": {
+    "overrides": {
+      "effect": "^3.22.1",
+      "deepmerge-ts": "^8.0.0"
+    }
   },
   "devDependencies": {
     "@stoplight/spectral-cli": "^6.13.0",

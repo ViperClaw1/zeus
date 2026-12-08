@@ -26,7 +26,9 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    if: github.event_name == 'pull_request'
+    # DISABLED: private repo — the API needs GitHub Advanced Security (403 Forbidden).
+    # Trivy (below) covers vulnerable dependencies. Re-enable: if: github.event_name == 'pull_request'
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -50,19 +50,19 @@
 - [x] **З:** доступ к Figma — получен 2026-12-08, реестр макетов: [design.md](design.md).
 - [x] **З:** модель станций — SCU EVMS Pro (320P–480P), руководство получено 2026-12-08: [hardware/stations.md](hardware/stations.md). OCPP-спецификация производителя — ещё нужна (там же, список вопросов).
 - [ ] **З:** доступы Apple Developer (D-U-N-S), Google Play Console, домен; контакты Kaspi и эквайера; модель станций и OCPP-документация вендора; подписанный список упрощений.
-- [ ] **F 20 ч** · монорепо (melos), пакеты `zeus_ui`, `zeus_core`, `zeus_api`; дизайн-токены из Figma.
-- [ ] **F 14 ч** · CI/CD мобайла: GitHub Actions (Android, Web), Codemagic (iOS → TestFlight), флейворы `dev | staging | prod`.
-- [ ] **F 6 ч** · онбординг: 4 экрана.
-- [ ] **B 16 ч** · спайк CSMS: CitrineOS и SteVe + симулятор OCPP 1.6J; сценарий Boot → Status → RemoteStart/Stop → MeterValues. Итог — ADR-0005 «Accepted».
-- [ ] **B 24 ч** · каркас: NestJS `backend/api`, Postgres 16, Redis 7, Docker Compose, миграции, health-check.
+- [x] **F 20 ч** · монорепо (melos), пакеты `zeus_ui`, `zeus_core`, `zeus_api`; дизайн-токены из Figma.
+- [ ] **F 14 ч** · CI/CD мобайла: GitHub Actions (Android, Web), Codemagic (iOS → TestFlight), флейворы `dev | staging | prod`. Сделано всё, кроме проверки Codemagic — ждёт Apple Developer.
+- [x] **F 6 ч** · онбординг: 4 экрана.
+- [x] **B 16 ч** · спайк CSMS: CitrineOS и SteVe + симулятор OCPP 1.6J; сценарий Boot → Status → RemoteStart/Stop → MeterValues. Итог — ADR-0005 «Accepted».
+- [x] **B 24 ч** · каркас: NestJS `backend/api`, Postgres 16, Redis 7, Docker Compose, миграции, health-check.
 
 #### Н2 (Д8–14)
 
-- [ ] **F 16 ч** · вход по телефону, код из SMS, повторная отправка, ошибки; токены в secure storage.
+- [x] **F 16 ч** · вход по телефону, код из SMS, повторная отправка, ошибки; токены в secure storage.
 - [ ] **F 24 ч** · карта 2ГИС (`dgis_mobile_sdk`): подключение, метки станций, кластеризация.
 - [ ] **B 16 ч** · staging в РК, CI/CD (Actions → GHCR → deploy по SSH), Sentry, бэкапы, Prometheus + Grafana.
-- [ ] **B 16 ч** · auth: SMS-OTP, JWT access/refresh, rate-limit OTP.
-- [ ] **B 8 ч** · роли `client | partner | admin`, guards.
+- [x] **B 16 ч** · auth: SMS-OTP, JWT access/refresh, rate-limit OTP.
+- [x] **B 8 ч** · роли `client | partner | admin`, guards.
 - [ ] **Гейт Д10** · **Демо Д14:** вход по SMS на staging, первая сборка в TestFlight, карта с тестовыми станциями.
 
 ### Фаза 1 · Станции

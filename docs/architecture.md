@@ -24,9 +24,10 @@ flowchart TB
   subgraph Backend["Backend · сервер в РК"]
     API["API (NestJS)<br/>REST + WebSocket"]
     WRK["Воркеры (BullMQ)<br/>платежи, чеки, начисления, push"]
-    CSMS["CSMS<br/>OCPP 1.6J"]
+    CSMS["CSMS: SteVe + адаптер<br/>OCPP 1.6J"]
     VID["Видеошлюз<br/>MediaMTX"]
     PG[("PostgreSQL 16")]
+    MDB[("MariaDB 11.8<br/>только для SteVe")]
     RD[("Redis 7<br/>кэш, очереди, streams")]
     S3[("S3-совместимое<br/>хранилище")]
   end
@@ -53,7 +54,7 @@ flowchart TB
   WRK <--> RD
   WRK <--> PG
   CSMS <-- события / команды --> RD
-  CSMS <--> PG
+  CSMS <--> MDB
   ST <-- OCPP 1.6J --> CSMS
   VID <-- RTSP --> NVR
   WRK --> LED
@@ -71,7 +72,7 @@ flowchart TB
 | --- | --- | --- |
 | **API** | Авторизация и роли, справочники, сессии зарядки (бизнес-уровень), кошелёк, доли партнёров, админ-операции, realtime для клиентов, аудит | Протокол OCPP, долгие внешние вызовы |
 | **Воркеры** | Внешние интеграции с ретраями: эквайер, Webkassa, SMS, push, LED; начисления партнёрам; агрегаты | Синхронные ответы клиенту |
-| **CSMS** | Соединения станций, OCPP-сообщения, транзакции на уровне станции, удалённые команды | Деньги, пользователи, тарифы |
+| **CSMS** | SteVe: соединения станций, OCPP-сообщения, транзакции на уровне станции. Адаптер `backend/csms`: события из MariaDB SteVe → `ocpp.events`, команды `ocpp.commands` → REST SteVe, дедупликация | Деньги, пользователи, тарифы |
 | **Видеошлюз** | Перевод RTSP с NVR в WebRTC/HLS, выдача потока по токену | Хранение архива (архив — на NVR) |
 
 ### 2.2 Связь API ↔ CSMS
@@ -81,7 +82,9 @@ CSMS и API общаются через Redis Streams (ADR-0012):
 - `ocpp.events` — CSMS публикует: `StationConnected`, `StationDisconnected`, `ConnectorStatusChanged`, `TransactionStarted`, `MeterValuesReceived`, `TransactionStopped`.
 - `ocpp.commands` — API публикует: `RemoteStart`, `RemoteStop`, `Reset`, `UnlockConnector`; CSMS отвечает в `ocpp.command-results` с `correlationId`.
 
-Так CSMS можно заменить (CitrineOS ↔ SteVe ↔ свой на `ocpp-rpc`), не трогая API: меняется только адаптер.
+CSMS — SteVe 3.15.0 без изменений исходного кода (ADR-0005). Push-событий у SteVe нет, поэтому адаптер читает его таблицы в MariaDB по курсору раз в 1–2 с (пользователь только на чтение) и отбрасывает повторные MeterValues по `(stationId, transactionId, timestamp)`; команды отправляет в REST API SteVe с таймаутом 30 с. Версия SteVe зафиксирована: адаптер зависит от схемы его БД, обновление — только с зелёным `ocpp-sim.yml`.
+
+CSMS можно заменить (SteVe ↔ CitrineOS ↔ свой на `ocpp-rpc`), не трогая API: меняется только адаптер.
 
 ## 3. Репозиторий
 
@@ -99,7 +102,7 @@ zeus/
 ├── backend/
 │   ├── api/                    # NestJS: REST + WS, модули по доменам
 │   ├── workers/                # BullMQ-воркеры
-│   ├── csms/                   # адаптер выбранного CSMS + конфиг
+│   ├── csms/                   # адаптер SteVe ↔ Redis Streams + конфиг
 │   └── libs/                   # общие: ledger, ocpp-contracts, observability
 ├── infra/
 │   ├── docker/                 # Dockerfile'ы
@@ -107,7 +110,7 @@ zeus/
 │   ├── mediamtx/               # конфиг видеошлюза
 │   └── monitoring/             # Prometheus, Grafana, алерты
 ├── tools/
-│   └── ocpp-sim/               # сценарии симулятора станций для CI
+│   └── ocpp-sim/               # виртуальная станция OCPP 1.6J и сценарии для CI
 ├── docs/
 │   ├── implementation_plan.md
 │   ├── architecture.md
@@ -133,7 +136,7 @@ zeus/
 | QR, push | `mobile_scanner`, `firebase_messaging` | — |
 | Backend | Node.js 22 LTS, TypeScript, NestJS, Prisma, class-validator, BullMQ | 0004 |
 | Данные | PostgreSQL 16, Redis 7, S3-совместимое хранилище | 0004, 0008 |
-| CSMS | CitrineOS или SteVe (решение по итогам спайка в Н1) | 0005 |
+| CSMS | SteVe 3.15.0 (Java 25) + MariaDB 11.8, адаптер на TypeScript | 0005 |
 | Realtime | WebSocket (NestJS Gateway, `ws`), Redis pub/sub для масштабирования | 0012 |
 | Платежи | Kaspi (протокол поставщика), эквайер (токенизация), Webkassa | 0007 |
 | Видео | MediaMTX (RTSP → WebRTC/HLS) | 0009 |

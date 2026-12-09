@@ -8,10 +8,10 @@
 | [0002](0002-flutter-mobile-and-admin.md) | Flutter для мобайла и веб-админки | Accepted |
 | [0003](0003-single-app-with-roles.md) | Одно приложение, роли клиент/партнёр | Accepted |
 | [0004](0004-backend-stack.md) | NestJS + PostgreSQL + Redis | Accepted |
-| [0005](0005-csms-open-source-base.md) | CSMS на базе open-source | Proposed |
+| [0005](0005-csms-open-source-base.md) | CSMS на базе open-source: SteVe | Accepted |
 | [0006](0006-openapi-contract-first.md) | Contract-first OpenAPI | Accepted |
 | [0007](0007-wallet-ledger.md) | Кошелёк на ledger, деньги в тиынах | Accepted |
-| [0008](0008-hosting-kazakhstan.md) | Хостинг в РК, Docker Compose | Accepted |
+| [0008](0008-hosting-kazakhstan.md) | Хостинг в РК (Hoster.kz), Docker Compose | Proposed (ревизия 2) |
 | [0009](0009-video-mediamtx.md) | Камеры через MediaMTX | Accepted |
 | [0010](0010-led-vendor-cloud.md) | LED через облако вендора, только админка | Accepted |
 | [0011](0011-flutter-architecture.md) | Архитектура Flutter-кода | Accepted |

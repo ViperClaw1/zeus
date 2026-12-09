@@ -1,5 +1,5 @@
 // `pnpm --filter api prisma db seed`. Phones: comma-separated +7XXXXXXXXXX.
-import { PrismaClient, Role } from '@prisma/client';
+import { ConnectorStatus, ConnectorType, PrismaClient, Role } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -23,6 +23,59 @@ async function main(): Promise<void> {
     });
   }
   process.stdout.write(`seeded ${rows.length} users\n`);
+  await seedStations();
+}
+
+type SeedConnector = [type: ConnectorType, current: 'AC' | 'DC', powerKw: number, status: ConnectorStatus];
+type SeedStation = [number, string, string, number, number, string, boolean, SeedConnector[]];
+
+/** Demo stations in Almaty; `SIM-1` is the tools/ocpp-sim default station id. */
+const STATIONS: SeedStation[] = [
+  [
+    1,
+    'Манаса',
+    'пр. Манаса, 101',
+    43.2329,
+    76.9051,
+    'SIM-1',
+    true,
+    [
+      ['CCS2', 'DC', 60, 'available'],
+      ['TYPE2', 'AC', 22, 'occupied'],
+    ],
+  ],
+  [
+    2,
+    'Mega Alma-Ata',
+    'ул. Розыбакиева, 247а',
+    43.2018,
+    76.8924,
+    'ZEUS-0002',
+    true,
+    [
+      ['CCS2', 'DC', 120, 'charging'],
+      ['GBT', 'DC', 120, 'charging'],
+    ],
+  ],
+  [3, 'Esentai Mall', 'пр. Аль-Фараби, 77/8', 43.218, 76.9277, 'ZEUS-0003', true, [['TYPE2', 'AC', 22, 'available']]],
+  [4, 'Медеу', 'ул. Горная, 465', 43.1575, 77.0587, 'ZEUS-0004', false, [['CCS2', 'DC', 50, 'available']]],
+];
+
+async function seedStations(): Promise<void> {
+  for (const [number, name, address, lat, lon, ocppId, online, connectors] of STATIONS) {
+    const data = { name, address, lat, lon, ocppId, online, pricePerKwh: 12_000n };
+    const station = await prisma.station.upsert({ where: { number }, create: { number, ...data }, update: data });
+    for (const [i, [type, currentType, powerKw, status]] of connectors.entries()) {
+      const key = { stationId: station.id, ocppConnectorId: i + 1 };
+      const row = { type, currentType, powerKw, status };
+      await prisma.connector.upsert({
+        where: { stationId_ocppConnectorId: key },
+        create: { ...key, ...row },
+        update: row,
+      });
+    }
+  }
+  process.stdout.write(`seeded ${STATIONS.length} stations\n`);
 }
 
 main()

@@ -1,0 +1,79 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { ProblemException } from '../common/problem';
+import { StationsRepository, type StationRow } from './stations.repository';
+
+/** OpenAPI `StationSummary`. */
+export interface StationSummary {
+  id: string;
+  number: string;
+  name: string;
+  address?: string;
+  lat: number;
+  lon: number;
+  online: boolean;
+  maxPowerKw: number;
+  availableConnectors: number;
+  totalConnectors: number;
+}
+
+/** OpenAPI `Station`. Money is tiyn as a JSON integer (`Number` is exact below 2^53). */
+export interface Station extends StationSummary {
+  photos: string[];
+  connectors: {
+    id: string;
+    ocppConnectorId: number;
+    type: string;
+    powerKw: number;
+    currentType: string;
+    status: string;
+  }[];
+  tariff: { pricePerKwh: number; idleFeePerMinute?: number };
+}
+
+@Injectable()
+export class StationsService {
+  constructor(private readonly repo: StationsRepository) {}
+
+  // ponytail: no bbox / q / connectorType / fast yet — one city, a few dozen
+  // stations; filters come with search (spec stations-map, Н3 F).
+  async list(): Promise<StationSummary[]> {
+    return (await this.repo.list()).map(summary);
+  }
+
+  async get(id: string): Promise<Station> {
+    const row = await this.repo.find(id);
+    if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    return {
+      ...summary(row),
+      photos: row.photos,
+      connectors: row.connectors.map((c) => ({
+        id: c.id,
+        ocppConnectorId: c.ocppConnectorId,
+        type: c.type,
+        powerKw: c.powerKw,
+        currentType: c.currentType,
+        // A station without a link cannot report: its connectors are offline.
+        status: row.online ? c.status : 'offline',
+      })),
+      tariff: {
+        pricePerKwh: Number(row.pricePerKwh),
+        ...(row.idleFeePerMinute === null ? {} : { idleFeePerMinute: Number(row.idleFeePerMinute) }),
+      },
+    };
+  }
+}
+
+export function summary(row: StationRow): StationSummary {
+  return {
+    id: row.id,
+    number: `ZEUS #${row.number}`,
+    name: row.name,
+    ...(row.address === null ? {} : { address: row.address }),
+    lat: row.lat,
+    lon: row.lon,
+    online: row.online,
+    maxPowerKw: Math.max(0, ...row.connectors.map((c) => c.powerKw)),
+    availableConnectors: row.online ? row.connectors.filter((c) => c.status === 'available').length : 0,
+    totalConnectors: row.connectors.length,
+  };
+}

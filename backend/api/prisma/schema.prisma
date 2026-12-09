@@ -23,6 +23,7 @@ model User {
   role          Role
   createdAt     DateTime       @default(now()) @map("created_at")
   refreshTokens RefreshToken[]
+  stations      Station[]
 
   @@unique([phone, role])
   @@map("users")
@@ -43,4 +44,69 @@ model RefreshToken {
 
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+enum ConnectorType {
+  CCS2
+  TYPE2
+  GBT
+  CHADEMO
+}
+
+enum CurrentType {
+  AC
+  DC
+}
+
+/// OpenAPI `ConnectorStatus`; set from `ocpp.events` (Н4), `unavailable`
+/// until the station first reports.
+enum ConnectorStatus {
+  available
+  occupied
+  charging
+  faulted
+  unavailable
+  offline
+}
+
+/// Station directory (spec stations-map). `ocppId` = chargeBoxId in SteVe,
+/// the key that joins `ocpp.events` to this row. Tariff lives on the station:
+/// one price per station, no time-of-day pricing in scope.
+model Station {
+  id               String      @id @default(uuid()) @db.Uuid
+  /// Shown as «ZEUS #24».
+  number           Int         @unique
+  name             String
+  address          String?
+  lat              Float
+  lon              Float
+  ocppId           String      @unique @map("ocpp_id")
+  /// Set from `ocpp.events` (connected / disconnected).
+  online           Boolean     @default(false)
+  /// Tiyn (KZT × 100), ADR-0007.
+  pricePerKwh      BigInt      @map("price_per_kwh")
+  idleFeePerMinute BigInt?     @map("idle_fee_per_minute")
+  photos           String[]
+  partnerId        String?     @map("partner_id") @db.Uuid
+  partner          User?       @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  connectors       Connector[]
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([partnerId])
+  @@map("stations")
+}
+
+model Connector {
+  id              String          @id @default(uuid()) @db.Uuid
+  stationId       String          @map("station_id") @db.Uuid
+  station         Station         @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  /// OCPP connectorId (1-based) on the station.
+  ocppConnectorId Int             @map("ocpp_connector_id")
+  type            ConnectorType
+  currentType     CurrentType     @map("current_type")
+  powerKw         Float           @map("power_kw")
+  status          ConnectorStatus @default(unavailable)
+
+  @@unique([stationId, ocppConnectorId])
+  @@map("connectors")
 }

@@ -31,6 +31,10 @@
   "errorPartnerNotFound": "Нөмір серіктес ретінде тіркелмеген",
   "errorForbidden": "Қолжетімділік жоқ",
 
-  "clientHome": "Станциялар картасы осында болады",
-  "partnerHome": "Серіктес кабинеті осында болады"
+  "partnerHome": "Серіктес кабинеті осында болады",
+
+  "powerKw": "{kw} кВт",
+  "stationAvailability": "{total} ішінен {free} бос · {kw} кВт дейін",
+  "stationOffline": "Байланыс жоқ",
+  "openIn2gis": "2ГИС-те ашу"
 }

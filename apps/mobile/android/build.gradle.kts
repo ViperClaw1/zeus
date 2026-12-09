@@ -2,6 +2,7 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven("https://artifactory.2gis.dev/sdk-maven-release") // 2GIS SDK .aar
     }
 }
 

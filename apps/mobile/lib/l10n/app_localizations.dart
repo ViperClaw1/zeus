@@ -260,17 +260,35 @@ abstract class AppLocalizations {
   /// **'Нет доступа'**
   String get errorForbidden;
 
-  /// No description provided for @clientHome.
-  ///
-  /// In ru, this message translates to:
-  /// **'Карта станций появится здесь'**
-  String get clientHome;
-
   /// No description provided for @partnerHome.
   ///
   /// In ru, this message translates to:
   /// **'Кабинет партнёра появится здесь'**
   String get partnerHome;
+
+  /// No description provided for @powerKw.
+  ///
+  /// In ru, this message translates to:
+  /// **'{kw} кВт'**
+  String powerKw(int kw);
+
+  /// No description provided for @stationAvailability.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно {free} из {total} · до {kw} кВт'**
+  String stationAvailability(int free, int total, int kw);
+
+  /// No description provided for @stationOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи'**
+  String get stationOffline;
+
+  /// No description provided for @openIn2gis.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть в 2ГИС'**
+  String get openIn2gis;
 }
 
 class _AppLocalizationsDelegate

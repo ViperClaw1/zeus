@@ -35,10 +35,10 @@ workflows:
       - name: Build IPA
         script: |
           cd apps/mobile
+          echo "$DGIS_KEY" > assets/dgissdk.key
           BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
           flutter build ipa --release --flavor prod -t lib/main_prod.dart \
             --build-number=$BUILD_NUMBER \
-            --dart-define=DGIS_KEY=$DGIS_KEY \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - apps/mobile/build/ios/ipa/*.ipa

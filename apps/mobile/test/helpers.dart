@@ -6,6 +6,7 @@ import 'package:zeus_mobile/app/app.dart';
 import 'package:zeus_mobile/app/app_config_provider.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
+import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
 class FakeAuthRepository implements AuthRepository {
@@ -48,6 +49,8 @@ Future<ProviderContainer> pumpZeusApp(
       ),
       authRepositoryProvider.overrideWithValue(repo),
       initialRoleProvider.overrideWithValue(initialRole),
+      // The real map needs the native 2GIS SDK; an error keeps it unbuilt.
+      stationsProvider.overrideWith((_) => throw const NetworkFailure()),
     ],
   );
   addTearDown(container.dispose);

@@ -98,8 +98,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String get errorForbidden => 'Қолжетімділік жоқ';
 
   @override
-  String get clientHome => 'Станциялар картасы осында болады';
+  String get partnerHome => 'Серіктес кабинеті осында болады';
 
   @override
-  String get partnerHome => 'Серіктес кабинеті осында болады';
+  String powerKw(int kw) {
+    return '$kw кВт';
+  }
+
+  @override
+  String stationAvailability(int free, int total, int kw) {
+    return '$total ішінен $free бос · $kw кВт дейін';
+  }
+
+  @override
+  String get stationOffline => 'Байланыс жоқ';
+
+  @override
+  String get openIn2gis => '2ГИС-те ашу';
 }

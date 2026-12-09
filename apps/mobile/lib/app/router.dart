@@ -7,6 +7,7 @@ import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
+import 'package:zeus_mobile/features/stations/presentation/stations_map_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 /// Signed out → `/login*` only; signed in → the shell of the role (ADR-0003).
@@ -48,20 +49,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/client',
-        builder: (context, _) => _home(context, partner: false),
+        builder: (_, _) => const StationsMapScreen(),
       ),
-      GoRoute(
-        path: '/partner',
-        builder: (context, _) => _home(context, partner: true),
-      ),
+      GoRoute(path: '/partner', builder: (context, _) => _partnerHome(context)),
     ],
   );
 });
 
-HomePlaceholder _home(BuildContext context, {required bool partner}) {
+HomePlaceholder _partnerHome(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   return HomePlaceholder(
-    text: partner ? l10n.partnerHome : l10n.clientHome,
+    text: l10n.partnerHome,
     logoutLabel: l10n.logout,
   );
 }

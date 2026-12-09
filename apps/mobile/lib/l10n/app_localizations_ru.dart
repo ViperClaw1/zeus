@@ -98,8 +98,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorForbidden => 'Нет доступа';
 
   @override
-  String get clientHome => 'Карта станций появится здесь';
+  String get partnerHome => 'Кабинет партнёра появится здесь';
 
   @override
-  String get partnerHome => 'Кабинет партнёра появится здесь';
+  String powerKw(int kw) {
+    return '$kw кВт';
+  }
+
+  @override
+  String stationAvailability(int free, int total, int kw) {
+    return 'Свободно $free из $total · до $kw кВт';
+  }
+
+  @override
+  String get stationOffline => 'Нет связи';
+
+  @override
+  String get openIn2gis => 'Открыть в 2ГИС';
 }

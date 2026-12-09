@@ -7,6 +7,7 @@ environment:
   sdk: '>=3.8.0 <4.0.0'
 
 dependencies:
+  dgis_mobile_sdk_map: ^14.3.0
   dio: ^5.11.1
   flutter:
     sdk: flutter
@@ -15,6 +16,7 @@ dependencies:
   flutter_riverpod: ^2.6.1
   go_router: ^17.5.0
   intl: any
+  url_launcher: ^6.3.3
   zeus_api:
     path: ../../packages/zeus_api
   zeus_core:
@@ -30,3 +32,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # assets/dgissdk.key is not in git (2GIS key, docs/ci.md); the folder is.
+  assets:
+    - assets/
+    - assets/markers/

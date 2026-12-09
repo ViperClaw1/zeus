@@ -118,7 +118,7 @@ jobs:
     needs: [images, admin-web]
     runs-on: ubuntu-latest
     environment:
-      name: production   # requires manual approval (Settings → Environments)
+      name: production # requires manual approval (Settings → Environments)
       url: https://zeus.kz
     steps:
       - uses: actions/checkout@v4

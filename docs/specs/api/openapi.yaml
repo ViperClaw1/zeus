@@ -200,8 +200,16 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChargingSession' }
-        '402': { description: Недостаточно средств, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
-        '409': { description: Коннектор занят, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '402':
+          {
+            description: Недостаточно средств,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } },
+          }
+        '409':
+          {
+            description: Коннектор занят,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } },
+          }
     get:
       tags: [sessions]
       operationId: listSessions
@@ -242,7 +250,11 @@ paths:
         - $ref: '#/components/parameters/SessionId'
       responses:
         '202': { description: Команда остановки отправлена }
-        '409': { description: Сессия уже остановлена, content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '409':
+          {
+            description: Сессия уже остановлена,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } },
+          }
   /wallet:
     get:
       tags: [wallet]

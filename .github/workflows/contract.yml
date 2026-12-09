@@ -3,11 +3,11 @@ name: API contract
 on:
   pull_request:
     paths:
-      - "docs/specs/api/**"
-      - "packages/zeus_api/**"
-      - ".spectral.yaml"
-      - "backend/api/src/**/dto/**"
-      - ".github/workflows/contract.yml"
+      - 'docs/specs/api/**'
+      - 'packages/zeus_api/**'
+      - '.spectral.yaml'
+      - 'backend/api/src/**/dto/**'
+      - '.github/workflows/contract.yml'
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
       - run: npx --yes @stoplight/spectral-cli@6 lint docs/specs/api/openapi.yaml --fail-severity=error
 
   breaking:
@@ -40,8 +40,6 @@ jobs:
           docker run --rm -v "$PWD":/w -v /tmp:/t tufin/oasdiff breaking /t/base.yaml /w/docs/specs/api/openapi.yaml --fail-on ERR
 
   client-up-to-date:
-    # TEMPORARILY DISABLED until packages/zeus_api / backend TS code exists.
-    if: false
     name: Generated Dart client is up to date
     runs-on: ubuntu-latest
     steps:
@@ -49,7 +47,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

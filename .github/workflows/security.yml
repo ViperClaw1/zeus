@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 23 * * 1"   # weekly
+    - cron: '0 23 * * 1' # weekly
 
 permissions:
   contents: read
@@ -59,4 +59,4 @@ jobs:
           scanners: vuln,secret,misconfig
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: "1"
+          exit-code: '1'

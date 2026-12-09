@@ -3,11 +3,11 @@ name: Docs
 on:
   pull_request:
     paths:
-      - "docs/**"
-      - "**/*.md"
-      - ".cursor/rules/**"
-      - ".claude/**"
-      - ".github/workflows/docs.yml"
+      - 'docs/**'
+      - '**/*.md'
+      - '.cursor/rules/**'
+      - '.claude/**'
+      - '.github/workflows/docs.yml'
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
       - run: npx --yes markdownlint-cli2 "docs/**/*.md" "*.md" "#**/node_modules"
 
   links:

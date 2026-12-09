@@ -5,7 +5,7 @@
 
 ## Проверки на PR
 
-> **Временно (стадия «только документация»):** `flutter.yml`, `backend.yml`, `ocpp-sim.yml`, `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); в `contract.yml` отключён job `client-up-to-date`, в `security.yml` — `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
+> **Временно:** `ocpp-sim.yml`, `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); `flutter.yml`, `backend.yml` и job `client-up-to-date` в `contract.yml` уже включены; в `security.yml` отключён `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
 
 | Workflow | Когда | Что проверяет | Блокирует merge |
 |---|---|---|---|

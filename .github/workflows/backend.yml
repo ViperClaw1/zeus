@@ -3,17 +3,17 @@ name: Backend
 on:
   pull_request:
     paths:
-      - "backend/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "package.json"
-      - "infra/docker/**"
-      - ".github/workflows/backend.yml"
+      - 'backend/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - 'infra/docker/**'
+      - '.github/workflows/backend.yml'
   push:
     branches: [main]
     paths:
-      - "backend/**"
-      - "pnpm-lock.yaml"
+      - 'backend/**'
+      - 'pnpm-lock.yaml'
   workflow_dispatch:
 
 permissions:
@@ -35,13 +35,13 @@ jobs:
           POSTGRES_USER: zeus
           POSTGRES_PASSWORD: zeus
           POSTGRES_DB: zeus_test
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U zeus"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7
-        ports: ["6379:6379"]
+        ports: ['6379:6379']
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 10
@@ -54,7 +54,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Prisma client (types for lint/typecheck)

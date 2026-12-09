@@ -1,0 +1,22 @@
+{
+  "name": "@zeus/ocpp-contracts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Redis Streams contract API <-> CSMS (ADR-0012): event and command schemas (zod).",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22",
+    "eslint": "^9.39.5",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

@@ -20,6 +20,42 @@ services:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       retries: 10
+  # CSMS (ADR-0005): `docker compose -f infra/compose/dev.yml --profile csms up -d`, then
+  # `pnpm --filter csms start`. Stations: ws://localhost:8180/steve/websocket/CentralSystemService/{id}
+  # UI: http://localhost:8180/steve/manager (admin / zeus). Image: unmodified upstream tag, built by
+  # github.com/juherr/steve-ocpp-csms-image — pinned, the adapter depends on SteVe's API and schema.
+  steve:
+    image: ghcr.io/juherr/steve:steve-3.15.0
+    environment:
+      DB_IP: steve-db
+      DB_PASSWORD: zeus
+      AUTH_USER: admin
+      AUTH_PASSWORD: zeus
+      WEBAPI_VALUE: zeus-api # REST API password for AUTH_USER (adapter: STEVE_API_PASSWORD)
+      AUTO_REGISTER_UNKNOWN_STATIONS: 'true' # dev only: the simulator connects with any id
+    ports: ['8180:8180']
+    depends_on:
+      steve-db: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost:8180/steve/manager/signin']
+      interval: 10s
+      start_period: 120s
+      retries: 10
+    profiles: [csms]
+  steve-db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: zeus
+      MARIADB_DATABASE: stevedb
+      MARIADB_USER: steve
+      MARIADB_PASSWORD: zeus
+      TZ: '+00:00'
+    volumes: [steve-db:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      retries: 20
+    profiles: [csms]
   mediamtx:
     image: bluenviron/mediamtx:1
     ports: ['8554:8554', '8889:8889', '9997:9997']
@@ -27,3 +63,4 @@ services:
     profiles: [video]
 volumes:
   pg: {}
+  steve-db: {}

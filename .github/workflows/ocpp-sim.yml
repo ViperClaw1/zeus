@@ -1,22 +1,20 @@
 name: OCPP simulator
 
-# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
-# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
 on:
+  pull_request:
+    paths:
+      - 'backend/csms/**'
+      - 'backend/libs/ocpp-contracts/**'
+      - 'backend/api/src/sessions/**'
+      - 'backend/api/src/stations/**'
+      - 'tools/ocpp-sim/**'
+      - 'infra/compose/ci.yml'
+      - 'infra/compose/dev.yml'
+      - 'infra/docker/csms.Dockerfile'
+      - '.github/workflows/ocpp-sim.yml'
+  schedule:
+    - cron: '0 22 * * *' # 03:00 Asia/Almaty
   workflow_dispatch:
-
-#   pull_request:
-#     paths:
-#       - "backend/csms/**"
-#       - "backend/libs/ocpp-contracts/**"
-#       - "backend/api/src/sessions/**"
-#       - "backend/api/src/stations/**"
-#       - "tools/ocpp-sim/**"
-#       - "infra/compose/ci.yml"
-#       - ".github/workflows/ocpp-sim.yml"
-#   schedule:
-#     - cron: "0 22 * * *"   # 03:00 Asia/Almaty
-#   workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,21 +28,23 @@ jobs:
     name: Charging scenarios on simulated stations
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      COMPOSE_PROFILES: csms # SteVe + MariaDB + adapter (infra/compose/ci.yml)
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24' # type stripping: sim and adapter run .ts directly
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Start stack (postgres, redis, csms, api, simulator)
-        run: docker compose -f infra/compose/ci.yml up -d --build --wait
+      - name: Start stack (postgres, redis, SteVe, csms adapter, api)
+        run: docker compose -f infra/compose/ci.yml up -d --build --wait --wait-timeout 300
       - name: Run scenarios
-        run: pnpm --filter ocpp-sim run scenarios -- --report junit --out reports/ocpp-sim.xml
+        run: mkdir -p reports && pnpm --filter ocpp-sim run scenarios
       - name: Logs on failure
         if: failure()
-        run: docker compose -f infra/compose/ci.yml logs --no-color > reports/compose.log
+        run: mkdir -p reports && docker compose -f infra/compose/ci.yml logs --no-color > reports/compose.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

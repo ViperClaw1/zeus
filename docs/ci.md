@@ -5,7 +5,7 @@
 
 ## Проверки на PR
 
-> **Временно:** `ocpp-sim.yml`, `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); `flutter.yml`, `backend.yml` и job `client-up-to-date` в `contract.yml` уже включены; в `security.yml` отключён `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
+> **Временно:** `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); `flutter.yml`, `backend.yml`, `ocpp-sim.yml` и job `client-up-to-date` в `contract.yml` уже включены; в `security.yml` отключён `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
 
 | Workflow | Когда | Что проверяет | Блокирует merge |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | `flutter.yml` | `apps/**`, `packages/**` | `dart format`, `dart analyze --fatal-infos`, тесты + coverage, сборка APK (staging) и веб-админки | да |
 | `backend.yml` | `backend/**` | lint, typecheck, миграции на чистой БД, drift схемы Prisma, unit, e2e (Postgres 16 + Redis 7), property-тесты ledger, docker build api/workers/csms | да |
 | `contract.yml` | `openapi.yaml`, `zeus_api`, DTO | Spectral (включая правило `zeus-money-is-int64`), oasdiff breaking changes против `main`, сгенерированный Dart-клиент актуален | да |
-| `ocpp-sim.yml` | `backend/csms/**`, сессии, станции, `tools/ocpp-sim/**`; nightly 03:00 Алматы | Полный стек в compose + сценарии симулятора станций: Boot, старт/стоп, MeterValues, обрыв связи, отказ станции | да (на PR) |
+| `ocpp-sim.yml` | `backend/csms/**`, сессии, станции, `tools/ocpp-sim/**`; nightly 03:00 Алматы | `infra/compose/ci.yml` с `COMPOSE_PROFILES=csms` (SteVe, MariaDB, адаптер `csms`, API) + сценарии `tools/ocpp-sim/scenarios`: Boot, старт/стоп, MeterValues, обрыв связи; отчёт JUnit в артефактах. Локально: тот же `docker compose up`, затем `pnpm --filter ocpp-sim run scenarios` | да (на PR) |
 | `docs.yml` | `docs/**`, `*.md`, skills, rules | markdownlint, ссылки (lychee, offline), каждый ADR/спека есть в README-индексе, front matter у skills и Cursor rules | да |
 | `security.yml` | каждый PR, push в `main`, еженедельно | gitleaks, dependency-review (high+), CodeQL (TS), Trivy (fs, IaC, секреты) | да |
 

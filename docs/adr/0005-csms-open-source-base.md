@@ -19,7 +19,7 @@
 
 **SteVe 3.15.0** (Java 25, MariaDB 11.8) как отдельный сервис без изменений исходного кода. Адаптер `backend/csms` на TypeScript:
 
-- **события** — читает таблицы SteVe в MariaDB (`connector_status`, `transaction_start`, `transaction_stop`, `connector_meter_value`) по курсору первичного ключа раз в 1–2 с, пользователем только на чтение, и публикует в `ocpp.events`;
+- **события** — опрашивает SteVe раз в 1–2 с и публикует в `ocpp.events` только изменения относительно последнего опубликованного состояния (оно хранится в Redis). Подключения и статусы коннекторов — REST `/statistics/connected` и `/statistics/status`: журнал `connector_status` в MariaDB без первичного ключа и со временем станции, курсор по нему ненадёжен. Транзакции и показания (Н5) — таблицы `transaction_start`, `transaction_stop`, `connector_meter_value` по курсору первичного ключа, пользователем только на чтение;
 - **команды** — читает `ocpp.commands` и вызывает REST API SteVe (`/steve/api/v1/operations/*`), результат пишет в `ocpp.command-results`;
 - дедупликация показаний — на стороне адаптера (см. находки).
 

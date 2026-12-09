@@ -52,7 +52,7 @@
 - [x] `GET /stations`, `GET /stations/{id}`. Станция без связи: свободных коннекторов 0, все коннекторы `offline`.
 - [ ] Параметры `bbox`, `q`, `connectorType`, `fast` — вместе с поиском и фильтрами.
 - [x] `online` и статусы коннекторов из `ocpp.events`: consumer group `api`, событие задаёт абсолютное состояние (повтор безвреден), подтверждение после записи. OCPP → API: `Available` → `available`; `Preparing`, `Suspended*`, `Finishing`, `Reserved` → `occupied`; `Charging` → `charging`; `Faulted` → `faulted`; `Unavailable` → `unavailable`. Коннектор 0 (вся станция) не храним. Неизвестные станции и коннекторы пропускаются с записью в лог — станцию заводит админ.
-- [ ] «Нет связи > 2 мин»: сейчас офлайн = SteVe закрыл WebSocket станции (адаптер шлёт `StationDisconnected`). Если упадёт сам адаптер, станции останутся `online` — нужна проверка свежести по heartbeat.
+- [x] «Нет связи > 2 мин»: обрыв станции — SteVe закрывает её WebSocket, адаптер шлёт `StationDisconnected`. Если молчит сам адаптер или SteVe, ключ `csms:alive` в Redis (продлевается каждым успешным опросом, TTL 2 мин) истекает, и API отдаёт все станции офлайн.
 - [ ] Отправка статусов клиентам по WS `stations` (Н6).
 
 Ключ SDK — файл `apps/mobile/assets/dgissdk.key`, не в git (см. [ci.md](../ci.md)).

@@ -1,10 +1,11 @@
 import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import type Redis from 'ioredis';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { PrismaService } from '../src/infra/infra.module';
+import { PrismaService, REDIS } from '../src/infra/infra.module';
 
 describe('stations (e2e, spec docs/specs/stations-map.md)', () => {
   let app: NestExpressApplication;
@@ -18,6 +19,7 @@ describe('stations (e2e, spec docs/specs/stations-map.md)', () => {
     app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
     configureApp(app);
     await app.init();
+    await app.get<Redis>(REDIS).set('csms:alive', 'e2e'); // adapter heartbeat
     prisma = app.get(PrismaService);
     await prisma.$executeRawUnsafe('TRUNCATE stations CASCADE');
     token = await app.get(JwtService).signAsync({ sub: crypto.randomUUID(), role: 'client' });
@@ -69,6 +71,14 @@ describe('stations (e2e, spec docs/specs/stations-map.md)', () => {
     expect(res.body.tariff).toEqual({ pricePerKwh: 12_000 });
     expect(res.body.connectors).toHaveLength(2);
     expect(res.body.connectors[0]).toMatchObject({ ocppConnectorId: 1, type: 'CCS2', status: 'available' });
+  });
+
+  it('no CSMS heartbeat for 2 min → station offline, nothing free', async () => {
+    const redis = app.get<Redis>(REDIS);
+    await redis.del('csms:alive');
+    const [s] = (await get('/v1/stations').expect(200)).body as { online: boolean; availableConnectors: number }[];
+    expect(s).toMatchObject({ online: false, availableConnectors: 0 });
+    await redis.set('csms:alive', 'e2e');
   });
 
   it('unknown id → 404, malformed id → 400', async () => {

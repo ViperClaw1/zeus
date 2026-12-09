@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { STREAMS } from '@zeus/ocpp-contracts';
+import { CSMS_ALIVE, STREAMS } from '@zeus/ocpp-contracts';
 import { Redis } from 'ioredis';
 import { loadConfig } from './config.ts';
 import { apply, diff, type State } from './diff.ts';
@@ -43,6 +43,7 @@ async function tick(): Promise<void> {
         log(`${e.type} ${e.stationId}${'connectorId' in e ? `#${e.connectorId} ${e.status}` : ''}`);
     }
     lastOkAt = Date.now();
+    await redis.set(CSMS_ALIVE.key, new Date(lastOkAt).toISOString(), 'EX', CSMS_ALIVE.ttlSec);
   } catch (e) {
     log(`poll failed: ${e instanceof Error ? e.message : String(e)}`);
   }

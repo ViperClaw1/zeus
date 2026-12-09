@@ -5,6 +5,9 @@ import type { ConnectorStatus } from '@prisma/client';
  * for Node type stripping; the API is built by tsc to CommonJS and cannot
  * import it. ponytail: duplicated shape, share it once the lib has a build.
  */
+/** `CSMS_ALIVE` from `@zeus/ocpp-contracts`: refreshed by the adapter, TTL 2 min. */
+export const CSMS_ALIVE_KEY = 'csms:alive';
+
 export type StationEvent =
   | { type: 'StationConnected' | 'StationDisconnected'; stationId: string }
   | { type: 'ConnectorStatusChanged'; stationId: string; connectorId: number; status: string };

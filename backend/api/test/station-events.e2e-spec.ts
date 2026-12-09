@@ -42,6 +42,7 @@ describe('ocpp.events → stations (e2e, ADR-0012)', () => {
     redis = moduleRef.get(REDIS);
     await redis.flushdb();
     await app.init();
+    await app.get<Redis>(REDIS).set('csms:alive', 'e2e'); // adapter heartbeat
     const prisma = app.get(PrismaService);
     await prisma.$executeRawUnsafe('TRUNCATE stations CASCADE');
     token = await app.get(JwtService).signAsync({ sub: crypto.randomUUID(), role: 'client' });

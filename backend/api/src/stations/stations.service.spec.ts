@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { ProblemException } from '../common/problem';
+import type Redis from 'ioredis';
 import type { StationRow, StationsRepository } from './stations.repository';
 import { StationsService } from './stations.service';
 
@@ -40,12 +41,13 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
   ...over,
 });
 
-function service(rows: StationRow[]): StationsService {
+function service(rows: StationRow[], csmsAlive = true): StationsService {
   const repo = {
     list: () => Promise.resolve(rows),
     find: (id: string) => Promise.resolve(rows.find((r) => r.id === id) ?? null),
   } as unknown as StationsRepository;
-  return new StationsService(repo);
+  const redis = { exists: () => Promise.resolve(csmsAlive ? 1 : 0) } as unknown as Redis;
+  return new StationsService(repo, redis);
 }
 
 describe('StationsService', () => {
@@ -64,6 +66,12 @@ describe('StationsService', () => {
     expect((await svc.list())[0]?.availableConnectors).toBe(0);
     const station = await svc.get('s1');
     expect(station.connectors.map((c) => c.status)).toEqual(['offline', 'offline']);
+  });
+
+  it('CSMS silent > 2 min (no csms:alive) → every station offline', async () => {
+    const svc = service([row()], false);
+    expect((await svc.list())[0]).toMatchObject({ online: false, availableConnectors: 0 });
+    expect((await svc.get('s1')).connectors.every((c) => c.status === 'offline')).toBe(true);
   });
 
   it('card: tariff in tiyn as integer, no idle fee when unset', async () => {

@@ -1,5 +1,8 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type Redis from 'ioredis';
 import { ProblemException } from '../common/problem';
+import { REDIS } from '../infra/infra.module';
+import { CSMS_ALIVE_KEY } from './station-events';
 import { StationsRepository, type StationRow } from './stations.repository';
 
 /** OpenAPI `StationSummary`. */
@@ -32,17 +35,27 @@ export interface Station extends StationSummary {
 
 @Injectable()
 export class StationsService {
-  constructor(private readonly repo: StationsRepository) {}
+  constructor(
+    private readonly repo: StationsRepository,
+    @Inject(REDIS) private readonly redis: Redis,
+  ) {}
+
+  /** No fresh CSMS heartbeat (> 2 min) → stored statuses are stale: all offline. */
+  private async live(rows: StationRow[]): Promise<StationRow[]> {
+    if (await this.redis.exists(CSMS_ALIVE_KEY)) return rows;
+    return rows.map((row) => ({ ...row, online: false }));
+  }
 
   // ponytail: no bbox / q / connectorType / fast yet — one city, a few dozen
   // stations; filters come with search (spec stations-map, Н3 F).
   async list(): Promise<StationSummary[]> {
-    return (await this.repo.list()).map(summary);
+    return (await this.live(await this.repo.list())).map(summary);
   }
 
   async get(id: string): Promise<Station> {
-    const row = await this.repo.find(id);
-    if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    const found = await this.repo.find(id);
+    if (!found) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    const [row] = (await this.live([found])) as [StationRow];
     return {
       ...summary(row),
       photos: row.photos,

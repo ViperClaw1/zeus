@@ -7,6 +7,13 @@ export const STREAMS = {
   commandResults: 'ocpp.command-results',
 } as const;
 
+/**
+ * Set by the CSMS adapter after every successful poll of SteVe, expires in
+ * 2 min. Missing → the adapter or SteVe is down and no station status can be
+ * trusted: the API shows every station offline (spec stations-map, «Нет связи»).
+ */
+export const CSMS_ALIVE = { key: 'csms:alive', ttlSec: 120 } as const;
+
 /** OCPP 1.6 ChargePointStatus. */
 export const ConnectorStatus = z.enum([
   'Available',

@@ -48,8 +48,8 @@ export class StationsService {
 
   // ponytail: no bbox / q / connectorType / fast yet — one city, a few dozen
   // stations; filters come with search (spec stations-map, Н3 F).
-  async list(): Promise<StationSummary[]> {
-    return (await this.live(await this.repo.list())).map(summary);
+  async list(partnerId?: string): Promise<StationSummary[]> {
+    return (await this.live(await this.repo.list(partnerId))).map(summary);
   }
 
   async get(id: string): Promise<Station> {

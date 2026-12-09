@@ -9,8 +9,13 @@ export type StationRow = Prisma.StationGetPayload<{ include: typeof withConnecto
 export class StationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  list(): Promise<StationRow[]> {
-    return this.prisma.station.findMany({ include: withConnectors, orderBy: { number: 'asc' } });
+  /** `partnerId` set → only that partner's stations (rule 3, partner isolation). */
+  list(partnerId?: string): Promise<StationRow[]> {
+    return this.prisma.station.findMany({
+      ...(partnerId ? { where: { partnerId } } : {}),
+      include: withConnectors,
+      orderBy: { number: 'asc' },
+    });
   }
 
   find(id: string): Promise<StationRow | null> {

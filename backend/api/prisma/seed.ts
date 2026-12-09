@@ -23,7 +23,11 @@ async function main(): Promise<void> {
     });
   }
   process.stdout.write(`seeded ${rows.length} users\n`);
-  await seedStations();
+  const [partnerPhone] = phones('SEED_PARTNER_PHONE');
+  const partner = partnerPhone
+    ? await prisma.user.findUnique({ where: { phone_role: { phone: partnerPhone, role: Role.partner } } })
+    : null;
+  await seedStations(partner?.id ?? null);
 }
 
 type SeedConnector = [type: ConnectorType, current: 'AC' | 'DC', powerKw: number, status: ConnectorStatus];
@@ -61,9 +65,19 @@ const STATIONS: SeedStation[] = [
   [4, 'Медеу', 'ул. Горная, 465', 43.1575, 77.0587, 'ZEUS-0004', false, [['CCS2', 'DC', 50, 'available']]],
 ];
 
-async function seedStations(): Promise<void> {
+/** Stations № 1–2 belong to the first seed partner (if any): partner mode has data. */
+async function seedStations(partnerId: string | null): Promise<void> {
   for (const [number, name, address, lat, lon, ocppId, online, connectors] of STATIONS) {
-    const data = { name, address, lat, lon, ocppId, online, pricePerKwh: 12_000n };
+    const data = {
+      name,
+      address,
+      lat,
+      lon,
+      ocppId,
+      online,
+      pricePerKwh: 12_000n,
+      partnerId: number <= 2 ? partnerId : null,
+    };
     const station = await prisma.station.upsert({ where: { number }, create: { number, ...data }, update: data });
     for (const [i, [type, currentType, powerKw, status]] of connectors.entries()) {
       const key = { stationId: station.id, ocppConnectorId: i + 1 };

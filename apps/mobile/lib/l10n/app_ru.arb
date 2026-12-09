@@ -42,5 +42,6 @@
   "stationAvailability": "Свободно {free} из {total} · до {kw} кВт",
   "@stationAvailability": { "placeholders": { "free": { "type": "int" }, "total": { "type": "int" }, "kw": { "type": "int" } } },
   "stationOffline": "Нет связи",
-  "openIn2gis": "Открыть в 2ГИС"
+  "openIn2gis": "Открыть в 2ГИС",
+  "mapUnavailable": "Карта временно недоступна"
 }

@@ -74,7 +74,7 @@ jobs:
         working-directory: apps/mobile
         # 2GIS key file (not in git): an empty secret still builds, the map just won't load.
         run: |
-          echo "$DGIS_KEY" > assets/dgissdk.key
+          printf %s "$DGIS_KEY" > assets/dgissdk.key
           flutter build apk --debug --flavor staging -t lib/main_staging.dart
         env:
           DGIS_KEY: ${{ secrets.DGIS_KEY_STAGING }}

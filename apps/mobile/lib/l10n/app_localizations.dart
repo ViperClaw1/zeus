@@ -289,6 +289,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Открыть в 2ГИС'**
   String get openIn2gis;
+
+  /// No description provided for @mapUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта временно недоступна'**
+  String get mapUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -36,5 +36,6 @@
   "powerKw": "{kw} кВт",
   "stationAvailability": "{total} ішінен {free} бос · {kw} кВт дейін",
   "stationOffline": "Байланыс жоқ",
-  "openIn2gis": "2ГИС-те ашу"
+  "openIn2gis": "2ГИС-те ашу",
+  "mapUnavailable": "Карта уақытша қолжетімсіз"
 }

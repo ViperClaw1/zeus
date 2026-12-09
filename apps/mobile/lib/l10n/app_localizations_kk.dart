@@ -115,4 +115,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get openIn2gis => '2ГИС-те ашу';
+
+  @override
+  String get mapUnavailable => 'Карта уақытша қолжетімсіз';
 }

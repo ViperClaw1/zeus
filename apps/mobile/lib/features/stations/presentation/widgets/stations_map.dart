@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
+import 'package:zeus_ui/zeus_ui.dart';
 
 /// The only file that knows the 2GIS SDK. Key: `assets/dgissdk.key`, not in
 /// git — see docs/ci.md.
@@ -30,15 +32,10 @@ class _StationsMapState extends State<StationsMap> {
     zoom: sdk.Zoom(11),
   );
 
-  final sdk.Context _sdk = sdk.DGis.initialize(
-    keySource: sdk.KeySource.fromAsset(
-      const sdk.KeyFromAsset('assets/dgissdk.key'),
-    ),
-  );
-  late final _controller = sdk.MapWidgetController(
-    _sdk,
-    controllerOptions: const sdk.MapControllerOptions(position: _almaty),
-  );
+  // Set once the key is read; the SDK caches the context per process.
+  late sdk.Context _sdk;
+  sdk.MapWidgetController? _controller;
+  bool _failed = false;
   sdk.MapObjectManager? _manager;
   Map<StationMarker, sdk.Image> _icons = const {};
 
@@ -49,7 +46,33 @@ class _StationsMapState extends State<StationsMap> {
   }
 
   Future<void> _init() async {
-    final map = await _controller.mapAsync;
+    // The key goes in as a string: KeySource.fromAsset does not resolve
+    // Flutter asset paths on Android ("Failed to open key file").
+    // A missing or invalid key throws here; the map then shows an error
+    // instead of a blank screen.
+    try {
+      final key = await rootBundle.loadString('assets/dgissdk.key');
+      _sdk = sdk.DGis.initialize(
+        keySource: sdk.KeySource.fromString(sdk.KeyFromString(key)),
+      );
+    } on Object catch (e, st) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: st));
+      if (mounted) setState(() => _failed = true);
+      return;
+    }
+    if (!mounted) return;
+    final controller = sdk.MapWidgetController(
+      _sdk,
+      controllerOptions: sdk.MapControllerOptions(
+        position: _almaty,
+        // Light only until the app has a dark theme; the default follows the OS.
+        mapAppearance: sdk.MapAppearance.fixed(
+          sdk.Fixed(sdk.MapTheme.defaultTheme),
+        ),
+      ),
+    );
+    setState(() => _controller = controller);
+    final map = await controller.mapAsync;
     final loader = sdk.ImageLoader(_sdk);
     final icons = {
       for (final m in StationMarker.values)
@@ -66,7 +89,7 @@ class _StationsMapState extends State<StationsMap> {
       const sdk.Zoom(15),
       _ClusterRenderer(cluster),
     );
-    _controller.addObjectTappedCallback(_onTap);
+    controller.addObjectTappedCallback(_onTap);
     _showStations();
   }
 
@@ -103,7 +126,7 @@ class _StationsMapState extends State<StationsMap> {
   void _onTap(sdk.RenderedObjectInfo info) {
     final object = info.item.item;
     if (object is sdk.SimpleClusterObject) {
-      final camera = _controller.map?.camera;
+      final camera = _controller?.map?.camera;
       final p = object.position;
       camera?.moveToCameraPosition(
         sdk.CameraPosition(
@@ -122,8 +145,15 @@ class _StationsMapState extends State<StationsMap> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      sdk.MapWidget(sdkContext: _sdk, controller: _controller);
+  Widget build(BuildContext context) => _failed
+      ? ErrorView(message: AppLocalizations.of(context).mapUnavailable)
+      : switch (_controller) {
+          final controller? => sdk.MapWidget(
+            sdkContext: _sdk,
+            controller: controller,
+          ),
+          null => const SizedBox.expand(),
+        };
 }
 
 class _ClusterRenderer implements sdk.SimpleClusterRenderer {

@@ -115,4 +115,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openIn2gis => 'Открыть в 2ГИС';
+
+  @override
+  String get mapUnavailable => 'Карта временно недоступна';
 }

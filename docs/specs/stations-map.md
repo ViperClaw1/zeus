@@ -51,7 +51,9 @@
 - [x] Справочник: таблицы `stations` (тариф в тиынах на станции, `ocpp_id` = chargeBoxId в SteVe, `partner_id`) и `connectors`; сид — 4 станции в Алматы, № 1 — `SIM-1` симулятора.
 - [x] `GET /stations`, `GET /stations/{id}`. Станция без связи: свободных коннекторов 0, все коннекторы `offline`.
 - [ ] Параметры `bbox`, `q`, `connectorType`, `fast` — вместе с поиском и фильтрами.
-- [ ] `online` и статусы коннекторов из `ocpp.events` (Н4); пока значения из сида.
+- [x] `online` и статусы коннекторов из `ocpp.events`: consumer group `api`, событие задаёт абсолютное состояние (повтор безвреден), подтверждение после записи. OCPP → API: `Available` → `available`; `Preparing`, `Suspended*`, `Finishing`, `Reserved` → `occupied`; `Charging` → `charging`; `Faulted` → `faulted`; `Unavailable` → `unavailable`. Коннектор 0 (вся станция) не храним. Неизвестные станции и коннекторы пропускаются с записью в лог — станцию заводит админ.
+- [ ] «Нет связи > 2 мин»: сейчас офлайн = SteVe закрыл WebSocket станции (адаптер шлёт `StationDisconnected`). Если упадёт сам адаптер, станции останутся `online` — нужна проверка свежести по heartbeat.
+- [ ] Отправка статусов клиентам по WS `stations` (Н6).
 
 Ключ SDK — файл `apps/mobile/assets/dgissdk.key`, не в git (см. [ci.md](../ci.md)).
 

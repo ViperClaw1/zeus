@@ -19,7 +19,7 @@
 
 **SteVe 3.15.0** (Java 25, MariaDB 11.8) как отдельный сервис без изменений исходного кода. Адаптер `backend/csms` на TypeScript:
 
-- **события** — опрашивает SteVe раз в 1–2 с и публикует в `ocpp.events` только изменения относительно последнего опубликованного состояния (оно хранится в Redis). Подключения и статусы коннекторов — REST `/statistics/connected` и `/statistics/status`: журнал `connector_status` в MariaDB без первичного ключа и со временем станции, курсор по нему ненадёжен. Транзакции и показания (Н5) — таблицы `transaction_start`, `transaction_stop`, `connector_meter_value` по курсору первичного ключа, пользователем только на чтение;
+- **события** — опрашивает SteVe раз в 1–2 с и публикует в `ocpp.events` только изменения относительно последнего опубликованного состояния (оно хранится в Redis). Подключения — REST `/statistics/connected`. Статусы коннекторов — снимок «последний статус каждого коннектора» из MariaDB (`connector_status` + `evse`): REST `/statistics/status` не отдаёт `vendorErrorCode` (коды SCU 600–971), а курсор по `connector_status` ненадёжен — у таблицы нет первичного ключа и время в ней станционное. Транзакции и показания (Н5) — таблицы `transaction_start`, `transaction_stop`, `connector_meter_value` по курсору первичного ключа. В MariaDB — пользователь `csms_ro` только на чтение;
 - **команды** — читает `ocpp.commands` и вызывает REST API SteVe (`/steve/api/v1/operations/*`), результат пишет в `ocpp.command-results`;
 - дедупликация показаний — на стороне адаптера (см. находки).
 
@@ -56,6 +56,7 @@
 
 - API не зависит от выбора: вся связь через `ocpp.events` / `ocpp.commands` (ADR-0012). Если SteVe не устроит на реальной станции, меняется только адаптер.
 - Адаптер: опрос MariaDB с курсором (≤ 2 с задержки — достаточно для статусов и прогресса зарядки), REST-команды, таймаут 30 с. Оценка — 12–16 ч, в бюджете критерия 2.
+- Ошибки команд приходят из двух мест, API различает оба: SteVe сам отвечает HTTP 400 и не обращается к станции, если тег заблокирован или исчерпал `maxActiveTransactionCount` (`0` в SteVe — блокировка, не «без лимита»), транзакция не активна или станция офлайн; станция отвечает `Rejected` (например, коннектор `Faulted`). Сценарии — `tools/ocpp-sim/scenarios/failures.spec.ts`.
 - Идемпотентность обязательна: SteVe сохраняет повторные MeterValues; адаптер отбрасывает дубли по `(stationId, transactionId, timestamp)` (ADR-0012).
 - Эксплуатация: MariaDB добавляется в `infra/compose/{dev,ci,prod}.yml` и в `backup.sh`; SteVe за Caddy на `:8180`, станции — `ws(s)://…/steve/websocket/CentralSystemService/{chargePointId}`, Basic Auth (Security Profile 1).
 - `tools/ocpp-sim` — виртуальная станция для локальных прогонов и `ocpp-sim.yml`.

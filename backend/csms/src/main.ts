@@ -61,5 +61,5 @@ log(`polling ${config.steveApiUrl} every ${config.pollMs} ms → ${STREAMS.event
 void tick();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, () => void redis.quit().finally(() => process.exit(0)));
+  process.on(signal, () => void Promise.allSettled([redis.quit(), steve.close()]).finally(() => process.exit(0)));
 }

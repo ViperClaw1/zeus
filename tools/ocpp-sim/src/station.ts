@@ -29,6 +29,8 @@ interface Transaction {
 interface Connector {
   status: Status;
   tx?: Transaction;
+  /** Set while Faulted: OCPP errorCode + SCU vendor code 600–971 (stations.md). */
+  error?: { errorCode: string; vendorErrorCode: string };
 }
 
 type Payload = Record<string, unknown>;
@@ -41,6 +43,8 @@ export class VirtualStation {
   private readonly queue: Array<{ action: string; payload: Payload; done?: (p: Payload) => void }> = [];
   private heartbeat?: NodeJS.Timeout;
   private online = false;
+  /** After shutdown(): no reconnects, no timers — lets the process (and tests) exit. */
+  private stopped = false;
   private meterTotalWh = 1_000_000;
 
   constructor(opts: StationOptions) {
@@ -67,10 +71,30 @@ export class VirtualStation {
     this.online = false;
     this.conn?.drop();
     await new Promise((r) => setTimeout(r, seconds * 1000));
+    if (this.stopped) return;
     await this.connect();
     this.opts.log(`!! network back, flushing ${this.queue.length} queued message(s)`);
     await this.sendAllStatuses();
     await this.flush();
+  }
+
+  /**
+   * Emergency stop (EPO) or hardware fault: a running transaction is stopped with
+   * reason EmergencyStop, then the connector goes Faulted until `recover`.
+   */
+  async fault(connectorId: number, vendorErrorCode: string, errorCode = 'OtherError'): Promise<void> {
+    const c = this.connectors.get(connectorId);
+    if (!c) throw new Error(`no connector ${connectorId}`);
+    c.error = { errorCode, vendorErrorCode };
+    if (c.tx) await this.stopTransaction(connectorId, 'EmergencyStop', 'Faulted');
+    else await this.setStatus(connectorId, 'Faulted');
+  }
+
+  async recover(connectorId: number): Promise<void> {
+    const c = this.connectors.get(connectorId);
+    if (!c) throw new Error(`no connector ${connectorId}`);
+    delete c.error;
+    await this.setStatus(connectorId, 'Available');
   }
 
   get activeTransactions(): number[] {
@@ -78,6 +102,7 @@ export class VirtualStation {
   }
 
   shutdown(): void {
+    this.stopped = true;
     clearInterval(this.heartbeat);
     for (const c of this.connectors.values()) clearInterval(c.tx?.timer);
     this.conn?.close();
@@ -85,7 +110,7 @@ export class VirtualStation {
 
   /** Like a real station: retry with backoff 1, 2, 4 … 30 s until the CSMS accepts. */
   private async connect(): Promise<void> {
-    for (let delay = 1; ; delay = Math.min(delay * 2, 30)) {
+    for (let delay = 1; !this.stopped; delay = Math.min(delay * 2, 30)) {
       try {
         return await this.connectOnce();
       } catch (e) {
@@ -155,7 +180,8 @@ export class VirtualStation {
   }
 
   private sendStatus(connectorId: number, status: Status): Promise<Payload> {
-    return this.call('StatusNotification', { connectorId, status, errorCode: 'NoError', timestamp: now() });
+    const error = this.connectors.get(connectorId)?.error ?? { errorCode: 'NoError' };
+    return this.call('StatusNotification', { connectorId, status, ...error, timestamp: now() });
   }
 
   private readonly handlers: Record<string, (p: Payload) => Payload> = {
@@ -245,13 +271,14 @@ export class VirtualStation {
     });
   }
 
-  private async stopTransaction(connectorId: number, reason: string): Promise<void> {
+  private async stopTransaction(connectorId: number, reason: string, then: Status = 'Available'): Promise<void> {
     const c = this.connectors.get(connectorId);
     if (!c?.tx) return;
     const { tx } = c;
     clearInterval(tx.timer);
     delete c.tx;
-    await this.setStatus(connectorId, 'Finishing');
+    // EPO cuts power at once: no Finishing, the connector goes straight to Faulted.
+    await this.setStatus(connectorId, then === 'Faulted' ? 'Faulted' : 'Finishing');
     await this.reliable('StopTransaction', {
       transactionId: tx.id,
       idTag: tx.idTag,
@@ -259,7 +286,7 @@ export class VirtualStation {
       timestamp: now(),
       reason,
     });
-    await this.setStatus(connectorId, 'Available');
+    await this.setStatus(connectorId, then);
   }
 
   private async reset(): Promise<void> {

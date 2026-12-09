@@ -8,6 +8,18 @@ export interface Env {
   /** SMS is not sent; the code is always 000000 (ADR-0014). */
   otpTestMode: boolean;
   corsOrigins: string[];
+  /** Station photos; `undefined` → uploads answer 503 (required in production). */
+  s3: S3Env | undefined;
+}
+
+export interface S3Env {
+  endpoint: string;
+  region: string;
+  accessKey: string;
+  secretKey: string;
+  bucket: string;
+  /** Base of the URLs stored in `stations.photos`: `${publicUrl}/${key}`. */
+  publicUrl: string;
 }
 
 export const ENV = Symbol('ENV');
@@ -31,16 +43,34 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean),
+    s3: loadS3(source),
   };
 
   if (missing.length) throw new Error(`Missing env: ${missing.join(', ')}`);
   if (env.nodeEnv === 'production') {
     if (env.otpTestMode) throw new Error('OTP_TEST_MODE=true is forbidden in production (ADR-0014)');
     if (env.jwtAccessSecret.length < 32) throw new Error('JWT_ACCESS_SECRET must be >= 32 chars in production');
+    if (!env.s3) throw new Error('S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY are required in production');
   }
   if (!env.otpTestMode) {
     // ponytail: only the fake provider exists until the SMS contract (ADR-0014).
     throw new Error('Real SMS provider is not implemented yet: set OTP_TEST_MODE=true (ADR-0014)');
   }
   return env;
+}
+
+function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
+  const endpoint = source['S3_ENDPOINT']?.replace(/\/$/, '');
+  const accessKey = source['S3_ACCESS_KEY'];
+  const secretKey = source['S3_SECRET_KEY'];
+  if (!endpoint || !accessKey || !secretKey) return undefined;
+  const bucket = source['S3_BUCKET'] ?? 'zeus-media';
+  return {
+    endpoint,
+    region: source['S3_REGION'] ?? 'us-east-1',
+    accessKey,
+    secretKey,
+    bucket,
+    publicUrl: (source['S3_PUBLIC_URL'] ?? `${endpoint}/${bucket}`).replace(/\/$/, ''),
+  };
 }

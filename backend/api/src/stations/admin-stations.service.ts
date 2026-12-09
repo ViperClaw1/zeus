@@ -13,7 +13,7 @@ export interface AdminStation extends Station {
   partnerId: string | null;
 }
 
-const toAdmin = (row: StationRow): AdminStation => ({
+export const toAdmin = (row: StationRow): AdminStation => ({
   ...card(row),
   stationNo: row.number,
   ocppId: row.ocppId,

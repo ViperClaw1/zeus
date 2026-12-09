@@ -1,12 +1,29 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { AdminStationsService, type AdminStation } from './admin-stations.service';
 import { StationInputDto } from './dto/station-input.dto';
+import { MAX_PHOTO_BYTES, StationPhotosService, type Upload } from './station-photos.service';
 
 @Controller('admin/stations')
 @Roles('admin')
 export class AdminStationsController {
-  constructor(private readonly stations: AdminStationsService) {}
+  constructor(
+    private readonly stations: AdminStationsService,
+    private readonly photos: StationPhotosService,
+  ) {}
 
   @Get()
   list(): Promise<AdminStation[]> {
@@ -30,5 +47,26 @@ export class AdminStationsController {
     @Body() body: StationInputDto,
   ): Promise<AdminStation> {
     return this.stations.update(admin.id, id, body);
+  }
+
+  /** multipart/form-data, field `file`: JPEG / PNG / WebP up to 5 MB. */
+  @Post(':stationId/photos')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_PHOTO_BYTES, files: 1 } }))
+  addPhoto(
+    @CurrentUser() admin: AuthUser,
+    @Param('stationId', ParseUUIDPipe) id: string,
+    @UploadedFile() file: Upload | undefined,
+  ): Promise<AdminStation> {
+    return this.photos.add(admin.id, id, file);
+  }
+
+  @Delete(':stationId/photos/:photoId')
+  @HttpCode(204)
+  removePhoto(
+    @CurrentUser() admin: AuthUser,
+    @Param('stationId', ParseUUIDPipe) id: string,
+    @Param('photoId') photoId: string,
+  ): Promise<void> {
+    return this.photos.remove(admin.id, id, photoId);
   }
 }

@@ -11,6 +11,10 @@ type Audit = { actorId: string; snapshot: (row: StationRow) => unknown };
 export class AdminStationsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  find(id: string): Promise<StationRow | null> {
+    return this.prisma.station.findUnique({ where: { id }, include: withConnectors });
+  }
+
   async isPartner(id: string): Promise<boolean> {
     return (await this.prisma.user.count({ where: { id, role: 'partner' } })) > 0;
   }
@@ -55,6 +59,37 @@ export class AdminStationsRepository {
         entityId: id,
         before: audit.snapshot(before),
         after: audit.snapshot(after),
+      });
+      return after;
+    });
+  }
+
+  /** Atomic append; null when the station does not exist. */
+  addPhoto(id: string, url: string, audit: Audit): Promise<StationRow | null> {
+    return this.photos(id, audit, 'station.photo.add', (photos) => [...photos, url]);
+  }
+
+  removePhoto(id: string, url: string, audit: Audit): Promise<StationRow | null> {
+    return this.photos(id, audit, 'station.photo.remove', (photos) => photos.filter((p) => p !== url));
+  }
+
+  private photos(id: string, audit: Audit, action: string, change: (p: string[]) => string[]) {
+    return this.prisma.$transaction(async (tx) => {
+      // Row lock: concurrent uploads to one station must not lose each other's photo.
+      await tx.$queryRaw`SELECT 1 FROM stations WHERE id = ${id}::uuid FOR UPDATE`;
+      const before = await tx.station.findUnique({ where: { id }, include: withConnectors });
+      if (!before) return null;
+      const after = await tx.station.update({
+        where: { id },
+        data: { photos: change(before.photos) },
+        include: withConnectors,
+      });
+      await recordAudit(tx, {
+        actorId: audit.actorId,
+        action,
+        entityId: id,
+        before: { photos: before.photos },
+        after: { photos: after.photos },
       });
       return after;
     });

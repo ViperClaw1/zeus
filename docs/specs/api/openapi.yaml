@@ -446,6 +446,55 @@ paths:
         '409':
           description: '`station_exists` — номер или `ocppId` уже заняты'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/stations/{stationId}/photos:
+    post:
+      tags: [admin]
+      operationId: addStationPhoto
+      summary: Загрузить фото станции (пишется в аудит)
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: 'JPEG, PNG или WebP, до 5 МБ' }
+      responses:
+        '201':
+          description: Фото добавлено, `photos` — публичные URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminStation' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`unsupported_photo` — нет файла или не JPEG/PNG/WebP; `too_many_photos` — уже 10'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413':
+          description: '`payload_too_large` — больше 5 МБ'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '503':
+          description: '`storage_unavailable` — хранилище не настроено'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/stations/{stationId}/photos/{photoId}:
+    delete:
+      tags: [admin]
+      operationId: deleteStationPhoto
+      summary: Удалить фото станции (пишется в аудит)
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - name: photoId
+          in: path
+          required: true
+          description: Последний сегмент URL фото
+          schema: { type: string }
+      responses:
+        '204': { description: Фото удалено }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /support/tickets:
     post:
       tags: [support]

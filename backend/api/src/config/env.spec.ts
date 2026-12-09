@@ -23,4 +23,13 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...base, NODE_ENV: 'production' })).toThrow(/OTP_TEST_MODE/);
     expect(() => loadEnv({ ...base, NODE_ENV: 'production', OTP_TEST_MODE: 'false' })).toThrow(/JWT_ACCESS_SECRET/);
   });
+
+  it('S3: optional outside production, defaults bucket and public URL', () => {
+    expect(loadEnv(base).s3).toBeUndefined();
+    const s3 = { S3_ENDPOINT: 'http://localhost:9000/', S3_ACCESS_KEY: 'k', S3_SECRET_KEY: 's' };
+    expect(loadEnv({ ...base, ...s3 }).s3).toMatchObject({
+      bucket: 'zeus-media',
+      publicUrl: 'http://localhost:9000/zeus-media',
+    });
+  });
 });

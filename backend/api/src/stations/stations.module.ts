@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { ENV, type Env } from '../config/env';
+import { DisabledPhotoStorage, PHOTO_STORAGE, S3PhotoStorage } from './providers/photo-storage';
+import { StationPhotosService } from './station-photos.service';
 import { AdminStationsController } from './admin-stations.controller';
 import { AdminStationsRepository } from './admin-stations.repository';
 import { AdminStationsService } from './admin-stations.service';
@@ -15,6 +18,12 @@ import { StationsService } from './stations.service';
     StationEventsConsumer,
     AdminStationsService,
     AdminStationsRepository,
+    StationPhotosService,
+    {
+      provide: PHOTO_STORAGE,
+      inject: [ENV],
+      useFactory: (env: Env) => (env.s3 ? new S3PhotoStorage(env.s3) : new DisabledPhotoStorage()),
+    },
   ],
 })
 export class StationsModule {}

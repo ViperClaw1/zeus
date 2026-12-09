@@ -1,0 +1,300 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:zeus_api/src/model/connector.dart';
+import 'package:zeus_api/src/model/tariff.dart';
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'admin_station.g.dart';
+
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class AdminStation {
+  /// Returns a new [AdminStation] instance.
+  AdminStation({
+
+    required  this.id,
+
+    required  this.number,
+
+    required  this.name,
+
+     this.address,
+
+    required  this.lat,
+
+    required  this.lon,
+
+    required  this.online,
+
+    required  this.maxPowerKw,
+
+    required  this.availableConnectors,
+
+    required  this.totalConnectors,
+
+     this.photos,
+
+    required  this.connectors,
+
+    required  this.tariff,
+
+    required  this.stationNo,
+
+    required  this.ocppId,
+
+    required  this.partnerId,
+  });
+
+  @JsonKey(
+    
+    name: r'id',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String id;
+
+
+
+  @JsonKey(
+    
+    name: r'number',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String number;
+
+
+
+  @JsonKey(
+    
+    name: r'name',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String name;
+
+
+
+  @JsonKey(
+    
+    name: r'address',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? address;
+
+
+
+  @JsonKey(
+    
+    name: r'lat',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num lat;
+
+
+
+  @JsonKey(
+    
+    name: r'lon',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num lon;
+
+
+
+  @JsonKey(
+    
+    name: r'online',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool online;
+
+
+
+  @JsonKey(
+    
+    name: r'maxPowerKw',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num maxPowerKw;
+
+
+
+  @JsonKey(
+    
+    name: r'availableConnectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int availableConnectors;
+
+
+
+  @JsonKey(
+    
+    name: r'totalConnectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int totalConnectors;
+
+
+
+  @JsonKey(
+    
+    name: r'photos',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<String>? photos;
+
+
+
+  @JsonKey(
+    
+    name: r'connectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<Connector> connectors;
+
+
+
+  @JsonKey(
+    
+    name: r'tariff',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final Tariff tariff;
+
+
+
+  @JsonKey(
+    
+    name: r'stationNo',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int stationNo;
+
+
+
+  @JsonKey(
+    
+    name: r'ocppId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String ocppId;
+
+
+
+  @JsonKey(
+    
+    name: r'partnerId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? partnerId;
+
+
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is AdminStation &&
+      other.id == id &&
+      other.number == number &&
+      other.name == name &&
+      other.address == address &&
+      other.lat == lat &&
+      other.lon == lon &&
+      other.online == online &&
+      other.maxPowerKw == maxPowerKw &&
+      other.availableConnectors == availableConnectors &&
+      other.totalConnectors == totalConnectors &&
+      other.photos == photos &&
+      other.connectors == connectors &&
+      other.tariff == tariff &&
+      other.stationNo == stationNo &&
+      other.ocppId == ocppId &&
+      other.partnerId == partnerId;
+
+    @override
+    int get hashCode =>
+        id.hashCode +
+        number.hashCode +
+        name.hashCode +
+        address.hashCode +
+        lat.hashCode +
+        lon.hashCode +
+        online.hashCode +
+        maxPowerKw.hashCode +
+        availableConnectors.hashCode +
+        totalConnectors.hashCode +
+        photos.hashCode +
+        connectors.hashCode +
+        tariff.hashCode +
+        stationNo.hashCode +
+        ocppId.hashCode +
+        (partnerId == null ? 0 : partnerId.hashCode);
+
+  factory AdminStation.fromJson(Map<String, dynamic> json) => _$AdminStationFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AdminStationToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+
+}
+

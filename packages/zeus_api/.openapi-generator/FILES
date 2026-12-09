@@ -16,9 +16,11 @@ lib/src/auth/basic_auth.dart
 lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
+lib/src/model/admin_station.dart
 lib/src/model/auth_tokens.dart
 lib/src/model/charging_session.dart
 lib/src/model/connector.dart
+lib/src/model/connector_input.dart
 lib/src/model/connector_status.dart
 lib/src/model/connector_type.dart
 lib/src/model/create_refund_request.dart
@@ -38,6 +40,7 @@ lib/src/model/start_session_request_limit.dart
 lib/src/model/start_session_request_limit_one_of.dart
 lib/src/model/start_session_request_limit_one_of1.dart
 lib/src/model/station.dart
+lib/src/model/station_input.dart
 lib/src/model/station_summary.dart
 lib/src/model/support_ticket.dart
 lib/src/model/tariff.dart

@@ -1,0 +1,130 @@
+import { JwtService } from '@nestjs/jwt';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import type Redis from 'ioredis';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
+import { PrismaService, REDIS } from '../src/infra/infra.module';
+
+const input = (over: object = {}) => ({
+  stationNo: 24,
+  name: 'Манаса',
+  address: 'пр. Манаса, 101',
+  lat: 43.23,
+  lon: 76.9,
+  ocppId: 'ADM-24',
+  tariff: { pricePerKwh: 12_000 },
+  connectors: [
+    { ocppConnectorId: 1, type: 'CCS2', currentType: 'DC', powerKw: 60 },
+    { ocppConnectorId: 2, type: 'TYPE2', currentType: 'AC', powerKw: 22 },
+  ],
+  ...over,
+});
+
+describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let admin: string;
+  let adminId: string;
+  let partnerId: string;
+  let client: string;
+  const http = () => request(app.getHttpServer());
+  const as = (token: string) => ({
+    get: (p: string) => http().get(`/v1/admin/stations${p}`).set('Authorization', `Bearer ${token}`),
+    post: (body: object) => http().post('/v1/admin/stations').set('Authorization', `Bearer ${token}`).send(body),
+    put: (id: string, body: object) =>
+      http().put(`/v1/admin/stations/${id}`).set('Authorization', `Bearer ${token}`).send(body),
+  });
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
+    configureApp(app);
+    await app.init();
+    await app.get<Redis>(REDIS).set('csms:alive', 'e2e');
+    prisma = app.get(PrismaService);
+    await prisma.$executeRawUnsafe('TRUNCATE stations, users, audit_log CASCADE');
+    adminId = (await prisma.user.create({ data: { phone: '+77004440001', role: 'admin' } })).id;
+    partnerId = (await prisma.user.create({ data: { phone: '+77004440002', role: 'partner' } })).id;
+    const jwt = app.get(JwtService);
+    admin = await jwt.signAsync({ sub: adminId, role: 'admin' });
+    client = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'client' });
+  });
+
+  afterAll(() => app.close());
+
+  it('create → list → get; audit has after', async () => {
+    const created = (await as(admin).post(input({ partnerId })).expect(201)).body;
+    expect(created).toMatchObject({
+      stationNo: 24,
+      number: 'ZEUS #24',
+      ocppId: 'ADM-24',
+      partnerId,
+      tariff: { pricePerKwh: 12_000 },
+      totalConnectors: 2,
+    });
+    expect((await as(admin).get('').expect(200)).body).toHaveLength(1);
+    expect((await as(admin).get(`/${created.id}`).expect(200)).body.connectors).toHaveLength(2);
+    const audit = await prisma.auditLog.findMany({ where: { entityId: created.id } });
+    expect(audit).toMatchObject([{ actorId: adminId, action: 'station.create', before: null }]);
+  });
+
+  it('update replaces connectors by ocppConnectorId, keeps CSMS status; audit before/after', async () => {
+    const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
+    await prisma.connector.updateMany({ where: { stationId: id, ocppConnectorId: 1 }, data: { status: 'charging' } });
+    const body = input({
+      name: 'Манаса 2',
+      tariff: { pricePerKwh: 15_000, idleFeePerMinute: 500 },
+      connectors: [
+        { ocppConnectorId: 1, type: 'CCS2', currentType: 'DC', powerKw: 120 },
+        { ocppConnectorId: 3, type: 'GBT', currentType: 'DC', powerKw: 60 },
+      ],
+    });
+    const updated = (await as(admin).put(id, body).expect(200)).body;
+    expect(updated.tariff).toEqual({ pricePerKwh: 15_000, idleFeePerMinute: 500 });
+    expect(updated.partnerId).toBeNull();
+    expect(updated.connectors).toMatchObject([
+      { ocppConnectorId: 1, powerKw: 120, status: 'offline' }, // station not online yet
+      { ocppConnectorId: 3, type: 'GBT' },
+    ]);
+    const c1 = await prisma.connector.findFirstOrThrow({ where: { stationId: id, ocppConnectorId: 1 } });
+    expect(c1.status).toBe('charging');
+    const [log] = await prisma.auditLog.findMany({ where: { entityId: id, action: 'station.update' } });
+    expect(log?.before).toMatchObject({ name: 'Манаса' });
+    expect(log?.after).toMatchObject({ name: 'Манаса 2' });
+  });
+
+  it('errors: 409 taken number, 400 partner/duplicate/validation, 404 unknown', async () => {
+    expect(
+      (
+        await as(admin)
+          .post(input({ ocppId: 'OTHER' }))
+          .expect(409)
+      ).body.code,
+    ).toBe('station_exists');
+    expect(
+      (
+        await as(admin)
+          .post(input({ stationNo: 25, ocppId: 'X', partnerId: adminId }))
+          .expect(400)
+      ).body.code,
+    ).toBe('partner_not_found');
+    const dup = input({ stationNo: 26, ocppId: 'Y', connectors: [input().connectors[0], input().connectors[0]] });
+    expect((await as(admin).post(dup).expect(400)).body.code).toBe('duplicate_connector');
+    await as(admin)
+      .post(input({ stationNo: 27, ocppId: 'bad id!' }))
+      .expect(400);
+    await as(admin)
+      .post(input({ stationNo: 28, ocppId: 'Z', tariff: { pricePerKwh: 1.5 } }))
+      .expect(400);
+    await as(admin)
+      .put(crypto.randomUUID(), input({ stationNo: 29, ocppId: 'W' }))
+      .expect(404);
+  });
+
+  it('client → 403, no token → 401', async () => {
+    expect((await as(client).get('').expect(403)).body.code).toBe('role_mismatch');
+    await http().get('/v1/admin/stations').expect(401);
+  });
+});

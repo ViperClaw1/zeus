@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ConnectorStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/infra.module';
 
-const withConnectors = { connectors: { orderBy: { ocppConnectorId: 'asc' } } } satisfies Prisma.StationInclude;
+export const withConnectors = { connectors: { orderBy: { ocppConnectorId: 'asc' } } } satisfies Prisma.StationInclude;
 export type StationRow = Prisma.StationGetPayload<{ include: typeof withConnectors }>;
 
 @Injectable()

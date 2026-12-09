@@ -41,7 +41,7 @@ export class StationsService {
   ) {}
 
   /** No fresh CSMS heartbeat (> 2 min) → stored statuses are stale: all offline. */
-  private async live(rows: StationRow[]): Promise<StationRow[]> {
+  async live(rows: StationRow[]): Promise<StationRow[]> {
     if (await this.redis.exists(CSMS_ALIVE_KEY)) return rows;
     return rows.map((row) => ({ ...row, online: false }));
   }
@@ -56,24 +56,29 @@ export class StationsService {
     const found = await this.repo.find(id);
     if (!found) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
     const [row] = (await this.live([found])) as [StationRow];
-    return {
-      ...summary(row),
-      photos: row.photos,
-      connectors: row.connectors.map((c) => ({
-        id: c.id,
-        ocppConnectorId: c.ocppConnectorId,
-        type: c.type,
-        powerKw: c.powerKw,
-        currentType: c.currentType,
-        // A station without a link cannot report: its connectors are offline.
-        status: row.online ? c.status : 'offline',
-      })),
-      tariff: {
-        pricePerKwh: Number(row.pricePerKwh),
-        ...(row.idleFeePerMinute === null ? {} : { idleFeePerMinute: Number(row.idleFeePerMinute) }),
-      },
-    };
+    return card(row);
   }
+}
+
+/** OpenAPI `Station` from a row (apply `live()` first). */
+export function card(row: StationRow): Station {
+  return {
+    ...summary(row),
+    photos: row.photos,
+    connectors: row.connectors.map((c) => ({
+      id: c.id,
+      ocppConnectorId: c.ocppConnectorId,
+      type: c.type,
+      powerKw: c.powerKw,
+      currentType: c.currentType,
+      // A station without a link cannot report: its connectors are offline.
+      status: row.online ? c.status : 'offline',
+    })),
+    tariff: {
+      pricePerKwh: Number(row.pricePerKwh),
+      ...(row.idleFeePerMinute === null ? {} : { idleFeePerMinute: Number(row.idleFeePerMinute) }),
+    },
+  };
 }
 
 export function summary(row: StationRow): StationSummary {

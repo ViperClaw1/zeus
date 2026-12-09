@@ -110,3 +110,19 @@ model Connector {
   @@unique([stationId, ocppConnectorId])
   @@map("connectors")
 }
+
+/// Every admin mutation (spec admin-panel: who, what, when, before/after).
+/// Append-only: no updates or deletes from the app.
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  /// `station.create`, `station.update`, ...
+  action    String
+  entityId  String   @map("entity_id")
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([entityId])
+  @@map("audit_log")
+}

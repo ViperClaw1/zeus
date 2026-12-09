@@ -1,6 +1,8 @@
+import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/auth_tokens.dart';
 import 'package:zeus_api/src/model/charging_session.dart';
 import 'package:zeus_api/src/model/connector.dart';
+import 'package:zeus_api/src/model/connector_input.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/create_ticket_request.dart';
 import 'package:zeus_api/src/model/create_topup201_response.dart';
@@ -16,6 +18,7 @@ import 'package:zeus_api/src/model/start_session_request_limit.dart';
 import 'package:zeus_api/src/model/start_session_request_limit_one_of.dart';
 import 'package:zeus_api/src/model/start_session_request_limit_one_of1.dart';
 import 'package:zeus_api/src/model/station.dart';
+import 'package:zeus_api/src/model/station_input.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
 import 'package:zeus_api/src/model/tariff.dart';
@@ -39,12 +42,16 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (valueString == 'true' || valueString == '1') as ReturnType;
         case 'double':
           return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AdminStation':
+          return AdminStation.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuthTokens':
           return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChargingSession':
           return ChargingSession.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Connector':
           return Connector.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConnectorInput':
+          return ConnectorInput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectorStatus':
           
           
@@ -87,6 +94,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StartSessionRequestLimitOneOf1.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Station':
           return Station.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StationInput':
+          return StationInput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StationSummary':
           return StationSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SupportTicket':

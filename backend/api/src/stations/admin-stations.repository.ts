@@ -1,0 +1,76 @@
+import { Injectable } from '@nestjs/common';
+import { recordAudit } from '../audit/audit';
+import { PrismaService } from '../infra/infra.module';
+import type { StationInputDto } from './dto/station-input.dto';
+import { withConnectors, type StationRow } from './stations.repository';
+
+/** Change + audit row in one transaction; `audit` maps rows to the logged JSON. */
+type Audit = { actorId: string; snapshot: (row: StationRow) => unknown };
+
+@Injectable()
+export class AdminStationsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async isPartner(id: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { id, role: 'partner' } })) > 0;
+  }
+
+  create(input: StationInputDto, audit: Audit): Promise<StationRow> {
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.station.create({
+        data: { ...fields(input), connectors: { create: input.connectors } },
+        include: withConnectors,
+      });
+      await recordAudit(tx, {
+        actorId: audit.actorId,
+        action: 'station.create',
+        entityId: row.id,
+        after: audit.snapshot(row),
+      });
+      return row;
+    });
+  }
+
+  /** null when the station does not exist. Connector status is kept: CSMS owns it. */
+  update(id: string, input: StationInputDto, audit: Audit): Promise<StationRow | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.station.findUnique({ where: { id }, include: withConnectors });
+      if (!before) return null;
+      await tx.station.update({ where: { id }, data: fields(input) });
+      const ids = input.connectors.map((c) => c.ocppConnectorId);
+      await tx.connector.deleteMany({ where: { stationId: id, ocppConnectorId: { notIn: ids } } });
+      for (const c of input.connectors) {
+        const key = { stationId: id, ocppConnectorId: c.ocppConnectorId };
+        const data = { type: c.type, currentType: c.currentType, powerKw: c.powerKw };
+        await tx.connector.upsert({
+          where: { stationId_ocppConnectorId: key },
+          create: { ...key, ...data },
+          update: data,
+        });
+      }
+      const after = await tx.station.findUniqueOrThrow({ where: { id }, include: withConnectors });
+      await recordAudit(tx, {
+        actorId: audit.actorId,
+        action: 'station.update',
+        entityId: id,
+        before: audit.snapshot(before),
+        after: audit.snapshot(after),
+      });
+      return after;
+    });
+  }
+}
+
+function fields(i: StationInputDto) {
+  return {
+    number: i.stationNo,
+    name: i.name,
+    address: i.address ?? null,
+    lat: i.lat,
+    lon: i.lon,
+    ocppId: i.ocppId,
+    partnerId: i.partnerId ?? null,
+    pricePerKwh: BigInt(i.tariff.pricePerKwh),
+    idleFeePerMinute: i.tariff.idleFeePerMinute === undefined ? null : BigInt(i.tariff.idleFeePerMinute),
+  };
+}

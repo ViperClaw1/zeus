@@ -1,0 +1,196 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:zeus_api/src/model/tariff.dart';
+import 'package:zeus_api/src/model/connector_input.dart';
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'station_input.g.dart';
+
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class StationInput {
+  /// Returns a new [StationInput] instance.
+  StationInput({
+
+    required  this.stationNo,
+
+    required  this.name,
+
+     this.address,
+
+    required  this.lat,
+
+    required  this.lon,
+
+    required  this.ocppId,
+
+     this.partnerId,
+
+    required  this.tariff,
+
+    required  this.connectors,
+  });
+
+      /// Номер станции; показывается как `number` («ZEUS #24»)
+          // minimum: 1
+  @JsonKey(
+    
+    name: r'stationNo',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int stationNo;
+
+
+
+  @JsonKey(
+    
+    name: r'name',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String name;
+
+
+
+  @JsonKey(
+    
+    name: r'address',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? address;
+
+
+
+          // minimum: -90
+          // maximum: 90
+  @JsonKey(
+    
+    name: r'lat',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num lat;
+
+
+
+          // minimum: -180
+          // maximum: 180
+  @JsonKey(
+    
+    name: r'lon',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num lon;
+
+
+
+      /// chargeBoxId станции в CSMS
+  @JsonKey(
+    
+    name: r'ocppId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String ocppId;
+
+
+
+      /// Владелец-партнёр; null — станция ZEUS
+  @JsonKey(
+    
+    name: r'partnerId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? partnerId;
+
+
+
+  @JsonKey(
+    
+    name: r'tariff',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final Tariff tariff;
+
+
+
+  @JsonKey(
+    
+    name: r'connectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<ConnectorInput> connectors;
+
+
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is StationInput &&
+      other.stationNo == stationNo &&
+      other.name == name &&
+      other.address == address &&
+      other.lat == lat &&
+      other.lon == lon &&
+      other.ocppId == ocppId &&
+      other.partnerId == partnerId &&
+      other.tariff == tariff &&
+      other.connectors == connectors;
+
+    @override
+    int get hashCode =>
+        stationNo.hashCode +
+        name.hashCode +
+        address.hashCode +
+        lat.hashCode +
+        lon.hashCode +
+        ocppId.hashCode +
+        (partnerId == null ? 0 : partnerId.hashCode) +
+        tariff.hashCode +
+        connectors.hashCode;
+
+  factory StationInput.fromJson(Map<String, dynamic> json) => _$StationInputFromJson(json);
+
+  Map<String, dynamic> toJson() => _$StationInputToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+
+}
+

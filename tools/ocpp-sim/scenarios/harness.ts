@@ -5,7 +5,7 @@
  *      pnpm --filter ocpp-sim run scenarios
  */
 import assert from 'node:assert/strict';
-import { OcppEvent, STREAMS } from '@zeus/ocpp-contracts';
+import { CommandResult, type OcppCommand, OcppEvent, STREAMS } from '@zeus/ocpp-contracts';
 import { Redis } from 'ioredis';
 import { VirtualStation } from '../src/station.ts';
 
@@ -97,6 +97,28 @@ export class Scenario {
 
   transactions(): Promise<{ id: number; startValue: string; stopValue: string | null; stopReason: string | null }[]> {
     return this.steve(`/transactions?chargeBoxId=${this.stationId}&type=ALL`);
+  }
+
+  /** Publish a command the way the API will, then wait for the adapter's answer. */
+  /** `cmd` without stationId/correlationId; the adapter validates the rest (OcppCommand). */
+  async command(
+    cmd: { type: OcppCommand['type']; issuedAt?: string } & Record<string, unknown>,
+  ): Promise<CommandResult> {
+    const correlationId = crypto.randomUUID();
+    const full = { issuedAt: new Date().toISOString(), ...cmd, correlationId, stationId: this.stationId };
+    const last = await this.redis.xrevrange(STREAMS.commandResults, '+', '-', 'COUNT', 1);
+    let cursor = last[0]?.[0] ?? '0-0';
+    await this.redis.xadd(STREAMS.commands, '*', 'command', JSON.stringify(full));
+    const deadline = Date.now() + 40_000; // SteVe's own 30 s + slack
+    while (Date.now() < deadline) {
+      const res = await this.redis.xread('COUNT', 100, 'BLOCK', 1000, 'STREAMS', STREAMS.commandResults, cursor);
+      for (const [id, fields] of res?.[0]?.[1] ?? []) {
+        cursor = id;
+        const result = CommandResult.parse(JSON.parse(fields[1] ?? '{}'));
+        if (result.correlationId === correlationId) return result;
+      }
+    }
+    throw new Error(`no result for ${cmd.type} within 40 s`);
   }
 
   /** Next event of this station matching `match`, reading the stream forward from the last hit. */

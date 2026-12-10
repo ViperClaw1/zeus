@@ -63,8 +63,10 @@ jobs:
       - run: pnpm -r typecheck
       - name: Migrations apply on a fresh DB
         run: pnpm --filter api exec prisma migrate deploy
+      # Compares the freshly migrated DB with schema.prisma. No shadow DB: using
+      # $DATABASE_URL as one wiped _prisma_migrations and broke e2e (P3005).
       - name: Schema drift check
-        run: pnpm --filter api exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$DATABASE_URL" --exit-code
+        run: pnpm --filter api exec prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
       - name: Unit tests
         run: pnpm -r test -- --coverage
       - name: E2E + contract tests

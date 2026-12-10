@@ -11,7 +11,7 @@
 |---|---|---|---|
 | `pr-checks.yml` | каждый PR | Conventional-заголовок со scope; размер PR (warning > 800 строк без сгенерированного кода) | да (title) |
 | `flutter.yml` | `apps/**`, `packages/**` | `dart format`, `dart analyze --fatal-infos`, тесты + coverage, сборка APK (staging) и веб-админки | да |
-| `backend.yml` | `backend/**` | lint, typecheck, миграции на чистой БД, drift схемы Prisma, unit, e2e (Postgres 16 + Redis 7), property-тесты ledger, docker build api/workers/csms | да |
+| `backend.yml` | `backend/**` | lint, typecheck, миграции на чистой БД, drift схемы Prisma (размигрированная БД против `schema.prisma`, без shadow-БД), unit, e2e (Postgres 16 + Redis 7), property-тесты ledger, docker build api/workers/csms | да |
 | `contract.yml` | `openapi.yaml`, `zeus_api`, DTO | Spectral (включая правило `zeus-money-is-int64`), oasdiff breaking changes против `main`, сгенерированный Dart-клиент актуален | да |
 | `ocpp-sim.yml` | `backend/csms/**`, сессии, станции, `tools/ocpp-sim/**`; nightly 03:00 Алматы | `infra/compose/ci.yml` с `COMPOSE_PROFILES=csms` (SteVe, MariaDB, адаптер `csms`, API) + сценарии `tools/ocpp-sim/scenarios`: Boot, старт/стоп, MeterValues, обрыв связи; отчёт JUnit в артефактах. Локально: тот же `docker compose up`, затем `pnpm --filter ocpp-sim run scenarios` | да (на PR) |
 | `docs.yml` | `docs/**`, `*.md`, skills, rules | markdownlint, ссылки (lychee, offline), каждый ADR/спека есть в README-индексе, front matter у skills и Cursor rules | да |
@@ -41,7 +41,7 @@ Workflows с `paths`-фильтром не запускаются на нере�
 | Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`); там же `GH_REPO` и `DOMAIN` для `compose.yml` и Caddy. На staging обязательно `NODE_ENV=staging`: в образе зашит `production`, а с ним API не стартует при `OTP_TEST_MODE=true` (ADR-0014) |
 | Сервер | `docker login ghcr.io` (PAT `read:packages`) | один раз — иначе `docker compose pull` из приватного GHCR упадёт |
 
-Обновления зависимостей — Dependabot (`.github/dependabot.yml`): actions, npm, pub, docker.
+Обновления зависимостей — Dependabot (`.github/dependabot.yml`): actions, npm, pub, docker. Заголовки его PR — `chore(deps): …` / `ci(deps): …`, чтобы проходить проверку Conventional PR title.
 
 ## Локально перед push
 

@@ -5,12 +5,16 @@ updates:
     schedule: { interval: weekly }
     groups:
       actions: { patterns: ['*'] }
+    commit-message: { prefix: 'ci(deps)' }
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
     groups:
       minor-patch: { update-types: [minor, patch] }
+    # PR title must pass the Conventional PR title check: scope `deps`, not
+    # Dependabot's default `deps-dev` for devDependencies.
+    commit-message: { prefix: 'chore(deps)', prefix-development: 'chore(deps)' }
   # TEMPORARILY DISABLED: Flutter packages and infra/docker do not exist yet.
 # - package-ecosystem: pub
 #   directories: ["/apps/mobile", "/apps/admin", "/packages/zeus_ui", "/packages/zeus_core"]

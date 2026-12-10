@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-/** Redis Streams between API and CSMS (ADR-0012, architecture §2.2). */
+/**
+ * Redis Streams between API and CSMS (ADR-0012, architecture §2.2). One JSON
+ * per entry, in field `event` / `command` / `result` respectively.
+ */
 export const STREAMS = {
   events: 'ocpp.events',
   commands: 'ocpp.commands',
@@ -113,7 +116,7 @@ export const RemoteStartTransaction = z.object({
   ...command,
   type: z.literal('RemoteStartTransaction'),
   connectorId: z.number().int().min(1),
-  /** OCPP CiString20; must exist in SteVe's tag list or SteVe answers 400. */
+  /** OCPP CiString20, one per session; the adapter registers it in SteVe first. */
   idTag: z.string().min(1).max(20),
 });
 

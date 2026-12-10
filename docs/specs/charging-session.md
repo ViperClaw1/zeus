@@ -56,4 +56,6 @@
 - Одна активная сессия на коннектор — уникальный `active_connector_id` (= коннектор, пока сессия не `completed`/`failed`, иначе NULL). Повтор «Старт» — уникальный `(user_id, idempotency_key)`.
 - Сессия переживает удаление аккаунта (`user_id` → NULL) и не даёт удалить коннектор из админки (409 `connector_in_use`).
 - Шина (`backend/libs/ocpp-contracts`): события `TransactionStarted`, `MeterValuesReceived`, `TransactionStopped`; команды `RemoteStartTransaction`, `RemoteStopTransaction` в `ocpp.commands`; ответы `CommandResult` в `ocpp.command-results` (`Accepted`/`Rejected` — станция, `Failed` — SteVe отказал или таймаут 30 с). `TransactionStarted` сопоставляется с сессией по `(stationId, connectorId, idTag)`.
-- Дальше: PR 2 — адаптер выполняет команды; PR 3 — события транзакции → сессия, восстановление после обрыва; эндпоинты `/sessions` — вместе с ними.
+**Н5, PR 2 — команды (B).** Адаптер выполняет `RemoteStartTransaction`/`RemoteStopTransaction` из `ocpp.commands` и пишет ответ в `ocpp.command-results` (см. architecture §2.2). `idTag` — свой на каждую сессию (до 20 символов), адаптер регистрирует его в SteVe сам. Команда старше 60 с не отправляется (`Failed: expired`) — поздний старт после `authorized → failed` недопустим. Сценарии: `tools/ocpp-sim/scenarios/commands.spec.ts` (старт, повтор по тому же тегу, занятый коннектор, стоп, неактивная транзакция, просроченная команда).
+
+- Дальше: PR 3 — события транзакции → сессия, восстановление после обрыва; эндпоинты `/sessions` — вместе с ними.

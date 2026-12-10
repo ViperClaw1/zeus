@@ -1,7 +1,7 @@
 import { createPool, type Pool, type RowDataPacket } from 'mysql2/promise';
 import type { Config } from './config.ts';
 
-/** What the adapter needs from SteVe right now; transactions come in Н5. */
+/** What the adapter polls from SteVe; transactions come in Н5 (PR 3). */
 export interface Snapshot {
   connected: Set<string>;
   connectors: ConnectorState[];
@@ -27,6 +27,21 @@ interface StatusRow extends RowDataPacket {
 }
 
 const TIMEOUT_MS = 10_000;
+/** SteVe waits for the station's reply; 30 s per ADR-0005. */
+const COMMAND_TIMEOUT_MS = 30_000;
+
+/** Station answer, or `Failed` when the command never reached it. */
+export interface OperationOutcome {
+  status: 'Accepted' | 'Rejected' | 'Failed';
+  reason?: string;
+}
+
+/** SteVe REST answer for /operations/*: one entry per charge box. */
+interface OperationResponse {
+  successResponses?: { response: string }[];
+  errorResponses?: unknown[];
+  exceptions?: unknown[];
+}
 
 /**
  * Latest StatusNotification per connector (OCPP 1.6 topology: evse_id = connectorId).
@@ -75,8 +90,40 @@ export class SteveClient {
     };
   }
 
+  /**
+   * Registers a tag for RemoteStart; 422 = exists already, fine. One
+   * transaction at a time: maxActiveTransactionCount 0 would mean blocked.
+   */
+  async ensureTag(idTag: string): Promise<void> {
+    const res = await this.post('/ocppTags', { idTag, maxActiveTransactionCount: 1 }, TIMEOUT_MS);
+    if (res.status !== 201 && res.status !== 422) throw new Error(`SteVe /ocppTags: HTTP ${res.status}`);
+  }
+
+  /**
+   * HTTP 400 = SteVe refused without asking the station: tag blocked, station
+   * offline, transaction not active (ADR-0005). A timeout throws.
+   */
+  async operation(name: string, body: object): Promise<OperationOutcome> {
+    const res = await this.post(`/operations/${name}`, body, COMMAND_TIMEOUT_MS);
+    const json = (await res.json().catch(() => ({}))) as OperationResponse & { message?: string };
+    if (res.status === 400) return { status: 'Failed', reason: json.message ?? 'refused by SteVe' };
+    if (!res.ok) throw new Error(`SteVe /operations/${name}: HTTP ${res.status}`);
+    const answer = json.successResponses?.[0]?.response;
+    if (answer === 'Accepted' || answer === 'Rejected') return { status: answer };
+    return { status: 'Failed', reason: JSON.stringify([json.errorResponses, json.exceptions]).slice(0, 300) };
+  }
+
   close(): Promise<void> {
     return this.db.end();
+  }
+
+  private post(path: string, body: object, timeoutMs: number): Promise<Response> {
+    return fetch(`${this.config.steveApiUrl}${path}`, {
+      method: 'POST',
+      headers: { Authorization: this.auth, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   }
 
   private async get<T>(path: string): Promise<T> {

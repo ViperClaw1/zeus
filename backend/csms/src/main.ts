@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
-import { CSMS_ALIVE, STREAMS } from '@zeus/ocpp-contracts';
+import { CSMS_ALIVE, OcppCommand, STREAMS } from '@zeus/ocpp-contracts';
 import { Redis } from 'ioredis';
+import { execute } from './commands.ts';
 import { loadConfig } from './config.ts';
 import { apply, diff, type State } from './diff.ts';
 import { SteveClient } from './steve.ts';
@@ -50,6 +51,73 @@ async function tick(): Promise<void> {
   setTimeout(() => void tick(), config.pollMs);
 }
 
+/**
+ * `ocpp.commands` (field `command`) → SteVe → `ocpp.command-results` (field
+ * `result`), group `csms`. Result and XACK in one MULTI. A new group starts at
+ * `$`: commands sent while no adapter existed are stale anyway. One fixed
+ * consumer name: after a crash the restarted adapter re-reads its own pending
+ * entries; a replayed RemoteStart is rejected by the busy connector or expires.
+ */
+const GROUP = 'csms';
+const CONSUMER = 'csms';
+const commandsConn = redis.duplicate();
+let stopping = false;
+
+const createGroup = () =>
+  commandsConn.xgroup('CREATE', STREAMS.commands, GROUP, '$', 'MKSTREAM').catch((e: unknown) => {
+    if (!String(e).includes('BUSYGROUP')) throw e;
+  });
+
+async function handleCommand(id: string, raw: string): Promise<void> {
+  let parsed;
+  try {
+    parsed = OcppCommand.safeParse(JSON.parse(raw));
+  } catch {
+    // not JSON
+  }
+  const tx = redis.multi();
+  if (parsed?.success) {
+    const result = await execute(steve, parsed.data, () => new Date());
+    tx.xadd(STREAMS.commandResults, 'MAXLEN', '~', STREAM_MAXLEN, '*', 'result', JSON.stringify(result));
+    log(`${result.type} ${result.stationId} → ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
+  } else log(`skipped command: ${raw.slice(0, 200)}`); // retrying cannot fix it
+  await tx.xack(STREAMS.commands, GROUP, id).exec();
+}
+
+async function consumeCommands(): Promise<void> {
+  await createGroup();
+  let cursor = '0'; // own pending entries first, then new ones
+  while (!stopping) {
+    try {
+      const res = (await commandsConn.xreadgroup(
+        'GROUP',
+        GROUP,
+        CONSUMER,
+        'COUNT',
+        10,
+        'BLOCK',
+        5000,
+        'STREAMS',
+        STREAMS.commands,
+        cursor,
+      )) as [string, [string, string[]][]][] | null;
+      const entries = res?.[0]?.[1] ?? [];
+      if (cursor === '0' && entries.length === 0) cursor = '>';
+      // ponytail: a batch waits for its slowest station (≤ 30 s); per-station queues if that ever hurts.
+      await Promise.all(entries.map(([id, fields]) => handleCommand(id, fields[1] ?? '')));
+    } catch (e) {
+      if (stopping) return;
+      if (String(e).includes('NOGROUP')) {
+        await createGroup().catch(() => undefined);
+        cursor = '0';
+        continue;
+      }
+      log(`commands failed: ${e instanceof Error ? e.message : String(e)}`);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+}
+
 // Healthy while polls succeed: compose healthcheck and the "CSMS down" alert.
 createServer((req, res) => {
   const ok = req.url === '/health' && Date.now() - lastOkAt < config.pollMs * 5;
@@ -60,7 +128,12 @@ createServer((req, res) => {
 
 log(`polling ${config.steveApiUrl} every ${config.pollMs} ms → ${STREAMS.events}`);
 void tick();
+void consumeCommands();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, () => void Promise.allSettled([redis.quit(), steve.close()]).finally(() => process.exit(0)));
+  process.on(signal, () => {
+    stopping = true;
+    commandsConn.disconnect();
+    void Promise.allSettled([redis.quit(), steve.close()]).finally(() => process.exit(0));
+  });
 }

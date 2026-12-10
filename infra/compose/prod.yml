@@ -1,10 +1,11 @@
 # Production/staging stack on the KZ VPS (ADR-0008). Deployed by .github/workflows/deploy.yml.
-# Images: ghcr.io/<org>/zeus/<service>:${TAG}. Secrets: /srv/zeus/.env (not in git).
+# Images: ghcr.io/${GH_REPO}/<service>:${TAG}. Secrets: /srv/zeus/.env (not in git; list in docs/runbooks/deploy.md).
+# Memory limits fit staging Cloud 1-2-50 (2 GB + 2 GB swap): ≈ 1.6 GB in total.
 name: zeus
 x-app: &app
   env_file: .env
   restart: unless-stopped
-  logging: { driver: json-file, options: { max-size: '20m', max-file: '5' } }
+  logging: &logging { driver: json-file, options: { max-size: '20m', max-file: '5' } }
 services:
   caddy:
     image: caddy:2
@@ -15,21 +16,64 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./admin-web:/srv/admin:ro
       - caddy:/data
+    logging: *logging
+    deploy: { resources: { limits: { memory: 64m } } }
   api:
     <<: *app
-    image: ghcr.io/${GH_REPO:-zeus/zeus}/api:${TAG}
+    image: ghcr.io/${GH_REPO}/api:${TAG}
+    environment: { NODE_OPTIONS: --max-old-space-size=256 }
     depends_on: [postgres, redis]
+    deploy: { resources: { limits: { memory: 320m } } }
+  csms:
+    <<: *app
+    image: ghcr.io/${GH_REPO}/csms:${TAG}
+    environment: { NODE_OPTIONS: --max-old-space-size=160 }
+    depends_on: [redis, steve]
+    deploy: { resources: { limits: { memory: 220m } } }
+  # SteVe (ADR-0005): pinned upstream image. Stations reach it through Caddy
+  # (/steve/websocket/*); its web UI only via SSH tunnel: ssh -L 8180:localhost:8180 deploy@host.
+  steve:
+    image: ghcr.io/juherr/steve:steve-3.15.0
+    restart: unless-stopped
+    env_file: .env # DB_PASSWORD, AUTH_USER, AUTH_PASSWORD, WEBAPI_VALUE
+    environment:
+      DB_IP: steve-db
+      AUTO_REGISTER_UNKNOWN_STATIONS: 'false' # stations are added in the SteVe UI
+      JAVA_TOOL_OPTIONS: -Xmx384m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC
+    ports: ['127.0.0.1:8180:8180']
+    depends_on:
+      steve-db: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost:8180/steve/manager/signin']
+      interval: 10s
+      start_period: 180s
+      retries: 10
+    logging: *logging
+    deploy: { resources: { limits: { memory: 640m } } }
+  steve-db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    env_file: .env # MARIADB_ROOT_PASSWORD, MARIADB_PASSWORD, CSMS_RO_PASSWORD
+    environment:
+      MARIADB_DATABASE: stevedb
+      MARIADB_USER: steve
+      TZ: '+00:00'
+    command: ['--innodb-buffer-pool-size=64M', '--performance-schema=OFF', '--max-connections=40']
+    volumes:
+      - steve-db:/var/lib/mysql
+      - ./steve-db-init.sh:/docker-entrypoint-initdb.d/csms-readonly.sh:ro
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      start_period: 180s
+      retries: 10
+    logging: *logging
+    deploy: { resources: { limits: { memory: 256m } } }
   # Not built yet: enabled with `--profile later` once the image exists
   # (and added to the deploy.yml matrix).
   workers:
     <<: *app
-    image: ghcr.io/${GH_REPO:-zeus/zeus}/workers:${TAG}
-    depends_on: [postgres, redis]
-    profiles: [later]
-  csms:
-    <<: *app
-    image: ghcr.io/${GH_REPO:-zeus/zeus}/csms:${TAG}
-    ports: ['8180:8180']
+    image: ghcr.io/${GH_REPO}/workers:${TAG}
     depends_on: [postgres, redis]
     profiles: [later]
   mediamtx:
@@ -40,11 +84,16 @@ services:
   postgres:
     image: postgres:16
     restart: unless-stopped
-    env_file: .env
+    env_file: .env # POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=30']
     volumes: [pg:/var/lib/postgresql/data]
+    logging: *logging
+    deploy: { resources: { limits: { memory: 256m } } }
   redis:
     image: redis:7
     restart: unless-stopped
     command: ['redis-server', '--appendonly', 'yes']
     volumes: [redis:/data]
-volumes: { pg: {}, redis: {}, caddy: {} }
+    logging: *logging
+    deploy: { resources: { limits: { memory: 128m } } }
+volumes: { pg: {}, redis: {}, caddy: {}, steve-db: {} }

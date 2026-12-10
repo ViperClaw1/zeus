@@ -1,0 +1,71 @@
+import type { LedgerKind } from '@prisma/client';
+
+/** Accounts (ADR-0007). Positive balance = money the account holds; clearing accounts go negative. */
+export const account = {
+  wallet: (userId: string) => `user_wallet:${userId}`,
+  hold: (userId: string) => `user_hold:${userId}`,
+  kaspi: 'kaspi_clearing',
+  acquirer: 'acquirer_clearing',
+  revenue: 'revenue',
+} as const;
+
+/** These may never go below 0: a posting that would do it is refused (InsufficientFundsError). */
+export const nonNegative = (acc: string): boolean => acc.startsWith('user_wallet:') || acc.startsWith('user_hold:');
+
+export interface Entry {
+  account: string;
+  amount: bigint;
+}
+
+export interface Posting {
+  /** Provider or business key: `kaspi:<txn_id>`, `session:<id>:hold`. A repeat posts nothing. */
+  idempotencyKey: string;
+  kind: LedgerKind;
+  entries: Entry[];
+}
+
+export class UnbalancedPostingError extends Error {}
+
+/** ≥ 2 non-zero entries summing to 0 (the database re-checks at COMMIT). */
+export function assertBalanced(entries: Entry[]): void {
+  if (entries.length < 2) throw new UnbalancedPostingError('a posting needs at least 2 entries');
+  if (entries.some((e) => e.amount === 0n)) throw new UnbalancedPostingError('zero entry');
+  const sum = entries.reduce((s, e) => s + e.amount, 0n);
+  if (sum !== 0n) throw new UnbalancedPostingError(`entries sum to ${sum}, not 0`);
+}
+
+function positive(amount: bigint): bigint {
+  if (amount <= 0n) throw new UnbalancedPostingError(`amount must be > 0, got ${amount}`);
+  return amount;
+}
+
+/** Top-up confirmed by Kaspi or the acquirer: clearing → wallet. */
+export const topup = (userId: string, amount: bigint, source: 'kaspi' | 'acquirer'): Entry[] => [
+  { account: account[source], amount: -positive(amount) },
+  { account: account.wallet(userId), amount },
+];
+
+/** Session start: the limit moves from the wallet to the hold. */
+export const hold = (userId: string, amount: bigint): Entry[] => [
+  { account: account.wallet(userId), amount: -positive(amount) },
+  { account: account.hold(userId), amount },
+];
+
+/** Session failed before charging: the hold goes back whole. */
+export const release = (userId: string, amount: bigint): Entry[] => hold(userId, amount).map(negate);
+
+/**
+ * Session completed: the hold is closed, `cost` goes to revenue, the rest back
+ * to the wallet. Partner share (revenue → partner_payable) comes with partners.
+ */
+export function capture(userId: string, held: bigint, cost: bigint): Entry[] {
+  positive(held);
+  if (cost < 0n || cost > held) throw new UnbalancedPostingError(`cost ${cost} outside 0..${held}`);
+  return [
+    { account: account.hold(userId), amount: -held },
+    { account: account.revenue, amount: cost },
+    { account: account.wallet(userId), amount: held - cost },
+  ].filter((e) => e.amount !== 0n);
+}
+
+const negate = (e: Entry): Entry => ({ account: e.account, amount: -e.amount });

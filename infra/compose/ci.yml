@@ -12,7 +12,7 @@ services:
       STEVE_API_URL: http://steve:8180/steve/api/v1
       STEVE_API_USER: admin
       STEVE_API_PASSWORD: zeus-api # dev.yml WEBAPI_VALUE
-      STEVE_DB_URL: mysql://csms_ro:csms_ro@steve-db:3306/stevedb # read-only, steve-db-init.sql
+      STEVE_DB_URL: mysql://csms_ro:csms_ro@steve-db:3306/stevedb # read-only, steve-db-init.sh
       CSMS_POLL_MS: '1000'
     ports: ['8181:8181']
     depends_on:

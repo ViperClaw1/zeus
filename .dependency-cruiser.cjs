@@ -126,7 +126,7 @@ module.exports = {
           '(^|/)app\\.module\\.ts$',
         ],
       },
-      to: { path: '^backend/libs/ledger/' },
+      to: { path: ['^backend/libs/ledger/', '^backend/api/src/ledger/'] },
     },
     {
       name: 'partner-not-to-admin',

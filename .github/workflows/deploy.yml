@@ -2,20 +2,19 @@ name: Deploy
 
 # staging: every push to main (after CI is green on the PR).
 # production: tag v* + manual approval in the "production" environment.
-# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
-# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
+# Per environment (Settings → Environments): secrets DEPLOY_SSH_KEY, DEPLOY_HOST.
+# Repository variables: STAGING_DOMAIN, PROD_DOMAIN (also DOMAIN in /srv/zeus/.env).
+# Server setup and /srv/zeus/.env: docs/runbooks/deploy.md.
 on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.cursor/**'
+      - '.claude/**'
   workflow_dispatch:
-
-#   push:
-#     branches: [main]
-#     tags: ["v*"]
-#     paths-ignore:
-#       - "docs/**"
-#       - "**/*.md"
-#       - ".cursor/**"
-#       - ".claude/**"
-#   workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,8 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # workers, csms: add when their Dockerfiles exist (prod.yml profile `later`).
-        service: [api]
+        # workers: add when its Dockerfile exists (prod.yml profile `later`).
+        service: [api, csms]
     outputs:
       tag: ${{ steps.meta.outputs.version }}
     steps:
@@ -77,7 +76,7 @@ jobs:
         working-directory: apps/admin
         run: |
           flutter build web --release \
-            --dart-define=API_BASE_URL=${{ startsWith(github.ref, 'refs/tags/') && vars.API_BASE_URL_PROD || vars.API_BASE_URL_STAGING }}
+            --dart-define=API_BASE_URL=https://${{ startsWith(github.ref, 'refs/tags/') && vars.PROD_DOMAIN || vars.STAGING_DOMAIN }}/api/v1
       - uses: actions/upload-artifact@v4
         with:
           name: admin-web
@@ -90,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: staging
-      url: https://staging.zeus.kz
+      url: https://${{ vars.STAGING_DOMAIN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -102,15 +101,18 @@ jobs:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST: ${{ secrets.DEPLOY_HOST }}
           TAG: ${{ needs.images.outputs.tag }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
           SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
           rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
           scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile deploy@$HOST:/srv/zeus/Caddyfile
-          $SSH "cd /srv/zeus && export TAG=$TAG && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans"
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh deploy@$HOST:/srv/zeus/
+          # Private GHCR packages: log in with this run's token (expires with the job).
+          echo "$GHCR_TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          $SSH "cd /srv/zeus && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker image prune -af"
       - name: Smoke test
-        run: curl -fsS --retry 10 --retry-delay 6 https://staging.zeus.kz/api/health
+        run: curl -fsS --retry 10 --retry-delay 6 https://${{ vars.STAGING_DOMAIN }}/api/health
 
   production:
     name: Deploy → production
@@ -119,7 +121,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production # requires manual approval (Settings → Environments)
-      url: https://zeus.kz
+      url: https://${{ vars.PROD_DOMAIN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -131,13 +133,16 @@ jobs:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST: ${{ secrets.DEPLOY_HOST }}
           TAG: ${{ needs.images.outputs.tag }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
           SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
           $SSH "/srv/zeus/bin/backup.sh pre-deploy-$TAG"
           rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
           scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile deploy@$HOST:/srv/zeus/Caddyfile
-          $SSH "cd /srv/zeus && export TAG=$TAG && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans"
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh deploy@$HOST:/srv/zeus/
+          # Private GHCR packages: log in with this run's token (expires with the job).
+          echo "$GHCR_TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          $SSH "cd /srv/zeus && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker image prune -af"
       - name: Smoke test
-        run: curl -fsS --retry 10 --retry-delay 6 https://zeus.kz/api/health
+        run: curl -fsS --retry 10 --retry-delay 6 https://${{ vars.PROD_DOMAIN }}/api/health

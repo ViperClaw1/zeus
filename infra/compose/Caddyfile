@@ -1,11 +1,21 @@
 # TLS + routing on the VPS (ADR-0008). DOMAIN comes from /srv/zeus/.env.
-#   https://$DOMAIN/api/*  → api:3000 with /api stripped (/api/v1/... → /v1/..., /api/health → /health)
-#   https://$DOMAIN/*      → admin web (Flutter build), SPA fallback to index.html
+#   https://$DOMAIN/api/*            → api:3000 with /api stripped (/api/v1/... → /v1/..., /api/health → /health)
+#   wss://$DOMAIN/steve/websocket/*  → SteVe: OCPP 1.6J from stations (ADR-0005)
+#   https://$DOMAIN/steve/*          → 404: SteVe's UI and REST API only via SSH tunnel
+#   https://$DOMAIN/*                → admin web (Flutter build), SPA fallback to index.html
 {$DOMAIN} {
 	encode zstd gzip
 
 	handle_path /api/* {
 		reverse_proxy api:3000
+	}
+
+	handle /steve/websocket/* {
+		reverse_proxy steve:8180
+	}
+
+	handle /steve/* {
+		respond 404
 	}
 
 	handle {

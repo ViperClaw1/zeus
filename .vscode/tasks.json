@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // The phone reaches the local API at localhost:3000 only through this tunnel.
+      // It is lost on every USB reconnect, adb restart or phone reboot.
+      "label": "adb reverse API",
+      "type": "shell",
+      "command": "adb reverse tcp:3000 tcp:3000",
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    }
+  ]
+}

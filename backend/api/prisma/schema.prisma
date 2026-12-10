@@ -184,3 +184,41 @@ model ChargingSession {
   @@index([userId, startedAt])
   @@map("charging_sessions")
 }
+
+/// Ledger (ADR-0007): double entry, integer tiyn. Append-only — UPDATE/DELETE
+/// are refused by triggers; each transaction's entries sum to 0 (deferred
+/// constraint trigger, checked at COMMIT). Write only via LedgerService.post().
+enum LedgerKind {
+  topup
+  hold
+  release
+  capture
+  refund
+  adjustment
+}
+
+model LedgerTransaction {
+  id             String        @id @default(uuid()) @db.Uuid
+  /// Provider/business key (`kaspi:<txn_id>`, `session:<id>:hold`): a repeat posts nothing.
+  idempotencyKey String        @unique @map("idempotency_key")
+  kind           LedgerKind
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  entries        LedgerEntry[]
+
+  @@map("ledger_transactions")
+}
+
+model LedgerEntry {
+  id            BigInt            @id @default(autoincrement())
+  transactionId String            @map("transaction_id") @db.Uuid
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  /// `user_wallet:{userId}`, `user_hold:{userId}`, `kaspi_clearing`, `revenue`, … (ADR-0007).
+  account       String
+  /// Signed tiyn, never 0.
+  amount        BigInt
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([account])
+  @@index([transactionId])
+  @@map("ledger_entries")
+}

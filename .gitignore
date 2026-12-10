@@ -34,6 +34,7 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 !.vscode/launch.json
+!.vscode/tasks.json
 
 # ── AI agents: shared config is committed, personal is not ────────────────
 .claude/settings.local.json

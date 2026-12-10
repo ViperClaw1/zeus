@@ -3,6 +3,59 @@
 **staging** — автоматически при merge в `main` (workflow `deploy.yml`, job `staging`).
 **prod** — тег `vX.Y.Z` → job `production` ждёт подтверждения в GitHub Environment `production`.
 
+Стек — `infra/compose/prod.yml` (ADR-0008): caddy, api, csms, SteVe + MariaDB, Postgres, Redis. Образы `api` и `csms` собирает CI и кладёт в GHCR; на сервере ничего не собирается.
+
+## Первичная настройка сервера (один раз)
+
+Сервер: Hoster.kz Cloud 1-2-50 (staging), Ubuntu 24.04.
+
+1. DNS: A-запись домена staging на IP сервера.
+2. Под root:
+   - пользователь `deploy` с входом по SSH-ключу; в `/etc/ssh/sshd_config` — `PasswordAuthentication no`, `PermitRootLogin prohibit-password`;
+   - `ufw allow 22,80,443/tcp && ufw enable`;
+   - Docker Engine + compose plugin по инструкции docs.docker.com, `usermod -aG docker deploy`;
+   - swap 2 ГБ: `fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`, строка в `/etc/fstab`;
+   - `mkdir -p /srv/zeus/admin-web && chown -R deploy: /srv/zeus`.
+3. Ключ деплоя: `ssh-keygen -t ed25519 -f zeus-deploy` (локально); `zeus-deploy.pub` → `~deploy/.ssh/authorized_keys`; приватный — в секрет GitHub (ниже), локальную копию удалить.
+4. `/srv/zeus/.env` (`chmod 600`, владелец `deploy`) — переменные ниже. Его же compose читает для подстановок в `compose.yml`.
+5. GitHub → Settings:
+   - Environments → `staging`: секреты `DEPLOY_SSH_KEY` (приватный ключ), `DEPLOY_HOST` (IP или домен);
+   - Variables (репозиторий): `STAGING_DOMAIN` (без схемы, например `staging.example.kz`), позже `PROD_DOMAIN`.
+6. Merge в `main` (или Actions → Deploy → Run workflow) → первый деплой. Первый старт SteVe и MariaDB — до 3 мин.
+7. SteVe — только через SSH-туннель: `ssh -L 8180:localhost:8180 deploy@<host>`, затем `http://localhost:8180/steve/manager`:
+   - Settings → Heartbeat interval = 1 мин (см. [station-offline.md](station-offline.md));
+   - Charge Points → Add — chargeBoxId каждой станции (автоматическая регистрация на сервере выключена).
+8. Станция в нашей админке с тем же `ocppId`, что chargeBoxId в SteVe.
+9. Станция настраивается на `wss://<домен>/steve/websocket/CentralSystemService/<chargeBoxId>`.
+
+### `/srv/zeus/.env`
+
+Значения генерируются на месте (`openssl rand -base64 32`), в git и чаты не попадают. Один файл на все сервисы — допустимо для staging; к prod — отдельные файлы по сервисам.
+
+| Переменная | Значение / откуда |
+| --- | --- |
+| `DOMAIN` | домен staging (Caddy, TLS от Let's Encrypt) |
+| `GH_REPO` | `<owner>/<repo>` в нижнем регистре — для ручных `docker compose` на сервере |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Postgres |
+| `DATABASE_URL` | `postgresql://<user>:<password>@postgres:5432/<db>` |
+| `REDIS_URL` | `redis://redis:6379` |
+| `JWT_ACCESS_SECRET` | случайная строка ≥ 32 байт |
+| `NODE_ENV` | `production` |
+| `OTP_TEST_MODE` | `true` только на staging, пока нет SMS-провайдера; на prod — нет |
+| `CORS_ORIGINS` | пусто: админка и API на одном домене |
+| `S3_*` | пока не задаём — загрузка фото станций выключена |
+| `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` | MariaDB SteVe |
+| `DB_PASSWORD` | = `MARIADB_PASSWORD` (так его читает SteVe) |
+| `AUTH_USER`, `AUTH_PASSWORD` | вход в UI SteVe |
+| `WEBAPI_VALUE` | пароль REST API SteVe |
+| `CSMS_RO_PASSWORD` | пользователь `csms_ro` (только чтение); применяется при первом старте тома `steve-db` |
+| `STEVE_API_URL` | `http://steve:8180/steve/api/v1` |
+| `STEVE_API_USER` | = `AUTH_USER` |
+| `STEVE_API_PASSWORD` | = `WEBAPI_VALUE` |
+| `STEVE_DB_URL` | `mysql://csms_ro:<CSMS_RO_PASSWORD>@steve-db:3306/stevedb` |
+
+`CSMS_RO_PASSWORD` и пароли MariaDB задаются до первого старта: init-скрипт и `MARIADB_*` срабатывают только на пустом томе. Сменить потом — `ALTER USER` в MariaDB.
+
 ## Шаги (prod)
 
 1. Убедиться, что staging зелёный и прошёл смоук: вход, карта, старт/стоп на симуляторе, пополнение тестовой картой.
@@ -13,6 +66,6 @@
 
 ## Откат
 
-1. `docker compose -f infra/compose/prod.yml pull` с прошлым тегом: задать `ZEUS_TAG=vX.Y.(Z-1)` и `up -d`.
+1. На сервере: `cd /srv/zeus && TAG=<прошлый sha или vX.Y.Z> docker compose up -d` (образы прошлых версий лежат в GHCR).
 2. Миграции только аддитивные (expand/contract) — откат кода без отката схемы безопасен.
 3. Если миграция ломающая — восстановление из бэкапа (backup-restore.md), согласовать с заказчиком.

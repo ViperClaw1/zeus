@@ -1,4 +1,5 @@
 import type Redis from 'ioredis';
+import type { SessionsService } from '../sessions/sessions.service';
 import { StationEventsConsumer } from './station-events.consumer';
 import type { StationsRepository } from './stations.repository';
 
@@ -11,7 +12,13 @@ function consumer() {
       Promise.resolve(true)
     ),
   } as unknown as StationsRepository;
-  return { c: new StationEventsConsumer({} as Redis, repo), calls };
+  const sessions = {
+    onTransactionEvent: (e: { type: string; transactionId: number }) => (
+      calls.push(`${e.type} ${e.transactionId}`),
+      Promise.resolve()
+    ),
+  } as unknown as SessionsService;
+  return { c: new StationEventsConsumer({} as Redis, repo, sessions), calls };
 }
 
 const json = (e: object) => JSON.stringify({ eventId: 'e', occurredAt: '2026-12-09T00:00:00Z', ...e });
@@ -38,6 +45,17 @@ describe('StationEventsConsumer.handle', () => {
       'conn S/1 faulted',
       'conn S/1 unavailable',
     ]);
+  });
+
+  it('transaction events go to sessions; malformed ones are skipped', async () => {
+    const { c, calls } = consumer();
+    const base = { stationId: 'S', transactionId: 7 };
+    await c.handle(json({ ...base, type: 'TransactionStarted', connectorId: 1, idTag: 'T', meterStartWh: 10 }));
+    await c.handle(json({ ...base, type: 'MeterValuesReceived', connectorId: 1, energyWh: 500 }));
+    await c.handle(json({ ...base, type: 'TransactionStopped', meterStopWh: 900 }));
+    await c.handle(json({ ...base, type: 'TransactionStarted', connectorId: 1, meterStartWh: 10 })); // no idTag
+    await c.handle(json({ ...base, type: 'TransactionStopped', meterStopWh: 1.5 }));
+    expect(calls).toEqual(['TransactionStarted 7', 'MeterValuesReceived 7', 'TransactionStopped 7']);
   });
 
   it('connector 0, unknown types and garbage are skipped, not thrown', async () => {

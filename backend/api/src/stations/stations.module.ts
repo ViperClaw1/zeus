@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ENV, type Env } from '../config/env';
+import { SessionsModule } from '../sessions/sessions.module';
 import { DisabledPhotoStorage, PHOTO_STORAGE, S3PhotoStorage } from './providers/photo-storage';
 import { StationPhotosService } from './station-photos.service';
 import { AdminStationsController } from './admin-stations.controller';
@@ -11,6 +12,7 @@ import { StationsRepository } from './stations.repository';
 import { StationsService } from './stations.service';
 
 @Module({
+  imports: [SessionsModule],
   controllers: [StationsController, PartnerStationsController, AdminStationsController],
   providers: [
     StationsService,

@@ -36,6 +36,96 @@ export interface OperationOutcome {
   reason?: string;
 }
 
+/** A transaction as SteVe stored it; stop fields set once StopTransaction arrived. */
+export interface TxRow {
+  transactionId: number;
+  stationId: string;
+  connectorId: number;
+  idTag: string;
+  startedAt: string;
+  meterStartWh: number;
+  stoppedAt?: string;
+  meterStopWh?: number;
+  stopReason?: string;
+}
+
+/** One MeterValues sample: all measurands that share a timestamp. */
+export interface MeterSample {
+  transactionId: number;
+  sampledAt: string;
+  energyWh?: number;
+  powerW?: number;
+  socPercent?: number;
+}
+
+interface TxDbRow extends RowDataPacket {
+  transactionId: number;
+  stationId: string;
+  connectorId: number;
+  idTag: string;
+  startedAt: Date;
+  startValue: string | null;
+  stoppedAt: Date | null;
+  stopValue: string | null;
+  stopReason: string | null;
+}
+
+export interface MeterDbRow extends RowDataPacket {
+  transactionId: number;
+  sampledAt: Date;
+  measurand: string | null;
+  unit: string | null;
+  value: string | null;
+  phase: string | null;
+}
+
+/**
+ * New (pk above the cursor), still open, or tracked-as-open transactions. The
+ * `transaction` view joins the latest StopTransaction. Open ones are re-read
+ * every poll: a start committed out of pk order or queued offline at the
+ * station is still found.
+ */
+const TX_SQL = `
+  SELECT t.transaction_pk AS transactionId, e.charge_box_id AS stationId, e.evse_id AS connectorId,
+         t.id_tag AS idTag, COALESCE(t.start_timestamp, t.start_event_timestamp) AS startedAt,
+         t.start_value AS startValue, t.stop_timestamp AS stoppedAt, t.stop_value AS stopValue,
+         t.stop_reason AS stopReason
+  FROM transaction t JOIN evse e ON e.evse_pk = t.evse_pk
+  WHERE e.topology_source = 'ocpp1'
+    AND (t.transaction_pk > ? OR t.stop_timestamp IS NULL OR t.transaction_pk IN (?))`;
+
+/** Latest sample per transaction: values are absolute, older samples add nothing. */
+const METER_SQL = `
+  SELECT m.transaction_pk AS transactionId, m.value_timestamp AS sampledAt, m.measurand, m.unit, m.value, m.phase
+  FROM connector_meter_value m
+  JOIN (SELECT transaction_pk, MAX(value_timestamp) AS ts FROM connector_meter_value
+        WHERE transaction_pk IN (?) GROUP BY transaction_pk) l
+    ON l.transaction_pk = m.transaction_pk AND l.ts = m.value_timestamp`;
+
+const wh = (v: string | null): number => Math.max(0, Math.round(Number(v) || 0));
+
+const MEASURAND: Record<string, 'energyWh' | 'powerW' | 'socPercent'> = {
+  'Energy.Active.Import.Register': 'energyWh',
+  'Power.Active.Import': 'powerW',
+  SoC: 'socPercent',
+};
+
+/** Phase totals only (phase NULL); kW/kWh scaled to W/Wh; OCPP default measurand is the energy register. */
+export function toSamples(rows: MeterDbRow[]): MeterSample[] {
+  const byTx = new Map<number, MeterSample>();
+  for (const r of rows) {
+    const sample = byTx.get(r.transactionId) ?? {
+      transactionId: r.transactionId,
+      sampledAt: r.sampledAt.toISOString(),
+    };
+    byTx.set(r.transactionId, sample);
+    const field = MEASURAND[r.measurand ?? 'Energy.Active.Import.Register'];
+    const v = r.phase ? NaN : Math.round(Number(r.value ?? NaN) * (r.unit === 'kWh' || r.unit === 'kW' ? 1000 : 1));
+    if (field && v >= 0 && (field !== 'socPercent' || v <= 100)) sample[field] = v;
+  }
+  return [...byTx.values()];
+}
+
 /** SteVe REST answer for /operations/*: one entry per charge box. */
 interface OperationResponse {
   successResponses?: { response: string }[];
@@ -88,6 +178,31 @@ export class SteveClient {
         statusTimestamp: r.statusTimestamp.toISOString(),
       })),
     };
+  }
+
+  async transactions(afterId: number, open: number[]): Promise<TxRow[]> {
+    const [rows] = await this.db.query<TxDbRow[]>(TX_SQL, [afterId, open.length ? open : [-1]]);
+    return rows.map((r) => ({
+      transactionId: r.transactionId,
+      stationId: r.stationId,
+      connectorId: r.connectorId,
+      idTag: r.idTag,
+      startedAt: r.startedAt.toISOString(),
+      meterStartWh: wh(r.startValue),
+      ...(r.stoppedAt
+        ? {
+            stoppedAt: r.stoppedAt.toISOString(),
+            meterStopWh: wh(r.stopValue),
+            ...(r.stopReason ? { stopReason: r.stopReason } : {}),
+          }
+        : {}),
+    }));
+  }
+
+  async meters(transactionIds: number[]): Promise<MeterSample[]> {
+    if (!transactionIds.length) return [];
+    const [rows] = await this.db.query<MeterDbRow[]>(METER_SQL, [transactionIds]);
+    return toSamples(rows);
   }
 
   /**

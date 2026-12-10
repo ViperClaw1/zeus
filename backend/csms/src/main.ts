@@ -5,8 +5,15 @@ import { execute } from './commands.ts';
 import { loadConfig } from './config.ts';
 import { apply, diff, type State } from './diff.ts';
 import { SteveClient } from './steve.ts';
+import { applyTransactions, diffTransactions, meterIds, type OpenTx, type TxState } from './transactions.ts';
 
-const KEY = { connected: 'csms:state:connected', connectors: 'csms:state:connectors' };
+const KEY = {
+  connected: 'csms:state:connected',
+  connectors: 'csms:state:connectors',
+  /** transactionId → JSON of TxState.open entry */
+  tx: 'csms:state:tx',
+  txMaxId: 'csms:state:tx-max-id',
+};
 /** Bounded stream: the API consumes within seconds; ~1 day of events at pilot scale. */
 const STREAM_MAXLEN = 100_000;
 
@@ -20,28 +27,53 @@ async function loadState(): Promise<State> {
   return { connected: new Set(connected), connectors: new Map(Object.entries(connectors)) };
 }
 
+/** Empty on the first run: history replays once, the API dedupes by session state. */
+async function loadTxState(): Promise<TxState> {
+  const [open, maxId] = await Promise.all([redis.hgetall(KEY.tx), redis.get(KEY.txMaxId)]);
+  return {
+    maxId: Number(maxId ?? 0),
+    open: new Map(Object.entries(open).map(([k, v]) => [Number(k), JSON.parse(v) as OpenTx])),
+  };
+}
+
 /** Events and the new state are written in one MULTI: no lost or replayed events on crash. */
-async function publish(prev: State, next: State, events: ReturnType<typeof diff>): Promise<void> {
+async function publish(prev: State, next: State, nextTx: TxState, events: ReturnType<typeof diff>): Promise<void> {
   const tx = redis.multi();
   for (const e of events) tx.xadd(STREAMS.events, 'MAXLEN', '~', STREAM_MAXLEN, '*', 'event', JSON.stringify(e));
   for (const s of next.connected) if (!prev.connected.has(s)) tx.sadd(KEY.connected, s);
   for (const s of prev.connected) if (!next.connected.has(s)) tx.srem(KEY.connected, s);
   for (const [k, v] of next.connectors) if (prev.connectors.get(k) !== v) tx.hset(KEY.connectors, k, v);
+  // The open set is a handful of rows: rewrite it whole.
+  tx.del(KEY.tx).set(KEY.txMaxId, String(nextTx.maxId));
+  for (const [k, v] of nextTx.open) tx.hset(KEY.tx, String(k), JSON.stringify(v));
   await tx.exec();
 }
 
 let state = await loadState();
+let txState = await loadTxState();
 let lastOkAt = 0;
+
+function describe(e: ReturnType<typeof diff>[number]): string {
+  if (e.type === 'ConnectorStatusChanged') return `${e.type} ${e.stationId}#${e.connectorId} ${e.status}`;
+  if (e.type === 'StationConnected' || e.type === 'StationDisconnected') return `${e.type} ${e.stationId}`;
+  return `${e.type} ${e.stationId} tx ${e.transactionId}`;
+}
 
 async function tick(): Promise<void> {
   try {
-    const events = diff(state, await steve.snapshot(), new Date());
+    const [snapshot, rows] = await Promise.all([
+      steve.snapshot(),
+      steve.transactions(txState.maxId, [...txState.open.keys()]),
+    ]);
+    const samples = await steve.meters(meterIds(txState, rows));
+    const events = [...diff(state, snapshot, new Date()), ...diffTransactions(txState, rows, samples)];
     if (events.length) {
       const next = apply(state, events);
-      await publish(state, next, events);
+      const nextTx = applyTransactions(txState, events);
+      await publish(state, next, nextTx, events);
       state = next;
-      for (const e of events)
-        log(`${e.type} ${e.stationId}${e.type === 'ConnectorStatusChanged' ? `#${e.connectorId} ${e.status}` : ''}`);
+      txState = nextTx;
+      for (const e of events) log(describe(e));
     }
     lastOkAt = Date.now();
     await redis.set(CSMS_ALIVE.key, new Date(lastOkAt).toISOString(), 'EX', CSMS_ALIVE.ttlSec);

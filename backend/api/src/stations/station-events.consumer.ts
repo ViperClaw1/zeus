@@ -2,6 +2,8 @@ import { hostname } from 'node:os';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import type Redis from 'ioredis';
 import { REDIS } from '../infra/infra.module';
+import { isTransactionEvent, parseTransactionEvent } from '../sessions/session-events';
+import { SessionsService } from '../sessions/sessions.service';
 import { connectorStatus, parseEvent, type StationEvent } from './station-events';
 import { StationsRepository } from './stations.repository';
 
@@ -26,6 +28,7 @@ export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDe
   constructor(
     @Inject(REDIS) private readonly redis: Redis,
     private readonly repo: StationsRepository,
+    private readonly sessions: SessionsService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -79,6 +82,8 @@ export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDe
 
   /** Bad or unknown events are logged and acked: retrying cannot fix them. */
   async handle(json: string): Promise<void> {
+    const raw = parseObject(json);
+    if (raw && isTransactionEvent(raw.type)) return this.transaction(raw, json);
     let event: StationEvent | null = null;
     try {
       event = parseEvent(json);
@@ -96,7 +101,22 @@ export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDe
     const found = await this.repo.setConnectorStatus(event.stationId, event.connectorId, status);
     if (!found) this.logger.warn(`unknown connector ${event.stationId}/${event.connectorId}`);
   }
+
+  private async transaction(raw: Partial<Record<string, unknown>>, json: string): Promise<void> {
+    const e = parseTransactionEvent(raw);
+    if (!e) return this.logger.warn(`skipped event: ${json.slice(0, 200)}`);
+    await this.sessions.onTransactionEvent(e);
+  }
 }
+
+const parseObject = (json: string): Partial<Record<string, unknown>> | null => {
+  try {
+    const v: unknown = JSON.parse(json);
+    return v && typeof v === 'object' ? (v as Partial<Record<string, unknown>>) : null;
+  } catch {
+    return null;
+  }
+};
 
 const createGroup = (conn: Redis) =>
   conn.xgroup('CREATE', STREAM, GROUP, '0', 'MKSTREAM').catch((e: unknown) => {

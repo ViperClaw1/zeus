@@ -65,6 +65,23 @@ export class SessionsRepository {
   }
 
   /**
+   * Station offline since before `offlineBefore` with no StopTransaction →
+   * failed `station_offline`, closed on the last MeterValues (energy already
+   * stored). A StopTransaction that arrives later still records the final
+   * energy (`stopped` accepts failed). Manual review: runbooks/station-offline.
+   */
+  async failOffline(offlineBefore: Date): Promise<number> {
+    const res = await this.prisma.chargingSession.updateMany({
+      where: {
+        status: { in: ['charging', 'stopping'] },
+        station: { online: false, offlineSince: { lt: offlineBefore } },
+      },
+      data: { ...ended('station_offline'), status: 'failed' },
+    });
+    return res.count;
+  }
+
+  /**
    * The station started after its session had failed (late start, cancel).
    * Ties the transaction to that session so the stop and energy land there;
    * returns the session id to send RemoteStop for, or null.

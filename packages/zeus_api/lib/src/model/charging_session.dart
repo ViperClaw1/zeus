@@ -182,7 +182,7 @@ class ChargingSession {
 
 
 
-      /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`
+      /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`, `station_offline` (станция офлайн > 10 мин, сессия на ручной проверке)
   @JsonKey(
     
     name: r'failureReason',

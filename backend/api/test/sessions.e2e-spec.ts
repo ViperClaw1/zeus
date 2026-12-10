@@ -185,7 +185,7 @@ describe('/sessions (e2e, spec charging-session)', () => {
   it('no TransactionStarted within 60 s → failed start_timeout', async () => {
     const { id } = (await start(alice, c1).expect(201)).body;
     await prisma.chargingSession.update({ where: { id }, data: { startedAt: new Date(Date.now() - 61_000) } });
-    await app.get(SessionsService).expireStarts();
+    await app.get(SessionsService).expire();
     expect((await get(alice, id)).body).toMatchObject({ status: 'failed', failureReason: 'start_timeout' });
   });
 
@@ -214,5 +214,63 @@ describe('/sessions (e2e, spec charging-session)', () => {
       items: [],
       nextCursor: null,
     });
+  });
+
+  it('station offline > 10 min while charging → failed station_offline; a late StopTransaction adds the energy', async () => {
+    const session = await prisma.chargingSession.create({
+      data: {
+        stationId,
+        connectorId: c1,
+        activeConnectorId: c1,
+        status: 'charging',
+        idempotencyKey: 'offline',
+        idTag: 'OFFLINE1',
+        limitEnergyWh: 50_000,
+        ocppTransactionId: 777,
+        meterStartWh: 1_000,
+        energyWh: 4_000,
+      },
+    });
+    const offlineFor = (min: number) =>
+      prisma.station.update({
+        where: { id: stationId },
+        data: { online: false, offlineSince: new Date(Date.now() - min * 60_000) },
+      });
+    const status = async () => (await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } })).status;
+    const expire = () => app.get(SessionsService).expire();
+
+    await offlineFor(9);
+    await expire();
+    expect(await status()).toBe('charging');
+
+    await offlineFor(11);
+    await redis.del('csms:alive'); // adapter down: station flags are stale, the rule waits
+    await expire();
+    expect(await status()).toBe('charging');
+
+    await redis.set('csms:alive', 'e2e');
+    await expire();
+    expect(await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } })).toMatchObject({
+      status: 'failed',
+      failureReason: 'station_offline',
+      energyWh: 4_000, // closed on the last MeterValues
+      activeConnectorId: null,
+    });
+
+    await publish('ocpp.events', 'event', {
+      eventId: 'x3',
+      type: 'TransactionStopped',
+      stationId: 'SESS-E2E',
+      occurredAt: new Date().toISOString(),
+      transactionId: 777,
+      meterStopWh: 6_500,
+      reason: 'PowerLoss',
+    });
+    for (let i = 0; i < 50; i++) {
+      const s = await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } });
+      if (s.energyWh === 5_500) return expect(s.status).toBe('failed');
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error('late StopTransaction not applied');
   });
 });

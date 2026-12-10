@@ -22,9 +22,17 @@ export class StationsRepository {
     return this.prisma.station.findUnique({ where: { id }, include: withConnectors });
   }
 
-  /** By chargeBoxId; false when no such station. */
+  /**
+   * By chargeBoxId; false when no such station. `offline_since` is set only on
+   * the online → offline change, so a replayed disconnect keeps the first time.
+   */
   async setOnline(ocppId: string, online: boolean): Promise<boolean> {
-    return (await this.prisma.station.updateMany({ where: { ocppId }, data: { online } })).count > 0;
+    const n = await this.prisma.$executeRaw`
+      UPDATE stations SET
+        offline_since = CASE WHEN ${online} THEN NULL WHEN online THEN now() ELSE COALESCE(offline_since, now()) END,
+        online = ${online}
+      WHERE ocpp_id = ${ocppId}`;
+    return n > 0;
   }
 
   async setConnectorStatus(ocppId: string, ocppConnectorId: number, status: ConnectorStatus): Promise<boolean> {

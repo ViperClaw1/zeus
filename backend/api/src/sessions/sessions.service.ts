@@ -36,6 +36,8 @@ export interface ChargingSession {
 
 /** Spec charging-session: no TransactionStarted within 60 s → failed. */
 export const START_TIMEOUT_MS = 60_000;
+/** Spec charging-session: station offline > 10 min without StopTransaction → failed. */
+export const OFFLINE_LIMIT_MS = 10 * 60_000;
 const SWEEP_MS = 10_000;
 /** Connector states a RemoteStart can work from: `occupied` = cable already in (Preparing). */
 const STARTABLE = new Set(['available', 'occupied']);
@@ -54,7 +56,7 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
 
   // ponytail: an in-process timer, harmless on several API replicas (guarded UPDATE); a BullMQ job once workers/ exists.
   onApplicationBootstrap(): void {
-    this.sweep = setInterval(() => void this.expireStarts().catch((e: unknown) => this.logger.error(e)), SWEEP_MS);
+    this.sweep = setInterval(() => void this.expire().catch((e: unknown) => this.logger.error(e)), SWEEP_MS);
   }
 
   onModuleDestroy(): void {
@@ -191,9 +193,14 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     await this.repo.transition(r.correlationId, ['pending', 'authorized'], { ...ended(reason), status: 'failed' });
   }
 
-  async expireStarts(): Promise<void> {
-    const n = await this.repo.expireStarts(new Date(Date.now() - START_TIMEOUT_MS));
-    if (n) this.logger.warn(`${n} session(s) failed: no start within ${START_TIMEOUT_MS / 1000} s`);
+  /** Time-based transitions: no start within 60 s; station offline > 10 min. */
+  async expire(): Promise<void> {
+    const starts = await this.repo.expireStarts(new Date(Date.now() - START_TIMEOUT_MS));
+    if (starts) this.logger.warn(`${starts} session(s) failed: no start within ${START_TIMEOUT_MS / 1000} s`);
+    // Adapter down (no csms:alive) says nothing about stations: online flags are frozen, the rule waits.
+    if (!(await this.redis.exists(CSMS_ALIVE_KEY))) return;
+    const offline = await this.repo.failOffline(new Date(Date.now() - OFFLINE_LIMIT_MS));
+    if (offline) this.logger.warn(`${offline} session(s) failed: station offline > 10 min, manual review`);
   }
 }
 

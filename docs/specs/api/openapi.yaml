@@ -746,7 +746,7 @@ components:
         receiptUrl: { type: [string, 'null'], format: uri }
         failureReason:
           type: [string, 'null']
-          description: '`station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`'
+          description: '`station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`, `station_offline` (станция офлайн > 10 мин, сессия на ручной проверке)'
     Wallet:
       type: object
       required: [balance, held]

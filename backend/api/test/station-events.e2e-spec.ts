@@ -12,6 +12,7 @@ describe('ocpp.events → stations (e2e, ADR-0012)', () => {
   let redis: Redis;
   let token: string;
   let stationId: string;
+  let prisma: PrismaService;
   let n = 0;
   const publish = (e: object) =>
     redis.xadd(
@@ -43,7 +44,7 @@ describe('ocpp.events → stations (e2e, ADR-0012)', () => {
     await redis.flushdb();
     await app.init();
     await app.get<Redis>(REDIS).set('csms:alive', 'e2e'); // adapter heartbeat
-    const prisma = app.get(PrismaService);
+    prisma = app.get(PrismaService);
     await prisma.$executeRawUnsafe('TRUNCATE stations CASCADE');
     token = await app.get(JwtService).signAsync({ sub: crypto.randomUUID(), role: 'client' });
     stationId = (
@@ -79,5 +80,22 @@ describe('ocpp.events → stations (e2e, ADR-0012)', () => {
 
     await publish({ type: 'StationDisconnected' });
     await eventually((s) => !s.online && s.connectors[0]?.status === 'offline');
+  });
+
+  it('offline_since: set on going offline, cleared on connect, set anew on the next drop', async () => {
+    const since = async () => (await prisma.station.findUniqueOrThrow({ where: { id: stationId } })).offlineSince;
+    const first = await since();
+    expect(first).toBeInstanceOf(Date);
+    await publish({ type: 'StationDisconnected' });
+    await publish({ type: 'StationConnected' });
+    await eventually((s) => s.online);
+    expect(await since()).toBeNull();
+    await publish({ type: 'StationDisconnected' });
+    await eventually((s) => !s.online);
+    const again = await since();
+    await publish({ type: 'StationDisconnected' });
+    await publish({ type: 'StationConnected' });
+    await eventually((s) => s.online);
+    expect(again!.getTime()).toBeGreaterThan(first!.getTime());
   });
 });

@@ -13,6 +13,7 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
   lon: 76.9,
   ocppId: 'SIM-1',
   online: true,
+  offlineSince: null,
   pricePerKwh: 12_000n,
   idleFeePerMinute: null,
   photos: [],

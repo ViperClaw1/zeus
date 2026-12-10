@@ -1,29 +1,22 @@
-import { hostname } from 'node:os';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import type Redis from 'ioredis';
 import { REDIS } from '../infra/infra.module';
+import { parseObject, StreamConsumer } from '../infra/stream-consumer';
 import { isTransactionEvent, parseTransactionEvent } from '../sessions/session-events';
 import { SessionsService } from '../sessions/sessions.service';
 import { connectorStatus, parseEvent, type StationEvent } from './station-events';
 import { StationsRepository } from './stations.repository';
 
-const STREAM = 'ocpp.events';
-const GROUP = 'api';
-
 /**
- * `ocpp.events` → `stations.online`, `connectors.status` (ADR-0012). Every
- * event sets absolute state, so redelivery after a crash is harmless; acked
- * only after the write. A new group starts from the stream head, so the
- * first deploy replays history into the current state. A blocking read needs
- * its own connection.
+ * `ocpp.events` → `stations.online`, `connectors.status`, charging sessions
+ * (ADR-0012). Every event sets absolute state or is a guarded transition, so
+ * redelivery after a crash is harmless. A new group starts from the stream
+ * head, so the first deploy replays history into the current state.
  */
 @Injectable()
 export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(StationEventsConsumer.name);
-  private readonly consumer = `${hostname()}-${process.pid}`;
-  private conn: Redis | undefined;
-  private running = false;
-  private loop: Promise<void> | undefined;
+  private readonly loop = new StreamConsumer('ocpp.events', 'api', (json) => this.handle(json), this.logger);
 
   constructor(
     @Inject(REDIS) private readonly redis: Redis,
@@ -31,53 +24,12 @@ export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDe
     private readonly sessions: SessionsService,
   ) {}
 
-  async onApplicationBootstrap(): Promise<void> {
-    this.conn = this.redis.duplicate();
-    await createGroup(this.conn);
-    this.running = true;
-    this.loop = this.run(this.conn);
+  onApplicationBootstrap(): Promise<void> {
+    return this.loop.start(this.redis.duplicate());
   }
 
-  async onModuleDestroy(): Promise<void> {
-    this.running = false;
-    this.conn?.disconnect();
-    await this.loop;
-  }
-
-  private async run(conn: Redis): Promise<void> {
-    let cursor = '0'; // own pending entries first, then new ones
-    while (this.running) {
-      try {
-        const res = (await conn.xreadgroup(
-          'GROUP',
-          GROUP,
-          this.consumer,
-          'COUNT',
-          100,
-          'BLOCK',
-          5000,
-          'STREAMS',
-          STREAM,
-          cursor,
-        )) as [string, [string, string[]][]][] | null;
-        const entries = res?.[0]?.[1] ?? [];
-        if (cursor === '0' && entries.length === 0) cursor = '>';
-        for (const [id, fields] of entries) {
-          await this.handle(fields[1] ?? '');
-          await conn.xack(STREAM, GROUP, id);
-        }
-      } catch (e) {
-        if (!this.running) return;
-        // Stream or group gone (FLUSHDB, manual cleanup): recreate, start over.
-        if (String(e).includes('NOGROUP')) {
-          await createGroup(conn).catch(() => undefined);
-          cursor = '0';
-          continue;
-        }
-        this.logger.error(e);
-        await new Promise((r) => setTimeout(r, 1000));
-      }
-    }
+  onModuleDestroy(): Promise<void> {
+    return this.loop.stop();
   }
 
   /** Bad or unknown events are logged and acked: retrying cannot fix them. */
@@ -108,17 +60,3 @@ export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDe
     await this.sessions.onTransactionEvent(e);
   }
 }
-
-const parseObject = (json: string): Partial<Record<string, unknown>> | null => {
-  try {
-    const v: unknown = JSON.parse(json);
-    return v && typeof v === 'object' ? (v as Partial<Record<string, unknown>>) : null;
-  } catch {
-    return null;
-  }
-};
-
-const createGroup = (conn: Redis) =>
-  conn.xgroup('CREATE', STREAM, GROUP, '0', 'MKSTREAM').catch((e: unknown) => {
-    if (!String(e).includes('BUSYGROUP')) throw e;
-  });

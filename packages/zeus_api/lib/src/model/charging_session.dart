@@ -182,6 +182,7 @@ class ChargingSession {
 
 
 
+      /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`
   @JsonKey(
     
     name: r'failureReason',

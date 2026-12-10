@@ -5,4 +5,6 @@ module.exports = {
   transform: { '^.+\\.ts$': 'ts-jest' },
   testEnvironment: 'node',
   globalSetup: '<rootDir>/global-setup.js',
+  // Hooks boot a full app (Prisma + several Redis connections); 5 s flaked on slow machines.
+  testTimeout: 20_000,
 };

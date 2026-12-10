@@ -63,4 +63,13 @@
 - Адаптер раз в опрос читает из MariaDB SteVe новые (по курсору `transaction_pk`) и все открытые транзакции и последнее показание каждой открытой; публикует `TransactionStarted`, `MeterValuesReceived` (только более свежее, чем уже отправленное), `TransactionStopped`. Состояние — в Redis рядом со снимком статусов, в одной транзакции с событиями. Обрыв связи: станция досылает очередь после реконнекта, SteVe её сохраняет, адаптер подхватывает следующим опросом — восстановление без отдельной логики.
 - API (`backend/api/src/sessions`): `authorized → charging` по `(станция, коннектор, idTag)`; показания — `energyWh` = регистр − `meterStartWh`, `powerW`, `socPercent`, более старое показание игнорируется; `charging | stopping → completed` с энергией по `meterStopWh`, коннектор освобождается. Каждый переход — один условный `UPDATE`: повтор или опоздавшее событие ничего не меняет.
 - Транзакция без сессии (запуск со станции, чужой тег) — предупреждение в логе.
-- Дальше: PR 3b — `POST /sessions` и остальные эндпоинты `/sessions`, отправка команд, ответы `ocpp.command-results` (`authorized → failed`), таймаут старта 60 с, остановка транзакции, чья сессия уже `failed`.
+**Н5, PR 3b — REST и команды (B).**
+
+- `POST /sessions` (роль `client`, обязателен `Idempotency-Key`): станция на связи, коннектор `available` или `occupied` (кабель уже вставлен — Preparing) → сессия `authorized`, коннектор занят ею, в `ocpp.commands` уходит RemoteStart с `idTag` сессии. Повтор с тем же ключом — та же сессия, команда не дублируется. Холда пока нет: `pending` и 402 появятся с ledger (Н6).
+- `GET /sessions` (свои, новые сверху, по 20, курсор = id последней), `GET /sessions/{id}` (чужая — 404), `POST /sessions/{id}/stop` (202): `charging → stopping` + RemoteStop; до старта — `failed` / `cancelled`; во время `stopping` — снова 202; после завершения — 409 `session_finished`.
+- `ocpp.command-results` (группа `api`): RemoteStart `Rejected` → `failed` / `station_rejected`, `Failed` → `station_unreachable`; RemoteStop не прошёл → обратно `charging`, клиент может повторить.
+- Таймаут старта: раз в 10 с сессии в `pending`/`authorized` старше 60 с → `failed` / `start_timeout`. Таймер в процессе API (несколько реплик безопасны — условный `UPDATE`); в BullMQ — когда появится `backend/workers`.
+- Станция стартовала после того, как сессия стала `failed` (поздний старт, отмена): транзакция привязывается к этой сессии и сразу останавливается RemoteStop; энергия записывается, статус остаётся `failed` — на ручную проверку.
+- Коды ошибок: `validation_failed` (400), `not_found` (404), `connector_busy`, `connector_unavailable`, `station_offline`, `session_finished` (409).
+
+**Не сделано в Н5:** правило «станция офлайн > 10 мин без StopTransaction → `failed`» (B 10 ч, доводка), WS `session:{id}` (Н6), деньги — холд, списание, чек (Н6–Н7).

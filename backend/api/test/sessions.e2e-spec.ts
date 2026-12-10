@@ -1,0 +1,218 @@
+import { JwtService } from '@nestjs/jwt';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import type Redis from 'ioredis';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/app.setup';
+import { PrismaService, REDIS } from '../src/infra/infra.module';
+import { SessionsService } from '../src/sessions/sessions.service';
+
+describe('/sessions (e2e, spec charging-session)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  let redis: Redis;
+  let alice: string;
+  let aliceId: string;
+  let bob: string;
+  let partner: string;
+  let c1: string;
+  let c2: string;
+  let stationId: string;
+  const http = () => request(app.getHttpServer());
+  const start = (
+    token: string,
+    connectorId: string,
+    key: string = crypto.randomUUID(),
+    limit: object = { amount: 50_000 },
+  ) =>
+    http()
+      .post('/v1/sessions')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', key)
+      .send({ connectorId, limit });
+  const get = (token: string, id: string) => http().get(`/v1/sessions/${id}`).set('Authorization', `Bearer ${token}`);
+  const stop = (token: string, id: string) =>
+    http().post(`/v1/sessions/${id}/stop`).set('Authorization', `Bearer ${token}`);
+  const commands = async () =>
+    (await redis.xrange('ocpp.commands', '-', '+')).map(([, f]) => JSON.parse(f[1] ?? '{}') as Record<string, unknown>);
+  const publish = (stream: string, field: string, body: object) => redis.xadd(stream, '*', field, JSON.stringify(body));
+  const eventually = async (token: string, id: string, check: (s: Record<string, unknown>) => boolean) => {
+    for (let i = 0; i < 50; i++) {
+      const body = (await get(token, id).expect(200)).body as Record<string, unknown>;
+      if (check(body)) return body;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error(`session ${id} did not reach the state`);
+  };
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
+    configureApp(app);
+    redis = moduleRef.get(REDIS);
+    await redis.flushdb();
+    await app.init();
+    await redis.set('csms:alive', 'e2e');
+    prisma = app.get(PrismaService);
+    await prisma.$executeRawUnsafe('TRUNCATE stations, users CASCADE');
+    aliceId = (await prisma.user.create({ data: { phone: '+77005550001', role: 'client' } })).id;
+    const bobId = (await prisma.user.create({ data: { phone: '+77005550002', role: 'client' } })).id;
+    const jwt = app.get(JwtService);
+    alice = await jwt.signAsync({ sub: aliceId, role: 'client' });
+    bob = await jwt.signAsync({ sub: bobId, role: 'client' });
+    partner = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'partner' });
+    const station = await prisma.station.create({
+      data: {
+        number: 97,
+        name: 'S',
+        lat: 43.2,
+        lon: 76.9,
+        ocppId: 'SESS-E2E',
+        online: true,
+        pricePerKwh: 10_000n,
+        connectors: {
+          create: [
+            { ocppConnectorId: 1, type: 'CCS2', currentType: 'DC', powerKw: 60, status: 'available' },
+            { ocppConnectorId: 2, type: 'TYPE2', currentType: 'AC', powerKw: 22, status: 'faulted' },
+          ],
+        },
+      },
+      include: { connectors: { orderBy: { ocppConnectorId: 'asc' } } },
+    });
+    stationId = station.id;
+    [c1, c2] = station.connectors.map((c) => c.id) as [string, string];
+  });
+
+  afterAll(() => app.close());
+
+  it('validation: no key, bad limit → 400; partner → 403; unknown connector → 404', async () => {
+    await http()
+      .post('/v1/sessions')
+      .set('Authorization', `Bearer ${alice}`)
+      .send({ connectorId: c1, limit: { amount: 100 } })
+      .expect(400);
+    await start(alice, c1, undefined, { amount: 100, energyWh: 5000 }).expect(400);
+    await start(alice, c1, undefined, { energyWh: 10 }).expect(400);
+    expect((await start(partner, c1).expect(403)).body.code).toBe('role_mismatch');
+    await start(alice, crypto.randomUUID()).expect(404);
+    expect(await commands()).toEqual([]);
+  });
+
+  it('faulted connector → 409 connector_unavailable; offline station → 409 station_offline', async () => {
+    expect((await start(alice, c2).expect(409)).body.code).toBe('connector_unavailable');
+    await redis.del('csms:alive');
+    expect((await start(alice, c1).expect(409)).body.code).toBe('station_offline');
+    await redis.set('csms:alive', 'e2e');
+  });
+
+  let first: string;
+
+  it('start → 201 authorized, one RemoteStart; same key → same session; other key → 409 connector_busy', async () => {
+    const key = crypto.randomUUID();
+    const created = (await start(alice, c1, key).expect(201)).body;
+    expect(created).toMatchObject({ status: 'authorized', stationId, connectorId: c1, energyWh: 0, cost: 0 });
+    first = created.id;
+    expect((await start(alice, c1, key).expect(201)).body.id).toBe(first);
+    expect((await start(alice, c1).expect(409)).body.code).toBe('connector_busy');
+    const [cmd, ...rest] = await commands();
+    expect(rest).toEqual([]);
+    expect(cmd).toMatchObject({
+      type: 'RemoteStartTransaction',
+      correlationId: first,
+      stationId: 'SESS-E2E',
+      connectorId: 1,
+    });
+    expect(cmd?.idTag).toMatch(/^[0-9A-F]{20}$/);
+  });
+
+  it("someone else's session → 404 on get and stop", async () => {
+    await get(bob, first).expect(404);
+    await stop(bob, first).expect(404);
+  });
+
+  it('station rejects RemoteStart → failed station_rejected, connector free again', async () => {
+    await publish('ocpp.command-results', 'result', {
+      correlationId: first,
+      stationId: 'SESS-E2E',
+      type: 'RemoteStartTransaction',
+      status: 'Rejected',
+      occurredAt: new Date().toISOString(),
+    });
+    await eventually(alice, first, (s) => s.status === 'failed' && s.failureReason === 'station_rejected');
+    await start(alice, c1).expect(201); // freed
+  });
+
+  it('full cycle: started → charging; stop → 202 stopping + RemoteStop; stopped → completed; stop → 409', async () => {
+    const session = await prisma.chargingSession.findFirstOrThrow({ where: { status: 'authorized' } });
+    await publish('ocpp.events', 'event', {
+      eventId: 'x1',
+      type: 'TransactionStarted',
+      stationId: 'SESS-E2E',
+      occurredAt: new Date().toISOString(),
+      connectorId: 1,
+      transactionId: 501,
+      idTag: session.idTag,
+      meterStartWh: 2_000,
+    });
+    await eventually(alice, session.id, (s) => s.status === 'charging');
+
+    await stop(alice, session.id).expect(202);
+    await stop(alice, session.id).expect(202); // stopping: nothing new
+    expect((await get(alice, session.id)).body.status).toBe('stopping');
+    const stops = (await commands()).filter((c) => c.type === 'RemoteStopTransaction');
+    expect(stops).toEqual([expect.objectContaining({ correlationId: session.id, transactionId: 501 })]);
+
+    await publish('ocpp.events', 'event', {
+      eventId: 'x2',
+      type: 'TransactionStopped',
+      stationId: 'SESS-E2E',
+      occurredAt: new Date().toISOString(),
+      transactionId: 501,
+      meterStopWh: 9_500,
+      reason: 'Remote',
+    });
+    await eventually(alice, session.id, (s) => s.status === 'completed' && s.energyWh === 7_500);
+    expect((await stop(alice, session.id).expect(409)).body.code).toBe('session_finished');
+  });
+
+  it('stop before the station started → failed cancelled', async () => {
+    const { id } = (await start(alice, c1).expect(201)).body;
+    await stop(alice, id).expect(202);
+    expect((await get(alice, id)).body).toMatchObject({ status: 'failed', failureReason: 'cancelled' });
+  });
+
+  it('no TransactionStarted within 60 s → failed start_timeout', async () => {
+    const { id } = (await start(alice, c1).expect(201)).body;
+    await prisma.chargingSession.update({ where: { id }, data: { startedAt: new Date(Date.now() - 61_000) } });
+    await app.get(SessionsService).expireStarts();
+    expect((await get(alice, id)).body).toMatchObject({ status: 'failed', failureReason: 'start_timeout' });
+  });
+
+  it('history: own sessions only, newest first, 20 per page with a cursor', async () => {
+    await prisma.chargingSession.createMany({
+      data: Array.from({ length: 18 }, (_, i) => ({
+        userId: aliceId,
+        stationId,
+        connectorId: c1,
+        status: 'completed' as const,
+        idempotencyKey: `old-${i}`,
+        idTag: `OLD${i}`,
+        limitEnergyWh: 5000,
+        startedAt: new Date(Date.UTC(2026, 0, 1, 0, i)),
+      })),
+    });
+    const page1 = (await http().get('/v1/sessions').set('Authorization', `Bearer ${alice}`).expect(200)).body;
+    expect(page1.items).toHaveLength(20);
+    expect(page1.items[0].startedAt > page1.items[19].startedAt).toBe(true);
+    const page2 = (
+      await http().get(`/v1/sessions?cursor=${page1.nextCursor}`).set('Authorization', `Bearer ${alice}`).expect(200)
+    ).body;
+    expect(page2).toMatchObject({ nextCursor: null });
+    expect(page1.items.length + page2.items.length).toBe(22); // 4 from the tests above + 18
+    expect((await http().get('/v1/sessions').set('Authorization', `Bearer ${bob}`).expect(200)).body).toEqual({
+      items: [],
+      nextCursor: null,
+    });
+  });
+});

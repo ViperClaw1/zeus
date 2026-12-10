@@ -99,7 +99,7 @@ _responseData = rawData == null ? null : deserialize<ChargingSession, ChargingSe
   }
 
   /// История зарядок
-  /// 
+  /// Свои сессии, новые сверху, по 20.
   ///
   /// Parameters:
   /// * [cursor] 
@@ -182,7 +182,7 @@ _responseData = rawData == null ? null : deserialize<ListSessions200Response, Li
   }
 
   /// Начать зарядку
-  /// 
+  /// Создаёт сессию и отправляет станции RemoteStart. Повтор с тем же &#x60;Idempotency-Key&#x60; возвращает ту же сессию. Дальше статус меняется по событиям станции: &#x60;charging&#x60;, либо &#x60;failed&#x60; (&#x60;station_rejected&#x60;, &#x60;station_unreachable&#x60;, &#x60;start_timeout&#x60; — нет старта за 60 с).
   ///
   /// Parameters:
   /// * [idempotencyKey] 
@@ -282,7 +282,7 @@ _responseData = rawData == null ? null : deserialize<ChargingSession, ChargingSe
   }
 
   /// stopSession
-  /// 
+  /// &#x60;charging&#x60; → &#x60;stopping&#x60;, станции уходит RemoteStop; &#x60;completed&#x60; придёт по StopTransaction. До старта зарядки — отмена: &#x60;failed&#x60; с &#x60;cancelled&#x60;. Повтор во время &#x60;stopping&#x60; — снова 202.
   ///
   /// Parameters:
   /// * [sessionId] 

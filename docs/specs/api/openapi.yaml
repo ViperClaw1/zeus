@@ -187,6 +187,11 @@ paths:
       tags: [sessions]
       operationId: startSession
       summary: Начать зарядку
+      description: >-
+        Создаёт сессию и отправляет станции RemoteStart. Повтор с тем же
+        `Idempotency-Key` возвращает ту же сессию. Дальше статус меняется по
+        событиям станции: `charging`, либо `failed` (`station_rejected`,
+        `station_unreachable`, `start_timeout` — нет старта за 60 с).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -196,24 +201,26 @@ paths:
             schema: { $ref: '#/components/schemas/StartSessionRequest' }
       responses:
         '201':
-          description: Сессия создана
+          description: Сессия создана (или найдена по ключу идемпотентности)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChargingSession' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed` — в т. ч. нет `Idempotency-Key` или в лимите не ровно одно поле'
         '402':
-          {
-            description: Недостаточно средств,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } },
-          }
+          description: Недостаточно средств (с ledger, Н6)
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          {
-            description: Коннектор занят,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } },
-          }
+          description: '`connector_busy` — на коннекторе уже идёт сессия; `connector_unavailable` — коннектор заряжает, неисправен или недоступен; `station_offline` — станция не на связи'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     get:
       tags: [sessions]
       operationId: listSessions
       summary: История зарядок
+      description: Свои сессии, новые сверху, по 20.
       parameters:
         - $ref: '#/components/parameters/Cursor'
       responses:
@@ -229,6 +236,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/ChargingSession' }
                   nextCursor: { type: [string, 'null'] }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /sessions/{sessionId}:
     get:
       tags: [sessions]
@@ -241,20 +249,25 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChargingSession' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /sessions/{sessionId}/stop:
     post:
       tags: [sessions]
       operationId: stopSession
+      description: >-
+        `charging` → `stopping`, станции уходит RemoteStop; `completed` придёт
+        по StopTransaction. До старта зарядки — отмена: `failed` с
+        `cancelled`. Повтор во время `stopping` — снова 202.
       parameters:
         - $ref: '#/components/parameters/SessionId'
       responses:
         '202': { description: Команда остановки отправлена }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          {
-            description: Сессия уже остановлена,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } },
-          }
+          description: '`session_finished` — сессия уже завершена'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /wallet:
     get:
       tags: [wallet]
@@ -731,7 +744,9 @@ components:
         socPercent: { type: [integer, 'null'], minimum: 0, maximum: 100 }
         cost: { $ref: '#/components/schemas/Money' }
         receiptUrl: { type: [string, 'null'], format: uri }
-        failureReason: { type: [string, 'null'] }
+        failureReason:
+          type: [string, 'null']
+          description: '`station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`'
     Wallet:
       type: object
       required: [balance, held]

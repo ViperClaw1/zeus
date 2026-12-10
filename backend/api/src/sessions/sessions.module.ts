@@ -1,10 +1,14 @@
 import { Module } from '@nestjs/common';
+import { CommandResultsConsumer } from './command-results.consumer';
+import { OcppCommands } from './ocpp-commands';
+import { SessionsController } from './sessions.controller';
 import { SessionsRepository } from './sessions.repository';
 import { SessionsService } from './sessions.service';
 
-/** Charging sessions (spec charging-session). REST `/sessions` comes in Н5 PR 3b. */
+/** Charging sessions (spec charging-session). */
 @Module({
-  providers: [SessionsService, SessionsRepository],
+  controllers: [SessionsController],
+  providers: [SessionsService, SessionsRepository, OcppCommands, CommandResultsConsumer],
   exports: [SessionsService],
 })
 export class SessionsModule {}

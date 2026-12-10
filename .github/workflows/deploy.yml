@@ -72,7 +72,14 @@ jobs:
           channel: stable
           cache: true
       - run: dart pub global activate melos && melos bootstrap && melos run gen:dart
+      # apps/admin is not scaffolded yet (F, Н4+): ship a placeholder page until it is.
+      - name: Placeholder (no admin app yet)
+        if: hashFiles('apps/admin/pubspec.yaml') == ''
+        run: |
+          mkdir -p apps/admin/build/web
+          echo '<!doctype html><meta charset="utf-8"><title>ZEUS</title><p>ZEUS admin: скоро.</p>' > apps/admin/build/web/index.html
       - name: Build
+        if: hashFiles('apps/admin/pubspec.yaml') != ''
         working-directory: apps/admin
         run: |
           flutter build web --release \
@@ -84,7 +91,8 @@ jobs:
 
   staging:
     name: Deploy → staging
-    if: github.ref == 'refs/heads/main'
+    # Skipped until the server is set up (docs/runbooks/deploy.md): no STAGING_DOMAIN, no deploy.
+    if: github.ref == 'refs/heads/main' && vars.STAGING_DOMAIN != ''
     needs: [images, admin-web]
     runs-on: ubuntu-latest
     environment:

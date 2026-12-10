@@ -28,7 +28,8 @@ export const status = (connectorId: number, s: string) => (e: OcppEvent) =>
 export class Scenario {
   readonly stationId: string;
   readonly station: VirtualStation;
-  private readonly redis = new Redis(env('REDIS_URL', 'redis://localhost:6379'));
+  // Lazy: a skipped scenario never connects, so its process can exit.
+  private readonly redis = new Redis(env('REDIS_URL', 'redis://localhost:6379'), { lazyConnect: true });
   private cursor = '0-0';
 
   constructor(prefix: string, opts: { statusOnReconnect?: boolean } = {}) {

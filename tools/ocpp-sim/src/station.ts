@@ -71,11 +71,18 @@ export class VirtualStation {
   async dropFor(seconds: number): Promise<void> {
     this.opts.log(`!! network down for ${seconds}s`);
     this.online = false;
-    this.conn?.drop();
+    const conn = this.conn;
+    delete this.conn; // a deliberate drop: no auto-reconnect from the close handler
+    conn?.drop();
     await new Promise((r) => setTimeout(r, seconds * 1000));
+    await this.reconnect();
+  }
+
+  /** After any loss of the socket: reconnect with backoff, report connectors, send what queued up. */
+  private async reconnect(): Promise<void> {
     if (this.stopped) return;
     await this.connect();
-    this.opts.log(`!! network back, flushing ${this.queue.length} queued message(s)`);
+    this.opts.log(`!! connection back, flushing ${this.queue.length} queued message(s)`);
     if (this.opts.statusOnReconnect !== false) await this.sendAllStatuses();
     await this.flush();
   }
@@ -132,7 +139,10 @@ export class VirtualStation {
     this.conn = conn;
     this.online = true;
     void conn.closed().then(() => {
-      if (this.conn === conn) this.online = false;
+      if (this.conn !== conn) return;
+      this.online = false;
+      // CSMS closed the socket (restart, crash): a real station reconnects on its own.
+      if (!this.stopped) this.reconnect().catch((e: unknown) => this.opts.log(`!! reconnect: ${String(e)}`));
     });
   }
 

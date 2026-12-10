@@ -40,7 +40,7 @@ async function tick(): Promise<void> {
       await publish(state, next, events);
       state = next;
       for (const e of events)
-        log(`${e.type} ${e.stationId}${'connectorId' in e ? `#${e.connectorId} ${e.status}` : ''}`);
+        log(`${e.type} ${e.stationId}${e.type === 'ConnectorStatusChanged' ? `#${e.connectorId} ${e.status}` : ''}`);
     }
     lastOkAt = Date.now();
     await redis.set(CSMS_ALIVE.key, new Date(lastOkAt).toISOString(), 'EX', CSMS_ALIVE.ttlSec);

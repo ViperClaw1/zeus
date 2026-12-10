@@ -47,3 +47,13 @@
 
 - B: сценарии на симуляторе OCPP в CI (`tools/ocpp-sim`): нормальная зарядка, отказ станции, обрыв связи в процессе, лимит достигнут.
 - F: unit на notifier сессии (реконнект, восстановление); Patrol — полный сценарий на staging-симуляторе.
+
+## Состояние реализации
+
+**Н5, PR 1 — контракт и данные (B).**
+
+- Таблица `charging_sessions` (миграция `charging_sessions`): статус по автомату выше, лимит — сумма в тиынах **или** кВт·ч (CHECK в БД), `idTag` для RemoteStart, `ocppTransactionId` после `TransactionStarted`, последние показания (`energyWh`, `powerW`, `socPercent`, `lastMeterAt`). Денежные поля (`cost`) — 0 до ledger (Н6).
+- Одна активная сессия на коннектор — уникальный `active_connector_id` (= коннектор, пока сессия не `completed`/`failed`, иначе NULL). Повтор «Старт» — уникальный `(user_id, idempotency_key)`.
+- Сессия переживает удаление аккаунта (`user_id` → NULL) и не даёт удалить коннектор из админки (409 `connector_in_use`).
+- Шина (`backend/libs/ocpp-contracts`): события `TransactionStarted`, `MeterValuesReceived`, `TransactionStopped`; команды `RemoteStartTransaction`, `RemoteStopTransaction` в `ocpp.commands`; ответы `CommandResult` в `ocpp.command-results` (`Accepted`/`Rejected` — станция, `Failed` — SteVe отказал или таймаут 30 с). `TransactionStarted` сопоставляется с сессией по `(stationId, connectorId, idTag)`.
+- Дальше: PR 2 — адаптер выполняет команды; PR 3 — события транзакции → сессия, восстановление после обрыва; эндпоинты `/sessions` — вместе с ними.

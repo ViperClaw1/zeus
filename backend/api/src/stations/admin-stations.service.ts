@@ -58,13 +58,19 @@ export class AdminStationsService {
     }
   }
 
-  /** Taken `number` / `ocppId` → 409 instead of 500. */
+  /**
+   * Taken `number` / `ocppId` → 409 instead of 500. A removed connector that
+   * has charging sessions is kept by the FK (history) → 409 `connector_in_use`.
+   */
   private async unique<T>(write: () => Promise<T>): Promise<T> {
     try {
       return await write();
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new ProblemException(HttpStatus.CONFLICT, 'station_exists');
+      }
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') {
+        throw new ProblemException(HttpStatus.CONFLICT, 'connector_in_use');
       }
       throw e;
     }

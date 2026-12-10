@@ -56,7 +56,7 @@ export function apply(prev: State, events: OcppEvent[]): State {
   for (const e of events) {
     if (e.type === 'StationConnected') state.connected.add(e.stationId);
     else if (e.type === 'StationDisconnected') state.connected.delete(e.stationId);
-    else
+    else if (e.type === 'ConnectorStatusChanged')
       state.connectors.set(`${e.stationId}:${e.connectorId}`, `${e.status}|${e.errorCode}|${e.vendorErrorCode ?? ''}`);
   }
   return state;

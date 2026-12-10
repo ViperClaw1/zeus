@@ -49,5 +49,94 @@ export const ConnectorStatusChanged = z.object({
   vendorErrorCode: z.string().optional(),
 });
 
-export const OcppEvent = z.discriminatedUnion('type', [StationConnected, StationDisconnected, ConnectorStatusChanged]);
+/** SteVe transaction pk = OCPP transactionId; unique per station. */
+const transactionId = z.number().int().nonnegative();
+const wh = z.number().int().nonnegative();
+
+/**
+ * StartTransaction accepted. The API matches it to a session by
+ * (stationId, connectorId, idTag): RemoteStart does not return a transactionId.
+ */
+export const TransactionStarted = z.object({
+  ...base,
+  type: z.literal('TransactionStarted'),
+  connectorId: z.number().int().min(1),
+  transactionId,
+  idTag: z.string().min(1).max(20),
+  meterStartWh: wh,
+});
+
+/**
+ * One sample. Values are absolute, so a replay is harmless; eventId =
+ * (stationId, transactionId, sampledAt) drops duplicates SteVe stores (ADR-0005).
+ */
+export const MeterValuesReceived = z.object({
+  ...base,
+  type: z.literal('MeterValuesReceived'),
+  connectorId: z.number().int().min(1),
+  transactionId,
+  /** `Energy.Active.Import.Register`, Wh. */
+  energyWh: wh.optional(),
+  /** `Power.Active.Import`, W. */
+  powerW: wh.optional(),
+  /** `SoC`, if the station sends it (hardware/stations.md). */
+  socPercent: z.number().int().min(0).max(100).optional(),
+});
+
+export const TransactionStopped = z.object({
+  ...base,
+  type: z.literal('TransactionStopped'),
+  transactionId,
+  meterStopWh: wh,
+  /** OCPP 1.6 StopTransaction.reason (`Local`, `Remote`, `EVDisconnected`, ...). */
+  reason: z.string().optional(),
+});
+
+export const OcppEvent = z.discriminatedUnion('type', [
+  StationConnected,
+  StationDisconnected,
+  ConnectorStatusChanged,
+  TransactionStarted,
+  MeterValuesReceived,
+  TransactionStopped,
+]);
 export type OcppEvent = z.infer<typeof OcppEvent>;
+
+const command = {
+  /** Echoed in the result; the API's session id works. */
+  correlationId: z.string().min(1),
+  stationId: z.string().min(1),
+  issuedAt: z.iso.datetime({ offset: true }),
+};
+
+export const RemoteStartTransaction = z.object({
+  ...command,
+  type: z.literal('RemoteStartTransaction'),
+  connectorId: z.number().int().min(1),
+  /** OCPP CiString20; must exist in SteVe's tag list or SteVe answers 400. */
+  idTag: z.string().min(1).max(20),
+});
+
+export const RemoteStopTransaction = z.object({
+  ...command,
+  type: z.literal('RemoteStopTransaction'),
+  transactionId,
+});
+
+export const OcppCommand = z.discriminatedUnion('type', [RemoteStartTransaction, RemoteStopTransaction]);
+export type OcppCommand = z.infer<typeof OcppCommand>;
+
+/**
+ * Written to `ocpp.command-results`. `Accepted`/`Rejected` come from the
+ * station; `Failed` = never reached it (SteVe 400: tag blocked, station
+ * offline, no such transaction; or the 30 s timeout) — see ADR-0005.
+ */
+export const CommandResult = z.object({
+  correlationId: z.string().min(1),
+  stationId: z.string().min(1),
+  type: z.enum(['RemoteStartTransaction', 'RemoteStopTransaction']),
+  status: z.enum(['Accepted', 'Rejected', 'Failed']),
+  reason: z.string().optional(),
+  occurredAt: z.iso.datetime({ offset: true }),
+});
+export type CommandResult = z.infer<typeof CommandResult>;

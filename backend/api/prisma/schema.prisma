@@ -18,12 +18,13 @@ enum Role {
 /// partner, chosen on the login screen (spec auth). Partner and admin rows
 /// are created by an admin / prisma/seed.ts, client rows on first login.
 model User {
-  id            String         @id @default(uuid()) @db.Uuid
+  id            String            @id @default(uuid()) @db.Uuid
   phone         String
   role          Role
-  createdAt     DateTime       @default(now()) @map("created_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
   refreshTokens RefreshToken[]
   stations      Station[]
+  sessions      ChargingSession[]
 
   @@unique([phone, role])
   @@map("users")
@@ -73,39 +74,41 @@ enum ConnectorStatus {
 /// the key that joins `ocpp.events` to this row. Tariff lives on the station:
 /// one price per station, no time-of-day pricing in scope.
 model Station {
-  id               String      @id @default(uuid()) @db.Uuid
+  id               String            @id @default(uuid()) @db.Uuid
   /// Shown as «ZEUS #24».
-  number           Int         @unique
+  number           Int               @unique
   name             String
   address          String?
   lat              Float
   lon              Float
-  ocppId           String      @unique @map("ocpp_id")
+  ocppId           String            @unique @map("ocpp_id")
   /// Set from `ocpp.events` (connected / disconnected).
-  online           Boolean     @default(false)
+  online           Boolean           @default(false)
   /// Tiyn (KZT × 100), ADR-0007.
-  pricePerKwh      BigInt      @map("price_per_kwh")
-  idleFeePerMinute BigInt?     @map("idle_fee_per_minute")
+  pricePerKwh      BigInt            @map("price_per_kwh")
+  idleFeePerMinute BigInt?           @map("idle_fee_per_minute")
   photos           String[]
-  partnerId        String?     @map("partner_id") @db.Uuid
-  partner          User?       @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  partnerId        String?           @map("partner_id") @db.Uuid
+  partner          User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
   connectors       Connector[]
-  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  sessions         ChargingSession[]
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([partnerId])
   @@map("stations")
 }
 
 model Connector {
-  id              String          @id @default(uuid()) @db.Uuid
-  stationId       String          @map("station_id") @db.Uuid
-  station         Station         @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  id              String            @id @default(uuid()) @db.Uuid
+  stationId       String            @map("station_id") @db.Uuid
+  station         Station           @relation(fields: [stationId], references: [id], onDelete: Cascade)
   /// OCPP connectorId (1-based) on the station.
-  ocppConnectorId Int             @map("ocpp_connector_id")
+  ocppConnectorId Int               @map("ocpp_connector_id")
   type            ConnectorType
-  currentType     CurrentType     @map("current_type")
-  powerKw         Float           @map("power_kw")
-  status          ConnectorStatus @default(unavailable)
+  currentType     CurrentType       @map("current_type")
+  powerKw         Float             @map("power_kw")
+  status          ConnectorStatus   @default(unavailable)
+  sessions        ChargingSession[]
 
   @@unique([stationId, ocppConnectorId])
   @@map("connectors")
@@ -125,4 +128,56 @@ model AuditLog {
 
   @@index([entityId])
   @@map("audit_log")
+}
+
+/// OpenAPI `SessionStatus`; transitions in spec charging-session.
+enum SessionStatus {
+  pending
+  authorized
+  charging
+  stopping
+  completed
+  failed
+}
+
+/// One charge (spec charging-session). Money fields stay 0 until the ledger
+/// (Н6): hold, capture and receipt hang off this row then.
+model ChargingSession {
+  id                String        @id @default(uuid()) @db.Uuid
+  /// Null after DELETE /me: the session stays as station/partner history.
+  userId            String?       @map("user_id") @db.Uuid
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  stationId         String        @map("station_id") @db.Uuid
+  station           Station       @relation(fields: [stationId], references: [id])
+  connectorId       String        @map("connector_id") @db.Uuid
+  connector         Connector     @relation(fields: [connectorId], references: [id])
+  /// = connectorId while the session is not completed/failed, else null: the
+  /// unique index allows one active session per connector (NULLs never clash).
+  activeConnectorId String?       @unique @map("active_connector_id") @db.Uuid
+  status            SessionStatus @default(pending)
+  /// `Idempotency-Key` of POST /sessions: a retried «Старт» returns this row.
+  idempotencyKey    String        @map("idempotency_key")
+  /// Exactly one of the two (StartSessionRequest.limit). Tiyn, ADR-0007.
+  limitAmount       BigInt?       @map("limit_amount")
+  limitEnergyWh     Int?          @map("limit_energy_wh")
+  /// Sent in RemoteStartTransaction; joins TransactionStarted to this row.
+  idTag             String        @map("id_tag")
+  /// OCPP transactionId, known after TransactionStarted.
+  ocppTransactionId Int?          @map("ocpp_transaction_id")
+  meterStartWh      Int?          @map("meter_start_wh")
+  energyWh          Int           @default(0) @map("energy_wh")
+  powerW            Int           @default(0) @map("power_w")
+  socPercent        Int?          @map("soc_percent")
+  /// Last MeterValues: the «station offline > 10 min» rule closes by it.
+  lastMeterAt       DateTime?     @map("last_meter_at") @db.Timestamptz
+  /// Tiyn.
+  cost              BigInt        @default(0)
+  failureReason     String?       @map("failure_reason")
+  startedAt         DateTime      @default(now()) @map("started_at") @db.Timestamptz
+  endedAt           DateTime?     @map("ended_at") @db.Timestamptz
+
+  @@unique([userId, idempotencyKey])
+  @@unique([stationId, ocppTransactionId])
+  @@index([userId, startedAt])
+  @@map("charging_sessions")
 }

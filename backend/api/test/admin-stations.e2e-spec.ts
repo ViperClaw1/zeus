@@ -123,6 +123,28 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
       .expect(404);
   });
 
+  it('removing a connector with charging history → 409 connector_in_use, nothing changed', async () => {
+    const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
+    const c3 = await prisma.connector.findFirstOrThrow({ where: { stationId: id, ocppConnectorId: 3 } });
+    await prisma.chargingSession.create({
+      data: { stationId: id, connectorId: c3.id, idempotencyKey: 'k', idTag: 'T', limitEnergyWh: 5000 },
+    });
+    const body = input({ connectors: [input().connectors[0]] });
+    expect((await as(admin).put(id, body).expect(409)).body.code).toBe('connector_in_use');
+    expect(await prisma.connector.count({ where: { stationId: id } })).toBe(2);
+  });
+
+  it('DB keeps one active session per connector and exactly one limit', async () => {
+    const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
+    const c1 = await prisma.connector.findFirstOrThrow({ where: { stationId: id, ocppConnectorId: 1 } });
+    const s = { stationId: id, connectorId: c1.id, activeConnectorId: c1.id, idTag: 'T', limitEnergyWh: 5000 };
+    await prisma.chargingSession.create({ data: { ...s, idempotencyKey: 'a' } });
+    await expect(prisma.chargingSession.create({ data: { ...s, idempotencyKey: 'b' } })).rejects.toThrow();
+    await expect(
+      prisma.chargingSession.create({ data: { ...s, activeConnectorId: null, idempotencyKey: 'c', limitAmount: 1n } }),
+    ).rejects.toThrow(/one_limit/);
+  });
+
   it('client → 403, no token → 401', async () => {
     expect((await as(client).get('').expect(403)).body.code).toBe('role_mismatch');
     await http().get('/v1/admin/stations').expect(401);

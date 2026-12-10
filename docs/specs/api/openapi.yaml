@@ -444,7 +444,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: '`station_exists` — номер или `ocppId` уже заняты'
+          description: '`station_exists` — номер или `ocppId` уже заняты; `connector_in_use` — у удаляемого коннектора есть история зарядок'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /admin/stations/{stationId}/photos:
     post:

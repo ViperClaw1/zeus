@@ -30,7 +30,7 @@
 | DELETE | `/admin/stations/{id}/photos/{photoId}` | Удалить фото (`photoId` — последний сегмент URL) |
 | POST | `/admin/refunds` | Ручной возврат |
 
-Коды ошибок станций: `station_exists` (409 — номер или `ocppId` заняты), `partner_not_found` (400), `duplicate_connector` (400), `unsupported_photo` и `too_many_photos` (400), `payload_too_large` (413), `storage_unavailable` (503 — S3 не настроен).
+Коды ошибок станций: `station_exists` (409 — номер или `ocppId` заняты), `connector_in_use` (409 — у удаляемого коннектора есть история зарядок, его можно только оставить), `partner_not_found` (400), `duplicate_connector` (400), `unsupported_photo` и `too_many_photos` (400), `payload_too_large` (413), `storage_unavailable` (503 — S3 не настроен).
 
 ## Состояние реализации
 

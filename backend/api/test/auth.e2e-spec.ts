@@ -134,8 +134,36 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
     expect(forbidden.body.code).toBe('role_mismatch');
 
     const client = await login(CLIENT);
+    const station = await prisma.station.create({
+      data: {
+        number: 9001,
+        name: 'auth',
+        lat: 43,
+        lon: 77,
+        ocppId: 'AUTH-1',
+        pricePerKwh: 10_000n,
+        connectors: { create: { ocppConnectorId: 1, type: 'CCS2', currentType: 'DC', powerKw: 60 } },
+      },
+      include: { connectors: true },
+    });
+    const userId = (await prisma.user.findFirstOrThrow({ where: { phone: CLIENT } })).id;
+    const session = await prisma.chargingSession.create({
+      data: {
+        userId,
+        stationId: station.id,
+        connectorId: station.connectors[0]!.id,
+        idempotencyKey: 'k1',
+        idTag: 'T1',
+        limitAmount: 100_000n,
+      },
+    });
     await http().delete('/v1/me').set('Authorization', `Bearer ${client.accessToken}`).expect(204);
     expect(await prisma.user.count({ where: { phone: CLIENT } })).toBe(0);
+    // Charging history outlives the account (station/partner reports).
+    expect(await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } })).toMatchObject({
+      userId: null,
+    });
+    await prisma.station.delete({ where: { id: station.id } }).catch(() => undefined);
     await http().post('/v1/auth/refresh').send({ refreshToken: client.refreshToken }).expect(401);
   });
 

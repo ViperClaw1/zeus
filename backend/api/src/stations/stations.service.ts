@@ -52,6 +52,12 @@ export class StationsService {
     return (await this.live(await this.repo.list(partnerId))).map(summary);
   }
 
+  /** For the realtime push after an OCPP event (by chargeBoxId). */
+  async summaryByOcppId(ocppId: string): Promise<StationSummary | null> {
+    const found = await this.repo.findByOcppId(ocppId);
+    return found ? summary(((await this.live([found])) as [StationRow])[0]) : null;
+  }
+
   async get(id: string): Promise<Station> {
     const found = await this.repo.find(id);
     if (!found) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');

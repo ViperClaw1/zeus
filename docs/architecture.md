@@ -145,7 +145,7 @@ zeus/
 | Backend | Node.js 22 LTS, TypeScript, NestJS, Prisma, class-validator, BullMQ | 0004 |
 | Данные | PostgreSQL 16, Redis 7, S3-совместимое хранилище | 0004, 0008 |
 | CSMS | SteVe 3.15.0 (Java 25) + MariaDB 11.8, адаптер на TypeScript | 0005 |
-| Realtime | WebSocket (NestJS Gateway, `ws`), Redis pub/sub для масштабирования | 0012 |
+| Realtime | WebSocket (`ws` на HTTP-сервере Nest), Redis pub/sub для масштабирования | 0012 |
 | Платежи | Kaspi (протокол поставщика), эквайер (токенизация), Webkassa | 0007 |
 | Видео | MediaMTX (RTSP → WebRTC/HLS) | 0009 |
 | LED | облачный API производителя контроллеров | 0010 |

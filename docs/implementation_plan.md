@@ -91,7 +91,7 @@
 - [ ] **F 8 ч** · экран живой зарядки: каркас.
 - [ ] **B 10 ч** · CSMS: доводка статусов, реконнект.
 - [x] **B 26 ч** · CSMS: RemoteStart/StopTransaction, Start/StopTransaction, MeterValues, idTag, восстановление транзакции после обрыва. REST `/sessions` без денег (холд и 402 — с ledger, Н6).
-- [ ] **B 4 ч** · realtime-канал: каркас WebSocket.
+- [x] **B 4 ч** · realtime-канал: каркас WebSocket (`/v1/ws/stations`, см. stations-map).
 - [ ] **Гейт Д30:** реальная станция видна в приложении и админке со статусом. **→ Платёж 25%.**
 
 ### Фаза 2 · Зарядка

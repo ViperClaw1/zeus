@@ -1,7 +1,9 @@
 import type Redis from 'ioredis';
+import type { RealtimeService } from '../realtime/realtime.service';
 import type { SessionsService } from '../sessions/sessions.service';
 import { StationEventsConsumer } from './station-events.consumer';
 import type { StationsRepository } from './stations.repository';
+import type { StationsService } from './stations.service';
 
 function consumer() {
   const calls: string[] = [];
@@ -18,7 +20,16 @@ function consumer() {
       Promise.resolve()
     ),
   } as unknown as SessionsService;
-  return { c: new StationEventsConsumer({} as Redis, repo, sessions), calls };
+  const stations = {
+    summaryByOcppId: (id: string) => Promise.resolve({ id: `uuid-${id}` }),
+  } as unknown as StationsService;
+  const realtime = {
+    publish: (m: { type: string; station: { id: string } }) => (
+      calls.push(`${m.type} ${m.station.id}`),
+      Promise.resolve()
+    ),
+  } as unknown as RealtimeService;
+  return { c: new StationEventsConsumer({} as Redis, repo, sessions, stations, realtime), calls };
 }
 
 const json = (e: object) => JSON.stringify({ eventId: 'e', occurredAt: '2026-12-09T00:00:00Z', ...e });
@@ -28,7 +39,12 @@ describe('StationEventsConsumer.handle', () => {
     const { c, calls } = consumer();
     await c.handle(json({ type: 'StationConnected', stationId: 'SIM-1' }));
     await c.handle(json({ type: 'StationDisconnected', stationId: 'SIM-1' }));
-    expect(calls).toEqual(['online SIM-1 true', 'online SIM-1 false']);
+    expect(calls).toEqual([
+      'online SIM-1 true',
+      'station.status uuid-SIM-1',
+      'online SIM-1 false',
+      'station.status uuid-SIM-1',
+    ]);
   });
 
   it('OCPP statuses map to API statuses', async () => {
@@ -38,13 +54,14 @@ describe('StationEventsConsumer.handle', () => {
         json({ type: 'ConnectorStatusChanged', stationId: 'S', connectorId: 1, status, errorCode: 'NoError' }),
       );
     }
-    expect(calls).toEqual([
+    expect(calls.filter((c) => c.startsWith('conn'))).toEqual([
       'conn S/1 available',
       'conn S/1 occupied',
       'conn S/1 charging',
       'conn S/1 faulted',
       'conn S/1 unavailable',
     ]);
+    expect(calls.filter((c) => c === 'station.status uuid-S')).toHaveLength(5);
   });
 
   it('transaction events go to sessions; malformed ones are skipped', async () => {
@@ -66,6 +83,6 @@ describe('StationEventsConsumer.handle', () => {
     await c.handle(json({ type: 'Heartbeat', stationId: 'S' }));
     await c.handle('not json');
     await c.handle(json({ type: 'StationConnected', stationId: 'X' })); // unknown station: logged
-    expect(calls).toEqual(['online X true']);
+    expect(calls).toEqual(['online X true']); // unknown station: nothing pushed
   });
 });

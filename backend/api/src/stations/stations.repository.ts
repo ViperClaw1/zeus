@@ -22,6 +22,10 @@ export class StationsRepository {
     return this.prisma.station.findUnique({ where: { id }, include: withConnectors });
   }
 
+  findByOcppId(ocppId: string): Promise<StationRow | null> {
+    return this.prisma.station.findUnique({ where: { ocppId }, include: withConnectors });
+  }
+
   /**
    * By chargeBoxId; false when no such station. `offline_since` is set only on
    * the online → offline change, so a replayed disconnect keeps the first time.

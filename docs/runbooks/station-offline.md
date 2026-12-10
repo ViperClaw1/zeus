@@ -7,3 +7,12 @@
 3. Были ли активные сессии? Если да — через 10 мин офлайн API сам переведёт их в `failed` с `failure_reason = 'station_offline'`, энергия — по последним MeterValues; если станция потом дошлёт StopTransaction, энергия обновится. Такие сессии — на ручную проверку: `SELECT id, energy_wh, ended_at FROM charging_sessions WHERE failure_reason = 'station_offline' ORDER BY ended_at DESC;`. Пока лежит сам адаптер (нет `csms:alive`), правило не срабатывает.
 4. Связаться с заказчиком/партнёром: питание, связь (4G/Ethernet).
 5. После восстановления — проверить BootNotification и статусы коннекторов в админке.
+
+## Интервал Heartbeat
+
+Адаптер считает станцию офлайн, если её Heartbeat старше 2 × интервала + 30 с, даже при открытом сокете. Интервал должен быть 60 с; SteVe по умолчанию ставит 4 ч. Строку `settings` создаёт сам SteVe при первом старте, поэтому после развёртывания нового окружения один раз:
+
+- UI SteVe → Settings → Heartbeat interval = 1 (мин), или
+- `docker compose exec steve-db mariadb -u<root> -p stevedb -e "UPDATE settings SET heartbeat_interval_in_seconds = 60"`.
+
+Станции получают новый интервал только при следующем BootNotification. Станция, загрузившаяся со старым интервалом (4 ч), после снижения настройки будет показана офлайн, пока не перезагрузится: отправить ей Reset (Soft) из UI SteVe.

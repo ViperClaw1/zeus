@@ -147,6 +147,20 @@ const LATEST_STATUS_SQL = `
     ON l.evse_pk = s.evse_pk AND l.ts = s.status_timestamp
   WHERE e.topology_source = 'ocpp1'`;
 
+/**
+ * Stations whose socket is open but whose Heartbeat is overdue (half-open TCP, hung firmware):
+ * older than 2 × the interval SteVe hands out in BootNotification, plus 30 s slack.
+ * Never-heartbeated stations (NULL) count as fresh: they have just booted.
+ */
+const STALE_SQL = `
+  SELECT c.charge_box_id AS stationId
+  FROM charge_box c CROSS JOIN settings s
+  WHERE c.last_heartbeat_timestamp < UTC_TIMESTAMP() - INTERVAL (2 * s.heartbeat_interval_in_seconds + 30) SECOND`;
+
+interface StaleRow extends RowDataPacket {
+  stationId: string;
+}
+
 /** SteVe: REST API (`/steve/api/v1`, Basic Auth = WEBAPI user) + its MariaDB, read-only. */
 export class SteveClient {
   private readonly config: Config;
@@ -161,14 +175,16 @@ export class SteveClient {
   }
 
   async snapshot(): Promise<Snapshot> {
-    const [connected, [rows]] = await Promise.all([
+    const [connected, [rows], [stale]] = await Promise.all([
       this.get<{ connections: { chargeBoxId: string }[] }>('/statistics/connected'),
       this.db.query<StatusRow[]>(LATEST_STATUS_SQL),
+      this.db.query<StaleRow[]>(STALE_SQL),
     ]);
+    const hung = new Set(stale.map((r) => r.stationId));
     // Two notifications with the same timestamp tie in the join: keep one per connector.
     const latest = new Map(rows.map((r) => [`${r.stationId}:${r.connectorId}`, r]));
     return {
-      connected: new Set(connected.connections.map((c) => c.chargeBoxId)),
+      connected: new Set(connected.connections.map((c) => c.chargeBoxId).filter((id) => !hung.has(id))),
       connectors: [...latest.values()].map((r) => ({
         stationId: r.stationId,
         connectorId: r.connectorId,

@@ -1,4 +1,4 @@
-import type { CommandResult, OcppCommand } from '@zeus/ocpp-contracts';
+import type { CommandResult, OcppCommand, OcppEvent } from '@zeus/ocpp-contracts';
 import type { SteveClient } from './steve.ts';
 
 /**
@@ -33,4 +33,25 @@ export async function execute(steve: Steve, cmd: OcppCommand, now: () => Date): 
   } catch (e) {
     return result('Failed', e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : String(e));
   }
+}
+
+/**
+ * After a (re)connect, ask the station to resend every connector status
+ * (OCPP 1.6 TriggerMessage, no connectorId = all). A real station may not
+ * send StatusNotification on reconnect, and the API would keep the statuses
+ * from before the drop. The answer arrives as ordinary ConnectorStatusChanged
+ * events; a failure is only logged — the next status change heals it.
+ */
+export async function refreshStatuses(steve: Steve, events: OcppEvent[], log: (msg: string) => void): Promise<void> {
+  const stations = events.filter((e) => e.type === 'StationConnected').map((e) => e.stationId);
+  await Promise.all(
+    stations.map(async (stationId) => {
+      const body = { chargeBoxIdList: [stationId], triggerMessage: 'StatusNotification' };
+      const out = await steve
+        .operation('TriggerMessage', body)
+        .catch((e: unknown) => ({ status: 'Failed', reason: String(e) }));
+      if (out.status !== 'Accepted')
+        log(`TriggerMessage ${stationId} → ${out.status}${out.reason ? ` (${out.reason})` : ''}`);
+    }),
+  );
 }

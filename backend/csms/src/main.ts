@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { CSMS_ALIVE, OcppCommand, STREAMS } from '@zeus/ocpp-contracts';
 import { Redis } from 'ioredis';
-import { execute } from './commands.ts';
+import { execute, refreshStatuses } from './commands.ts';
 import { loadConfig } from './config.ts';
 import { apply, diff, type State } from './diff.ts';
 import { SteveClient } from './steve.ts';
@@ -66,7 +66,8 @@ async function tick(): Promise<void> {
       steve.transactions(txState.maxId, [...txState.open.keys()]),
     ]);
     const samples = await steve.meters(meterIds(txState, rows));
-    const events = [...diff(state, snapshot, new Date()), ...diffTransactions(txState, rows, samples)];
+    // Transactions first: SteVe stores StartTransaction before the Charging status, so the stream keeps the station's order.
+    const events = [...diffTransactions(txState, rows, samples), ...diff(state, snapshot, new Date())];
     if (events.length) {
       const next = apply(state, events);
       const nextTx = applyTransactions(txState, events);
@@ -74,6 +75,7 @@ async function tick(): Promise<void> {
       state = next;
       txState = nextTx;
       for (const e of events) log(describe(e));
+      void refreshStatuses(steve, events, log); // not awaited: SteVe waits up to 30 s for the station
     }
     lastOkAt = Date.now();
     await redis.set(CSMS_ALIVE.key, new Date(lastOkAt).toISOString(), 'EX', CSMS_ALIVE.ttlSec);

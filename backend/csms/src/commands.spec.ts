@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { OcppCommand } from '@zeus/ocpp-contracts';
-import { execute } from './commands.ts';
+import { execute, refreshStatuses } from './commands.ts';
 import type { OperationOutcome } from './steve.ts';
 
 const NOW = new Date('2026-12-10T12:00:00Z');
@@ -65,5 +65,36 @@ describe('execute', () => {
     const timeout = Object.assign(new Error('aborted'), { name: 'TimeoutError' });
     const r = await execute(fakeSteve(timeout), start, now);
     assert.deepEqual([r.status, r.reason], ['Failed', 'timeout']);
+  });
+});
+
+describe('refreshStatuses', () => {
+  const at = '2026-12-10T12:00:00Z';
+  it('TriggerMessage StatusNotification for each connected station only; failures logged, not thrown', async () => {
+    const calls: unknown[] = [];
+    const logs: string[] = [];
+    const steve = {
+      ensureTag: () => Promise.resolve(),
+      operation: (name: string, body: { chargeBoxIdList: string[] }) => {
+        calls.push([name, body]);
+        return body.chargeBoxIdList[0] === 'B'
+          ? Promise.reject(new Error('down'))
+          : Promise.resolve({ status: 'Accepted' as const });
+      },
+    };
+    await refreshStatuses(
+      steve,
+      [
+        { type: 'StationConnected', eventId: '1', stationId: 'A', occurredAt: at },
+        { type: 'StationDisconnected', eventId: '2', stationId: 'C', occurredAt: at },
+        { type: 'StationConnected', eventId: '3', stationId: 'B', occurredAt: at },
+      ],
+      (m) => logs.push(m),
+    );
+    assert.deepEqual(calls, [
+      ['TriggerMessage', { chargeBoxIdList: ['A'], triggerMessage: 'StatusNotification' }],
+      ['TriggerMessage', { chargeBoxIdList: ['B'], triggerMessage: 'StatusNotification' }],
+    ]);
+    assert.deepEqual(logs, ['TriggerMessage B → Failed (Error: down)']);
   });
 });

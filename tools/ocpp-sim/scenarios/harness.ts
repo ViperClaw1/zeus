@@ -31,7 +31,7 @@ export class Scenario {
   private readonly redis = new Redis(env('REDIS_URL', 'redis://localhost:6379'));
   private cursor = '0-0';
 
-  constructor(prefix: string) {
+  constructor(prefix: string, opts: { statusOnReconnect?: boolean } = {}) {
     this.stationId = `${prefix}-${Date.now().toString(36)}`;
     this.station = new VirtualStation({
       url: `${STEVE_WS}/${this.stationId}`,
@@ -39,6 +39,7 @@ export class Scenario {
       powerKw: 160,
       meterIntervalSec: 2,
       log: () => undefined,
+      ...opts,
     });
   }
 

@@ -12,6 +12,8 @@ export interface StationOptions {
   powerKw: number;
   meterIntervalSec: number;
   password?: string;
+  /** false = like some real stations: no StatusNotification after a reconnect until asked (TriggerMessage). */
+  statusOnReconnect?: boolean;
   log: (line: string) => void;
 }
 
@@ -74,7 +76,7 @@ export class VirtualStation {
     if (this.stopped) return;
     await this.connect();
     this.opts.log(`!! network back, flushing ${this.queue.length} queued message(s)`);
-    await this.sendAllStatuses();
+    if (this.opts.statusOnReconnect !== false) await this.sendAllStatuses();
     await this.flush();
   }
 

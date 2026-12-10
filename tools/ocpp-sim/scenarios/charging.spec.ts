@@ -15,9 +15,10 @@ describe(`charging on SteVe (${s.stationId})`, () => {
   it('RemoteStart → Charging; TransactionStarted with idTag, then meter samples', async () => {
     const res = await s.remoteStart(1, ID_TAG);
     assert.equal(res.successResponses[0]?.response, 'Accepted');
-    await s.expectEvent(status(1, 'Charging'));
+    // Stream order = station order: StartTransaction, then the Charging status.
     const started = await s.expectEvent((e) => e.type === 'TransactionStarted');
     assert.ok(started.type === 'TransactionStarted' && started.idTag === ID_TAG && started.connectorId === 1);
+    await s.expectEvent(status(1, 'Charging'));
     const meter = await s.expectEvent((e) => e.type === 'MeterValuesReceived');
     assert.ok(
       meter.type === 'MeterValuesReceived' && meter.energyWh! > started.meterStartWh && meter.powerW === 160_000,

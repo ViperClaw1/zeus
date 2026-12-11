@@ -7,11 +7,14 @@
 
 ## Первичная настройка сервера (один раз)
 
+Пошагово, с проверками и разбором типичных ошибок — [staging-setup.md](staging-setup.md).
+
 Сервер: Hoster.kz Cloud 1-2-50 (staging), Ubuntu 24.04.
 
 1. DNS: A-запись домена staging на IP сервера. Пока домена нет — `<ip-через-дефисы>.sslip.io` (например `89-126-201-123.sslip.io`): публичный DNS sslip.io сам отвечает IP из имени, Caddy получает на это имя сертификат Let's Encrypt. Через sslip.io идёт только DNS-запрос, трафик — напрямую на сервер в РК. Переход на настоящий домен — смена `DOMAIN` / `STAGING_DOMAIN` и пересборка мобильной staging-сборки.
 2. Под root:
    - пользователь `deploy` с входом по SSH-ключу; в `/etc/ssh/sshd_config` — `PasswordAuthentication no`, `PermitRootLogin prohibit-password`;
+   - `apt install -y rsync` (им деплой копирует файлы);
    - `ufw allow 22,80,443/tcp && ufw enable`;
    - Docker Engine + compose plugin по инструкции docs.docker.com, `usermod -aG docker deploy`;
    - swap 2 ГБ: `fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`, строка в `/etc/fstab`;

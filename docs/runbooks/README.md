@@ -3,6 +3,7 @@
 | Runbook | Когда |
 | --- | --- |
 | [deploy.md](deploy.md) | Выкатка staging/prod, откат |
+| [staging-setup.md](staging-setup.md) | Поднять staging с нуля, известные проблемы |
 | [station-offline.md](station-offline.md) | Станция не на связи |
 | [payments-reconciliation.md](payments-reconciliation.md) | Расхождение ledger, зависшие платежи, чеки |
 | [backup-restore.md](backup-restore.md) | Бэкапы Postgres и проверка восстановления |

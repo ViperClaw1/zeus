@@ -1,0 +1,199 @@
+# Runbook: поднять staging с нуля
+
+Пошагово, с проверкой после каждого шага. Справочник переменных и prod — [deploy.md](deploy.md). Составлен по первому развёртыванию 2026-12-11 (Hoster.kz Cloud 1-2-50, Ubuntu 24.04, `89-126-201-123.sslip.io`); раздел «Проблемы» — всё, на чём тогда застряли.
+
+Обозначения: **ПК** — PowerShell или Git Bash у себя; **сервер** — SSH под `deploy` в `/srv/zeus`. Секреты (ключи, пароли, `.env`) не вставлять в чаты, тикеты и AI-ассистентов; на сервере не открывать `.env` в редакторе с облачным ассистентом.
+
+## 1. Сервер
+
+Под root (консоль Hoster.kz или SSH с паролем, пока он включён):
+
+```bash
+adduser --disabled-password --gecos '' deploy
+apt update && apt install -y rsync          # нужен деплою: без него job падает за ~9 с
+ufw allow 22,80,443/tcp && ufw enable
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+# Docker Engine + compose plugin — по docs.docker.com/engine/install/ubuntu
+usermod -aG docker deploy
+mkdir -p /srv/zeus/admin-web && chown -R deploy: /srv/zeus
+```
+
+Проверка: `docker --version && docker compose version && swapon --show && ufw status`.
+
+Docker публикует порты в обход ufw, поэтому в `prod.yml` наружу открыты только 80/443, а SteVe привязан к `127.0.0.1:8180`.
+
+## 2. SSH-ключи
+
+Два ключа с разными ролями — так ключ CI можно отозвать, не потеряв свой доступ.
+
+**ПК:**
+
+```powershell
+ssh-keygen -t ed25519 -f "$HOME\.ssh\zeus-deploy"    # для CI
+ssh-keygen -t ed25519 -f "$HOME\.ssh\zeus-personal"  # для себя
+Get-Content "$HOME\.ssh\zeus-deploy.pub", "$HOME\.ssh\zeus-personal.pub"
+```
+
+В PowerShell `~` для ssh не раскрывается — пишите `$HOME\...`.
+
+**Сервер (root):** обе строки `.pub` → `/home/deploy/.ssh/authorized_keys` (`mkdir -p`, `chmod 700 .ssh`, `chmod 600 authorized_keys`, `chown -R deploy:`).
+
+**ПК**, `~\.ssh\config`:
+
+```text
+Host zeus-staging
+  HostName 89.126.201.123
+  User deploy
+  IdentityFile ~/.ssh/zeus-personal
+  IdentitiesOnly yes
+```
+
+Проверка: `ssh zeus-staging "echo ok"` — **с ПК**, не с сервера (ssh изнутри сервера идёт на сам сервер и ищет ключи там).
+
+Только после успешного входа по ключу — отключить пароль (root): `PasswordAuthentication no`, `PermitRootLogin prohibit-password` в `/etc/ssh/sshd_config`; проверить, что `/etc/ssh/sshd_config.d/*.conf` их не переопределяет; `systemctl restart ssh`. Старую сессию не закрывать, пока новая не вошла.
+
+## 3. `/srv/zeus/.env`
+
+Создаётся на сервере под `deploy`, пароли — `openssl rand -hex 24` (hex: без символов, ломающих URL в `DATABASE_URL`). `chmod 600 .env`. Полный список — [deploy.md](deploy.md#srvzeusenv). То, что легко перепутать:
+
+| Переменная | Staging | Почему |
+| --- | --- | --- |
+| `NODE_ENV` | `staging` | В образе зашит `production`; с ним API требует S3 и запрещает `OTP_TEST_MODE` |
+| `OTP_TEST_MODE` | `true` | Реального SMS-провайдера нет; с `false` API не стартует (ADR-0014). Код входа — `000000` |
+| `GH_REPO` | `viperclaw1/zeus` | GHCR принимает только нижний регистр |
+| `DOMAIN` | `89-126-201-123.sslip.io` | Пока нет своего домена |
+| `AUTH_USER`, `AUTH_PASSWORD`, `CSMS_RO_PASSWORD`, `MARIADB_*` | задать **до первого старта** | SteVe и MariaDB записывают их в свою базу один раз, на пустом томе; потом правка `.env` ни на что не влияет |
+| `S3_*` | не задавать | Загрузка фото выключена (`storage_unavailable`) |
+
+## 4. GitHub
+
+- Settings → Environments → `staging` → секреты: `DEPLOY_SSH_KEY` — **приватный** `zeus-deploy` целиком (`Get-Content "$HOME\.ssh\zeus-deploy" -Raw | Set-Clipboard`, от `-----BEGIN` до `-----END`); `DEPLOY_HOST` = `89.126.201.123`.
+- Settings → Variables: `STAGING_DOMAIN` = `89-126-201-123.sslip.io`.
+- После этого `zeus-deploy` на ПК больше не нужен — удалить.
+
+## 5. Первый деплой
+
+Actions → Deploy → Run workflow (или merge в `main`). Ожидаемо: сборка образов и админки, `Deploy over SSH` ~3 мин, `Smoke test` — `https://<домен>/api/health`.
+
+Если smoke упал только по времени (SteVe и MariaDB первый раз стартуют до 3 мин) — Re-run failed jobs.
+
+## 6. Ручные команды на сервере
+
+`TAG` задаёт CI; вручную его нет, и compose собирает ссылку `.../api:` → `invalid reference format`. Тег — короткий SHA выкаченного коммита, виден в имени образа:
+
+```bash
+cd /srv/zeus
+docker image ls ghcr.io/viperclaw1/zeus/api     # ghcr.io/viperclaw1/zeus/api:723e87c → TAG=723e87c
+export TAG=723e87c
+docker compose -f compose.yml ps -a
+docker compose -f compose.yml logs --tail=40 api
+```
+
+Файл на сервере — `compose.yml` (копия `infra/compose/prod.yml`). `docker compose config` не запускать: печатает все секреты. `logs -f` не заканчивается сам — выход Ctrl+C.
+
+## 7. SteVe
+
+**ПК** — туннель (окно держать открытым):
+
+```powershell
+ssh -L 18180:localhost:8180 zeus-staging
+```
+
+Браузер: `http://localhost:18180/steve/manager`, вход `AUTH_USER` / `AUTH_PASSWORD` из серверного `.env` (посмотреть на сервере: `grep -E '^AUTH_' .env`). Локальный порт именно 18180: 8180 занят dev-стендом, и ssh лишь предупреждает о занятом порте — браузер молча попадёт в локальный SteVe.
+
+1. Data Management → Settings → Heartbeat Interval = `1` → Update.
+2. Data Management → Charge Points → Add New → ChargeBox ID (точно как в станции, с регистром) → Add.
+
+Станция узнаёт heartbeat только при подключении (BootNotification) — после смены интервала перезагрузить уже подключённые станции, иначе через 2,5 мин их пометит offline.
+
+## 8. Станция в нашей БД
+
+Пока нет админки — SQL на сервере (пример для симулятора `SIM-1`, 120 ₸/кВт·ч, два коннектора):
+
+```bash
+docker compose -f compose.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' <<'SQL'
+INSERT INTO stations (id, number, name, address, lat, lon, ocpp_id, price_per_kwh)
+VALUES (gen_random_uuid(), 1, 'Симулятор', 'тест', 43.2329, 76.9051, 'SIM-1', 12000)
+ON CONFLICT (ocpp_id) DO NOTHING;
+INSERT INTO connectors (id, station_id, ocpp_connector_id, type, current_type, power_kw)
+SELECT gen_random_uuid(), id, c.n, c.t::"ConnectorType", c.ct::"CurrentType", c.kw
+FROM stations, (VALUES (1,'CCS2','DC',60), (2,'TYPE2','AC',22)) AS c(n,t,ct,kw)
+WHERE ocpp_id = 'SIM-1'
+ON CONFLICT DO NOTHING;
+SQL
+```
+
+Станция партнёра требует ещё `partner_id` и `partner_rate_bp` (см. [partner-mode](../specs/partner-mode.md)).
+
+## 9. Проверка цепочки симулятором
+
+**ПК**, Git Bash:
+
+```bash
+cd /d/zeus/tools/ocpp-sim
+node src/main.ts --url wss://89-126-201-123.sslip.io/steve/websocket/CentralSystemService --id SIM-1 --quiet
+```
+
+Ждём `station SIM-1 online`. Во втором окне — хелперы [manual-testing](manual-testing.md) против staging:
+
+```bash
+export API=https://89-126-201-123.sslip.io/api/v1
+export PHONE=+77071234567                      # +7 и ровно 10 цифр
+source /d/zeus/docs/runbooks/manual-testing.sh
+otp                                            # 204
+login verify "{\"phone\":\"$PHONE\",\"code\":\"000000\"}"
+tok
+conn Симулятор CCS2                            # имя станции из шага 8
+curl -s $API/stations/$STATION -H "authorization: Bearer $TOKEN" | jq '{online, connectors: [.connectors[] | {type, status}]}'
+```
+
+Ожидаем `online: true`, коннекторы `available`. Зарядка:
+
+```bash
+# сервер: тестовые деньги (только при OTP_TEST_MODE=true; номер должен один раз войти)
+docker compose -f compose.yml exec api node dist/ledger/grant.cli.js +77071234567 1000
+# ПК
+S=$(charge '{"energyWh":5000}' | tee /dev/stderr | jq -r .id); watch sessions/$S
+curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
+```
+
+`otpreset` и `bal` работают только с локальным docker — на staging баланс смотреть через `/wallet`, а 429 на OTP пережидать.
+
+## Проблемы, которые уже встречались
+
+| Симптом | Причина | Решение |
+| --- | --- | --- |
+| `Deploy → staging` падает за ~9 с | Нет `rsync` на сервере или секрета `DEPLOY_SSH_KEY` | Шаг 1 (`apt install rsync`), шаг 4 |
+| `ssh` под root с сервера просит пароль | Команда запущена на самом сервере, ключа там нет | Запускать с ПК |
+| `Load key ...: invalid format` | Файл ключа на ПК испорчен (пересохранён редактором, лишние символы при копировании) | Новый личный ключ (шаг 2), добавить `.pub` через консоль Hoster.kz |
+| Smoke: 502 от Caddy | API не поднялся | `logs api` (шаг 6) |
+| `OTP_TEST_MODE=true is forbidden in production` | `NODE_ENV=production` в `.env` | `NODE_ENV=staging`, `OTP_TEST_MODE=true` |
+| `S3_ENDPOINT, ... are required in production` | То же | То же |
+| `Real SMS provider is not implemented yet` | `OTP_TEST_MODE=false` | `OTP_TEST_MODE=true` |
+| `TAG variable is not set` / `invalid reference format` | Ручной `docker compose` без `TAG` | `export TAG=<sha>` (шаг 6) |
+| `syntax error near unexpected token newline` | Скопирован плейсхолдер `<...>` буквально | Подставить реальное значение |
+| SteVe: «Your name or password is incorrect» | Браузер попал в локальный SteVe (порт 8180) или `AUTH_*` сменили после первого старта | Туннель на 18180 (шаг 7); иначе — сброс тома SteVe (ниже) |
+| Симулятор: `HTTP 404 on upgrade`; в логе SteVe `ChargeBoxId 'X' is not recognized` | Станция не добавлена в SteVe (автоматическая регистрация выключена) | Шаг 7, п. 2 |
+| `csms poll failed: SteVe ...: HTTP 401` | SteVe ещё стартует или `STEVE_API_PASSWORD` ≠ `WEBAPI_VALUE` | Подождать конца старта; затем сверить переменные |
+| Станция `StationDisconnected` через ~2,5 мин после подключения | Станция подключилась до смены heartbeat на 1 мин | Перезагрузить станцию (симулятор — перезапустить) |
+| `GET /stations` → 401 | Нужен токен | `login`, `tok`, заголовок `authorization` |
+| `GET /api/v1` → 404 | Это префикс, не эндпоинт | Проверять `/api/health` |
+| `login` → 404 `NOT_FOUND` | Хелпер вызван без аргументов | `login verify '<json>'` (шаг 9) |
+| `charge` → 400 `nested property limit must be either object or array` | Лимит передан числом | JSON: `charge '{"energyWh":5000}'` или `'{"amount":50000}'` |
+| В логах SteVe при старте `Unknown table ... 1051` | Миграция на пустой базе делает `DROP ... IF EXISTS` | Норма |
+
+### Сброс SteVe и MariaDB
+
+Удаляет все станции и транзакции SteVe; на staging, пока нет реальных станций, это безопасно. Применяет текущие `AUTH_*`, `MARIADB_*`, `CSMS_RO_PASSWORD`.
+
+```bash
+cd /srv/zeus && export TAG=<sha>
+docker compose -f compose.yml stop csms steve steve-db
+docker compose -f compose.yml rm -f steve steve-db
+docker volume rm zeus_steve-db
+docker compose -f compose.yml up -d steve-db steve csms
+docker compose -f compose.yml logs -f steve | grep -E 'Started SteveApplication|ERROR'   # ~30 с, затем Ctrl+C
+```
+
+После — заново шаг 7 (heartbeat, станции) и перезапуск станций.

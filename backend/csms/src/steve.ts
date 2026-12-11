@@ -148,14 +148,23 @@ const LATEST_STATUS_SQL = `
   WHERE e.topology_source = 'ocpp1'`;
 
 /**
- * Stations whose socket is open but whose Heartbeat is overdue (half-open TCP, hung firmware):
- * older than 2 × the interval SteVe hands out in BootNotification, plus 30 s slack.
+ * Stations whose socket is open but which have gone silent (half-open TCP, hung firmware):
+ * no Heartbeat, StatusNotification or MeterValues for 2 × the Heartbeat interval SteVe hands
+ * out in BootNotification, plus 30 s slack. Any message counts: after a SteVe restart the
+ * station reconnects and sends statuses and samples, but its next Heartbeat may be a whole
+ * interval away. Status and sample times come from the station clock (skew shifts the cutoff).
  * Never-heartbeated stations (NULL) count as fresh: they have just booted.
  */
 const STALE_SQL = `
   SELECT c.charge_box_id AS stationId
-  FROM charge_box c CROSS JOIN settings s
-  WHERE c.last_heartbeat_timestamp < UTC_TIMESTAMP() - INTERVAL (2 * s.heartbeat_interval_in_seconds + 30) SECOND`;
+  FROM charge_box c
+  CROSS JOIN (SELECT UTC_TIMESTAMP() - INTERVAL (2 * heartbeat_interval_in_seconds + 30) SECOND AS cutoff
+              FROM settings) s
+  WHERE c.last_heartbeat_timestamp < s.cutoff
+    AND NOT EXISTS (SELECT 1 FROM evse e JOIN connector_status cs ON cs.evse_pk = e.evse_pk
+                    WHERE e.charge_box_id = c.charge_box_id AND cs.status_timestamp >= s.cutoff)
+    AND NOT EXISTS (SELECT 1 FROM evse e JOIN connector_meter_value m ON m.evse_pk = e.evse_pk
+                    WHERE e.charge_box_id = c.charge_box_id AND m.value_timestamp >= s.cutoff)`;
 
 interface StaleRow extends RowDataPacket {
   stationId: string;

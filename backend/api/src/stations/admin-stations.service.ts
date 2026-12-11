@@ -11,6 +11,7 @@ export interface AdminStation extends Station {
   stationNo: number;
   ocppId: string;
   partnerId: string | null;
+  partnerRateBp: number | null;
 }
 
 export const toAdmin = (row: StationRow): AdminStation => ({
@@ -18,6 +19,7 @@ export const toAdmin = (row: StationRow): AdminStation => ({
   stationNo: row.number,
   ocppId: row.ocppId,
   partnerId: row.partnerId,
+  partnerRateBp: row.partnerRateBp,
 });
 
 @Injectable()
@@ -53,6 +55,10 @@ export class AdminStationsService {
   private async check(input: StationInputDto): Promise<void> {
     const ids = input.connectors.map((c) => c.ocppConnectorId);
     if (new Set(ids).size !== ids.length) throw new ProblemException(HttpStatus.BAD_REQUEST, 'duplicate_connector');
+    // A partner station without a share would silently accrue 0; a share without a partner has no payee.
+    if (!input.partnerId !== (input.partnerRateBp === undefined || input.partnerRateBp === null)) {
+      throw new ProblemException(HttpStatus.BAD_REQUEST, 'partner_rate_mismatch');
+    }
     if (input.partnerId && !(await this.repo.isPartner(input.partnerId))) {
       throw new ProblemException(HttpStatus.BAD_REQUEST, 'partner_not_found');
     }

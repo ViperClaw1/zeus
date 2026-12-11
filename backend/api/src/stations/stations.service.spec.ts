@@ -18,6 +18,7 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
   idleFeePerMinute: null,
   photos: [],
   partnerId: null,
+  partnerRateBp: null,
   createdAt: new Date(0),
   connectors: [
     {

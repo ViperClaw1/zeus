@@ -55,12 +55,17 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
   afterAll(() => app.close());
 
   it('create → list → get; audit has after', async () => {
-    const created = (await as(admin).post(input({ partnerId })).expect(201)).body;
+    const created = (
+      await as(admin)
+        .post(input({ partnerId, partnerRateBp: 7000 }))
+        .expect(201)
+    ).body;
     expect(created).toMatchObject({
       stationNo: 24,
       number: 'ZEUS #24',
       ocppId: 'ADM-24',
       partnerId,
+      partnerRateBp: 7000,
       tariff: { pricePerKwh: 12_000 },
       totalConnectors: 2,
     });
@@ -84,6 +89,7 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     const updated = (await as(admin).put(id, body).expect(200)).body;
     expect(updated.tariff).toEqual({ pricePerKwh: 15_000, idleFeePerMinute: 500 });
     expect(updated.partnerId).toBeNull();
+    expect(updated.partnerRateBp).toBeNull();
     expect(updated.connectors).toMatchObject([
       { ocppConnectorId: 1, powerKw: 120, status: 'offline' }, // station not online yet
       { ocppConnectorId: 3, type: 'GBT' },
@@ -106,10 +112,22 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     expect(
       (
         await as(admin)
-          .post(input({ stationNo: 25, ocppId: 'X', partnerId: adminId }))
+          .post(input({ stationNo: 25, ocppId: 'X', partnerId: adminId, partnerRateBp: 7000 }))
           .expect(400)
       ).body.code,
     ).toBe('partner_not_found');
+    for (const share of [{ partnerId }, { partnerId: null, partnerRateBp: 7000 }]) {
+      expect(
+        (
+          await as(admin)
+            .post(input({ stationNo: 30, ocppId: 'S', ...share }))
+            .expect(400)
+        ).body.code,
+      ).toBe('partner_rate_mismatch');
+    }
+    await as(admin)
+      .post(input({ stationNo: 31, ocppId: 'T', partnerId, partnerRateBp: 10_001 }))
+      .expect(400);
     const dup = input({ stationNo: 26, ocppId: 'Y', connectors: [input().connectors[0], input().connectors[0]] });
     expect((await as(admin).post(dup).expect(400)).body.code).toBe('duplicate_connector');
     await as(admin)

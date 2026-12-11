@@ -77,6 +77,7 @@ async function seedStations(partnerId: string | null): Promise<void> {
       online,
       pricePerKwh: 12_000n,
       partnerId: number <= 2 ? partnerId : null,
+      partnerRateBp: number <= 2 && partnerId ? 7000 : null,
     };
     const station = await prisma.station.upsert({ where: { number }, create: { number, ...data }, update: data });
     for (const [i, [type, currentType, powerKw, status]] of connectors.entries()) {

@@ -105,6 +105,7 @@ function fields(i: StationInputDto) {
     lon: i.lon,
     ocppId: i.ocppId,
     partnerId: i.partnerId ?? null,
+    partnerRateBp: i.partnerRateBp ?? null,
     pricePerKwh: BigInt(i.tariff.pricePerKwh),
     idleFeePerMinute: i.tariff.idleFeePerMinute === undefined ? null : BigInt(i.tariff.idleFeePerMinute),
   };

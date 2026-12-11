@@ -39,6 +39,8 @@ abstract class _$AdminStationCWProxy {
 
   AdminStation partnerId(String? partnerId);
 
+  AdminStation partnerRateBp(int? partnerRateBp);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `AdminStation(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -62,6 +64,7 @@ abstract class _$AdminStationCWProxy {
     int stationNo,
     String ocppId,
     String? partnerId,
+    int? partnerRateBp,
   });
 }
 
@@ -123,6 +126,10 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
   AdminStation partnerId(String? partnerId) => this(partnerId: partnerId);
 
   @override
+  AdminStation partnerRateBp(int? partnerRateBp) =>
+      this(partnerRateBp: partnerRateBp);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `AdminStation(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -146,6 +153,7 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
     Object? stationNo = const $CopyWithPlaceholder(),
     Object? ocppId = const $CopyWithPlaceholder(),
     Object? partnerId = const $CopyWithPlaceholder(),
+    Object? partnerRateBp = const $CopyWithPlaceholder(),
   }) {
     return AdminStation(
       id: id == const $CopyWithPlaceholder()
@@ -212,6 +220,10 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
           ? _value.partnerId
           // ignore: cast_nullable_to_non_nullable
           : partnerId as String?,
+      partnerRateBp: partnerRateBp == const $CopyWithPlaceholder()
+          ? _value.partnerRateBp
+          // ignore: cast_nullable_to_non_nullable
+          : partnerRateBp as int?,
     );
   }
 }
@@ -245,6 +257,7 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
           'stationNo',
           'ocppId',
           'partnerId',
+          'partnerRateBp',
         ],
       );
       final val = AdminStation(
@@ -281,6 +294,10 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
         stationNo: $checkedConvert('stationNo', (v) => (v as num).toInt()),
         ocppId: $checkedConvert('ocppId', (v) => v as String),
         partnerId: $checkedConvert('partnerId', (v) => v as String?),
+        partnerRateBp: $checkedConvert(
+          'partnerRateBp',
+          (v) => (v as num?)?.toInt(),
+        ),
       );
       return val;
     });
@@ -303,4 +320,5 @@ Map<String, dynamic> _$AdminStationToJson(AdminStation instance) =>
       'stationNo': instance.stationNo,
       'ocppId': instance.ocppId,
       'partnerId': instance.partnerId,
+      'partnerRateBp': instance.partnerRateBp,
     };

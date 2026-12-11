@@ -93,7 +93,10 @@ model Station {
   idleFeePerMinute BigInt?           @map("idle_fee_per_minute")
   photos           String[]
   partnerId        String?           @map("partner_id") @db.Uuid
-  partner          User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  /// Partner's share of session revenue, basis points (7000 = 70 %); set iff partnerId
+  /// (checked by the API). Accrual posts revenue → partner_payable:{id} at settle (ADR-0007).
+  partnerRateBp   Int?              @map("partner_rate_bp")
+  partner         User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
   connectors       Connector[]
   sessions         ChargingSession[]
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz

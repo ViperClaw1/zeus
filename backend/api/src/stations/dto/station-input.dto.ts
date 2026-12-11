@@ -41,6 +41,7 @@ export class StationInputDto {
   @IsNumber() @Min(-180) @Max(180) lon!: number;
   @Matches(/^[A-Za-z0-9_.-]{1,48}$/) ocppId!: string;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsUUID() partnerId?: string | null;
+  @IsOptional() @ValidateIf((_, v) => v !== null) @IsInt() @Min(0) @Max(10_000) partnerRateBp?: number | null;
   @ValidateNested() @Type(() => TariffDto) tariff!: TariffDto;
   @ArrayMinSize(1)
   @ArrayMaxSize(32)

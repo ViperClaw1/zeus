@@ -21,6 +21,8 @@ abstract class _$StationInputCWProxy {
 
   StationInput partnerId(String? partnerId);
 
+  StationInput partnerRateBp(int? partnerRateBp);
+
   StationInput tariff(Tariff tariff);
 
   StationInput connectors(List<ConnectorInput> connectors);
@@ -39,6 +41,7 @@ abstract class _$StationInputCWProxy {
     num lon,
     String ocppId,
     String? partnerId,
+    int? partnerRateBp,
     Tariff tariff,
     List<ConnectorInput> connectors,
   });
@@ -72,6 +75,10 @@ class _$StationInputCWProxyImpl implements _$StationInputCWProxy {
   StationInput partnerId(String? partnerId) => this(partnerId: partnerId);
 
   @override
+  StationInput partnerRateBp(int? partnerRateBp) =>
+      this(partnerRateBp: partnerRateBp);
+
+  @override
   StationInput tariff(Tariff tariff) => this(tariff: tariff);
 
   @override
@@ -93,6 +100,7 @@ class _$StationInputCWProxyImpl implements _$StationInputCWProxy {
     Object? lon = const $CopyWithPlaceholder(),
     Object? ocppId = const $CopyWithPlaceholder(),
     Object? partnerId = const $CopyWithPlaceholder(),
+    Object? partnerRateBp = const $CopyWithPlaceholder(),
     Object? tariff = const $CopyWithPlaceholder(),
     Object? connectors = const $CopyWithPlaceholder(),
   }) {
@@ -125,6 +133,10 @@ class _$StationInputCWProxyImpl implements _$StationInputCWProxy {
           ? _value.partnerId
           // ignore: cast_nullable_to_non_nullable
           : partnerId as String?,
+      partnerRateBp: partnerRateBp == const $CopyWithPlaceholder()
+          ? _value.partnerRateBp
+          // ignore: cast_nullable_to_non_nullable
+          : partnerRateBp as int?,
       tariff: tariff == const $CopyWithPlaceholder()
           ? _value.tariff
           // ignore: cast_nullable_to_non_nullable
@@ -169,6 +181,10 @@ StationInput _$StationInputFromJson(Map<String, dynamic> json) =>
         lon: $checkedConvert('lon', (v) => v as num),
         ocppId: $checkedConvert('ocppId', (v) => v as String),
         partnerId: $checkedConvert('partnerId', (v) => v as String?),
+        partnerRateBp: $checkedConvert(
+          'partnerRateBp',
+          (v) => (v as num?)?.toInt(),
+        ),
         tariff: $checkedConvert(
           'tariff',
           (v) => Tariff.fromJson(v as Map<String, dynamic>),
@@ -192,6 +208,7 @@ Map<String, dynamic> _$StationInputToJson(StationInput instance) =>
       'lon': instance.lon,
       'ocppId': instance.ocppId,
       'partnerId': ?instance.partnerId,
+      'partnerRateBp': ?instance.partnerRateBp,
       'tariff': instance.tariff.toJson(),
       'connectors': instance.connectors.map((e) => e.toJson()).toList(),
     };

@@ -36,6 +36,8 @@ class StationInput {
 
      this.partnerId,
 
+     this.partnerRateBp,
+
     required  this.tariff,
 
     required  this.connectors,
@@ -133,6 +135,21 @@ class StationInput {
 
 
 
+      /// Доля партнёра с выручки сессии, базисные пункты (7000 = 70 %). Обязательна при `partnerId`, при `partnerId: null` должна быть null
+          // minimum: 0
+          // maximum: 10000
+  @JsonKey(
+    
+    name: r'partnerRateBp',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? partnerRateBp;
+
+
+
   @JsonKey(
     
     name: r'tariff',
@@ -168,6 +185,7 @@ class StationInput {
       other.lon == lon &&
       other.ocppId == ocppId &&
       other.partnerId == partnerId &&
+      other.partnerRateBp == partnerRateBp &&
       other.tariff == tariff &&
       other.connectors == connectors;
 
@@ -180,6 +198,7 @@ class StationInput {
         lon.hashCode +
         ocppId.hashCode +
         (partnerId == null ? 0 : partnerId.hashCode) +
+        (partnerRateBp == null ? 0 : partnerRateBp.hashCode) +
         tariff.hashCode +
         connectors.hashCode;
 

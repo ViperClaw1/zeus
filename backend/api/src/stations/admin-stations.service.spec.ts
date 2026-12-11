@@ -37,7 +37,16 @@ describe('AdminStationsService', () => {
 
   it('partnerId of a non-partner → partner_not_found', async () => {
     const svc = service({ isPartner: () => Promise.resolve(false) });
-    await expect(svc.create('a', input({ partnerId: 'p' }))).rejects.toMatchObject({ code: 'partner_not_found' });
+    await expect(svc.create('a', input({ partnerId: 'p', partnerRateBp: 7000 }))).rejects.toMatchObject({
+      code: 'partner_not_found',
+    });
+  });
+
+  it('rate set iff partner → otherwise partner_rate_mismatch', async () => {
+    const svc = service({ isPartner: () => Promise.resolve(true) });
+    for (const bad of [{ partnerId: 'p' }, { partnerId: null, partnerRateBp: 7000 }]) {
+      await expect(svc.create('a', input(bad))).rejects.toMatchObject({ code: 'partner_rate_mismatch' });
+    }
   });
 
   it('unique violation → 409 station_exists; unknown id on update → 404', async () => {

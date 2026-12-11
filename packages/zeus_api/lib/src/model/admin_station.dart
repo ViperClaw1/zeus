@@ -53,6 +53,8 @@ class AdminStation {
     required  this.ocppId,
 
     required  this.partnerId,
+
+    required  this.partnerRateBp,
   });
 
   @JsonKey(
@@ -247,6 +249,18 @@ class AdminStation {
 
 
 
+  @JsonKey(
+    
+    name: r'partnerRateBp',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? partnerRateBp;
+
+
+
 
 
     @override
@@ -266,7 +280,8 @@ class AdminStation {
       other.tariff == tariff &&
       other.stationNo == stationNo &&
       other.ocppId == ocppId &&
-      other.partnerId == partnerId;
+      other.partnerId == partnerId &&
+      other.partnerRateBp == partnerRateBp;
 
     @override
     int get hashCode =>
@@ -285,7 +300,8 @@ class AdminStation {
         tariff.hashCode +
         stationNo.hashCode +
         ocppId.hashCode +
-        (partnerId == null ? 0 : partnerId.hashCode);
+        (partnerId == null ? 0 : partnerId.hashCode) +
+        (partnerRateBp == null ? 0 : partnerRateBp.hashCode);
 
   factory AdminStation.fromJson(Map<String, dynamic> json) => _$AdminStationFromJson(json);
 

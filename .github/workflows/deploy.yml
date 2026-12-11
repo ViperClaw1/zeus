@@ -39,21 +39,21 @@ jobs:
     outputs:
       tag: ${{ steps.meta.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE_PREFIX }}/${{ matrix.service }}
           tags: |
             type=sha,format=short,prefix=
             type=ref,event=tag
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: infra/docker/${{ matrix.service }}.Dockerfile
@@ -66,7 +66,7 @@ jobs:
     name: Build admin web
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -85,7 +85,7 @@ jobs:
         run: |
           flutter build web --release \
             --dart-define=API_BASE_URL=https://${{ startsWith(github.ref, 'refs/tags/') && vars.PROD_DOMAIN || vars.STAGING_DOMAIN }}/api/v1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: admin-web
           path: apps/admin/build/web
@@ -100,8 +100,8 @@ jobs:
       name: staging
       url: https://${{ vars.STAGING_DOMAIN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: admin-web
           path: admin-web
@@ -132,8 +132,8 @@ jobs:
       name: production # requires manual approval (Settings → Environments)
       url: https://${{ vars.PROD_DOMAIN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: admin-web
           path: admin-web

@@ -6,6 +6,7 @@ import {
   Logger,
   type OnApplicationBootstrap,
   type OnModuleDestroy,
+  type OnModuleInit,
 } from '@nestjs/common';
 import { type ChargingSession as Row, Prisma } from '@prisma/client';
 import { isUUID } from 'class-validator';
@@ -14,6 +15,7 @@ import { ProblemException } from '../common/problem';
 import { REDIS } from '../infra/infra.module';
 import { InsufficientFundsError, LedgerService } from '../ledger/ledger.service';
 import { account, capture, hold, release } from '../ledger/postings';
+import { RealtimeService } from '../realtime/realtime.service';
 import { CSMS_ALIVE_KEY } from '../stations/station-events';
 import type { StartSessionDto } from './dto/start-session.dto';
 import { type CommandResult, OcppCommands } from './ocpp-commands';
@@ -49,7 +51,7 @@ const STARTABLE = new Set(['available', 'occupied']);
 const ACTIVE = ['pending', 'authorized', 'charging', 'stopping'] as const;
 
 @Injectable()
-export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy {
+export class SessionsService implements OnModuleInit, OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(SessionsService.name);
   private sweep: NodeJS.Timeout | undefined;
 
@@ -57,8 +59,26 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     private readonly repo: SessionsRepository,
     private readonly commands: OcppCommands,
     private readonly ledger: LedgerService,
+    private readonly realtime: RealtimeService,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
+
+  /** `/v1/ws/sessions/{id}`: `session.update` for the owner only (a foreign id → 4403). */
+  onModuleInit(): void {
+    this.realtime.route({
+      path: /^\/v1\/ws\/sessions\/([0-9a-f-]{36})$/,
+      channel: (m) => `session:${m[1]}`,
+      allow: async (user, m) => user.role === 'client' && (await this.repo.find(user.sub, m[1]!)) !== null,
+    });
+  }
+
+  /** The whole session, same shape as GET /sessions/{id}: the client replaces its state. */
+  private async push(ids: (string | null)[]): Promise<void> {
+    for (const id of ids) {
+      const row = id ? await this.repo.byId(id) : null;
+      if (row) await this.realtime.publish(`session:${row.id}`, { type: 'session.update', session: toApi(row) });
+    }
+  }
 
   // ponytail: an in-process timer, harmless on several API replicas (guarded UPDATE); a BullMQ job once workers/ exists.
   onApplicationBootstrap(): void {
@@ -169,8 +189,13 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     return toApi(row);
   }
 
-  /** charging → stopping + RemoteStop; before the start → cancelled; stopping → nothing to do. */
   async stop(userId: string, id: string): Promise<void> {
+    await this.stopOnce(userId, id);
+    await this.push([id]);
+  }
+
+  /** charging → stopping + RemoteStop; before the start → cancelled; stopping → nothing to do. */
+  private async stopOnce(userId: string, id: string): Promise<void> {
     const row = await this.repo.find(userId, id);
     if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
     if (await this.repo.transition(id, ['pending', 'authorized'], { ...ended('cancelled'), status: 'failed' })) {
@@ -193,10 +218,12 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
   async onTransactionEvent(e: TransactionEvent): Promise<void> {
     if (e.type === 'MeterValuesReceived') return this.metered(e);
     if (e.type === 'TransactionStopped') {
-      for (const id of await this.repo.stopped(e)) await this.settle(id);
-      return;
+      const ids = await this.repo.stopped(e);
+      for (const id of ids) await this.settle(id);
+      return this.push(ids);
     }
-    if (await this.repo.started(e)) return;
+    const started = await this.repo.started(e);
+    if (started) return this.push([started]);
     const late = await this.repo.adoptLateStart(e);
     if (late) {
       // Started after its session failed: nobody pays for it, stop it now.
@@ -220,7 +247,9 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     if (r.status === 'Accepted' || !isUUID(r.correlationId)) return;
     if (r.status === 'Failed') this.logger.warn(`${r.type} ${r.correlationId} failed: ${r.reason ?? ''}`);
     if (r.type === 'RemoteStopTransaction') {
-      await this.repo.transition(r.correlationId, ['stopping'], { status: 'charging' });
+      if (await this.repo.transition(r.correlationId, ['stopping'], { status: 'charging' })) {
+        await this.push([r.correlationId]);
+      }
       return;
     }
     const reason = r.status === 'Rejected' ? 'station_rejected' : 'station_unreachable';
@@ -228,19 +257,20 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
       await this.repo.transition(r.correlationId, ['pending', 'authorized'], { ...ended(reason), status: 'failed' })
     ) {
       await this.settle(r.correlationId);
+      await this.push([r.correlationId]);
     }
   }
 
   /** Hold used up or energy limit reached → charging → stopping + RemoteStop by the system. */
   private async metered(e: Extract<TransactionEvent, { type: 'MeterValuesReceived' }>): Promise<void> {
     const row = await this.repo.meter(e);
-    const reason = row?.status === 'charging' ? stopReason(row) : null;
-    if (
-      !row ||
-      !reason ||
-      !(await this.repo.transition(row.id, ['charging'], { status: 'stopping', stopReason: reason }))
-    )
-      return;
+    if (!row) return;
+    const reason = row.status === 'charging' ? stopReason(row) : null;
+    const stopping =
+      reason !== null &&
+      (await this.repo.transition(row.id, ['charging'], { status: 'stopping', stopReason: reason })) > 0;
+    await this.push([row.id]); // live values; `stopping` + stopReason is the app's warning
+    if (!stopping) return;
     this.logger.log(`session ${row.id}: ${reason}, RemoteStop`);
     await this.commands.send(row.id, {
       type: 'RemoteStopTransaction',
@@ -268,11 +298,15 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
   /** Time-based transitions: no start within 60 s; station offline > 10 min. */
   async expire(): Promise<void> {
     const starts = await this.repo.expireStarts(new Date(Date.now() - START_TIMEOUT_MS));
-    if (starts) this.logger.warn(`${starts} session(s) failed: no start within ${START_TIMEOUT_MS / 1000} s`);
+    if (starts.length)
+      this.logger.warn(`${starts.length} session(s) failed: no start within ${START_TIMEOUT_MS / 1000} s`);
+    await this.push(starts);
     // Adapter down (no csms:alive) says nothing about stations: online flags are frozen, the rule waits.
     if (!(await this.redis.exists(CSMS_ALIVE_KEY))) return;
     const offline = await this.repo.failOffline(new Date(Date.now() - OFFLINE_LIMIT_MS));
-    if (offline) this.logger.warn(`${offline} session(s) failed: station offline > 10 min, manual review`);
+    if (offline.length)
+      this.logger.warn(`${offline.length} session(s) failed: station offline > 10 min, manual review`);
+    await this.push(offline);
   }
 
   /** Bulk transitions (timeouts, offline) and crashes leave holds open: settle them here. */

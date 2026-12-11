@@ -4,17 +4,29 @@ import { HttpAdapterHost } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type Redis from 'ioredis';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
+import type { Role } from '@prisma/client';
 import { REDIS } from '../infra/infra.module';
 
-export const WS_PATH = '/v1/ws/stations';
-const CHANNEL = 'rt:stations';
+const PREFIX = 'rt:';
 const AUTH_TIMEOUT_MS = 5_000;
 const PING_MS = 30_000;
 
-/** Server → client message; contract in spec stations-map, "WebSocket". */
+/** Server → client message; contracts in the specs (stations-map, charging-session). */
 export interface RealtimeMessage {
   type: string;
   [key: string]: unknown;
+}
+
+export interface WsUser {
+  sub: string;
+  role: Role;
+}
+
+/** A path → its channel, and who may listen (e.g. only the session's owner). */
+interface Route {
+  path: RegExp;
+  channel: (match: RegExpMatchArray) => string;
+  allow: (user: WsUser, match: RegExpMatchArray) => Promise<boolean>;
 }
 
 function tokenOf(data: RawData): string {
@@ -27,18 +39,23 @@ function tokenOf(data: RawData): string {
 }
 
 /**
- * `/v1/ws/stations` (ADR-0012): plain `ws` on Nest's HTTP server. The client sends
- * `{type:'auth', token}` first (access JWT, any role) within 5 s, else close 4401.
- * Events go through Redis pub/sub, so every API replica pushes to its own sockets.
- * ponytail: the token is checked once; an expired one keeps the socket until
- * reconnect — statuses are not personal data.
+ * Realtime for clients (ADR-0012): plain `ws` on Nest's HTTP server, one path
+ * per channel (`/v1/ws/stations`, `/v1/ws/sessions/{id}`). The client sends
+ * `{type:'auth', token}` first (access JWT) within 5 s, else close 4401; a
+ * channel it may not read → 4403. Events go through Redis pub/sub (`rt:<channel>`),
+ * so every API replica pushes to its own sockets.
+ * ponytail: the token is checked once; an expired one keeps the socket until reconnect.
  */
 @Injectable()
 export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(RealtimeService.name);
   private readonly wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
-  private readonly clients = new Set<WebSocket>();
+  private readonly channels = new Map<string, Set<WebSocket>>();
   private readonly alive = new WeakSet<WebSocket>();
+  private readonly routes: Route[] = [
+    // Statuses are public to every signed-in role (spec stations-map).
+    { path: /^\/v1\/ws\/stations$/, channel: () => 'stations', allow: () => Promise.resolve(true) },
+  ];
   private sub?: Redis;
   private ping?: NodeJS.Timeout;
 
@@ -48,16 +65,23 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     private readonly host: HttpAdapterHost,
   ) {}
 
+  /** Domain modules add their paths in onModuleInit (before the server listens). */
+  route(r: Route): void {
+    this.routes.push(r);
+  }
+
   async onApplicationBootstrap(): Promise<void> {
     this.sub = this.redis.duplicate();
-    this.sub.on('message', (_channel: string, msg: string) => {
-      for (const ws of this.clients) ws.send(msg);
+    this.sub.on('pmessage', (_pattern: string, channel: string, msg: string) => {
+      for (const ws of this.channels.get(channel.slice(PREFIX.length)) ?? []) ws.send(msg);
     });
-    await this.sub.subscribe(CHANNEL);
+    await this.sub.psubscribe(`${PREFIX}*`);
     const server = this.host.httpAdapter.getHttpServer() as Server;
     server.on('upgrade', (req, socket, head) => {
-      if (new URL(req.url ?? '/', 'http://localhost').pathname !== WS_PATH) return socket.destroy();
-      this.wss.handleUpgrade(req, socket, head, (ws) => this.accept(ws));
+      const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+      const found = this.routes.map((r) => [r, path.match(r.path)] as const).find(([, m]) => m);
+      if (!found) return socket.destroy();
+      this.wss.handleUpgrade(req, socket, head, (ws) => this.accept(ws, found[0], found[1]!));
     });
     // Drop dead peers (mobile network gone without FIN); also keeps proxies from idling out.
     this.ping = setInterval(() => {
@@ -77,30 +101,44 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     await this.sub?.quit();
   }
 
-  /** To every connected client of every replica. */
-  async publish(msg: RealtimeMessage): Promise<void> {
-    await this.redis.publish(CHANNEL, JSON.stringify(msg));
+  /** To every client of `channel` on every replica. */
+  async publish(channel: string, msg: RealtimeMessage): Promise<void> {
+    await this.redis.publish(`${PREFIX}${channel}`, JSON.stringify(msg));
   }
 
-  private accept(ws: WebSocket): void {
+  private accept(ws: WebSocket, route: Route, match: RegExpMatchArray): void {
+    const channel = route.channel(match);
     this.alive.add(ws);
     ws.on('pong', () => this.alive.add(ws));
     const timer = setTimeout(() => ws.close(4401, 'unauthorized'), AUTH_TIMEOUT_MS);
     ws.on('close', () => {
       clearTimeout(timer);
-      this.clients.delete(ws);
+      this.channels.get(channel)?.delete(ws);
     });
     ws.once('message', (data) => {
       clearTimeout(timer);
-      this.jwt.verifyAsync(tokenOf(data)).then(
-        () => {
-          if (ws.readyState !== WebSocket.OPEN) return;
-          this.clients.add(ws);
-          ws.send(JSON.stringify({ type: 'ready' }));
-        },
-        () => ws.close(4401, 'unauthorized'),
-      );
+      void this.authorize(ws, data, route, match, channel);
     });
     ws.on('error', (e) => this.logger.warn(`ws: ${e.message}`));
+  }
+
+  private async authorize(
+    ws: WebSocket,
+    data: RawData,
+    route: Route,
+    match: RegExpMatchArray,
+    channel: string,
+  ): Promise<void> {
+    let user: WsUser;
+    try {
+      user = await this.jwt.verifyAsync<WsUser>(tokenOf(data));
+    } catch {
+      return ws.close(4401, 'unauthorized');
+    }
+    if (!(await route.allow(user, match).catch(() => false))) return ws.close(4403, 'forbidden');
+    if (ws.readyState !== WebSocket.OPEN) return;
+    const set = this.channels.get(channel) ?? new Set<WebSocket>();
+    this.channels.set(channel, set.add(ws));
+    ws.send(JSON.stringify({ type: 'ready' }));
   }
 }

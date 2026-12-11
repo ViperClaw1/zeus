@@ -24,7 +24,7 @@ function consumer() {
     summaryByOcppId: (id: string) => Promise.resolve({ id: `uuid-${id}` }),
   } as unknown as StationsService;
   const realtime = {
-    publish: (m: { type: string; station: { id: string } }) => (
+    publish: (_c: string, m: { type: string; station: { id: string } }) => (
       calls.push(`${m.type} ${m.station.id}`),
       Promise.resolve()
     ),

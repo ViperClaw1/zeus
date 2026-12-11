@@ -16,9 +16,13 @@ describe('WS /v1/ws/stations (e2e, spec stations-map)', () => {
   let stationId: string;
 
   /** Messages and close code, collected as they come. */
-  const connect = () => {
-    const ws = new WebSocket(url);
-    const messages: { type: string; station?: { id: string; online: boolean; availableConnectors: number } }[] = [];
+  const connect = (path = '/v1/ws/stations') => {
+    const ws = new WebSocket(url.replace('/v1/ws/stations', path));
+    const messages: {
+      type: string;
+      station?: { id: string; online: boolean; availableConnectors: number };
+      session?: { id: string; energyWh: number; cost: number; status: string };
+    }[] = [];
     const closed = new Promise<number>((r) => ws.on('close', (code) => r(code)));
     ws.on('message', (d) => messages.push(JSON.parse(String(d)) as (typeof messages)[number]));
     const opened = new Promise((r) => ws.on('open', r));
@@ -61,6 +65,70 @@ describe('WS /v1/ws/stations (e2e, spec stations-map)', () => {
   });
 
   afterAll(() => app.close());
+
+  describe('/v1/ws/sessions/{id}', () => {
+    let sessionId: string;
+    let owner: string;
+    let stranger: string;
+
+    beforeAll(async () => {
+      const prisma = app.get(PrismaService);
+      const user = await prisma.user.create({ data: { phone: '+77005550101', role: 'client' } });
+      const connectorId = (await prisma.connector.findFirstOrThrow({ where: { stationId } })).id;
+      sessionId = (
+        await prisma.chargingSession.create({
+          data: {
+            userId: user.id,
+            stationId,
+            connectorId,
+            activeConnectorId: connectorId,
+            status: 'charging',
+            idempotencyKey: 'ws',
+            idTag: 'WSTAG',
+            limitEnergyWh: 50_000,
+            ocppTransactionId: 901,
+            meterStartWh: 0,
+            pricePerKwh: 10_000n,
+            holdAmount: 500_000n,
+          },
+        })
+      ).id;
+      const jwt = app.get(JwtService);
+      owner = await jwt.signAsync({ sub: user.id, role: 'client' });
+      stranger = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'client' });
+    });
+
+    it('not the owner → 4403', async () => {
+      const c = connect(`/v1/ws/sessions/${sessionId}`);
+      await c.opened;
+      c.ws.send(JSON.stringify({ type: 'auth', token: stranger }));
+      expect(await c.closed).toBe(4403);
+    });
+
+    it('owner: MeterValues → session.update with energy and cost', async () => {
+      const c = connect(`/v1/ws/sessions/${sessionId}`);
+      await c.opened;
+      c.ws.send(JSON.stringify({ type: 'auth', token: owner }));
+      await c.next('ready');
+      await redis.xadd(
+        'ocpp.events',
+        '*',
+        'event',
+        JSON.stringify({
+          eventId: 'wsm1',
+          type: 'MeterValuesReceived',
+          stationId: 'WS-E2E',
+          occurredAt: new Date().toISOString(),
+          connectorId: 1,
+          transactionId: 901,
+          energyWh: 2_000,
+        }),
+      );
+      const msg = await c.next('session.update', (m) => m.session?.energyWh === 2_000);
+      expect(msg.session).toMatchObject({ id: sessionId, status: 'charging', cost: 20_000 });
+      c.ws.close();
+    });
+  });
 
   it('bad token → close 4401', async () => {
     const c = connect();

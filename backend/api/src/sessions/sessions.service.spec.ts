@@ -1,5 +1,6 @@
 import type Redis from 'ioredis';
 import type { LedgerService } from '../ledger/ledger.service';
+import type { RealtimeService } from '../realtime/realtime.service';
 import type { OcppCommands } from './ocpp-commands';
 import type { SessionsRepository } from './sessions.repository';
 import { SessionsService } from './sessions.service';
@@ -8,7 +9,8 @@ const ID = '7b1f0f4e-8a4c-4a56-9b8e-2f9d6c1a3e10';
 
 function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) {
   const repo = {
-    started: jest.fn(async () => 1),
+    started: jest.fn(async () => ID as string | null),
+    byId: jest.fn(async () => null),
     meter: jest.fn(async () => null),
     stopped: jest.fn(async () => [] as string[]),
     settle: jest.fn(async () => true),
@@ -22,6 +24,7 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
     repo as unknown as SessionsRepository,
     commands as unknown as OcppCommands,
     {} as LedgerService,
+    { publish: jest.fn(async () => undefined) } as unknown as RealtimeService,
     {} as Redis,
   );
   return { repo, commands, s };
@@ -40,13 +43,13 @@ describe('SessionsService', () => {
   });
 
   it('start for a session that already failed → RemoteStop of that transaction', async () => {
-    const { commands, s } = setup({ started: jest.fn(async () => 0), adoptLateStart: jest.fn(async () => ID) });
+    const { commands, s } = setup({ started: jest.fn(async () => null), adoptLateStart: jest.fn(async () => ID) });
     await s.onTransactionEvent(start);
     expect(commands.send).toHaveBeenCalledWith(ID, { type: 'RemoteStopTransaction', stationId: 'S', transactionId: 7 });
   });
 
   it('start that matches nothing (RFID at the station) → no command, no throw', async () => {
-    const { commands, s } = setup({ started: jest.fn(async () => 0) });
+    const { commands, s } = setup({ started: jest.fn(async () => null) });
     await s.onTransactionEvent(start);
     expect(commands.send).not.toHaveBeenCalled();
   });

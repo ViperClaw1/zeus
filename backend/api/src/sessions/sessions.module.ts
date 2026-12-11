@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { LedgerModule } from '../ledger/ledger.module';
+import { RealtimeModule } from '../realtime/realtime.module';
 import { CommandResultsConsumer } from './command-results.consumer';
 import { OcppCommands } from './ocpp-commands';
 import { SessionsController } from './sessions.controller';
@@ -8,7 +9,7 @@ import { SessionsService } from './sessions.service';
 
 /** Charging sessions (spec charging-session). */
 @Module({
-  imports: [LedgerModule],
+  imports: [LedgerModule, RealtimeModule],
   controllers: [SessionsController],
   providers: [SessionsService, SessionsRepository, OcppCommands, CommandResultsConsumer],
   exports: [SessionsService],

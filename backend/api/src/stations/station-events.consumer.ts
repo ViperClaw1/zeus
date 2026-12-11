@@ -61,7 +61,7 @@ export class StationEventsConsumer implements OnApplicationBootstrap, OnModuleDe
   /** `station.status` on `/ws/stations`: the whole summary, same shape as GET /stations. */
   private async push(ocppId: string): Promise<void> {
     const station = await this.stations.summaryByOcppId(ocppId);
-    if (station) await this.realtime.publish({ type: 'station.status', station });
+    if (station) await this.realtime.publish('stations', { type: 'station.status', station });
   }
 
   private async transaction(raw: Partial<Record<string, unknown>>, json: string): Promise<void> {

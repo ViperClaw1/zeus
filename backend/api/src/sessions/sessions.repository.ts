@@ -70,6 +70,10 @@ export class SessionsRepository {
     });
   }
 
+  byId(id: string): Promise<ChargingSession | null> {
+    return this.prisma.chargingSession.findUnique({ where: { id } });
+  }
+
   /** Own session only: a foreign id is just not found (rule 3 spirit, for clients). */
   find(userId: string, id: string): Promise<ChargingSession | null> {
     return this.prisma.chargingSession.findFirst({ where: { id, userId } });
@@ -94,13 +98,14 @@ export class SessionsRepository {
     return (await this.prisma.chargingSession.updateMany({ where: { id, status: { in: from } }, data })).count;
   }
 
-  /** No TransactionStarted within the deadline → failed, connector freed. */
-  async expireStarts(createdBefore: Date): Promise<number> {
-    const res = await this.prisma.chargingSession.updateMany({
+  /** No TransactionStarted within the deadline → failed, connector freed. Returns the ids. */
+  async expireStarts(createdBefore: Date): Promise<string[]> {
+    const rows = await this.prisma.chargingSession.updateManyAndReturn({
       where: { status: { in: ['pending', 'authorized'] }, startedAt: { lt: createdBefore } },
       data: { ...ended('start_timeout'), status: 'failed' },
+      select: { id: true },
     });
-    return res.count;
+    return rows.map((r) => r.id);
   }
 
   /**
@@ -109,15 +114,16 @@ export class SessionsRepository {
    * stored). A StopTransaction that arrives later still records the final
    * energy (`stopped` accepts failed). Manual review: runbooks/station-offline.
    */
-  async failOffline(offlineBefore: Date): Promise<number> {
-    const res = await this.prisma.chargingSession.updateMany({
+  async failOffline(offlineBefore: Date): Promise<string[]> {
+    const rows = await this.prisma.chargingSession.updateManyAndReturn({
       where: {
         status: { in: ['charging', 'stopping'] },
         station: { online: false, offlineSince: { lt: offlineBefore } },
       },
       data: { ...ended('station_offline'), status: 'failed' },
+      select: { id: true },
     });
-    return res.count;
+    return rows.map((r) => r.id);
   }
 
   /**
@@ -141,9 +147,9 @@ export class SessionsRepository {
     return res.count ? session.id : null;
   }
 
-  /** authorized → charging. The session is found by its own idTag on that connector. */
-  async started(e: Of<'TransactionStarted'>): Promise<number> {
-    const res = await this.prisma.chargingSession.updateMany({
+  /** authorized → charging. The session is found by its own idTag on that connector. Returns its id or null. */
+  async started(e: Of<'TransactionStarted'>): Promise<string | null> {
+    const [row] = await this.prisma.chargingSession.updateManyAndReturn({
       where: {
         idTag: e.idTag,
         status: { in: ['pending', 'authorized'] },
@@ -151,8 +157,9 @@ export class SessionsRepository {
         connector: { ocppConnectorId: e.connectorId },
       },
       data: { status: 'charging', ocppTransactionId: e.transactionId, meterStartWh: e.meterStartWh },
+      select: { id: true },
     });
-    return res.count;
+    return row?.id ?? null;
   }
 
   /**

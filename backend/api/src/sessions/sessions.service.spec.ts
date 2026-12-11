@@ -84,6 +84,9 @@ describe('SessionsService', () => {
       cost: 95n,
       prevCost: 90n,
       energyWh: 1,
+      prevEnergyWh: 0,
+      gapMs: null,
+      intervalMs: null,
       limitEnergyWh: null,
     };
     const { repo, commands, s } = setup({ meter: jest.fn(async () => row) });

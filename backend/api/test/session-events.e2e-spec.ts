@@ -102,6 +102,26 @@ describe('ocpp.events → charging session (e2e, spec charging-session)', () => 
     await publish({ ...meter, occurredAt: at(30), powerW: 58_000 }); // power only: energy kept
     const s = await eventually((x) => x.powerW === 58_000);
     expect(s).toMatchObject({ energyWh: 2_500, socPercent: 35, lastMeterAt: new Date(at(30)) });
+    expect(s.meterIntervalMs).toBe(10_000); // at(20) → at(30); the late at(10) sample was ignored
+  });
+
+  it('meter interval keeps the shortest gap between samples', async () => {
+    await publish({
+      type: 'MeterValuesReceived',
+      connectorId: 1,
+      transactionId: 42,
+      occurredAt: at(37),
+      powerW: 57_000,
+    });
+    await eventually((s) => s.powerW === 57_000 && s.meterIntervalMs === 7_000);
+    await publish({
+      type: 'MeterValuesReceived',
+      connectorId: 1,
+      transactionId: 42,
+      occurredAt: at(39),
+      powerW: 56_000,
+    });
+    await eventually((s) => s.powerW === 56_000 && s.meterIntervalMs === 2_000);
   });
 
   it('stopped → completed, final energy from meterStop, connector free; replays change nothing', async () => {

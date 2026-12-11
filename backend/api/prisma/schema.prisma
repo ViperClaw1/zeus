@@ -173,6 +173,8 @@ model ChargingSession {
   socPercent        Int?          @map("soc_percent")
   /// Last MeterValues: the «station offline > 10 min» rule closes by it.
   lastMeterAt       DateTime?     @map("last_meter_at") @db.Timestamptz
+  /// Shortest gap between two samples seen so far, ms: the station's pace after an outage.
+  meterIntervalMs   Int?          @map("meter_interval_ms")
   /// Tiyn: energy × pricePerKwh, never above holdAmount.
   cost              BigInt        @default(0)
   /// Tiyn held in the ledger at start (limit amount, or energy limit × tariff); 0 = before ledger.

@@ -172,20 +172,24 @@ export class SessionsRepository {
     // not COALESCE(GREATEST(...)): GREATEST skips NULLs and would zero the energy
     const energy = Prisma.sql`CASE WHEN ${e.energyWh ?? null}::int IS NULL THEN old.energy_wh
                          ELSE GREATEST(${e.energyWh ?? null}::int - old.meter_start_wh, 0) END`;
+    // ms since the previous sample; NULL for the first one
+    const gap = Prisma.sql`(EXTRACT(EPOCH FROM (${e.occurredAt}::timestamptz - old.last_meter_at)) * 1000)::int`;
     const rows = await this.prisma.$queryRaw<MeteredRow[]>`
       UPDATE charging_sessions s SET
         energy_wh = ${energy},
         cost = ${costOf(energy)},
         power_w = COALESCE(${e.powerW ?? null}::int, s.power_w),
         soc_percent = COALESCE(${e.socPercent ?? null}::int, s.soc_percent),
-        last_meter_at = ${e.occurredAt}
+        last_meter_at = ${e.occurredAt},
+        meter_interval_ms = LEAST(old.meter_interval_ms, ${gap})
       FROM stations st, charging_sessions old
       WHERE old.id = s.id AND st.id = s.station_id AND st.ocpp_id = ${e.stationId}
         AND s.ocpp_transaction_id = ${e.transactionId}
         AND s.status IN ('charging', 'stopping')
         AND (s.last_meter_at IS NULL OR s.last_meter_at < ${e.occurredAt})
       RETURNING s.id, s.status, s.hold_amount AS "holdAmount", s.cost, old.cost AS "prevCost",
-        s.energy_wh AS "energyWh", s.limit_energy_wh AS "limitEnergyWh"`;
+        s.energy_wh AS "energyWh", old.energy_wh AS "prevEnergyWh", s.limit_energy_wh AS "limitEnergyWh",
+        ${gap} AS "gapMs", s.meter_interval_ms AS "intervalMs"`;
     return rows[0] ?? null;
   }
 
@@ -220,6 +224,9 @@ export interface MeteredRow {
   cost: bigint;
   prevCost: bigint;
   energyWh: number;
+  prevEnergyWh: number;
+  gapMs: number | null;
+  intervalMs: number | null;
   limitEnergyWh: number | null;
 }
 

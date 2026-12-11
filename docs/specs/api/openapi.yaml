@@ -305,12 +305,42 @@ paths:
     get:
       tags: [wallet]
       operationId: getWallet
+      summary: Баланс кошелька и сумма в холдах идущих зарядок
       responses:
         '200':
           description: Баланс
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Wallet' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /wallet/transactions:
+    get:
+      tags: [wallet]
+      operationId: listWalletTransactions
+      summary: История операций
+      description: >-
+        Операции, изменившие деньги клиента (кошелёк + холд), новые сверху, по
+        20. Холд на старте зарядки и его возврат — перемещение внутри своих
+        денег, в истории их нет; зарядка — одна строка на сумму списания.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница операций
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/WalletTransaction' }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /wallet/topups:
     post:
       tags: [wallet]
@@ -628,6 +658,10 @@ components:
       format: int64
       minimum: 0
       description: Сумма в тиынах (KZT × 100)
+    MoneyDelta:
+      type: integer
+      format: int64
+      description: 'Изменение суммы в тиынах, со знаком: плюс пополняет, минус списывает'
     Phone:
       type: string
       pattern: '^\+7\d{10}$'
@@ -797,6 +831,19 @@ components:
       properties:
         balance: { $ref: '#/components/schemas/Money' }
         held: { $ref: '#/components/schemas/Money' }
+    WalletTransaction:
+      type: object
+      required: [id, type, amount, createdAt, sessionId, method]
+      properties:
+        id: { type: string, format: uuid }
+        type:
+          type: string
+          enum: [topup, charging, refund, adjustment]
+          description: '`adjustment` — ручная корректировка (тестовые деньги на staging, исправления)'
+        amount: { $ref: '#/components/schemas/MoneyDelta' }
+        createdAt: { type: string, format: date-time }
+        sessionId: { type: [string, 'null'], format: uuid, description: Зарядка — для `charging` }
+        method: { type: [string, 'null'], enum: [kaspi, card, null], description: Способ — для `topup` }
     PartnerDashboard:
       type: object
       required: [revenue, partnerShare, sessions, energyWh, stationsOnline, stationsTotal]

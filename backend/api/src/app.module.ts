@@ -6,9 +6,10 @@ import { HealthService } from './health/health.service';
 import { InfraModule } from './infra/infra.module';
 import { StationsModule } from './stations/stations.module';
 import { UsersModule } from './users/users.module';
+import { WalletModule } from './wallet/wallet.module';
 
 @Module({
-  imports: [InfraModule, AuthModule, UsersModule, StationsModule],
+  imports: [InfraModule, AuthModule, UsersModule, StationsModule, WalletModule],
   controllers: [HealthController],
   providers: [HealthService, HealthRepository],
 })

@@ -1,4 +1,4 @@
-// E2E never touches dev data: Postgres `<db>_test`, Redis database 15.
+// E2E never touches dev data: Postgres `<db>_test`, Redis database 15; never sends real pushes.
 const { execSync } = require('node:child_process');
 
 module.exports = async () => {
@@ -13,6 +13,8 @@ module.exports = async () => {
   process.env.JWT_ACCESS_SECRET ||= 'e2e-secret'; // `||=`: an empty value from .env counts as unset
   process.env.OTP_TEST_MODE = 'true';
   process.env.NODE_ENV = 'test';
+  // Never real pushes from tests, even with FCM keys in .env: the fake provider records them.
+  for (const k of ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY']) delete process.env[k];
 
   execSync('node node_modules/prisma/build/index.js migrate deploy', { stdio: 'inherit', env: process.env });
 };

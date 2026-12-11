@@ -9,6 +9,7 @@ import 'package:zeus_api/src/model/create_topup201_response.dart';
 import 'package:zeus_api/src/model/create_topup_request.dart';
 import 'package:zeus_api/src/model/device_registration.dart';
 import 'package:zeus_api/src/model/list_sessions200_response.dart';
+import 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';
 import 'package:zeus_api/src/model/otp_request.dart';
 import 'package:zeus_api/src/model/otp_verify_request.dart';
 import 'package:zeus_api/src/model/partner_dashboard.dart';
@@ -24,6 +25,7 @@ import 'package:zeus_api/src/model/station_summary.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
 import 'package:zeus_api/src/model/tariff.dart';
 import 'package:zeus_api/src/model/wallet.dart';
+import 'package:zeus_api/src/model/wallet_transaction.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
@@ -71,6 +73,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return DeviceRegistration.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListSessions200Response':
           return ListSessions200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ListWalletTransactions200Response':
+          return ListWalletTransactions200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OtpRequest':
           return OtpRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OtpVerifyRequest':
@@ -107,6 +111,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return Tariff.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Wallet':
           return Wallet.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'WalletTransaction':
+          return WalletTransaction.fromJson(value as Map<String, dynamic>) as ReturnType;
         default:
           RegExpMatch? match;
 

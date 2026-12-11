@@ -32,6 +32,7 @@ export 'package:zeus_api/src/model/create_topup201_response.dart';
 export 'package:zeus_api/src/model/create_topup_request.dart';
 export 'package:zeus_api/src/model/device_registration.dart';
 export 'package:zeus_api/src/model/list_sessions200_response.dart';
+export 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';
 export 'package:zeus_api/src/model/otp_request.dart';
 export 'package:zeus_api/src/model/otp_verify_request.dart';
 export 'package:zeus_api/src/model/partner_dashboard.dart';
@@ -49,4 +50,5 @@ export 'package:zeus_api/src/model/station_summary.dart';
 export 'package:zeus_api/src/model/support_ticket.dart';
 export 'package:zeus_api/src/model/tariff.dart';
 export 'package:zeus_api/src/model/wallet.dart';
+export 'package:zeus_api/src/model/wallet_transaction.dart';
 

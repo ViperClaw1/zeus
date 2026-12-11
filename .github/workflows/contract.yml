@@ -51,6 +51,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.41.1 # pinned: a new stable can break --fatal-infos (3.50 deprecated material.dart); bump deliberately
           cache: true
       - run: dart pub global activate melos && melos bootstrap
       - name: Regenerate zeus_api

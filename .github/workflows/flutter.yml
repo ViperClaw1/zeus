@@ -34,7 +34,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # Pin after week 1: flutter-version: <x.y.z>
+          flutter-version: 3.41.1 # pinned: a new stable can break --fatal-infos (3.50 deprecated material.dart); bump deliberately
           cache: true
       - name: Install melos
         run: dart pub global activate melos
@@ -68,6 +68,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.41.1 # pinned: a new stable can break --fatal-infos (3.50 deprecated material.dart); bump deliberately
           cache: true
       - run: dart pub global activate melos && melos bootstrap && melos run gen:dart
       - name: Build APK
@@ -89,6 +90,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.41.1 # pinned: a new stable can break --fatal-infos (3.50 deprecated material.dart); bump deliberately
           cache: true
       - run: dart pub global activate melos && melos bootstrap && melos run gen:dart
       - name: Build web

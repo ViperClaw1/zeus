@@ -5,6 +5,8 @@
 
 ## Проверки на PR
 
+> **Версия Flutter закреплена** (`flutter-version` во всех workflow, сейчас 3.41.1 — как у разработчиков). Новый stable может объявить устаревшими используемые API, и `--fatal-infos` уронит анализ без изменений в коде (так было с 3.50: `package:flutter/material.dart` → `material_ui`). Обновлять осознанно: локально `flutter upgrade`, исправить предупреждения, поднять версию во всех workflow одним PR.
+
 > **Временно:** `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); `flutter.yml`, `backend.yml`, `ocpp-sim.yml` и job `client-up-to-date` в `contract.yml` уже включены; в `security.yml` отключён `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
 
 | Workflow | Когда | Что проверяет | Блокирует merge |

@@ -9,7 +9,7 @@
 
 Сервер: Hoster.kz Cloud 1-2-50 (staging), Ubuntu 24.04.
 
-1. DNS: A-запись домена staging на IP сервера.
+1. DNS: A-запись домена staging на IP сервера. Пока домена нет — `<ip-через-дефисы>.sslip.io` (например `89-126-201-123.sslip.io`): публичный DNS sslip.io сам отвечает IP из имени, Caddy получает на это имя сертификат Let's Encrypt. Через sslip.io идёт только DNS-запрос, трафик — напрямую на сервер в РК. Переход на настоящий домен — смена `DOMAIN` / `STAGING_DOMAIN` и пересборка мобильной staging-сборки.
 2. Под root:
    - пользователь `deploy` с входом по SSH-ключу; в `/etc/ssh/sshd_config` — `PasswordAuthentication no`, `PermitRootLogin prohibit-password`;
    - `ufw allow 22,80,443/tcp && ufw enable`;
@@ -22,8 +22,8 @@
    - Environments → `staging`: секреты `DEPLOY_SSH_KEY` (приватный ключ), `DEPLOY_HOST` (IP или домен);
    - Variables (репозиторий): `STAGING_DOMAIN` (без схемы, например `staging.example.kz`), позже `PROD_DOMAIN`.
 6. Merge в `main` (или Actions → Deploy → Run workflow) → первый деплой. Первый старт SteVe и MariaDB — до 3 мин.
-7. SteVe — только через SSH-туннель: `ssh -L 8180:localhost:8180 deploy@<host>`, затем `http://localhost:8180/steve/manager`:
-   - Settings → Heartbeat interval = 1 мин (см. [station-offline.md](station-offline.md));
+7. SteVe — только через SSH-туннель: `ssh -L 18180:localhost:8180 deploy@<host>`, затем `http://localhost:18180/steve/manager` (локальный порт не 8180: его занимает SteVe из dev-стенда, и браузер молча попадёт в него):
+   - Settings → Heartbeat interval = 1 мин (см. [station-offline.md](station-offline.md)); станция узнаёт интервал из ответа на BootNotification, поэтому уже подключённые станции после смены нужно перезагрузить, иначе их через 2,5 мин пометит offline;
    - Charge Points → Add — chargeBoxId каждой станции (автоматическая регистрация на сервере выключена).
 8. Станция в нашей админке с тем же `ocppId`, что chargeBoxId в SteVe.
 9. Станция настраивается на `wss://<домен>/steve/websocket/CentralSystemService/<chargeBoxId>`.
@@ -40,7 +40,7 @@
 | `DATABASE_URL` | `postgresql://<user>:<password>@postgres:5432/<db>` |
 | `REDIS_URL` | `redis://redis:6379` |
 | `JWT_ACCESS_SECRET` | случайная строка ≥ 32 байт |
-| `NODE_ENV` | `production` |
+| `NODE_ENV` | `staging` на staging (с `production` API требует S3 и запрещает `OTP_TEST_MODE`, ADR-0014); `production` — только на prod |
 | `OTP_TEST_MODE` | `true` только на staging, пока нет SMS-провайдера; на prod — нет |
 | `CORS_ORIGINS` | пусто: админка и API на одном домене |
 | `S3_*` | пока не задаём — загрузка фото станций выключена |

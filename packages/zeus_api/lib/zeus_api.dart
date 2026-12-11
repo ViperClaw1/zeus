@@ -30,6 +30,7 @@ export 'package:zeus_api/src/model/create_refund_request.dart';
 export 'package:zeus_api/src/model/create_ticket_request.dart';
 export 'package:zeus_api/src/model/create_topup201_response.dart';
 export 'package:zeus_api/src/model/create_topup_request.dart';
+export 'package:zeus_api/src/model/device_registration.dart';
 export 'package:zeus_api/src/model/list_sessions200_response.dart';
 export 'package:zeus_api/src/model/otp_request.dart';
 export 'package:zeus_api/src/model/otp_verify_request.dart';

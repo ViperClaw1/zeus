@@ -44,6 +44,7 @@
 | `OTP_TEST_MODE` | `true` только на staging, пока нет SMS-провайдера; на prod — нет |
 | `CORS_ORIGINS` | пусто: админка и API на одном домене |
 | `S3_*` | пока не задаём — загрузка фото станций выключена |
+| `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | из JSON-ключа сервисного аккаунта Firebase (`project_id`, `client_email`, `private_key` — с `\n` одной строкой); без них push не отправляются |
 | `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` | MariaDB SteVe |
 | `DB_PASSWORD` | = `MARIADB_PASSWORD` (так его читает SteVe) |
 | `AUTH_USER`, `AUTH_PASSWORD` | вход в UI SteVe |

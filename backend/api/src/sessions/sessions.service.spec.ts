@@ -1,9 +1,10 @@
 import type Redis from 'ioredis';
 import type { LedgerService } from '../ledger/ledger.service';
+import type { PushService } from '../push/push.service';
 import type { RealtimeService } from '../realtime/realtime.service';
 import type { OcppCommands } from './ocpp-commands';
 import type { SessionsRepository } from './sessions.repository';
-import { SessionsService } from './sessions.service';
+import { pushKind, SessionsService } from './sessions.service';
 
 const ID = '7b1f0f4e-8a4c-4a56-9b8e-2f9d6c1a3e10';
 
@@ -20,14 +21,16 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
     ...over,
   };
   const commands = { send: jest.fn(async () => undefined) };
+  const notifications = { notify: jest.fn(async () => undefined) };
   const s = new SessionsService(
     repo as unknown as SessionsRepository,
     commands as unknown as OcppCommands,
     {} as LedgerService,
     { publish: jest.fn(async () => undefined) } as unknown as RealtimeService,
+    notifications as unknown as PushService,
     {} as Redis,
   );
-  return { repo, commands, s };
+  return { repo, commands, notifications, s };
 }
 
 const event = { stationId: 'S', occurredAt: new Date(), transactionId: 7 };
@@ -114,5 +117,31 @@ describe('SessionsService', () => {
       await expect(s.start('u', key, body(limit))).rejects.toMatchObject({ code: 'validation_failed' });
     }
     expect(repo.findByKey).not.toHaveBeenCalled();
+  });
+
+  it('a session update also notifies, keyed by session and state (dedup is in PushService)', async () => {
+    const row = { id: ID, userId: 'u1', status: 'charging', stopReason: null, ocppTransactionId: 7 };
+    const { notifications, s } = setup({
+      byId: jest.fn(async () => ({ ...row, startedAt: new Date(), cost: 0n, holdAmount: 0n })),
+    });
+    await s.onTransactionEvent(start);
+    expect(notifications.notify).toHaveBeenCalledWith(
+      'u1',
+      { kind: 'charging_started', sessionId: ID },
+      `session.${ID}.charging_started`,
+    );
+  });
+
+  it('push kinds: start, limit stops, end; no push for a start that never happened', () => {
+    const k = (status: string, stopReason: string | null = null, ocppTransactionId: number | null = 7) =>
+      pushKind({ status, stopReason, ocppTransactionId } as Parameters<typeof pushKind>[0]);
+    expect(k('charging')).toBe('charging_started');
+    expect(k('stopping')).toBeNull(); // stopped by the client: the completed push follows
+    expect(k('stopping', 'low_balance')).toBe('charging_low_balance');
+    expect(k('stopping', 'limit_reached')).toBe('charging_limit_reached');
+    expect(k('completed')).toBe('charging_completed');
+    expect(k('failed', null, 7)).toBe('charging_failed');
+    expect(k('failed', null, null)).toBeNull(); // rejected / timed out before the start
+    expect(k('authorized', null, null)).toBeNull();
   });
 });

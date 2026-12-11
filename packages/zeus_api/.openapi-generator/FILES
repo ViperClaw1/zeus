@@ -27,6 +27,7 @@ lib/src/model/create_refund_request.dart
 lib/src/model/create_ticket_request.dart
 lib/src/model/create_topup201_response.dart
 lib/src/model/create_topup_request.dart
+lib/src/model/device_registration.dart
 lib/src/model/list_sessions200_response.dart
 lib/src/model/otp_request.dart
 lib/src/model/otp_verify_request.dart

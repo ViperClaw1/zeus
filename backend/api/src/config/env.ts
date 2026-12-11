@@ -10,6 +10,15 @@ export interface Env {
   corsOrigins: string[];
   /** Station photos; `undefined` → uploads answer 503 (required in production). */
   s3: S3Env | undefined;
+  /** Push via FCM HTTP v1 (service account); `undefined` → the fake provider only logs. */
+  fcm: FcmEnv | undefined;
+}
+
+export interface FcmEnv {
+  projectId: string;
+  clientEmail: string;
+  /** PEM; `\n` escapes in the env value are turned into newlines. */
+  privateKey: string;
 }
 
 export interface S3Env {
@@ -44,6 +53,7 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
       .map((o) => o.trim())
       .filter(Boolean),
     s3: loadS3(source),
+    fcm: loadFcm(source),
   };
 
   if (missing.length) throw new Error(`Missing env: ${missing.join(', ')}`);
@@ -73,4 +83,14 @@ function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
     bucket,
     publicUrl: (source['S3_PUBLIC_URL'] ?? `${endpoint}/${bucket}`).replace(/\/$/, ''),
   };
+}
+
+function loadFcm(source: NodeJS.ProcessEnv): FcmEnv | undefined {
+  const [projectId, clientEmail, privateKey] = ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY'].map(
+    (n) => source[n],
+  );
+  if (!projectId && !clientEmail && !privateKey) return undefined;
+  if (!projectId || !clientEmail || !privateKey)
+    throw new Error('FCM_PROJECT_ID, FCM_CLIENT_EMAIL and FCM_PRIVATE_KEY go together');
+  return { projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') };
 }

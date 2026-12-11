@@ -15,6 +15,8 @@ import { ProblemException } from '../common/problem';
 import { REDIS } from '../infra/infra.module';
 import { InsufficientFundsError, LedgerService } from '../ledger/ledger.service';
 import { account, capture, hold, release } from '../ledger/postings';
+import type { PushKind } from '../push/providers/push.provider';
+import { PushService } from '../push/push.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { CSMS_ALIVE_KEY } from '../stations/station-events';
 import type { StartSessionDto } from './dto/start-session.dto';
@@ -60,6 +62,7 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     private readonly commands: OcppCommands,
     private readonly ledger: LedgerService,
     private readonly realtime: RealtimeService,
+    private readonly notifications: PushService,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
@@ -72,11 +75,19 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     });
   }
 
-  /** The whole session, same shape as GET /sessions/{id}: the client replaces its state. */
+  /**
+   * The whole session, same shape as GET /sessions/{id}: the client replaces its state.
+   * Plus a push for states worth hearing with the app closed — once per state (eventId).
+   */
   private async push(ids: (string | null)[]): Promise<void> {
     for (const id of ids) {
       const row = id ? await this.repo.byId(id) : null;
-      if (row) await this.realtime.publish(`session:${row.id}`, { type: 'session.update', session: toApi(row) });
+      if (!row) continue;
+      await this.realtime.publish(`session:${row.id}`, { type: 'session.update', session: toApi(row) });
+      const kind = pushKind(row);
+      if (kind && row.userId) {
+        await this.notifications.notify(row.userId, { kind, sessionId: row.id }, `session.${row.id}.${kind}`);
+      }
     }
   }
 
@@ -269,14 +280,16 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     const stopping =
       reason !== null &&
       (await this.repo.transition(row.id, ['charging'], { status: 'stopping', stopReason: reason })) > 0;
+    if (stopping) {
+      // The stop first: the WS update and the push must not delay it.
+      this.logger.log(`session ${row.id}: ${reason}, RemoteStop`);
+      await this.commands.send(row.id, {
+        type: 'RemoteStopTransaction',
+        stationId: e.stationId,
+        transactionId: e.transactionId,
+      });
+    }
     await this.push([row.id]); // live values; `stopping` + stopReason is the app's warning
-    if (!stopping) return;
-    this.logger.log(`session ${row.id}: ${reason}, RemoteStop`);
-    await this.commands.send(row.id, {
-      type: 'RemoteStopTransaction',
-      stationId: e.stationId,
-      transactionId: e.transactionId,
-    });
   }
 
   /** Final session → capture the cost (rest back to the wallet) or release the whole hold. Once. */
@@ -313,6 +326,16 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
   async settlePending(): Promise<void> {
     for (const id of await this.repo.unsettled()) await this.settle(id);
   }
+}
+
+/** Spec notifications: started, finished, stopped by a limit; a start that never happened is shown in the app. */
+export function pushKind(r: Pick<Row, 'status' | 'stopReason' | 'ocppTransactionId'>): PushKind | null {
+  if (r.status === 'charging') return 'charging_started';
+  if (r.status === 'stopping' && r.stopReason === 'low_balance') return 'charging_low_balance';
+  if (r.status === 'stopping' && r.stopReason === 'limit_reached') return 'charging_limit_reached';
+  if (r.status === 'completed') return 'charging_completed';
+  if (r.status === 'failed' && r.ocppTransactionId !== null) return 'charging_failed'; // e.g. station offline
+  return null;
 }
 
 export const toApi = (r: Row): ChargingSession => ({

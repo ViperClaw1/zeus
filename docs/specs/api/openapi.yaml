@@ -136,6 +136,39 @@ paths:
         '409':
           description: '`balance_not_zero` — на балансе есть деньги, «обратитесь в поддержку»'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /me/devices:
+    put:
+      tags: [users]
+      operationId: registerDevice
+      summary: Зарегистрировать устройство для push
+      description: >-
+        FCM-токен устройства (Android и iOS — через FCM). Вызывать после входа и
+        при каждом обновлении токена в FCM. Повтор — без изменений; токен,
+        привязанный к другому аккаунту (вход другим номером на том же
+        телефоне), переходит к текущему.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceRegistration' }
+      responses:
+        '204': { description: Устройство зарегистрировано }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/devices/{token}:
+    delete:
+      tags: [users]
+      operationId: unregisterDevice
+      summary: Отвязать устройство — перед выходом из аккаунта
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: FCM-токен, URL-кодированный
+          schema: { type: string, minLength: 1, maxLength: 4096 }
+      responses:
+        '204': { description: 'Отвязано (тот же ответ, если токена нет или он чужой)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /stations:
     get:
       tags: [stations]
@@ -629,6 +662,12 @@ components:
         - accessToken: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiY2xpZW50In0.mock
           refreshToken: mock-refresh-token
           role: client
+    DeviceRegistration:
+      type: object
+      required: [token, platform]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 4096, description: FCM registration token }
+        platform: { type: string, enum: [android, ios] }
     RefreshRequest:
       type: object
       required: [refreshToken]

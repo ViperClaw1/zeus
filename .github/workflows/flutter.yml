@@ -93,10 +93,14 @@ jobs:
           flutter-version: 3.41.1 # pinned: a new stable can break --fatal-infos (3.50 deprecated material.dart); bump deliberately
           cache: true
       - run: dart pub global activate melos && melos bootstrap && melos run gen:dart
+      # apps/admin has no Flutter project yet (plan: admin from Н3 by F): skip, do not fail.
+      # hashFiles works only in steps, after checkout. Remove both ifs once apps/admin/pubspec.yaml exists.
       - name: Build web
+        if: hashFiles('apps/admin/pubspec.yaml') != ''
         working-directory: apps/admin
         run: flutter build web --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL_STAGING }}
       - uses: actions/upload-artifact@v4
+        if: hashFiles('apps/admin/pubspec.yaml') != ''
         with:
           name: admin-web
           path: apps/admin/build/web

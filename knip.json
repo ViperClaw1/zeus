@@ -3,7 +3,7 @@
   "workspaces": {
     ".": { "entry": [], "project": [] },
     "backend/api": {
-      "entry": ["src/main.ts", "prisma/seed.ts", "test/**/*.ts"],
+      "entry": ["src/main.ts", "src/**/*.cli.ts", "prisma/seed.ts", "test/**/*.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
     "backend/workers": { "entry": ["src/main.ts"], "project": ["src/**/*.ts"] },

@@ -6,6 +6,8 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { PrismaService, REDIS } from '../src/infra/infra.module';
+import { LedgerService } from '../src/ledger/ledger.service';
+import { account, topup } from '../src/ledger/postings';
 import { SessionsService } from '../src/sessions/sessions.service';
 
 describe('/sessions (e2e, spec charging-session)', () => {
@@ -24,7 +26,7 @@ describe('/sessions (e2e, spec charging-session)', () => {
     token: string,
     connectorId: string,
     key: string = crypto.randomUUID(),
-    limit: object = { amount: 50_000 },
+    limit: object = { amount: 100_000 },
   ) =>
     http()
       .post('/v1/sessions')
@@ -60,6 +62,11 @@ describe('/sessions (e2e, spec charging-session)', () => {
     const bobId = (await prisma.user.create({ data: { phone: '+77005550002', role: 'client' } })).id;
     const jwt = app.get(JwtService);
     alice = await jwt.signAsync({ sub: aliceId, role: 'client' });
+    // 10 000 ₸ for Alice; Bob has nothing.
+    await prisma.$executeRawUnsafe('TRUNCATE ledger_entries, ledger_transactions');
+    await app
+      .get(LedgerService)
+      .post({ idempotencyKey: 'e2e:alice', kind: 'topup', entries: topup(aliceId, 1_000_000n, 'kaspi') });
     bob = await jwt.signAsync({ sub: bobId, role: 'client' });
     partner = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'partner' });
     const station = await prisma.station.create({
@@ -106,12 +113,35 @@ describe('/sessions (e2e, spec charging-session)', () => {
     await redis.set('csms:alive', 'e2e');
   });
 
+  const balance = async (acc: string) => app.get(LedgerService).balance(acc);
+  /** Settlement runs right after the status change, so poll a little. */
+  const balanceBecomes = async (acc: string, expected: bigint) => {
+    for (let i = 0; i < 50 && (await balance(acc)) !== expected; i++) await new Promise((r) => setTimeout(r, 100));
+    expect(await balance(acc)).toBe(expected);
+  };
+
+  it('402 insufficient_funds: empty wallet, or a hold above the balance; nothing held, no command', async () => {
+    expect((await start(bob, c1).expect(402)).body.code).toBe('insufficient_funds');
+    expect((await start(alice, c1, undefined, { amount: 1_000_001 }).expect(402)).body.code).toBe('insufficient_funds');
+    expect((await start(alice, c1, undefined, { amount: 9_999 }).expect(400)).body.code).toBe('validation_failed');
+    await balanceBecomes(account.hold(aliceId), 0n);
+    expect(await commands()).toEqual([]);
+  });
+
   let first: string;
 
   it('start → 201 authorized, one RemoteStart; same key → same session; other key → 409 connector_busy', async () => {
     const key = crypto.randomUUID();
     const created = (await start(alice, c1, key).expect(201)).body;
-    expect(created).toMatchObject({ status: 'authorized', stationId, connectorId: c1, energyWh: 0, cost: 0 });
+    expect(created).toMatchObject({
+      status: 'authorized',
+      stationId,
+      connectorId: c1,
+      energyWh: 0,
+      cost: 0,
+      holdAmount: 100_000,
+    });
+    await balanceBecomes(account.hold(aliceId), 100_000n);
     first = created.id;
     expect((await start(alice, c1, key).expect(201)).body.id).toBe(first);
     expect((await start(alice, c1).expect(409)).body.code).toBe('connector_busy');
@@ -140,6 +170,7 @@ describe('/sessions (e2e, spec charging-session)', () => {
       occurredAt: new Date().toISOString(),
     });
     await eventually(alice, first, (s) => s.status === 'failed' && s.failureReason === 'station_rejected');
+    await balanceBecomes(account.wallet(aliceId), 1_000_000n); // hold released
     await start(alice, c1).expect(201); // freed
   });
 
@@ -172,8 +203,51 @@ describe('/sessions (e2e, spec charging-session)', () => {
       meterStopWh: 9_500,
       reason: 'Remote',
     });
-    await eventually(alice, session.id, (s) => s.status === 'completed' && s.energyWh === 7_500);
+    await eventually(alice, session.id, (s) => s.status === 'completed' && s.energyWh === 7_500 && s.cost === 75_000);
     expect((await stop(alice, session.id).expect(409)).body.code).toBe('session_finished');
+    // 7.5 kWh × 100 ₸ captured, the rest of the 1 000 ₸ hold back to the wallet.
+    await balanceBecomes(account.wallet(aliceId), 925_000n);
+    await balanceBecomes(account.hold(aliceId), 0n);
+    await balanceBecomes(account.revenue, 75_000n);
+  });
+
+  it('hold used up by meter values → stopping low_balance + RemoteStop by the system', async () => {
+    const { id } = (await start(alice, c1, undefined, { amount: 20_000 }).expect(201)).body;
+    const { idTag } = await prisma.chargingSession.findUniqueOrThrow({ where: { id } });
+    const event = { stationId: 'SESS-E2E', occurredAt: new Date().toISOString() };
+    await publish('ocpp.events', 'event', {
+      ...event,
+      eventId: 'lb1',
+      type: 'TransactionStarted',
+      connectorId: 1,
+      transactionId: 502,
+      idTag,
+      meterStartWh: 0,
+    });
+    await eventually(alice, id, (s) => s.status === 'charging');
+    // 1 kWh = 100 ₸ of a 200 ₸ hold: the next sample at this pace would run past it.
+    await publish('ocpp.events', 'event', {
+      ...event,
+      eventId: 'lb2',
+      occurredAt: new Date(Date.now() + 1000).toISOString(),
+      type: 'MeterValuesReceived',
+      connectorId: 1,
+      transactionId: 502,
+      energyWh: 1_000,
+    });
+    await eventually(alice, id, (s) => s.status === 'stopping' && s.stopReason === 'low_balance' && s.cost === 10_000);
+    const stops = (await commands()).filter((c) => c.type === 'RemoteStopTransaction' && c.correlationId === id);
+    expect(stops).toEqual([expect.objectContaining({ transactionId: 502 })]);
+    await publish('ocpp.events', 'event', {
+      ...event,
+      eventId: 'lb3',
+      type: 'TransactionStopped',
+      transactionId: 502,
+      meterStopWh: 1_000,
+      reason: 'Remote',
+    });
+    await eventually(alice, id, (s) => s.status === 'completed');
+    await balanceBecomes(account.wallet(aliceId), 915_000n);
   });
 
   it('stop before the station started → failed cancelled', async () => {
@@ -187,6 +261,8 @@ describe('/sessions (e2e, spec charging-session)', () => {
     await prisma.chargingSession.update({ where: { id }, data: { startedAt: new Date(Date.now() - 61_000) } });
     await app.get(SessionsService).expire();
     expect((await get(alice, id)).body).toMatchObject({ status: 'failed', failureReason: 'start_timeout' });
+    await app.get(SessionsService).settlePending(); // bulk transitions settle in the sweep
+    await balanceBecomes(account.hold(aliceId), 0n);
   });
 
   it('history: own sessions only, newest first, 20 per page with a cursor', async () => {
@@ -209,7 +285,7 @@ describe('/sessions (e2e, spec charging-session)', () => {
       await http().get(`/v1/sessions?cursor=${page1.nextCursor}`).set('Authorization', `Bearer ${alice}`).expect(200)
     ).body;
     expect(page2).toMatchObject({ nextCursor: null });
-    expect(page1.items.length + page2.items.length).toBe(22); // 4 from the tests above + 18
+    expect(page1.items.length + page2.items.length).toBe(23); // 5 from the tests above + 18
     expect((await http().get('/v1/sessions').set('Authorization', `Bearer ${bob}`).expect(200)).body).toEqual({
       items: [],
       nextCursor: null,

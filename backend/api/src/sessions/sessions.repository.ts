@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import type { ChargingSession, Prisma, SessionStatus } from '@prisma/client';
+import { type ChargingSession, Prisma, type SessionStatus } from '@prisma/client';
 import { PrismaService } from '../infra/infra.module';
 import type { TransactionEvent } from './session-events';
 
 type Of<T extends TransactionEvent['type']> = Extract<TransactionEvent, { type: T }>;
 
-const withStation = { station: { select: { ocppId: true, online: true } } } satisfies Prisma.ConnectorInclude;
+const withStation = {
+  station: { select: { ocppId: true, online: true, pricePerKwh: true } },
+} satisfies Prisma.ConnectorInclude;
 export type StartTarget = Prisma.ConnectorGetPayload<{ include: typeof withStation }>;
 export const PAGE = 20;
 
@@ -26,9 +28,46 @@ export class SessionsRepository {
     return this.prisma.connector.findUnique({ where: { id }, include: withStation });
   }
 
-  /** Throws P2002 on `active_connector_id` (busy) or `(user_id, idempotency_key)` (a racing retry). */
-  create(data: Prisma.ChargingSessionUncheckedCreateInput): Promise<ChargingSession> {
-    return this.prisma.chargingSession.create({ data });
+  /**
+   * Session and its ledger hold in one transaction: no hold, no session.
+   * Throws P2002 on `active_connector_id` (busy) or `(user_id, idempotency_key)`
+   * (a racing retry), or whatever `hold` throws (insufficient funds).
+   */
+  createWithHold(
+    data: Prisma.ChargingSessionUncheckedCreateInput,
+    hold: (tx: Prisma.TransactionClient, row: ChargingSession) => Promise<unknown>,
+  ): Promise<ChargingSession> {
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.chargingSession.create({ data });
+      await hold(tx, row);
+      return row;
+    });
+  }
+
+  /**
+   * Final sessions whose hold is not settled yet. `settle` marks one and runs
+   * `post` (capture or release) in the same transaction: exactly once, and a
+   * crash in between leaves it for the next sweep.
+   */
+  async unsettled(): Promise<string[]> {
+    const rows = await this.prisma.chargingSession.findMany({
+      where: settleable,
+      select: { id: true },
+      take: 100,
+    });
+    return rows.map((r) => r.id);
+  }
+
+  settle(id: string, post: (tx: Prisma.TransactionClient, row: ChargingSession) => Promise<unknown>): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const marked = await tx.chargingSession.updateMany({
+        where: { ...settleable, id },
+        data: { settledAt: new Date() },
+      });
+      if (!marked.count) return false;
+      await post(tx, await tx.chargingSession.findUniqueOrThrow({ where: { id } }));
+      return true;
+    });
   }
 
   /** Own session only: a foreign id is just not found (rule 3 spirit, for clients). */
@@ -116,41 +155,77 @@ export class SessionsRepository {
     return res.count;
   }
 
-  /** Live values; an older sample than the stored one is ignored. Energy = register − meterStart. */
-  meter(e: Of<'MeterValuesReceived'>): Promise<number> {
-    return this.prisma.$executeRaw`
+  /**
+   * Live values; an older sample than the stored one is ignored. Energy =
+   * register − meterStart; cost = energy × tariff, rounded, capped at the hold.
+   * Returns the updated session with the cost before this sample (the join on
+   * `old` sees the pre-update row), or null when nothing matched.
+   */
+  async meter(e: Of<'MeterValuesReceived'>): Promise<MeteredRow | null> {
+    // not COALESCE(GREATEST(...)): GREATEST skips NULLs and would zero the energy
+    const energy = Prisma.sql`CASE WHEN ${e.energyWh ?? null}::int IS NULL THEN old.energy_wh
+                         ELSE GREATEST(${e.energyWh ?? null}::int - old.meter_start_wh, 0) END`;
+    const rows = await this.prisma.$queryRaw<MeteredRow[]>`
       UPDATE charging_sessions s SET
-        -- not COALESCE(GREATEST(...)): GREATEST skips NULLs and would zero the energy
-        energy_wh = CASE WHEN ${e.energyWh ?? null}::int IS NULL THEN s.energy_wh
-                         ELSE GREATEST(${e.energyWh ?? null}::int - s.meter_start_wh, 0) END,
+        energy_wh = ${energy},
+        cost = ${costOf(energy)},
         power_w = COALESCE(${e.powerW ?? null}::int, s.power_w),
         soc_percent = COALESCE(${e.socPercent ?? null}::int, s.soc_percent),
         last_meter_at = ${e.occurredAt}
-      FROM stations st
-      WHERE st.id = s.station_id AND st.ocpp_id = ${e.stationId} AND s.ocpp_transaction_id = ${e.transactionId}
+      FROM stations st, charging_sessions old
+      WHERE old.id = s.id AND st.id = s.station_id AND st.ocpp_id = ${e.stationId}
+        AND s.ocpp_transaction_id = ${e.transactionId}
         AND s.status IN ('charging', 'stopping')
-        AND (s.last_meter_at IS NULL OR s.last_meter_at < ${e.occurredAt})`;
+        AND (s.last_meter_at IS NULL OR s.last_meter_at < ${e.occurredAt})
+      RETURNING s.id, s.status, s.hold_amount AS "holdAmount", s.cost, old.cost AS "prevCost",
+        s.energy_wh AS "energyWh", s.limit_energy_wh AS "limitEnergyWh"`;
+    return rows[0] ?? null;
   }
 
   /**
-   * charging | stopping → completed, final energy from meterStop; frees the
-   * connector. A failed session that adopted a late start keeps `failed` but
-   * gets the energy (manual review, runbooks/station-offline). Money (capture, receipt, partner share) joins here with the
-   * ledger in Н6.
+   * charging | stopping → completed, final energy and cost from meterStop;
+   * frees the connector. A failed session that adopted a late start keeps
+   * `failed` but gets the energy (manual review, runbooks/station-offline).
+   * Returns the session ids to settle.
    */
-  stopped(e: Of<'TransactionStopped'>): Promise<number> {
-    return this.prisma.$executeRaw`
+  async stopped(e: Of<'TransactionStopped'>): Promise<string[]> {
+    const energy = Prisma.sql`GREATEST(${e.meterStopWh}::int - COALESCE(s.meter_start_wh, ${e.meterStopWh}::int), 0)`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       UPDATE charging_sessions s SET
         status = CASE WHEN s.status = 'failed' THEN s.status ELSE 'completed' END,
-        energy_wh = GREATEST(${e.meterStopWh}::int - COALESCE(s.meter_start_wh, ${e.meterStopWh}::int), 0),
+        energy_wh = ${energy},
+        cost = ${costOf(energy)},
         power_w = 0,
         ended_at = ${e.occurredAt},
         active_connector_id = NULL
       FROM stations st
       WHERE st.id = s.station_id AND st.ocpp_id = ${e.stationId} AND s.ocpp_transaction_id = ${e.transactionId}
-        AND s.status IN ('charging', 'stopping', 'failed')`;
+        AND s.status IN ('charging', 'stopping', 'failed')
+      RETURNING s.id`;
+    return rows.map((r) => r.id);
   }
 }
+
+export interface MeteredRow {
+  id: string;
+  status: SessionStatus;
+  holdAmount: bigint;
+  cost: bigint;
+  prevCost: bigint;
+  energyWh: number;
+  limitEnergyWh: number | null;
+}
+
+/** Tiyn: Wh × tiyn/kWh / 1000, half up, never above the hold (a sample past it is not charged). */
+const costOf = (energyWh: Prisma.Sql) =>
+  Prisma.sql`LEAST((${energyWh}::bigint * s.price_per_kwh + 500) / 1000, s.hold_amount)`;
+
+const settleable = {
+  status: { in: ['completed', 'failed'] },
+  settledAt: null,
+  holdAmount: { gt: 0 },
+  userId: { not: null },
+} satisfies Prisma.ChargingSessionWhereInput;
 
 /** Fields of any final transition: the connector is free again. */
 export const ended = (failureReason?: string) => ({

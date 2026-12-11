@@ -7,6 +7,8 @@ export const account = {
   kaspi: 'kaspi_clearing',
   acquirer: 'acquirer_clearing',
   revenue: 'revenue',
+  /** Manual credits (dev/staging grants, corrections); audited by who ran them. */
+  adjustment: 'manual_adjustment',
 } as const;
 
 /** These may never go below 0: a posting that would do it is refused (InsufficientFundsError). */
@@ -42,6 +44,12 @@ function positive(amount: bigint): bigint {
 /** Top-up confirmed by Kaspi or the acquirer: clearing → wallet. */
 export const topup = (userId: string, amount: bigint, source: 'kaspi' | 'acquirer'): Entry[] => [
   { account: account[source], amount: -positive(amount) },
+  { account: account.wallet(userId), amount },
+];
+
+/** Manual credit to a wallet (dev/staging test money): adjustment → wallet. */
+export const grant = (userId: string, amount: bigint): Entry[] => [
+  { account: account.adjustment, amount: -positive(amount) },
   { account: account.wallet(userId), amount },
 ];
 

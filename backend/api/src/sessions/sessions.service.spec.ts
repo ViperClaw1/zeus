@@ -1,4 +1,5 @@
 import type Redis from 'ioredis';
+import type { LedgerService } from '../ledger/ledger.service';
 import type { OcppCommands } from './ocpp-commands';
 import type { SessionsRepository } from './sessions.repository';
 import { SessionsService } from './sessions.service';
@@ -8,8 +9,9 @@ const ID = '7b1f0f4e-8a4c-4a56-9b8e-2f9d6c1a3e10';
 function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) {
   const repo = {
     started: jest.fn(async () => 1),
-    meter: jest.fn(async () => 1),
-    stopped: jest.fn(async () => 1),
+    meter: jest.fn(async () => null),
+    stopped: jest.fn(async () => [] as string[]),
+    settle: jest.fn(async () => true),
     adoptLateStart: jest.fn(async () => null),
     transition: jest.fn(async () => 1),
     findByKey: jest.fn(async () => null),
@@ -19,6 +21,7 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
   const s = new SessionsService(
     repo as unknown as SessionsRepository,
     commands as unknown as OcppCommands,
+    {} as LedgerService,
     {} as Redis,
   );
   return { repo, commands, s };
@@ -68,6 +71,29 @@ describe('SessionsService', () => {
     await s.onCommandResult({ correlationId: ID, type: 'RemoteStartTransaction', status: 'Accepted' });
     await s.onCommandResult({ correlationId: 'nope', type: 'RemoteStartTransaction', status: 'Rejected' });
     expect(repo.transition).toHaveBeenCalledTimes(1);
+  });
+
+  it('hold used up on a sample → stopping (low_balance) + RemoteStop', async () => {
+    const row = {
+      id: ID,
+      status: 'charging',
+      holdAmount: 100n,
+      cost: 95n,
+      prevCost: 90n,
+      energyWh: 1,
+      limitEnergyWh: null,
+    };
+    const { repo, commands, s } = setup({ meter: jest.fn(async () => row) });
+    await s.onTransactionEvent({ ...event, type: 'MeterValuesReceived', energyWh: 10 });
+    expect(repo.transition).toHaveBeenCalledWith(ID, ['charging'], { status: 'stopping', stopReason: 'low_balance' });
+    expect(commands.send).toHaveBeenCalledWith(ID, { type: 'RemoteStopTransaction', stationId: 'S', transactionId: 7 });
+  });
+
+  it('final transitions settle the hold: stop event, refused start', async () => {
+    const { repo, s } = setup({ stopped: jest.fn(async () => [ID]) });
+    await s.onTransactionEvent({ ...event, type: 'TransactionStopped', meterStopWh: 20 });
+    await s.onCommandResult({ correlationId: ID, type: 'RemoteStartTransaction', status: 'Rejected' });
+    expect(repo.settle).toHaveBeenCalledTimes(2);
   });
 
   it('start: no or bad Idempotency-Key, or not exactly one limit → 400 before any lookup', async () => {

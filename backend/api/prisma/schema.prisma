@@ -173,8 +173,16 @@ model ChargingSession {
   socPercent        Int?          @map("soc_percent")
   /// Last MeterValues: the «station offline > 10 min» rule closes by it.
   lastMeterAt       DateTime?     @map("last_meter_at") @db.Timestamptz
-  /// Tiyn.
+  /// Tiyn: energy × pricePerKwh, never above holdAmount.
   cost              BigInt        @default(0)
+  /// Tiyn held in the ledger at start (limit amount, or energy limit × tariff); 0 = before ledger.
+  holdAmount        BigInt        @default(0) @map("hold_amount")
+  /// Tariff at start, tiyn per kWh: a later price change does not touch a running session.
+  pricePerKwh       BigInt        @default(0) @map("price_per_kwh")
+  /// Why the system stopped it: `limit_reached` (energy limit), `low_balance` (hold used up).
+  stopReason        String?       @map("stop_reason")
+  /// Ledger settled (capture or release, key `session:<id>:settle`); NULL = pending, the sweep retries.
+  settledAt         DateTime?     @map("settled_at") @db.Timestamptz
   failureReason     String?       @map("failure_reason")
   startedAt         DateTime      @default(now()) @map("started_at") @db.Timestamptz
   endedAt           DateTime?     @map("ended_at") @db.Timestamptz

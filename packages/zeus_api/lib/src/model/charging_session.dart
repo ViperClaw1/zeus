@@ -41,6 +41,10 @@ class ChargingSession {
 
      this.cost,
 
+     this.holdAmount,
+
+     this.stopReason,
+
      this.receiptUrl,
 
      this.failureReason,
@@ -170,6 +174,33 @@ class ChargingSession {
 
 
 
+      /// Сумма в тиынах (KZT × 100)
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'holdAmount',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? holdAmount;
+
+
+
+      /// Остановлена системой: `low_balance` — холд исчерпан, `limit_reached` — достигнут лимит кВт·ч. `holdAmount` — холд на эту зарядку; остаток = holdAmount − cost, при остатке < 100 ₸ — предупреждение клиенту
+  @JsonKey(
+    
+    name: r'stopReason',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? stopReason;
+
+
+
   @JsonKey(
     
     name: r'receiptUrl',
@@ -209,6 +240,8 @@ class ChargingSession {
       other.powerW == powerW &&
       other.socPercent == socPercent &&
       other.cost == cost &&
+      other.holdAmount == holdAmount &&
+      other.stopReason == stopReason &&
       other.receiptUrl == receiptUrl &&
       other.failureReason == failureReason;
 
@@ -224,6 +257,8 @@ class ChargingSession {
         powerW.hashCode +
         (socPercent == null ? 0 : socPercent.hashCode) +
         cost.hashCode +
+        holdAmount.hashCode +
+        (stopReason == null ? 0 : stopReason.hashCode) +
         (receiptUrl == null ? 0 : receiptUrl.hashCode) +
         (failureReason == null ? 0 : failureReason.hashCode);
 

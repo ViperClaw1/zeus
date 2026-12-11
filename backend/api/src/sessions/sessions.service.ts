@@ -12,10 +12,13 @@ import { isUUID } from 'class-validator';
 import type Redis from 'ioredis';
 import { ProblemException } from '../common/problem';
 import { REDIS } from '../infra/infra.module';
+import { InsufficientFundsError, LedgerService } from '../ledger/ledger.service';
+import { account, capture, hold, release } from '../ledger/postings';
 import { CSMS_ALIVE_KEY } from '../stations/station-events';
 import type { StartSessionDto } from './dto/start-session.dto';
 import { type CommandResult, OcppCommands } from './ocpp-commands';
 import type { TransactionEvent } from './session-events';
+import { holdFor, MIN_START_TIYN, stopReason } from './session-money';
 import { ended, PAGE, SessionsRepository, type StartTarget } from './sessions.repository';
 
 /** OpenAPI `ChargingSession`. */
@@ -30,6 +33,8 @@ export interface ChargingSession {
   powerW: number;
   socPercent: number | null;
   cost: number;
+  holdAmount: number;
+  stopReason: string | null;
   receiptUrl: string | null;
   failureReason: string | null;
 }
@@ -51,12 +56,19 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
   constructor(
     private readonly repo: SessionsRepository,
     private readonly commands: OcppCommands,
+    private readonly ledger: LedgerService,
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
   // ponytail: an in-process timer, harmless on several API replicas (guarded UPDATE); a BullMQ job once workers/ exists.
   onApplicationBootstrap(): void {
-    this.sweep = setInterval(() => void this.expire().catch((e: unknown) => this.logger.error(e)), SWEEP_MS);
+    this.sweep = setInterval(
+      () =>
+        void this.expire()
+          .then(() => this.settlePending())
+          .catch((e: unknown) => this.logger.error(e)),
+      SWEEP_MS,
+    );
   }
 
   onModuleDestroy(): void {
@@ -71,14 +83,18 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     const retried = await this.repo.findByKey(userId, key);
     if (retried) return toApi(retried);
     const connector = await this.startable(input.connectorId);
-
-    // TODO(Н6, ledger): hold limit × tariff first, `pending → authorized` on success, 402 on low balance.
+    // Spec: no start below 100 ₸ — the app sends the client to top up.
+    if ((await this.ledger.balance(account.wallet(userId))) < MIN_START_TIYN) {
+      throw new ProblemException(HttpStatus.PAYMENT_REQUIRED, 'insufficient_funds');
+    }
     const [session, created] = await this.create(userId, key, {
       stationId: connector.stationId,
       connectorId: connector.id,
       activeConnectorId: connector.id,
       limitAmount: amount === undefined ? null : BigInt(amount),
       limitEnergyWh: energyWh ?? null,
+      pricePerKwh: connector.station.pricePerKwh,
+      holdAmount: holdFor(input.limit, connector.station.pricePerKwh),
     });
     if (created) {
       // A failed send leaves the session `authorized`: the 60 s sweep fails it and frees the connector.
@@ -102,23 +118,36 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     return connector;
   }
 
-  /** A racing retry with the same key returns the winner's row; a busy connector is 409. */
+  /**
+   * Session + ledger hold in one transaction (`pending → authorized` is atomic,
+   * `pending` is never seen). A racing retry with the same key returns the
+   * winner's row; a busy connector is 409; a hold above the balance is 402.
+   */
   private async create(
     userId: string,
     idempotencyKey: string,
     data: Omit<Prisma.ChargingSessionUncheckedCreateInput, 'userId' | 'idempotencyKey' | 'idTag'>,
   ): Promise<[Row, boolean]> {
     try {
-      const row = await this.repo.create({
-        ...data,
-        userId,
-        idempotencyKey,
-        status: 'authorized',
-        // OCPP CiString20, unique per session: SteVe allows one transaction per tag.
-        idTag: randomBytes(10).toString('hex').toUpperCase(),
-      });
+      const row = await this.repo.createWithHold(
+        {
+          ...data,
+          userId,
+          idempotencyKey,
+          status: 'authorized',
+          // OCPP CiString20, unique per session: SteVe allows one transaction per tag.
+          idTag: randomBytes(10).toString('hex').toUpperCase(),
+        },
+        (tx, r) =>
+          this.ledger.post(
+            { idempotencyKey: `session:${r.id}:hold`, kind: 'hold', entries: hold(userId, r.holdAmount) },
+            tx,
+          ),
+      );
       return [row, true];
     } catch (e) {
+      if (e instanceof InsufficientFundsError)
+        throw new ProblemException(HttpStatus.PAYMENT_REQUIRED, 'insufficient_funds');
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;
       const raced = await this.repo.findByKey(userId, idempotencyKey);
       if (raced) return [raced, false];
@@ -144,7 +173,9 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
   async stop(userId: string, id: string): Promise<void> {
     const row = await this.repo.find(userId, id);
     if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
-    if (await this.repo.transition(id, ['pending', 'authorized'], { ...ended('cancelled'), status: 'failed' })) return;
+    if (await this.repo.transition(id, ['pending', 'authorized'], { ...ended('cancelled'), status: 'failed' })) {
+      return this.settle(id);
+    }
     if (row.ocppTransactionId !== null && (await this.repo.transition(id, ['charging'], { status: 'stopping' }))) {
       const { ocppId } = (await this.repo.connector(row.connectorId))!.station;
       return this.commands.send(id, {
@@ -160,8 +191,11 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
 
   /** Station-driven transitions; replays match no row (sessions.repository). */
   async onTransactionEvent(e: TransactionEvent): Promise<void> {
-    if (e.type === 'MeterValuesReceived') return void (await this.repo.meter(e));
-    if (e.type === 'TransactionStopped') return void (await this.repo.stopped(e));
+    if (e.type === 'MeterValuesReceived') return this.metered(e);
+    if (e.type === 'TransactionStopped') {
+      for (const id of await this.repo.stopped(e)) await this.settle(id);
+      return;
+    }
     if (await this.repo.started(e)) return;
     const late = await this.repo.adoptLateStart(e);
     if (late) {
@@ -190,7 +224,45 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
       return;
     }
     const reason = r.status === 'Rejected' ? 'station_rejected' : 'station_unreachable';
-    await this.repo.transition(r.correlationId, ['pending', 'authorized'], { ...ended(reason), status: 'failed' });
+    if (
+      await this.repo.transition(r.correlationId, ['pending', 'authorized'], { ...ended(reason), status: 'failed' })
+    ) {
+      await this.settle(r.correlationId);
+    }
+  }
+
+  /** Hold used up or energy limit reached → charging → stopping + RemoteStop by the system. */
+  private async metered(e: Extract<TransactionEvent, { type: 'MeterValuesReceived' }>): Promise<void> {
+    const row = await this.repo.meter(e);
+    const reason = row?.status === 'charging' ? stopReason(row) : null;
+    if (
+      !row ||
+      !reason ||
+      !(await this.repo.transition(row.id, ['charging'], { status: 'stopping', stopReason: reason }))
+    )
+      return;
+    this.logger.log(`session ${row.id}: ${reason}, RemoteStop`);
+    await this.commands.send(row.id, {
+      type: 'RemoteStopTransaction',
+      stationId: e.stationId,
+      transactionId: e.transactionId,
+    });
+  }
+
+  /** Final session → capture the cost (rest back to the wallet) or release the whole hold. Once. */
+  async settle(id: string): Promise<void> {
+    await this.repo.settle(id, (tx, row) => {
+      const userId = row.userId!; // settleable: userId not null
+      const charged = row.cost > 0n;
+      return this.ledger.post(
+        {
+          idempotencyKey: `session:${row.id}:settle`,
+          kind: charged ? 'capture' : 'release',
+          entries: charged ? capture(userId, row.holdAmount, row.cost) : release(userId, row.holdAmount),
+        },
+        tx,
+      );
+    });
   }
 
   /** Time-based transitions: no start within 60 s; station offline > 10 min. */
@@ -201,6 +273,11 @@ export class SessionsService implements OnApplicationBootstrap, OnModuleDestroy 
     if (!(await this.redis.exists(CSMS_ALIVE_KEY))) return;
     const offline = await this.repo.failOffline(new Date(Date.now() - OFFLINE_LIMIT_MS));
     if (offline) this.logger.warn(`${offline} session(s) failed: station offline > 10 min, manual review`);
+  }
+
+  /** Bulk transitions (timeouts, offline) and crashes leave holds open: settle them here. */
+  async settlePending(): Promise<void> {
+    for (const id of await this.repo.unsettled()) await this.settle(id);
   }
 }
 
@@ -215,6 +292,8 @@ export const toApi = (r: Row): ChargingSession => ({
   powerW: r.powerW,
   socPercent: r.socPercent,
   cost: Number(r.cost),
+  holdAmount: Number(r.holdAmount),
+  stopReason: r.stopReason,
   receiptUrl: null,
   failureReason: r.failureReason,
 });

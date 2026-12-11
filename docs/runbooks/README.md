@@ -7,3 +7,4 @@
 | [payments-reconciliation.md](payments-reconciliation.md) | Расхождение ledger, зависшие платежи, чеки |
 | [backup-restore.md](backup-restore.md) | Бэкапы Postgres и проверка восстановления |
 | [mobile-release.md](mobile-release.md) | Выпуск версии в App Store и Google Play |
+| [manual-testing.md](manual-testing.md) | Ручная проверка бэка: вход, оплата, зарядка, обрывы |

@@ -69,6 +69,54 @@ class ZeusBalancePill extends StatelessWidget {
   );
 }
 
+/// White 28×44 map button in the zoom control's style («Моё местоположение»;
+/// not in Figma, spec stations-map).
+class ZeusMapButton extends StatelessWidget {
+  const ZeusMapButton({
+    required this.icon,
+    required this.onPressed,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final IconData icon;
+  final VoidCallback onPressed;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: ZeusColors.surfaceCard,
+      borderRadius: BorderRadius.circular(14),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x1F000000),
+          offset: Offset(0, 4),
+          blurRadius: 14,
+        ),
+      ],
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onPressed,
+        child: SizedBox(
+          width: 28,
+          height: 44,
+          child: Icon(
+            icon,
+            size: 18,
+            color: ZeusColors.textPrimary,
+            semanticLabel: semanticLabel,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// White «+ / −» map zoom control, 28 px wide (Figma «Зум», 650:1522).
 class ZeusZoomControl extends StatelessWidget {
   const ZeusZoomControl({

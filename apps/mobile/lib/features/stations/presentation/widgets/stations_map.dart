@@ -5,7 +5,9 @@ import 'dart:ui' as ui;
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/map_controls.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/pin_images.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -16,11 +18,19 @@ class StationsMap extends StatefulWidget {
   const StationsMap({
     required this.stations,
     required this.onStationTap,
+    required this.myLocation,
+    required this.onLocate,
     super.key,
   });
 
   final List<Station> stations;
   final ValueChanged<Station> onStationTap;
+
+  /// Non-null once location is granted: the map then shows the blue dot.
+  final LatLon? myLocation;
+
+  /// «Моё местоположение» tap: asks for the position, the map flies there.
+  final Future<LatLon?> Function() onLocate;
 
   @override
   State<StationsMap> createState() => _StationsMapState();
@@ -51,6 +61,7 @@ class _StationsMapState extends State<StationsMap> {
 
   /// Bumped by every redraw; a slower, older one drops its result.
   int _generation = 0;
+  bool _dotShown = false;
 
   @override
   void initState() {
@@ -104,6 +115,28 @@ class _StationsMapState extends State<StationsMap> {
       unawaited(_showStations());
     });
     unawaited(_showStations());
+    _showMyLocation();
+  }
+
+  /// The SDK tracks the position itself once told the permission is given.
+  void _showMyLocation() {
+    final map = _controller?.map;
+    if (_dotShown || widget.myLocation == null || map == null) return;
+    _dotShown = true;
+    sdk.LocationService(_sdk).onPermissionGranted();
+    map.addSource(sdk.MyLocationMapObjectSource(_sdk));
+  }
+
+  Future<void> _locate() async {
+    final me = await widget.onLocate();
+    if (me == null || !mounted) return;
+    _move(
+      (z) => max(z, 15),
+      sdk.GeoPoint(
+        latitude: sdk.Latitude(me.lat),
+        longitude: sdk.Longitude(me.lon),
+      ),
+    );
   }
 
   @override
@@ -116,6 +149,7 @@ class _StationsMapState extends State<StationsMap> {
   void didUpdateWidget(StationsMap old) {
     super.didUpdateWidget(old);
     if (old.stations != widget.stations) unawaited(_showStations());
+    _showMyLocation();
   }
 
   Future<_Pin> _pin(String key, Widget pin, PinLook? look) =>
@@ -174,14 +208,15 @@ class _StationsMapState extends State<StationsMap> {
       ..addObjects(markers);
   }
 
-  /// Zoom ± [delta] around the current centre (the ± buttons).
-  void _zoom(double delta) {
+  /// Camera to [point] (default: stays) with zoom [zoom](current).
+  void _move(double Function(double) zoom, [sdk.GeoPoint? point]) {
     final camera = _controller?.map?.camera;
     if (camera == null) return;
+    final now = camera.position;
     camera.moveToCameraPosition(
       sdk.CameraPosition(
-        point: camera.position.point,
-        zoom: sdk.Zoom(camera.position.zoom.value + delta),
+        point: point ?? now.point,
+        zoom: sdk.Zoom(zoom(now.zoom.value)),
       ),
     );
   }
@@ -227,14 +262,10 @@ class _StationsMapState extends State<StationsMap> {
           final controller? => Stack(
             children: [
               sdk.MapWidget(sdkContext: _sdk, controller: controller),
-              // Figma «Главная · зум»: right edge, above the bottom bar.
-              Positioned(
-                right: 16,
-                bottom: 170,
-                child: ZeusZoomControl(
-                  onZoomIn: () => _zoom(1),
-                  onZoomOut: () => _zoom(-1),
-                ),
+              MapControls(
+                onLocate: () => unawaited(_locate()),
+                onZoomIn: () => _move((z) => z + 1),
+                onZoomOut: () => _move((z) => z - 1),
               ),
             ],
           ),

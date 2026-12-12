@@ -196,6 +196,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stationOffline => 'Нет связи';
 
   @override
+  String get nearestStation => 'Ближайшая свободная станция';
+
+  @override
+  String nearestSubtitle(String number, String distance) {
+    return '$number · $distance';
+  }
+
+  @override
+  String distanceM(int m) {
+    return '$m м';
+  }
+
+  @override
+  String distanceKm(String km) {
+    return '$km км';
+  }
+
+  @override
+  String get myLocation => 'Моё местоположение';
+
+  @override
   String pinBusy(int total) {
     return '$total/$total • занята';
   }

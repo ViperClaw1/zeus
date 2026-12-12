@@ -140,7 +140,7 @@ zeus/
 | Слой | Технологии | ADR |
 | --- | --- | --- |
 | Мобайл и админка | Flutter (stable), Dart 3, Riverpod 2, go_router, dio, freezed + json_serializable, melos; `flutter_svg` — иконки и логотип из Figma в `zeus_ui` | 0002, 0003, 0011 |
-| Карта | `dgis_mobile_sdk` (2ГИС Mobile SDK), «Открыть в 2ГИС» по deeplink | — |
+| Карта | `dgis_mobile_sdk` (2ГИС Mobile SDK), «Открыть в 2ГИС» по deeplink; `geolocator` — разрешение и позиция для «ближайшей станции» (синюю точку рисует сам SDK) | — |
 | QR, push | `mobile_scanner`, `firebase_messaging` | — |
 | Backend | Node.js 22 LTS, TypeScript, NestJS, Prisma, class-validator, BullMQ | 0004 |
 | Данные | PostgreSQL 16, Redis 7, S3-совместимое хранилище | 0004, 0008 |

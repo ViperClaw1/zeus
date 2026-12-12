@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
+import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
+import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
@@ -27,6 +29,8 @@ class FakeStationsRepository implements StationsRepository {
 Widget fakeMap({
   required List<Station> stations,
   required ValueChanged<Station> onStationTap,
+  required LatLon? myLocation,
+  required Future<LatLon?> Function() onLocate,
   Key? key,
 }) => Column(
   key: key,
@@ -40,12 +44,14 @@ Future<void> pumpHome(
   WidgetTester tester, {
   required FakeStationsRepository stations,
   required Future<int> Function() balance,
+  LatLon? me,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         stationsRepositoryProvider.overrideWithValue(stations),
         balanceProvider.overrideWith((_) => balance()),
+        locationRepositoryProvider.overrideWithValue(FakeLocation(me)),
       ],
       child: const MaterialApp(
         locale: Locale('ru'),
@@ -59,6 +65,39 @@ Future<void> pumpHome(
 }
 
 void main() {
+  testWidgets('location → nearest free station card opens its sheet', (
+    tester,
+  ) async {
+    final repo = FakeStationsRepository()
+      ..results.add([
+        station(
+          id: 'busy',
+          connectors: [connector(status: ConnectorStatus.charging)],
+        ),
+        station(),
+      ]);
+    await pumpHome(
+      tester,
+      stations: repo,
+      balance: () async => 0,
+      me: (lat: 43.24, lon: 76.9),
+    );
+    expect(find.text('Ближайшая свободная станция'), findsOneWidget);
+    expect(find.text('ZEUS #24 · 1.1 км'), findsOneWidget);
+    await tester.tap(find.text('ZEUS #24 · 1.1 км'));
+    await tester.pumpAndSettle();
+    expect(find.text('Открыть в 2ГИС'), findsOneWidget);
+  });
+
+  testWidgets('no location permission → no nearest card, map works', (
+    tester,
+  ) async {
+    final repo = FakeStationsRepository()..results.add([station()]);
+    await pumpHome(tester, stations: repo, balance: () async => 0);
+    expect(find.text('Ближайшая свободная станция'), findsNothing);
+    expect(find.text('ZEUS #24'), findsOneWidget);
+  });
+
   testWidgets('error → retry → map; pin tap opens the station sheet', (
     tester,
   ) async {

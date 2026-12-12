@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
+import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/distance.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/station_sheet.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/stations_map.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
@@ -12,7 +15,7 @@ import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// Client home (Figma «Главная», 137:16596): the 2GIS map with the logo,
-/// balance, «Сканировать QR» and profile over it. Lives in `app/` because it
+/// balance, the nearest free station, «Сканировать QR» and profile over it. Lives in `app/` because it
 /// combines the stations and wallet features. [mapBuilder] is replaced in
 /// widget tests: the SDK needs native code.
 class ClientHomeScreen extends ConsumerWidget {
@@ -21,9 +24,17 @@ class ClientHomeScreen extends ConsumerWidget {
   final Widget Function({
     required List<Station> stations,
     required ValueChanged<Station> onStationTap,
+    required LatLon? myLocation,
+    required Future<LatLon?> Function() onLocate,
     Key? key,
   })
   mapBuilder;
+
+  static void _open(BuildContext context, Station s) =>
+      showModalBottomSheet<void>(
+        context: context,
+        builder: (_) => StationSheet(station: s),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,6 +42,11 @@ class ClientHomeScreen extends ConsumerWidget {
     final stations = ref.watch(stationsProvider);
     // A wallet error hides the pill: the map stays usable.
     final balance = ref.watch(balanceProvider).valueOrNull;
+    // No permission → no card; the map works without location.
+    final me = ref.watch(myLocationProvider).valueOrNull;
+    final nearest = me == null
+        ? null
+        : nearestFree(stations.valueOrNull ?? const [], me);
     return Scaffold(
       body: Stack(
         children: [
@@ -38,10 +54,9 @@ class ClientHomeScreen extends ConsumerWidget {
             child: switch (stations) {
               AsyncData(:final value) => mapBuilder(
                 stations: value,
-                onStationTap: (s) => showModalBottomSheet<void>(
-                  context: context,
-                  builder: (_) => StationSheet(station: s),
-                ),
+                onStationTap: (s) => _open(context, s),
+                myLocation: me,
+                onLocate: ref.read(myLocationProvider.notifier).locate,
               ),
               AsyncError(:final error) => ErrorView(
                 message: error is AppFailure
@@ -74,6 +89,21 @@ class ClientHomeScreen extends ConsumerWidget {
                     ],
                   ),
                   const Spacer(),
+                  if (nearest != null) ...[
+                    ZeusNavCard(
+                      icon: const ZeusIcon(
+                        ZeusIcons.bolt,
+                        color: ZeusColors.textPrimary,
+                      ),
+                      title: l10n.nearestStation,
+                      subtitle: l10n.nearestSubtitle(
+                        nearest.station.number,
+                        formatDistance(nearest.meters, l10n),
+                      ),
+                      onTap: () => _open(context, nearest.station),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   _BottomBar(l10n: l10n),
                 ],
               ),

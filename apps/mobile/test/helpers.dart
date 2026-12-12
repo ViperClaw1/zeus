@@ -7,7 +7,9 @@ import 'package:zeus_mobile/app/app_config_provider.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
+import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
@@ -32,6 +34,16 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async => calls.add('logout');
+}
+
+/// Location without the platform: [me] or «no permission» (null).
+class FakeLocation implements LocationRepository {
+  FakeLocation([this.me]);
+
+  final LatLon? me;
+
+  @override
+  Future<LatLon?> current({bool openSettings = false}) async => me;
 }
 
 /// In-memory onboarding flag.
@@ -72,6 +84,7 @@ Future<ProviderContainer> pumpZeusApp(
       // The real map needs the native 2GIS SDK; an error keeps it unbuilt.
       stationsProvider.overrideWith((_) => throw const NetworkFailure()),
       balanceProvider.overrideWith((_) => balance),
+      locationRepositoryProvider.overrideWithValue(FakeLocation()),
     ],
   );
   addTearDown(container.dispose);

@@ -434,6 +434,36 @@ abstract class AppLocalizations {
   /// **'Нет связи'**
   String get stationOffline;
 
+  /// No description provided for @nearestStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшая свободная станция'**
+  String get nearestStation;
+
+  /// No description provided for @nearestSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} · {distance}'**
+  String nearestSubtitle(String number, String distance);
+
+  /// No description provided for @distanceM.
+  ///
+  /// In ru, this message translates to:
+  /// **'{m} м'**
+  String distanceM(int m);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In ru, this message translates to:
+  /// **'{km} км'**
+  String distanceKm(String km);
+
+  /// No description provided for @myLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Моё местоположение'**
+  String get myLocation;
+
   /// No description provided for @pinBusy.
   ///
   /// In ru, this message translates to:

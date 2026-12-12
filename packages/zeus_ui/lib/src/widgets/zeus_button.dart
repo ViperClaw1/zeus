@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:zeus_ui/src/tokens/zeus_colors.dart';
 import 'package:zeus_ui/src/tokens/zeus_text_styles.dart';
 
-/// Figma «ZEUS / Кнопка» types: dark «Основная», white «Светлая».
-enum ZeusButtonType { primary, light }
+/// Figma «ZEUS / Кнопка» types: dark «Основная», white «Светлая», white
+/// with a grey border «Обводка» («Отмена»).
+enum ZeusButtonType { primary, light, outline }
 
 /// Full-width button «ZEUS / Кнопка» (478:4227), 52 px, radius 16.
 /// `onPressed == null` → disabled; [loading] shows a spinner and blocks taps;
@@ -62,7 +63,12 @@ class ZeusButton extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            shape: const RoundedRectangleBorder(borderRadius: _radius),
+            shape: RoundedRectangleBorder(
+              borderRadius: _radius,
+              side: type == ZeusButtonType.outline
+                  ? const BorderSide(color: ZeusColors.borderDefault)
+                  : BorderSide.none,
+            ),
           ),
           child: loading
               ? const SizedBox.square(

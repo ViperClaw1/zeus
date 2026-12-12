@@ -33,6 +33,8 @@ abstract class _$AdminStationCWProxy {
 
   AdminStation tariff(Tariff tariff);
 
+  AdminStation barrierPhones(List<String>? barrierPhones);
+
   AdminStation stationNo(int stationNo);
 
   AdminStation ocppId(String ocppId);
@@ -61,6 +63,7 @@ abstract class _$AdminStationCWProxy {
     List<Connector> connectors,
     List<String>? photos,
     Tariff tariff,
+    List<String>? barrierPhones,
     int stationNo,
     String ocppId,
     String? partnerId,
@@ -117,6 +120,10 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
   AdminStation tariff(Tariff tariff) => this(tariff: tariff);
 
   @override
+  AdminStation barrierPhones(List<String>? barrierPhones) =>
+      this(barrierPhones: barrierPhones);
+
+  @override
   AdminStation stationNo(int stationNo) => this(stationNo: stationNo);
 
   @override
@@ -150,6 +157,7 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
     Object? connectors = const $CopyWithPlaceholder(),
     Object? photos = const $CopyWithPlaceholder(),
     Object? tariff = const $CopyWithPlaceholder(),
+    Object? barrierPhones = const $CopyWithPlaceholder(),
     Object? stationNo = const $CopyWithPlaceholder(),
     Object? ocppId = const $CopyWithPlaceholder(),
     Object? partnerId = const $CopyWithPlaceholder(),
@@ -208,6 +216,10 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
           ? _value.tariff
           // ignore: cast_nullable_to_non_nullable
           : tariff as Tariff,
+      barrierPhones: barrierPhones == const $CopyWithPlaceholder()
+          ? _value.barrierPhones
+          // ignore: cast_nullable_to_non_nullable
+          : barrierPhones as List<String>?,
       stationNo: stationNo == const $CopyWithPlaceholder()
           ? _value.stationNo
           // ignore: cast_nullable_to_non_nullable
@@ -254,6 +266,7 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
           'totalConnectors',
           'connectors',
           'tariff',
+          'barrierPhones',
           'stationNo',
           'ocppId',
           'partnerId',
@@ -291,6 +304,10 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
           'tariff',
           (v) => Tariff.fromJson(v as Map<String, dynamic>),
         ),
+        barrierPhones: $checkedConvert(
+          'barrierPhones',
+          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
+        ),
         stationNo: $checkedConvert('stationNo', (v) => (v as num).toInt()),
         ocppId: $checkedConvert('ocppId', (v) => v as String),
         partnerId: $checkedConvert('partnerId', (v) => v as String?),
@@ -317,6 +334,7 @@ Map<String, dynamic> _$AdminStationToJson(AdminStation instance) =>
       'connectors': instance.connectors.map((e) => e.toJson()).toList(),
       'photos': ?instance.photos,
       'tariff': instance.tariff.toJson(),
+      'barrierPhones': instance.barrierPhones,
       'stationNo': instance.stationNo,
       'ocppId': instance.ocppId,
       'partnerId': instance.partnerId,

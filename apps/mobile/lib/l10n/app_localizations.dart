@@ -571,6 +571,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Станция не найдена'**
   String get errorNotFound;
+
+  /// No description provided for @barrierOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть шлагбаум'**
+  String get barrierOpen;
+
+  /// No description provided for @barrierHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвоните по номеру, чтобы открыть шлагбаум и проехать к станции.'**
+  String get barrierHint;
+
+  /// No description provided for @barrierNoPhoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона'**
+  String get barrierNoPhoneTitle;
+
+  /// No description provided for @barrierNoPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер будет добавлен позже'**
+  String get barrierNoPhone;
+
+  /// No description provided for @call.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позвонить'**
+  String get call;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

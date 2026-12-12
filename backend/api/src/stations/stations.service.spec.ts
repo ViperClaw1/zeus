@@ -17,6 +17,8 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
   pricePerKwh: 12_000n,
   idleFeePerMinute: null,
   photos: [],
+  hasBarrier: false,
+  barrierPhones: [],
   partnerId: null,
   partnerRateBp: null,
   createdAt: new Date(0),
@@ -81,6 +83,15 @@ describe('StationsService', () => {
   it('card: tariff in tiyn as integer, no idle fee when unset', async () => {
     const station = await service([row()]).get('s1');
     expect(station.tariff).toEqual({ pricePerKwh: 12_000 });
+  });
+
+  it('card: barrierPhones null without a barrier, [] while the number is unknown', async () => {
+    const get = async (over: Partial<StationRow>) => (await service([row(over)]).get('s1')).barrierPhones;
+    expect(await get({})).toBeNull();
+    expect(await get({ hasBarrier: true })).toEqual([]);
+    expect(await get({ hasBarrier: true, barrierPhones: ['+77001234567'] })).toEqual(['+77001234567']);
+    // Phones left after the barrier was switched off are not shown.
+    expect(await get({ barrierPhones: ['+77001234567'] })).toBeNull();
   });
 
   it('unknown id → 404 not_found', async () => {

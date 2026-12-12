@@ -816,6 +816,11 @@ components:
           maximum: 10000
           description: 'Доля партнёра по договору от выручки станции за период за вычетом opex, базисные пункты (5000 = 50 %). Обязательна при `partnerId`, при `partnerId: null` должна быть null'
         tariff: { $ref: '#/components/schemas/Tariff' }
+        barrierPhones:
+          description: 'Телефоны шлагбаума у станции; null или не передано — шлагбаума нет, [] — есть, номер ещё не известен'
+          type: [array, 'null']
+          maxItems: 5
+          items: { $ref: '#/components/schemas/Phone' }
         connectors:
           type: array
           minItems: 1
@@ -853,10 +858,15 @@ components:
       allOf:
         - $ref: '#/components/schemas/StationSummary'
         - type: object
-          required: [tariff]
+          required: [tariff, barrierPhones]
           properties:
             photos: { type: array, items: { type: string, format: uri } }
             tariff: { $ref: '#/components/schemas/Tariff' }
+            barrierPhones:
+              description: 'Телефоны шлагбаума: звонок открывает въезд. null — шлагбаума нет (кнопки нет), [] — есть, номер ещё не добавлен'
+              type: [array, 'null']
+              maxItems: 5
+              items: { $ref: '#/components/schemas/Phone' }
     StartSessionRequest:
       type: object
       required: [connectorId, limit]

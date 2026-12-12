@@ -113,5 +113,7 @@ function fields(i: StationInputDto) {
     partnerRateBp: i.partnerRateBp ?? null,
     pricePerKwh: BigInt(i.tariff.pricePerKwh),
     idleFeePerMinute: i.tariff.idleFeePerMinute === undefined ? null : BigInt(i.tariff.idleFeePerMinute),
+    hasBarrier: i.barrierPhones != null,
+    barrierPhones: i.barrierPhones ?? [],
   };
 }

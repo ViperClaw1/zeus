@@ -40,6 +40,8 @@ class StationInput {
 
     required  this.tariff,
 
+     this.barrierPhones,
+
     required  this.connectors,
   });
 
@@ -162,6 +164,19 @@ class StationInput {
 
 
 
+      /// Телефоны шлагбаума у станции; null или не передано — шлагбаума нет, [] — есть, номер ещё не известен
+  @JsonKey(
+    
+    name: r'barrierPhones',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<String>? barrierPhones;
+
+
+
   @JsonKey(
     
     name: r'connectors',
@@ -187,6 +202,7 @@ class StationInput {
       other.partnerId == partnerId &&
       other.partnerRateBp == partnerRateBp &&
       other.tariff == tariff &&
+      other.barrierPhones == barrierPhones &&
       other.connectors == connectors;
 
     @override
@@ -200,6 +216,7 @@ class StationInput {
         (partnerId == null ? 0 : partnerId.hashCode) +
         (partnerRateBp == null ? 0 : partnerRateBp.hashCode) +
         tariff.hashCode +
+        (barrierPhones == null ? 0 : barrierPhones.hashCode) +
         connectors.hashCode;
 
   factory StationInput.fromJson(Map<String, dynamic> json) => _$StationInputFromJson(json);

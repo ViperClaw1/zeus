@@ -278,4 +278,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorNotFound => 'Станция не найдена';
+
+  @override
+  String get barrierOpen => 'Открыть шлагбаум';
+
+  @override
+  String get barrierHint =>
+      'Позвоните по номеру, чтобы открыть шлагбаум и проехать к станции.';
+
+  @override
+  String get barrierNoPhoneTitle => 'Номер телефона';
+
+  @override
+  String get barrierNoPhone => 'Номер будет добавлен позже';
+
+  @override
+  String get call => 'Позвонить';
+
+  @override
+  String get cancel => 'Отмена';
 }

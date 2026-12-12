@@ -41,8 +41,12 @@ class LiveStations extends StationsController {
   void emit(List<Station> list) => state = AsyncData(list);
 }
 
-StationDetails details(Station s) =>
-    StationDetails(station: s, photos: const [], pricePerKwh: 1950);
+StationDetails details(Station s, {List<String>? barrier}) => StationDetails(
+  station: s,
+  photos: const [],
+  pricePerKwh: 1950,
+  barrierPhones: barrier,
+);
 
 /// Free DC CCS2 and free GB/T, busy Type 2.
 Station twoFree({bool online = true}) => station(
@@ -190,5 +194,43 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
+  });
+
+  group('barrier', () {
+    Future<void> open(WidgetTester tester, List<String> phones) async {
+      await pumpCard(tester, details(station(), barrier: phones));
+      await tester.tap(find.bySemanticsLabel('Открыть шлагбаум'));
+      await tester.pumpAndSettle();
+      expect(find.text('Открыть шлагбаум'), findsOneWidget);
+    }
+
+    testWidgets('no barrier → no button', (tester) async {
+      await pumpCard(tester, details(station()));
+      expect(find.bySemanticsLabel('Открыть шлагбаум'), findsNothing);
+    });
+
+    testWidgets('one number: formatted, «Позвонить»; «Отмена» closes', (
+      tester,
+    ) async {
+      await open(tester, ['+77001234567']);
+      expect(find.text('+7 700 123 45 67'), findsOneWidget);
+      expect(find.text('Позвонить'), findsOneWidget);
+      await tester.tap(find.text('Отмена'));
+      await tester.pumpAndSettle();
+      expect(find.text('Позвонить'), findsNothing);
+    });
+
+    testWidgets('several numbers: a row each, no «Позвонить»', (tester) async {
+      await open(tester, ['+77001234567', '+77071234567']);
+      expect(find.text('+7 700 123 45 67'), findsOneWidget);
+      expect(find.text('+7 707 123 45 67'), findsOneWidget);
+      expect(find.text('Позвонить'), findsNothing);
+    });
+
+    testWidgets('empty list → «Номер будет добавлен позже»', (tester) async {
+      await open(tester, []);
+      expect(find.text('Номер будет добавлен позже'), findsOneWidget);
+      expect(find.text('Позвонить'), findsNothing);
+    });
   });
 }

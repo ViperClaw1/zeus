@@ -82,6 +82,7 @@ void main() {
           connectors: [dto()],
           photos: ['https://cdn.example/1.jpg'],
           tariff: api.Tariff(pricePerKwh: 1950),
+          barrierPhones: ['+77001234567'],
         ),
       ),
     );
@@ -89,6 +90,7 @@ void main() {
     expect(d.station.connectors.single.type, ConnectorType.ccs2);
     expect(d.photos, ['https://cdn.example/1.jpg']);
     expect(d.pricePerKwh, 1950);
+    expect(d.barrierPhones, ['+77001234567']);
 
     await expectLater(
       StationsRepository(FakeStationsApi(null)).details('gone'),

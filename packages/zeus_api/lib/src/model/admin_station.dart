@@ -48,6 +48,8 @@ class AdminStation {
 
     required  this.tariff,
 
+    required  this.barrierPhones,
+
     required  this.stationNo,
 
     required  this.ocppId,
@@ -214,6 +216,19 @@ class AdminStation {
 
 
 
+      /// Телефоны шлагбаума: звонок открывает въезд. null — шлагбаума нет (кнопки нет), [] — есть, номер ещё не добавлен
+  @JsonKey(
+    
+    name: r'barrierPhones',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final List<String>? barrierPhones;
+
+
+
   @JsonKey(
     
     name: r'stationNo',
@@ -279,6 +294,7 @@ class AdminStation {
       other.connectors == connectors &&
       other.photos == photos &&
       other.tariff == tariff &&
+      other.barrierPhones == barrierPhones &&
       other.stationNo == stationNo &&
       other.ocppId == ocppId &&
       other.partnerId == partnerId &&
@@ -299,6 +315,7 @@ class AdminStation {
         connectors.hashCode +
         photos.hashCode +
         tariff.hashCode +
+        (barrierPhones == null ? 0 : barrierPhones.hashCode) +
         stationNo.hashCode +
         ocppId.hashCode +
         (partnerId == null ? 0 : partnerId.hashCode) +

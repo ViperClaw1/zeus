@@ -8,6 +8,7 @@ import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/barrier_sheet.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/connector_grid.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/distance.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/station_card_parts.dart';
@@ -115,24 +116,11 @@ class _Card extends ConsumerWidget {
             children: [
               StationPhotos(urls: details.photos),
               const SizedBox(height: 10),
-              Text(s.number, style: ZeusTextStyles.heading2),
-              if (where.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const ZeusIcon(ZeusIcons.location, size: 18),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Text(
-                        where,
-                        style: ZeusTextStyles.caption.copyWith(
-                          color: ZeusColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              _Title(
+                number: s.number,
+                where: where,
+                barrierPhones: details.barrierPhones,
+              ),
               const SizedBox(height: 16),
               StationStats(
                 maxPowerKw: s.maxPowerKw,
@@ -175,6 +163,57 @@ class _Card extends ConsumerWidget {
                   ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Number, «address · distance» and the barrier button when there is one.
+class _Title extends StatelessWidget {
+  const _Title({
+    required this.number,
+    required this.where,
+    required this.barrierPhones,
+  });
+
+  final String number;
+  final String where;
+  final List<String>? barrierPhones;
+
+  @override
+  Widget build(BuildContext context) {
+    final phones = barrierPhones;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(number, style: ZeusTextStyles.heading2),
+              if (where.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const ZeusIcon(ZeusIcons.location, size: 18),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        where,
+                        style: ZeusTextStyles.caption.copyWith(
+                          color: ZeusColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (phones != null) ...[
+          const SizedBox(width: 8),
+          BarrierButton(phones: phones),
+        ],
       ],
     );
   }

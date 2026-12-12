@@ -276,4 +276,23 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get errorNotFound => 'Станция табылмады';
+
+  @override
+  String get barrierOpen => 'Шлагбаумды ашу';
+
+  @override
+  String get barrierHint =>
+      'Шлагбаумды ашып, станцияға өту үшін нөмірге қоңырау шалыңыз.';
+
+  @override
+  String get barrierNoPhoneTitle => 'Телефон нөмірі';
+
+  @override
+  String get barrierNoPhone => 'Нөмір кейінірек қосылады';
+
+  @override
+  String get call => 'Қоңырау шалу';
+
+  @override
+  String get cancel => 'Болдырмау';
 }

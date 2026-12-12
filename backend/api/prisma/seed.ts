@@ -65,6 +65,13 @@ const STATIONS: SeedStation[] = [
   [4, 'Медеу', 'ул. Горная, 465', 43.1575, 77.0587, 'ZEUS-0004', false, [['CCS2', 'DC', 50, 'available']]],
 ];
 
+/** Demo barriers, one per sheet state (spec stations-map): one number, several, «number later». */
+const BARRIERS: Record<number, string[]> = {
+  1: ['+77000000001'],
+  2: ['+77000000002', '+77000000003'],
+  3: [],
+};
+
 /** Stations № 1–2 belong to the first seed partner (if any): partner mode has data. */
 async function seedStations(partnerId: string | null): Promise<void> {
   for (const [number, name, address, lat, lon, ocppId, online, connectors] of STATIONS) {
@@ -78,6 +85,8 @@ async function seedStations(partnerId: string | null): Promise<void> {
       pricePerKwh: 12_000n,
       partnerId: number <= 2 ? partnerId : null,
       partnerRateBp: number <= 2 && partnerId ? 7000 : null,
+      hasBarrier: number in BARRIERS,
+      barrierPhones: BARRIERS[number] ?? [],
     };
     const station = await prisma.station.upsert({ where: { number }, create: { number, ...data }, update: data });
     for (const [i, [type, currentType, powerKw, status]] of connectors.entries()) {

@@ -40,6 +40,25 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('ZeusButton outline: white with a grey border', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        ZeusButton(
+          label: 'Отмена',
+          type: ZeusButtonType.outline,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final style = tester.widget<FilledButton>(find.byType(FilledButton)).style;
+    final shape = style!.shape!.resolve(const {})! as RoundedRectangleBorder;
+    expect(shape.side.color, ZeusColors.borderDefault);
+    expect(
+      style.backgroundColor?.resolve(const {}),
+      ZeusColors.surfaceCard,
+    );
+  });
+
   testWidgets('ZeusMapPin shows its label', (tester) async {
     await tester.pumpWidget(wrap(const ZeusMapPin(label: '2/4 • 120 кВт')));
     expect(find.text('2/4 • 120 кВт'), findsOneWidget);

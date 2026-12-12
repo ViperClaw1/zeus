@@ -101,6 +101,31 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     expect(log?.after).toMatchObject({ name: 'Манаса 2' });
   });
 
+  it('barrierPhones: null without a barrier, [] number later, list; the client card shows them', async () => {
+    const base = { stationNo: 40, ocppId: 'BAR-40' };
+    const { id, barrierPhones } = (await as(admin).post(input(base)).expect(201)).body;
+    expect(barrierPhones).toBeNull();
+    const card = async () =>
+      (await http().get(`/v1/stations/${id}`).set('Authorization', `Bearer ${client}`).expect(200)).body.barrierPhones;
+    for (const phones of [[], ['+77001234567', '+77071234567']]) {
+      expect(
+        (
+          await as(admin)
+            .put(id, input({ ...base, barrierPhones: phones }))
+            .expect(200)
+        ).body.barrierPhones,
+      ).toEqual(phones);
+      expect(await card()).toEqual(phones);
+    }
+    await as(admin).put(id, input(base)).expect(200);
+    expect(await card()).toBeNull();
+    for (const bad of [['+996700000000'], ['87001234567'], Array(6).fill('+77001234567'), '+77001234567']) {
+      await as(admin)
+        .put(id, input({ ...base, barrierPhones: bad }))
+        .expect(400);
+    }
+  });
+
   it('errors: 409 taken number, 400 partner/duplicate/validation, 404 unknown', async () => {
     expect(
       (

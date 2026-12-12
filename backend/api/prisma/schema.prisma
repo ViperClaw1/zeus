@@ -92,6 +92,10 @@ model Station {
   pricePerKwh      BigInt            @map("price_per_kwh")
   idleFeePerMinute BigInt?           @map("idle_fee_per_minute")
   photos           String[]
+  /// Barrier at the entrance: a call to one of [barrierPhones] opens it. Prisma lists
+  /// cannot be null, so «no barrier» is a flag; an empty list = number not known yet.
+  hasBarrier       Boolean           @default(false) @map("has_barrier")
+  barrierPhones    String[]          @default([]) @map("barrier_phones")
   partnerId        String?           @map("partner_id") @db.Uuid
   /// Partner's share of session revenue, basis points (7000 = 70 %); set iff partnerId
   /// (checked by the API). Accrual posts revenue → partner_payable:{id} at settle (ADR-0007).

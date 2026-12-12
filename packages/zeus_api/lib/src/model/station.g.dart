@@ -33,6 +33,8 @@ abstract class _$StationCWProxy {
 
   Station tariff(Tariff tariff);
 
+  Station barrierPhones(List<String>? barrierPhones);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `Station(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -53,6 +55,7 @@ abstract class _$StationCWProxy {
     List<Connector> connectors,
     List<String>? photos,
     Tariff tariff,
+    List<String>? barrierPhones,
   });
 }
 
@@ -105,6 +108,10 @@ class _$StationCWProxyImpl implements _$StationCWProxy {
   Station tariff(Tariff tariff) => this(tariff: tariff);
 
   @override
+  Station barrierPhones(List<String>? barrierPhones) =>
+      this(barrierPhones: barrierPhones);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `Station(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -125,6 +132,7 @@ class _$StationCWProxyImpl implements _$StationCWProxy {
     Object? connectors = const $CopyWithPlaceholder(),
     Object? photos = const $CopyWithPlaceholder(),
     Object? tariff = const $CopyWithPlaceholder(),
+    Object? barrierPhones = const $CopyWithPlaceholder(),
   }) {
     return Station(
       id: id == const $CopyWithPlaceholder()
@@ -179,6 +187,10 @@ class _$StationCWProxyImpl implements _$StationCWProxy {
           ? _value.tariff
           // ignore: cast_nullable_to_non_nullable
           : tariff as Tariff,
+      barrierPhones: barrierPhones == const $CopyWithPlaceholder()
+          ? _value.barrierPhones
+          // ignore: cast_nullable_to_non_nullable
+          : barrierPhones as List<String>?,
     );
   }
 }
@@ -209,6 +221,7 @@ Station _$StationFromJson(Map<String, dynamic> json) =>
           'totalConnectors',
           'connectors',
           'tariff',
+          'barrierPhones',
         ],
       );
       final val = Station(
@@ -242,6 +255,10 @@ Station _$StationFromJson(Map<String, dynamic> json) =>
           'tariff',
           (v) => Tariff.fromJson(v as Map<String, dynamic>),
         ),
+        barrierPhones: $checkedConvert(
+          'barrierPhones',
+          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
+        ),
       );
       return val;
     });
@@ -260,4 +277,5 @@ Map<String, dynamic> _$StationToJson(Station instance) => <String, dynamic>{
   'connectors': instance.connectors.map((e) => e.toJson()).toList(),
   'photos': ?instance.photos,
   'tariff': instance.tariff.toJson(),
+  'barrierPhones': instance.barrierPhones,
 };

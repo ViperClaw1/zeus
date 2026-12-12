@@ -89,5 +89,11 @@
   "buildRoute": "Маршрут құру",
   "startCharging": "Зарядтауды бастау",
   "stationUnavailable": "Станция уақытша қолжетімсіз",
-  "errorNotFound": "Станция табылмады"
+  "errorNotFound": "Станция табылмады",
+  "barrierOpen": "Шлагбаумды ашу",
+  "barrierHint": "Шлагбаумды ашып, станцияға өту үшін нөмірге қоңырау шалыңыз.",
+  "barrierNoPhoneTitle": "Телефон нөмірі",
+  "barrierNoPhone": "Нөмір кейінірек қосылады",
+  "call": "Қоңырау шалу",
+  "cancel": "Болдырмау"
 }

@@ -96,5 +96,11 @@
   "buildRoute": "Построить маршрут",
   "startCharging": "Начать зарядку",
   "stationUnavailable": "Станция временно недоступна",
-  "errorNotFound": "Станция не найдена"
+  "errorNotFound": "Станция не найдена",
+  "barrierOpen": "Открыть шлагбаум",
+  "barrierHint": "Позвоните по номеру, чтобы открыть шлагбаум и проехать к станции.",
+  "barrierNoPhoneTitle": "Номер телефона",
+  "barrierNoPhone": "Номер будет добавлен позже",
+  "call": "Позвонить",
+  "cancel": "Отмена"
 }

@@ -6,10 +6,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 enum ZeusIcons {
   arrowLeft('arrow_left'),
   arrowRight('arrow_right'),
+  // ponytail: drawn stand-in until Figma 250:572 is exported; same file name.
+  barrier('barrier'),
   bolt('bolt'),
   check('check'),
   chevronRight('chevron_right'),
   location('location'),
+  phone('phone'),
   plug('plug'),
   routing('routing'),
   tariff('tariff'),

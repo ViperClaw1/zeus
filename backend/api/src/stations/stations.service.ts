@@ -32,6 +32,8 @@ export interface StationSummary {
 export interface Station extends StationSummary {
   photos: string[];
   tariff: { pricePerKwh: number; idleFeePerMinute?: number };
+  /** null — no barrier; [] — barrier, number not known yet. */
+  barrierPhones: string[] | null;
 }
 
 @Injectable()
@@ -79,6 +81,7 @@ export function card(row: StationRow): Station {
       pricePerKwh: Number(row.pricePerKwh),
       ...(row.idleFeePerMinute === null ? {} : { idleFeePerMinute: Number(row.idleFeePerMinute) }),
     },
+    barrierPhones: row.hasBarrier ? row.barrierPhones : null,
   };
 }
 

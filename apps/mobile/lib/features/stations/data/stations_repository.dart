@@ -39,6 +39,7 @@ class StationsRepository {
         station: stationFromJson(s.toJson()),
         photos: s.photos ?? const [],
         pricePerKwh: s.tariff.pricePerKwh,
+        barrierPhones: s.barrierPhones,
       );
     } on Object catch (e) {
       throw AppFailure.from(e);

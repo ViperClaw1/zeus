@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
+  IsArray,
   IsIn,
   IsInt,
   IsNumber,
@@ -43,6 +44,13 @@ export class StationInputDto {
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsUUID() partnerId?: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsInt() @Min(0) @Max(10_000) partnerRateBp?: number | null;
   @ValidateNested() @Type(() => TariffDto) tariff!: TariffDto;
+  /** null / absent — no barrier; [] — barrier, number not known yet. */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsArray()
+  @ArrayMaxSize(5)
+  @Matches(/^\+7\d{10}$/, { each: true })
+  barrierPhones?: string[] | null;
   @ArrayMinSize(1)
   @ArrayMaxSize(32)
   @ValidateNested({ each: true })

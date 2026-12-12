@@ -101,6 +101,7 @@ class StationDetails {
     required this.station,
     required this.photos,
     required this.pricePerKwh,
+    this.barrierPhones,
   });
 
   final Station station;
@@ -111,8 +112,16 @@ class StationDetails {
   /// Tiyn per kWh.
   final int pricePerKwh;
 
-  StationDetails withLive(Station live) =>
-      StationDetails(station: live, photos: photos, pricePerKwh: pricePerKwh);
+  /// A call opens the barrier at the entrance. null — no barrier (no
+  /// button); empty — there is one, the number is not known yet.
+  final List<String>? barrierPhones;
+
+  StationDetails withLive(Station live) => StationDetails(
+    station: live,
+    photos: photos,
+    pricePerKwh: pricePerKwh,
+    barrierPhones: barrierPhones,
+  );
 }
 
 /// The connector to charge from: the one the user [picked] while it is still

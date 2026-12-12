@@ -47,6 +47,8 @@ class Station {
      this.photos,
 
     required  this.tariff,
+
+    required  this.barrierPhones,
   });
 
   @JsonKey(
@@ -206,6 +208,19 @@ class Station {
 
 
 
+      /// Телефоны шлагбаума: звонок открывает въезд. null — шлагбаума нет (кнопки нет), [] — есть, номер ещё не добавлен
+  @JsonKey(
+    
+    name: r'barrierPhones',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final List<String>? barrierPhones;
+
+
+
 
 
     @override
@@ -222,7 +237,8 @@ class Station {
       other.totalConnectors == totalConnectors &&
       other.connectors == connectors &&
       other.photos == photos &&
-      other.tariff == tariff;
+      other.tariff == tariff &&
+      other.barrierPhones == barrierPhones;
 
     @override
     int get hashCode =>
@@ -238,7 +254,8 @@ class Station {
         totalConnectors.hashCode +
         connectors.hashCode +
         photos.hashCode +
-        tariff.hashCode;
+        tariff.hashCode +
+        (barrierPhones == null ? 0 : barrierPhones.hashCode);
 
   factory Station.fromJson(Map<String, dynamic> json) => _$StationFromJson(json);
 

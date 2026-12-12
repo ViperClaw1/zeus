@@ -679,6 +679,126 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Камера недоступна'**
   String get cameraUnavailable;
+
+  /// No description provided for @limitTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит зарядки'**
+  String get limitTitle;
+
+  /// No description provided for @unitTenge.
+  ///
+  /// In ru, this message translates to:
+  /// **'₸'**
+  String get unitTenge;
+
+  /// No description provided for @unitKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'кВт·ч'**
+  String get unitKwh;
+
+  /// No description provided for @kwhValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} кВт·ч'**
+  String kwhValue(int n);
+
+  /// No description provided for @limitApprox.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ {value} по {price} за 1 кВт·ч'**
+  String limitApprox(String value, String price);
+
+  /// No description provided for @limitCustomMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своя сумма, ₸'**
+  String get limitCustomMoney;
+
+  /// No description provided for @limitCustomEnergy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своё значение, кВт·ч'**
+  String get limitCustomEnergy;
+
+  /// No description provided for @limitMinMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 100 ₸'**
+  String get limitMinMoney;
+
+  /// No description provided for @limitMinEnergy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимум 1 кВт·ч'**
+  String get limitMinEnergy;
+
+  /// No description provided for @limitLowBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'На балансе меньше 100 ₸. Пополните его, чтобы начать зарядку.'**
+  String get limitLowBalance;
+
+  /// No description provided for @limitOverBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит больше баланса. Уменьшите лимит или пополните баланс.'**
+  String get limitOverBalance;
+
+  /// No description provided for @balanceLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс: {amount}'**
+  String balanceLine(String amount);
+
+  /// No description provided for @topUpBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнить баланс'**
+  String get topUpBalance;
+
+  /// No description provided for @port.
+  ///
+  /// In ru, this message translates to:
+  /// **'Порт #{n}'**
+  String port(int n);
+
+  /// No description provided for @errorInsufficientFunds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недостаточно средств'**
+  String get errorInsufficientFunds;
+
+  /// No description provided for @insufficientFundsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополните баланс, чтобы начать зарядку с этим лимитом.'**
+  String get insufficientFundsHint;
+
+  /// No description provided for @errorConnectorBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разъём уже занят. Выберите другой.'**
+  String get errorConnectorBusy;
+
+  /// No description provided for @errorConnectorUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разъём недоступен. Выберите другой.'**
+  String get errorConnectorUnavailable;
+
+  /// No description provided for @errorStationOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция не на связи. Попробуйте позже.'**
+  String get errorStationOffline;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте лимит зарядки'**
+  String get errorValidation;
 }
 
 class _AppLocalizationsDelegate

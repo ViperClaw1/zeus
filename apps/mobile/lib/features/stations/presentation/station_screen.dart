@@ -163,7 +163,6 @@ class _Card extends ConsumerWidget {
                     color: ZeusColors.brandCyan,
                   )
                 : null,
-            // Limit and start — Н5 (charging-session.md).
             onPressed: selected == null
                 ? null
                 : () => context.push(

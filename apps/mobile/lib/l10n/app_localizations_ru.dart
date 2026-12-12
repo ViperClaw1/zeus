@@ -334,4 +334,75 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cameraUnavailable => 'Камера недоступна';
+
+  @override
+  String get limitTitle => 'Лимит зарядки';
+
+  @override
+  String get unitTenge => '₸';
+
+  @override
+  String get unitKwh => 'кВт·ч';
+
+  @override
+  String kwhValue(int n) {
+    return '$n кВт·ч';
+  }
+
+  @override
+  String limitApprox(String value, String price) {
+    return '≈ $value по $price за 1 кВт·ч';
+  }
+
+  @override
+  String get limitCustomMoney => 'Своя сумма, ₸';
+
+  @override
+  String get limitCustomEnergy => 'Своё значение, кВт·ч';
+
+  @override
+  String get limitMinMoney => 'Минимум 100 ₸';
+
+  @override
+  String get limitMinEnergy => 'Минимум 1 кВт·ч';
+
+  @override
+  String get limitLowBalance =>
+      'На балансе меньше 100 ₸. Пополните его, чтобы начать зарядку.';
+
+  @override
+  String get limitOverBalance =>
+      'Лимит больше баланса. Уменьшите лимит или пополните баланс.';
+
+  @override
+  String balanceLine(String amount) {
+    return 'Баланс: $amount';
+  }
+
+  @override
+  String get topUpBalance => 'Пополнить баланс';
+
+  @override
+  String port(int n) {
+    return 'Порт #$n';
+  }
+
+  @override
+  String get errorInsufficientFunds => 'Недостаточно средств';
+
+  @override
+  String get insufficientFundsHint =>
+      'Пополните баланс, чтобы начать зарядку с этим лимитом.';
+
+  @override
+  String get errorConnectorBusy => 'Разъём уже занят. Выберите другой.';
+
+  @override
+  String get errorConnectorUnavailable => 'Разъём недоступен. Выберите другой.';
+
+  @override
+  String get errorStationOffline => 'Станция не на связи. Попробуйте позже.';
+
+  @override
+  String get errorValidation => 'Проверьте лимит зарядки';
 }

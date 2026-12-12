@@ -18,8 +18,6 @@ import 'package:zeus_api/src/model/refresh_request.dart';
 import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/start_session_request.dart';
 import 'package:zeus_api/src/model/start_session_request_limit.dart';
-import 'package:zeus_api/src/model/start_session_request_limit_one_of.dart';
-import 'package:zeus_api/src/model/start_session_request_limit_one_of1.dart';
 import 'package:zeus_api/src/model/station.dart';
 import 'package:zeus_api/src/model/station_input.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
@@ -98,10 +96,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StartSessionRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartSessionRequestLimit':
           return StartSessionRequestLimit.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'StartSessionRequestLimitOneOf':
-          return StartSessionRequestLimitOneOf.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'StartSessionRequestLimitOneOf1':
-          return StartSessionRequestLimitOneOf1.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Station':
           return Station.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StationInput':

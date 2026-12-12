@@ -7,9 +7,9 @@ part of 'start_session_request_limit.dart';
 // **************************************************************************
 
 abstract class _$StartSessionRequestLimitCWProxy {
-  StartSessionRequestLimit amount(int amount);
+  StartSessionRequestLimit amount(int? amount);
 
-  StartSessionRequestLimit energyWh(int energyWh);
+  StartSessionRequestLimit energyWh(int? energyWh);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `StartSessionRequestLimit(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -17,7 +17,7 @@ abstract class _$StartSessionRequestLimitCWProxy {
   /// ```dart
   /// StartSessionRequestLimit(...).copyWith(id: 12, name: "My name")
   /// ````
-  StartSessionRequestLimit call({int amount, int energyWh});
+  StartSessionRequestLimit call({int? amount, int? energyWh});
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfStartSessionRequestLimit.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfStartSessionRequestLimit.copyWith.fieldName(...)`
@@ -28,10 +28,10 @@ class _$StartSessionRequestLimitCWProxyImpl
   final StartSessionRequestLimit _value;
 
   @override
-  StartSessionRequestLimit amount(int amount) => this(amount: amount);
+  StartSessionRequestLimit amount(int? amount) => this(amount: amount);
 
   @override
-  StartSessionRequestLimit energyWh(int energyWh) => this(energyWh: energyWh);
+  StartSessionRequestLimit energyWh(int? energyWh) => this(energyWh: energyWh);
 
   @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `StartSessionRequestLimit(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -48,11 +48,11 @@ class _$StartSessionRequestLimitCWProxyImpl
       amount: amount == const $CopyWithPlaceholder()
           ? _value.amount
           // ignore: cast_nullable_to_non_nullable
-          : amount as int,
+          : amount as int?,
       energyWh: energyWh == const $CopyWithPlaceholder()
           ? _value.energyWh
           // ignore: cast_nullable_to_non_nullable
-          : energyWh as int,
+          : energyWh as int?,
     );
   }
 }
@@ -71,10 +71,9 @@ extension $StartSessionRequestLimitCopyWith on StartSessionRequestLimit {
 StartSessionRequestLimit _$StartSessionRequestLimitFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('StartSessionRequestLimit', json, ($checkedConvert) {
-  $checkKeys(json, requiredKeys: const ['amount', 'energyWh']);
   final val = StartSessionRequestLimit(
-    amount: $checkedConvert('amount', (v) => (v as num).toInt()),
-    energyWh: $checkedConvert('energyWh', (v) => (v as num).toInt()),
+    amount: $checkedConvert('amount', (v) => (v as num?)?.toInt()),
+    energyWh: $checkedConvert('energyWh', (v) => (v as num?)?.toInt()),
   );
   return val;
 });
@@ -82,6 +81,6 @@ StartSessionRequestLimit _$StartSessionRequestLimitFromJson(
 Map<String, dynamic> _$StartSessionRequestLimitToJson(
   StartSessionRequestLimit instance,
 ) => <String, dynamic>{
-  'amount': instance.amount,
-  'energyWh': instance.energyWh,
+  'amount': ?instance.amount,
+  'energyWh': ?instance.energyWh,
 };

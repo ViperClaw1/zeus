@@ -42,6 +42,30 @@ void main() {
       isA<ForbiddenFailure>(),
     );
     expect(AppFailure.from(http(404)), isA<NotFoundFailure>());
+    expect(
+      AppFailure.from(http(402, code: 'insufficient_funds')),
+      isA<InsufficientFundsFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'connector_busy')),
+      isA<ConnectorBusyFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'connector_unavailable')),
+      isA<ConnectorUnavailableFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'station_offline')),
+      isA<StationOfflineFailure>(),
+    );
+    expect(
+      AppFailure.from(http(400, code: 'validation_failed')),
+      isA<ValidationFailure>(),
+    );
+    expect(
+      AppFailure.from(http(404, code: 'not_found')),
+      isA<NotFoundFailure>(),
+    );
   });
 
   test('429 carries Retry-After', () {

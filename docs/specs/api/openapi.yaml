@@ -873,14 +873,13 @@ components:
       properties:
         connectorId: { type: string, format: uuid }
         limit:
-          oneOf:
-            - type: object
-              description: '`amount` — не меньше 10 000 тиын (100 ₸), иначе `validation_failed`'
-              required: [amount]
-              properties: { amount: { $ref: '#/components/schemas/Money' } }
-            - type: object
-              required: [energyWh]
-              properties: { energyWh: { type: integer, minimum: 1000 } }
+          type: object
+          description: 'Ровно одно поле: сумма или энергия, иначе `validation_failed`. Не `oneOf`: генератор Dart-клиента сливает ветки в один класс с обоими обязательными полями'
+          minProperties: 1
+          maxProperties: 1
+          properties:
+            amount: { $ref: '#/components/schemas/Money', minimum: 10000, description: 'Не меньше 10 000 тиын (100 ₸)' }
+            energyWh: { type: integer, minimum: 1000, maximum: 1000000 }
     SessionStatus:
       type: string
       enum: [pending, authorized, charging, stopping, completed, failed]

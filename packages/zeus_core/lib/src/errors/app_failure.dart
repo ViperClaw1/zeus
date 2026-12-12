@@ -25,6 +25,11 @@ sealed class AppFailure implements Exception {
       ),
       (_, 'partner_not_found') => const PartnerNotFoundFailure(),
       (_, 'role_mismatch') => const ForbiddenFailure(),
+      (_, 'insufficient_funds') => const InsufficientFundsFailure(),
+      (_, 'connector_busy') => const ConnectorBusyFailure(),
+      (_, 'connector_unavailable') => const ConnectorUnavailableFailure(),
+      (_, 'station_offline') => const StationOfflineFailure(),
+      (_, 'validation_failed') => const ValidationFailure(),
       (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
       (401, _) => const UnauthorizedFailure(),
       (403, _) => const ForbiddenFailure(),
@@ -67,6 +72,31 @@ final class OtpLockedFailure extends AppFailure {
 
 final class PartnerNotFoundFailure extends AppFailure {
   const PartnerNotFoundFailure();
+}
+
+/// 402: wallet below 100 ₸ or below the hold (spec charging-session).
+final class InsufficientFundsFailure extends AppFailure {
+  const InsufficientFundsFailure();
+}
+
+/// 409: another session already runs on the connector.
+final class ConnectorBusyFailure extends AppFailure {
+  const ConnectorBusyFailure();
+}
+
+/// 409: the connector is charging, faulted or unavailable.
+final class ConnectorUnavailableFailure extends AppFailure {
+  const ConnectorUnavailableFailure();
+}
+
+/// 409: the station is not connected.
+final class StationOfflineFailure extends AppFailure {
+  const StationOfflineFailure();
+}
+
+/// 400 `validation_failed`: the app sent what the API rejects.
+final class ValidationFailure extends AppFailure {
+  const ValidationFailure();
 }
 
 /// Any other 404: the resource is gone (a station removed by the admin).

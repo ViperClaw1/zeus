@@ -333,4 +333,77 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get cameraUnavailable => 'Камера қолжетімсіз';
+
+  @override
+  String get limitTitle => 'Зарядтау лимиті';
+
+  @override
+  String get unitTenge => '₸';
+
+  @override
+  String get unitKwh => 'кВт·сағ';
+
+  @override
+  String kwhValue(int n) {
+    return '$n кВт·сағ';
+  }
+
+  @override
+  String limitApprox(String value, String price) {
+    return '≈ $value, 1 кВт·сағ үшін $price';
+  }
+
+  @override
+  String get limitCustomMoney => 'Өз сомаңыз, ₸';
+
+  @override
+  String get limitCustomEnergy => 'Өз мәніңіз, кВт·сағ';
+
+  @override
+  String get limitMinMoney => 'Кемінде 100 ₸';
+
+  @override
+  String get limitMinEnergy => 'Кемінде 1 кВт·сағ';
+
+  @override
+  String get limitLowBalance =>
+      'Балансда 100 ₸-ден аз. Зарядтауды бастау үшін толтырыңыз.';
+
+  @override
+  String get limitOverBalance =>
+      'Лимит баланстан көп. Лимитті азайтыңыз немесе балансты толтырыңыз.';
+
+  @override
+  String balanceLine(String amount) {
+    return 'Баланс: $amount';
+  }
+
+  @override
+  String get topUpBalance => 'Балансты толтыру';
+
+  @override
+  String port(int n) {
+    return 'Порт #$n';
+  }
+
+  @override
+  String get errorInsufficientFunds => 'Қаражат жеткіліксіз';
+
+  @override
+  String get insufficientFundsHint =>
+      'Осы лимитпен зарядтауды бастау үшін балансты толтырыңыз.';
+
+  @override
+  String get errorConnectorBusy => 'Қосқыш бос емес. Басқасын таңдаңыз.';
+
+  @override
+  String get errorConnectorUnavailable =>
+      'Қосқыш қолжетімсіз. Басқасын таңдаңыз.';
+
+  @override
+  String get errorStationOffline =>
+      'Станциямен байланыс жоқ. Кейінірек көріңіз.';
+
+  @override
+  String get errorValidation => 'Зарядтау лимитін тексеріңіз';
 }

@@ -3,8 +3,6 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:zeus_api/src/model/start_session_request_limit_one_of.dart';
-import 'package:zeus_api/src/model/start_session_request_limit_one_of1.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -22,35 +20,36 @@ class StartSessionRequestLimit {
   /// Returns a new [StartSessionRequestLimit] instance.
   StartSessionRequestLimit({
 
-    required  this.amount,
+     this.amount,
 
-    required  this.energyWh,
+     this.energyWh,
   });
 
-      /// Сумма в тиынах (KZT × 100)
-          // minimum: 0
+      /// Не меньше 10 000 тиын (100 ₸)
+          // minimum: 10000
   @JsonKey(
     
     name: r'amount',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final int amount;
+  final int? amount;
 
 
 
           // minimum: 1000
+          // maximum: 1000000
   @JsonKey(
     
     name: r'energyWh',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final int energyWh;
+  final int? energyWh;
 
 
 

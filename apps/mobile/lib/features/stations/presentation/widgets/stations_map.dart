@@ -174,13 +174,13 @@ class _StationsMapState extends State<StationsMap> {
       ..addObjects(markers);
   }
 
-  /// Moves the camera to [point] (current centre if null), zoom + [delta].
-  void _zoom(double delta, [sdk.GeoPoint? point]) {
+  /// Zoom ± [delta] around the current centre (the ± buttons).
+  void _zoom(double delta) {
     final camera = _controller?.map?.camera;
     if (camera == null) return;
     camera.moveToCameraPosition(
       sdk.CameraPosition(
-        point: point ?? camera.position.point,
+        point: camera.position.point,
         zoom: sdk.Zoom(camera.position.zoom.value + delta),
       ),
     );
@@ -189,11 +189,28 @@ class _StationsMapState extends State<StationsMap> {
   void _onTap(sdk.RenderedObjectInfo info) {
     final object = info.item.item;
     if (object is sdk.SimpleClusterObject) {
-      final p = object.position;
-      return _zoom(
-        2,
-        sdk.GeoPoint(latitude: p.latitude, longitude: p.longitude),
+      final camera = _controller?.map?.camera;
+      if (camera == null) return;
+      // Fit the cluster's stations, clear of the header and the bottom bar
+      // (logical px → physical). A fixed zoom step overshoots spread-out
+      // clusters.
+      int px(double v) => (v * _ratio).round();
+      final fit = sdk.calcPositionForObjects(
+        camera,
+        object.objects,
+        null,
+        sdk.Padding(
+          left: px(60),
+          top: px(200),
+          right: px(60),
+          bottom: px(180),
+        ),
+        null,
+        null,
+        null,
       );
+      camera.moveToCameraPosition(fit);
+      return;
     }
     if (object is sdk.Marker) {
       final id = object.userData;

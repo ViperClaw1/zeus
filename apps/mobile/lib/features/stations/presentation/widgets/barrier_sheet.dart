@@ -9,27 +9,42 @@ class BarrierButton extends StatelessWidget {
 
   final List<String> phones;
 
+  static const _radius = BorderRadius.all(Radius.circular(16.7));
+
   @override
-  Widget build(BuildContext context) => Material(
-    color: ZeusColors.surfaceCard,
-    borderRadius: BorderRadius.circular(16),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: ZeusColors.surfaceCard,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      borderRadius: _radius,
+      // Figma: y 10.3, blur σ 17.9 (Flutter blurRadius = 2σ), black 5 %.
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x0D000000),
+          offset: Offset(0, 10.3),
+          blurRadius: 35.8,
         ),
-        builder: (_) => BarrierSheet(phones: phones),
-      ),
-      child: Semantics(
-        button: true,
-        label: AppLocalizations.of(context).barrierOpen,
-        child: const SizedBox(
-          width: 58,
-          height: 56,
-          child: Center(child: ZeusIcon(ZeusIcons.barrier, size: 34)),
+      ],
+    ),
+    child: Material(
+      color: ZeusColors.surfaceCard,
+      borderRadius: _radius,
+      child: InkWell(
+        borderRadius: _radius,
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          backgroundColor: ZeusColors.surfaceCard,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          builder: (_) => BarrierSheet(phones: phones),
+        ),
+        child: Semantics(
+          button: true,
+          label: AppLocalizations.of(context).barrierOpen,
+          child: const SizedBox(
+            width: 58,
+            height: 56,
+            child: Center(child: ZeusIcon(ZeusIcons.barrier, size: 34)),
+          ),
         ),
       ),
     ),

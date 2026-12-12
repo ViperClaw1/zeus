@@ -57,12 +57,17 @@ Station twoFree({bool online = true}) => station(
       id: 'c2',
       type: ConnectorType.type2,
       status: ConnectorStatus.occupied,
+      ocpp: 2,
     ),
-    connector(id: 'c3', type: ConnectorType.gbt),
+    connector(id: 'c3', type: ConnectorType.gbt, ocpp: 3),
   ],
 );
 
-Future<LiveStations> pumpCard(WidgetTester tester, Object result) async {
+Future<LiveStations> pumpCard(
+  WidgetTester tester,
+  Object result, {
+  int? connector,
+}) async {
   final live = LiveStations([
     if (result is StationDetails) result.station,
   ]);
@@ -87,8 +92,10 @@ Future<LiveStations> pumpCard(WidgetTester tester, Object result) async {
               routes: [
                 GoRoute(
                   path: 'stations/:id',
-                  builder: (_, state) =>
-                      StationScreen(id: state.pathParameters['id']!),
+                  builder: (_, state) => StationScreen(
+                    id: state.pathParameters['id']!,
+                    connector: connector,
+                  ),
                 ),
               ],
             ),
@@ -141,6 +148,20 @@ void main() {
     await tester.tap(start);
     await tester.pumpAndSettle();
     expect(find.text('charge station=s1&connector=c3'), findsOneWidget);
+  });
+
+  testWidgets('QR connector is picked if free, ignored if busy', (
+    tester,
+  ) async {
+    await pumpCard(tester, details(twoFree()), connector: 3);
+    expect(enabled(tester, start), isTrue);
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(find.text('charge station=s1&connector=c3'), findsOneWidget);
+
+    await pumpCard(tester, details(twoFree()), connector: 2);
+    expect(enabled(tester, start), isFalse);
   });
 
   testWidgets('the only free connector is picked by itself', (tester) async {

@@ -295,4 +295,42 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get cancel => 'Болдырмау';
+
+  @override
+  String get scanTitle => 'QR-кодты сканерлеу';
+
+  @override
+  String get scanHint =>
+      'Камераны зарядтау станциясындағы\nQR-кодқа бағыттаңыз';
+
+  @override
+  String get scanFrameHint => 'QR-кодты жақтауға орналастырыңыз';
+
+  @override
+  String get torch => 'Шам';
+
+  @override
+  String get gallery => 'Галерея';
+
+  @override
+  String get scanTrouble => 'Сканерлеу мүмкін болмай ма?';
+
+  @override
+  String get done => 'Дайын';
+
+  @override
+  String get qrNotZeus => 'Бұл ZEUS станциясының QR-коды емес';
+
+  @override
+  String get qrNotFound => 'Фотода QR-код табылмады';
+
+  @override
+  String get cameraDenied =>
+      'Камераға рұқсат жоқ. QR-кодты сканерлеу үшін баптауларда рұқсат беріңіз.';
+
+  @override
+  String get openSettings => 'Баптауларды ашу';
+
+  @override
+  String get cameraUnavailable => 'Камера қолжетімсіз';
 }

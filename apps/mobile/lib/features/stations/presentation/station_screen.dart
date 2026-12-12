@@ -19,9 +19,12 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// 217:4885): photos, power and tariff, connectors, route, «Начать зарядку».
 /// No barrier sheet (not in the spec: design.md, open questions).
 class StationScreen extends ConsumerStatefulWidget {
-  const StationScreen({required this.id, super.key});
+  const StationScreen({required this.id, this.connector, super.key});
 
   final String id;
+
+  /// `ocppConnectorId` from a QR sticker: picked if it is free.
+  final int? connector;
 
   @override
   ConsumerState<StationScreen> createState() => _StationScreenState();
@@ -40,7 +43,12 @@ class _StationScreenState extends ConsumerState<StationScreen> {
         child: switch (details) {
           AsyncData(:final value) => _Card(
             details: value,
-            picked: _picked,
+            picked:
+                _picked ??
+                value.station.connectors
+                    .where((c) => c.ocppConnectorId == widget.connector)
+                    .firstOrNull
+                    ?.id,
             onPick: (c) => setState(() => _picked = c.id),
           ),
           AsyncError(:final error) => Column(

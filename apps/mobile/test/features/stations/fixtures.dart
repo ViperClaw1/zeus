@@ -6,9 +6,10 @@ StationConnector connector({
   int powerKw = 60,
   bool isDc = true,
   ConnectorStatus status = ConnectorStatus.available,
+  int ocpp = 1,
 }) => StationConnector(
   id: id,
-  ocppConnectorId: 1,
+  ocppConnectorId: ocpp,
   type: type,
   powerKw: powerKw,
   isDc: isDc,

@@ -297,4 +297,41 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cancel => 'Отмена';
+
+  @override
+  String get scanTitle => 'Сканирование QR-кода';
+
+  @override
+  String get scanHint => 'Наведите камеру на QR-код\nна зарядной станции';
+
+  @override
+  String get scanFrameHint => 'Поместите QR-код в рамку';
+
+  @override
+  String get torch => 'Фонарик';
+
+  @override
+  String get gallery => 'Галерея';
+
+  @override
+  String get scanTrouble => 'Не получается отсканировать?';
+
+  @override
+  String get done => 'Готово';
+
+  @override
+  String get qrNotZeus => 'Это не QR-код станции ZEUS';
+
+  @override
+  String get qrNotFound => 'На фото не найден QR-код';
+
+  @override
+  String get cameraDenied =>
+      'Нет доступа к камере. Разрешите его в настройках, чтобы сканировать QR-код.';
+
+  @override
+  String get openSettings => 'Открыть настройки';
+
+  @override
+  String get cameraUnavailable => 'Камера недоступна';
 }

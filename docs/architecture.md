@@ -141,7 +141,7 @@ zeus/
 | --- | --- | --- |
 | Мобайл и админка | Flutter (stable), Dart 3, Riverpod 2, go_router, dio, freezed + json_serializable, melos; `flutter_svg` — иконки и логотип из Figma в `zeus_ui`; `web_socket_channel` — realtime `/v1/ws/*` | 0002, 0003, 0011 |
 | Карта | `dgis_mobile_sdk` (2ГИС Mobile SDK), «Открыть в 2ГИС» по deeplink; `geolocator` — разрешение и позиция для «ближайшей станции» (синюю точку рисует сам SDK) | — |
-| QR, push | `mobile_scanner`, `firebase_messaging` | — |
+| QR, push | `mobile_scanner` (распознавание на устройстве), `image_picker` — QR с фото из галереи; `firebase_messaging` | — |
 | Backend | Node.js 22 LTS, TypeScript, NestJS, Prisma, class-validator, BullMQ | 0004 |
 | Данные | PostgreSQL 16, Redis 7, S3-совместимое хранилище | 0004, 0008 |
 | CSMS | SteVe 3.15.0 (Java 25) + MariaDB 11.8, адаптер на TypeScript | 0005 |

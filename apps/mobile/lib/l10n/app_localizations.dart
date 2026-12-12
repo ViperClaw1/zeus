@@ -607,6 +607,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отмена'**
   String get cancel;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканирование QR-кода'**
+  String get scanTitle;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наведите камеру на QR-код\nна зарядной станции'**
+  String get scanHint;
+
+  /// No description provided for @scanFrameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поместите QR-код в рамку'**
+  String get scanFrameHint;
+
+  /// No description provided for @torch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фонарик'**
+  String get torch;
+
+  /// No description provided for @gallery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Галерея'**
+  String get gallery;
+
+  /// No description provided for @scanTrouble.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получается отсканировать?'**
+  String get scanTrouble;
+
+  /// No description provided for @done.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get done;
+
+  /// No description provided for @qrNotZeus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не QR-код станции ZEUS'**
+  String get qrNotZeus;
+
+  /// No description provided for @qrNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'На фото не найден QR-код'**
+  String get qrNotFound;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет доступа к камере. Разрешите его в настройках, чтобы сканировать QR-код.'**
+  String get cameraDenied;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки'**
+  String get openSettings;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера недоступна'**
+  String get cameraUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -156,10 +156,7 @@ class _BottomBar extends StatelessWidget {
             ZeusIcons.scan,
             color: ZeusColors.brandCyan,
           ),
-          // QR scanner — Н5 (charging-session.md).
-          onPressed: () => ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
+          onPressed: () => context.push('/client/scan'),
         ),
       ),
       const SizedBox(width: 16),

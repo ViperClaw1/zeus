@@ -26,6 +26,11 @@ import { holdFor, MIN_START_TIYN, stopReason } from './session-money';
 import { ended, PAGE, SessionsRepository, type StartTarget } from './sessions.repository';
 
 /** OpenAPI `ChargingSession`. */
+export interface SessionPage {
+  items: ChargingSession[];
+  nextCursor: string | null;
+}
+
 export interface ChargingSession {
   id: string;
   status: Row['status'];
@@ -186,10 +191,20 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     }
   }
 
-  async list(userId: string, cursor?: string): Promise<{ items: ChargingSession[]; nextCursor: string | null }> {
+  list(userId: string, cursor?: string): Promise<SessionPage> {
+    return this.page({ userId }, cursor);
+  }
+
+  /** A station's sessions for its partner (check ownership first). No client receipt: it is the client's document. */
+  async listForStation(stationId: string, cursor?: string): Promise<SessionPage> {
+    const page = await this.page({ stationId }, cursor);
+    return { ...page, items: page.items.map((s) => ({ ...s, receiptUrl: null })) };
+  }
+
+  private async page(where: { userId: string } | { stationId: string }, cursor?: string): Promise<SessionPage> {
     if (cursor !== undefined && !isUUID(cursor))
       throw new ProblemException(HttpStatus.BAD_REQUEST, 'validation_failed');
-    const rows = await this.repo.list(userId, cursor);
+    const rows = await this.repo.list(where, cursor);
     const items = rows.slice(0, PAGE).map(toApi);
     return { items, nextCursor: rows.length > PAGE ? (items.at(-1)?.id ?? null) : null };
   }

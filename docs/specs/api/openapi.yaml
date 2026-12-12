@@ -241,14 +241,7 @@ paths:
           description: Страница сессий
           content:
             application/json:
-              schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: '#/components/schemas/ChargingSession' }
-                  nextCursor: { type: [string, 'null'] }
+              schema: { $ref: '#/components/schemas/SessionPage' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /sessions/{sessionId}:
     get:
@@ -383,6 +376,39 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/StationSummary' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /partner/stations/{stationId}:
+    get:
+      tags: [partner]
+      operationId: getPartnerStation
+      summary: Карточка своей станции
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+      responses:
+        '200':
+          description: Станция
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Station' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /partner/stations/{stationId}/sessions:
+    get:
+      tags: [partner]
+      operationId: listPartnerStationSessions
+      summary: Зарядки на своей станции
+      description: Новые сверху, по 20. Без данных клиента; `receiptUrl` всегда null — чек принадлежит клиенту.
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница сессий
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /partner/stations/{stationId}/reset:
     post:
       tags: [partner]
@@ -870,6 +896,14 @@ components:
         failureReason:
           type: [string, 'null']
           description: '`station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`, `station_offline` (станция офлайн > 10 мин, сессия на ручной проверке)'
+    SessionPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ChargingSession' }
+        nextCursor: { type: [string, 'null'] }
     Wallet:
       type: object
       required: [balance, held]

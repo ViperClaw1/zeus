@@ -28,7 +28,7 @@
 
 - [x] `GET /partner/stations`: `partnerId` берётся только из JWT (роль `partner`), запрос фильтруется по `stations.partner_id`; клиент — 403 `role_mismatch`. E2E на изоляцию двух партнёров.
 - [x] `POST /partner/stations/{id}/reset` — Soft Reset своей станции, тем же фильтром: чужая → 404, не на связи → 409 `station_offline`. Ответ станции синхронно, до 40 с (`CommandOutcome`, как в [admin-panel](admin-panel.md)); пишется в аудит. E2E на изоляцию.
-- [ ] `GET /partner/stations/{id}` — карточка с сессиями, тем же фильтром.
+- [x] `GET /partner/stations/{id}` — карточка (`Station`: коннекторы, тариф, фото) и `GET /partner/stations/{id}/sessions?cursor=` — зарядки станции, новые сверху, по 20 (`SessionPage`, как история клиента). Тем же фильтром: чужая станция → 404, сессии не читаются. Данных клиента в ответе нет, `receiptUrl` всегда null. E2E на изоляцию.
 - [x] Ставка партнёра — на станции: `stations.partner_rate_bp`, базисные пункты (5000 = 50 %, CHECK 0..10000), значение из договора. Задаётся в админке (`StationInput.partnerRateBp`): обязательна при `partnerId`, без него — null, иначе 400 `partner_rate_mismatch`.
 - [ ] Начисление доли (Н9) — за календарный месяц по станции, не с каждой сессии.
 - [ ] `GET /partner/profile` — реквизиты и договор: нет ни в контракте, ни в данных; вместе с финансами партнёра.
@@ -66,7 +66,8 @@
 | --- | --- | --- |
 | GET | `/partner/dashboard?period=` | Сводка |
 | GET | `/partner/stations` | Мои станции |
-| GET | `/partner/stations/{id}` | Карточка + сессии |
+| GET | `/partner/stations/{id}` | Карточка |
+| GET | `/partner/stations/{id}/sessions?cursor=` | Зарядки станции |
 | POST | `/partner/stations/{id}/reset` | Перезагрузка |
 | GET | `/partner/payouts` | Начисления и выплаты |
 | GET | `/partner/reports.xlsx?from=&to=` | Отчёт |

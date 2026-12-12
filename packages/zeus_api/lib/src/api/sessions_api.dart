@@ -10,8 +10,8 @@ import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:zeus_api/src/model/charging_session.dart';
-import 'package:zeus_api/src/model/list_sessions200_response.dart';
 import 'package:zeus_api/src/model/problem.dart';
+import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/start_session_request.dart';
 
 class SessionsApi {
@@ -110,9 +110,9 @@ _responseData = rawData == null ? null : deserialize<ChargingSession, ChargingSe
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [ListSessions200Response] as data
+  /// Returns a [Future] containing a [Response] with a [SessionPage] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<ListSessions200Response>> listSessions({ 
+  Future<Response<SessionPage>> listSessions({ 
     String? cursor,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -153,11 +153,11 @@ _responseData = rawData == null ? null : deserialize<ChargingSession, ChargingSe
       onReceiveProgress: onReceiveProgress,
     );
 
-    ListSessions200Response? _responseData;
+    SessionPage? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<ListSessions200Response, ListSessions200Response>(rawData, 'ListSessions200Response', growable: true);
+_responseData = rawData == null ? null : deserialize<SessionPage, SessionPage>(rawData, 'SessionPage', growable: true);
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -169,7 +169,7 @@ _responseData = rawData == null ? null : deserialize<ListSessions200Response, Li
       );
     }
 
-    return Response<ListSessions200Response>(
+    return Response<SessionPage>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

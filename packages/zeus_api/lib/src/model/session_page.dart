@@ -7,7 +7,7 @@ import 'package:zeus_api/src/model/charging_session.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'list_sessions200_response.g.dart';
+part 'session_page.g.dart';
 
 
 @CopyWith()
@@ -17,9 +17,9 @@ part 'list_sessions200_response.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class ListSessions200Response {
-  /// Returns a new [ListSessions200Response] instance.
-  ListSessions200Response({
+class SessionPage {
+  /// Returns a new [SessionPage] instance.
+  SessionPage({
 
     required  this.items,
 
@@ -53,7 +53,7 @@ class ListSessions200Response {
 
 
     @override
-    bool operator ==(Object other) => identical(this, other) || other is ListSessions200Response &&
+    bool operator ==(Object other) => identical(this, other) || other is SessionPage &&
       other.items == items &&
       other.nextCursor == nextCursor;
 
@@ -62,9 +62,9 @@ class ListSessions200Response {
         items.hashCode +
         (nextCursor == null ? 0 : nextCursor.hashCode);
 
-  factory ListSessions200Response.fromJson(Map<String, dynamic> json) => _$ListSessions200ResponseFromJson(json);
+  factory SessionPage.fromJson(Map<String, dynamic> json) => _$SessionPageFromJson(json);
 
-  Map<String, dynamic> toJson() => _$ListSessions200ResponseToJson(this);
+  Map<String, dynamic> toJson() => _$SessionPageToJson(this);
 
   @override
   String toString() {

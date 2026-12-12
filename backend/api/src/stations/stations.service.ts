@@ -59,9 +59,12 @@ export class StationsService {
     return found ? summary(((await this.live([found])) as [StationRow])[0]) : null;
   }
 
-  async get(id: string): Promise<Station> {
+  /** `partnerId` set → only that partner's station; a foreign one is 404 (rule 3). */
+  async get(id: string, partnerId?: string): Promise<Station> {
     const found = await this.repo.find(id);
-    if (!found) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    if (!found || (partnerId !== undefined && found.partnerId !== partnerId)) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    }
     const [row] = (await this.live([found])) as [StationRow];
     return card(row);
   }

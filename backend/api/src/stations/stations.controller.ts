@@ -1,5 +1,6 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
+import { SessionsService, type SessionPage } from '../sessions/sessions.service';
 import { StationCommandsService, type CommandOutcome } from './station-commands.service';
 import { StationsService, type Station, type StationSummary } from './stations.service';
 
@@ -26,11 +27,28 @@ export class PartnerStationsController {
   constructor(
     private readonly stations: StationsService,
     private readonly commands: StationCommandsService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Get()
   list(@CurrentUser() partner: AuthUser): Promise<StationSummary[]> {
     return this.stations.list(partner.id);
+  }
+
+  @Get(':stationId')
+  get(@CurrentUser() partner: AuthUser, @Param('stationId', ParseUUIDPipe) id: string): Promise<Station> {
+    return this.stations.get(id, partner.id);
+  }
+
+  /** Newest first, 20 per page; ownership is checked before any session is read. */
+  @Get(':stationId/sessions')
+  async sessionsOf(
+    @CurrentUser() partner: AuthUser,
+    @Param('stationId', ParseUUIDPipe) id: string,
+    @Query('cursor') cursor?: string,
+  ): Promise<SessionPage> {
+    await this.stations.get(id, partner.id);
+    return this.sessions.listForStation(id, cursor);
   }
 
   @Post(':stationId/reset')

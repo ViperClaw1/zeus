@@ -9,13 +9,13 @@ import 'package:zeus_api/src/model/create_ticket_request.dart';
 import 'package:zeus_api/src/model/create_topup201_response.dart';
 import 'package:zeus_api/src/model/create_topup_request.dart';
 import 'package:zeus_api/src/model/device_registration.dart';
-import 'package:zeus_api/src/model/list_sessions200_response.dart';
 import 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';
 import 'package:zeus_api/src/model/otp_request.dart';
 import 'package:zeus_api/src/model/otp_verify_request.dart';
 import 'package:zeus_api/src/model/partner_dashboard.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
+import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/start_session_request.dart';
 import 'package:zeus_api/src/model/start_session_request_limit.dart';
 import 'package:zeus_api/src/model/start_session_request_limit_one_of.dart';
@@ -74,8 +74,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateTopupRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DeviceRegistration':
           return DeviceRegistration.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ListSessions200Response':
-          return ListSessions200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListWalletTransactions200Response':
           return ListWalletTransactions200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OtpRequest':
@@ -91,6 +89,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'Role':
           
           
+        case 'SessionPage':
+          return SessionPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionStatus':
           
           

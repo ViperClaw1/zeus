@@ -80,9 +80,9 @@ export class SessionsRepository {
   }
 
   /** Newest first; cursor = id of the last row of the previous page. */
-  list(userId: string, cursor?: string): Promise<ChargingSession[]> {
+  list(where: { userId: string } | { stationId: string }, cursor?: string): Promise<ChargingSession[]> {
     return this.prisma.chargingSession.findMany({
-      where: { userId },
+      where,
       orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
       take: PAGE + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),

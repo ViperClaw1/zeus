@@ -12,4 +12,5 @@ export 'src/widgets/zeus_map_controls.dart';
 export 'src/widgets/zeus_map_pin.dart';
 export 'src/widgets/zeus_nav_card.dart';
 export 'src/widgets/zeus_page_dots.dart';
+export 'src/widgets/zeus_search.dart';
 export 'src/widgets/zeus_station_pin.dart';

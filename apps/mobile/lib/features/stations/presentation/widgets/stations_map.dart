@@ -12,7 +12,17 @@ import 'package:zeus_mobile/features/stations/presentation/widgets/pin_images.da
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-/// The only file that knows the 2GIS SDK. Key: `assets/dgissdk.key`, not in
+part 'stations_map_pins.dart';
+
+/// Lets the screen move the map: a search result flies to its station.
+class StationsMapController {
+  _StationsMapState? _map;
+
+  void focus(Station s) => _map?._focus(s);
+}
+
+/// The only library that knows the 2GIS SDK (with its part
+/// `stations_map_pins.dart`). Key: `assets/dgissdk.key`, not in
 /// git — see docs/ci.md.
 class StationsMap extends StatefulWidget {
   const StationsMap({
@@ -20,8 +30,11 @@ class StationsMap extends StatefulWidget {
     required this.onStationTap,
     required this.myLocation,
     required this.onLocate,
+    required this.controller,
     super.key,
   });
+
+  final StationsMapController controller;
 
   final List<Station> stations;
   final ValueChanged<Station> onStationTap;
@@ -66,6 +79,7 @@ class _StationsMapState extends State<StationsMap> {
   @override
   void initState() {
     super.initState();
+    widget.controller._map = this;
     unawaited(_init());
   }
 
@@ -139,8 +153,17 @@ class _StationsMapState extends State<StationsMap> {
     );
   }
 
+  void _focus(Station s) => _move(
+    (z) => max(z, detailedFromZoom),
+    sdk.GeoPoint(
+      latitude: sdk.Latitude(s.lat),
+      longitude: sdk.Longitude(s.lon),
+    ),
+  );
+
   @override
   void dispose() {
+    widget.controller._map = null;
     unawaited(_camera?.cancel());
     super.dispose();
   }
@@ -150,62 +173,6 @@ class _StationsMapState extends State<StationsMap> {
     super.didUpdateWidget(old);
     if (old.stations != widget.stations) unawaited(_showStations());
     _showMyLocation();
-  }
-
-  Future<_Pin> _pin(String key, Widget pin, PinLook? look) =>
-      _pins.putIfAbsent(key, () async {
-        final p = await renderPin(pin, view: _view, pixelRatio: _ratio);
-        return (
-          image: sdk.ImageLoader(_sdk).loadPngFromByteData(
-            p.png,
-            p.height,
-            p.width,
-          ),
-          width: p.logicalWidth,
-          anchorY: look == null ? 0.5 : pinAnchorY(look, p, _ratio),
-        );
-      });
-
-  Future<void> _showStations() async {
-    final manager = _manager;
-    if (manager == null) return;
-    final generation = ++_generation;
-    final l10n = AppLocalizations.of(context);
-    final look = _look;
-    final stations = widget.stations;
-    // The cluster renderer is synchronous: every possible count is ready.
-    for (var n = 2; n <= min(stations.length, 100); n++) {
-      _clusters[n] ??= (await _pin('c$n', clusterPin(n, l10n), null)).image;
-    }
-    final markers = <sdk.Marker>[];
-    for (final s in stations) {
-      final status = pinStatus(s).name;
-      final p = await _pin(
-        look == PinLook.detailed
-            ? '${look.name}:$status:${pinLabel(s, l10n)}'
-            : '${look.name}:$status',
-        stationPin(s, look, l10n),
-        look,
-      );
-      markers.add(
-        sdk.Marker(
-          sdk.MarkerOptions(
-            position: sdk.GeoPointWithElevation(
-              latitude: sdk.Latitude(s.lat),
-              longitude: sdk.Longitude(s.lon),
-            ),
-            icon: p.image,
-            anchor: sdk.Anchor(y: p.anchorY),
-            iconWidth: sdk.LogicalPixel(p.width),
-            userData: s.id,
-          ),
-        ),
-      );
-    }
-    if (generation != _generation || !mounted) return;
-    manager
-      ..removeAll()
-      ..addObjects(markers);
   }
 
   /// Camera to [point] (default: stays) with zoom [zoom](current).
@@ -236,7 +203,7 @@ class _StationsMapState extends State<StationsMap> {
         null,
         sdk.Padding(
           left: px(60),
-          top: px(200),
+          top: px(260),
           right: px(60),
           bottom: px(180),
         ),
@@ -271,21 +238,4 @@ class _StationsMapState extends State<StationsMap> {
           ),
           null => const SizedBox.expand(),
         };
-}
-
-typedef _Pin = ({sdk.Image image, double width, double anchorY});
-
-class _ClusterRenderer implements sdk.SimpleClusterRenderer {
-  _ClusterRenderer(this._icons);
-
-  /// Filled by [_StationsMapState._showStations] before markers are added.
-  final Map<int, sdk.Image> _icons;
-
-  @override
-  sdk.SimpleClusterOptions renderCluster(sdk.SimpleClusterObject cluster) =>
-      sdk.SimpleClusterOptions(
-        icon: _icons[min(cluster.objectCount, 100)],
-        iconWidth: const sdk.LogicalPixel(48 + 2 * pinGlow),
-        zIndex: const sdk.ZIndex(1),
-      );
 }

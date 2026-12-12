@@ -2,7 +2,17 @@
 enum StationMarker { available, busy, offline }
 
 /// Connector plug (`ConnectorType` in the API).
-enum ConnectorType { ccs2, type2, gbt, chademo }
+enum ConnectorType {
+  ccs2('CCS2'),
+  type2('Type 2'),
+  gbt('GB/T'),
+  chademo('CHAdeMO');
+
+  const ConnectorType(this.label);
+
+  /// Standard name, the same in every language.
+  final String label;
+}
 
 /// `ConnectorStatus` in the API. The station being offline makes all of its
 /// connectors [offline] (decided by the backend).

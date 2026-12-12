@@ -196,6 +196,15 @@ class AppLocalizationsKk extends AppLocalizations {
   String get stationOffline => 'Байланыс жоқ';
 
   @override
+  String get searchHint => 'Іздеу: нөмір, атауы, мекенжай';
+
+  @override
+  String get filterFast => 'Жылдам';
+
+  @override
+  String get nothingFound => 'Ештеңе табылмады';
+
+  @override
   String get nearestStation => 'Ең жақын бос станция';
 
   @override

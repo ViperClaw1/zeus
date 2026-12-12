@@ -18,6 +18,9 @@ StationConnector connector({
 /// «Манаса»: by default one free DC CCS2 60 kW and one busy AC Type 2.
 Station station({
   String id = 's1',
+  String number = 'ZEUS #24',
+  String name = 'Манаса',
+  String? address = 'пр. Манаса, 101',
   bool online = true,
   List<StationConnector>? connectors,
 }) {
@@ -35,9 +38,9 @@ Station station({
       ];
   return Station(
     id: id,
-    number: 'ZEUS #24',
-    name: 'Манаса',
-    address: 'пр. Манаса, 101',
+    number: number,
+    name: name,
+    address: address,
     lat: 43.23,
     lon: 76.9,
     online: online,

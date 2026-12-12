@@ -434,6 +434,24 @@ abstract class AppLocalizations {
   /// **'Нет связи'**
   String get stationOffline;
 
+  /// No description provided for @searchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск: номер, название, адрес'**
+  String get searchHint;
+
+  /// No description provided for @filterFast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрая'**
+  String get filterFast;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get nothingFound;
+
   /// No description provided for @nearestStation.
   ///
   /// In ru, this message translates to:

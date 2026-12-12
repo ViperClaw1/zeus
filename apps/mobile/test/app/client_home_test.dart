@@ -7,6 +7,7 @@ import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/stations_map.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -31,6 +32,7 @@ Widget fakeMap({
   required ValueChanged<Station> onStationTap,
   required LatLon? myLocation,
   required Future<LatLon?> Function() onLocate,
+  required StationsMapController controller,
   Key? key,
 }) => Column(
   key: key,
@@ -65,6 +67,64 @@ Future<void> pumpHome(
 }
 
 void main() {
+  testWidgets('search «манаса» lists the station; a tap opens it', (
+    tester,
+  ) async {
+    final repo = FakeStationsRepository()
+      ..results.add([
+        station(),
+        station(
+          id: 's2',
+          number: 'ZEUS #7',
+          name: 'Абая',
+          address: 'пр. Абая, 1',
+        ),
+      ]);
+    await pumpHome(tester, stations: repo, balance: () async => 0);
+    await tester.enterText(find.byType(TextField), 'манаса');
+    await tester.pumpAndSettle();
+    expect(find.text('Манаса · пр. Манаса, 101'), findsOneWidget);
+    expect(find.text('Абая · пр. Абая, 1'), findsNothing);
+    expect(find.text('CCS2'), findsNothing, reason: 'results replace chips');
+
+    await tester.tap(find.text('Манаса · пр. Манаса, 101'));
+    await tester.pumpAndSettle();
+    expect(find.text('Открыть в 2ГИС'), findsOneWidget);
+  });
+
+  testWidgets('no match → «Ничего не найдено»', (tester) async {
+    final repo = FakeStationsRepository()..results.add([station()]);
+    await pumpHome(tester, stations: repo, balance: () async => 0);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('Ничего не найдено'), findsOneWidget);
+  });
+
+  testWidgets('CCS2 + «Быстрая» hide a station without a free fast DC CCS2', (
+    tester,
+  ) async {
+    final repo = FakeStationsRepository()
+      ..results.add([
+        station(),
+        station(
+          id: 's2',
+          number: 'ZEUS #7',
+          connectors: [connector(powerKw: 40)],
+        ),
+      ]);
+    await pumpHome(tester, stations: repo, balance: () async => 0);
+    expect(find.text('ZEUS #7'), findsOneWidget);
+    await tester.tap(find.text('CCS2'));
+    await tester.tap(find.text('Быстрая'));
+    await tester.pumpAndSettle();
+    expect(find.text('ZEUS #24'), findsOneWidget);
+    expect(find.text('ZEUS #7'), findsNothing);
+
+    await tester.tap(find.text('Быстрая'));
+    await tester.pumpAndSettle();
+    expect(find.text('ZEUS #7'), findsOneWidget);
+  });
+
   testWidgets('location → nearest free station card opens its sheet', (
     tester,
   ) async {

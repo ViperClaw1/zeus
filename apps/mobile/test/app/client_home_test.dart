@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
+import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
@@ -52,6 +53,7 @@ Future<void> pumpHome(
     ProviderScope(
       overrides: [
         stationsRepositoryProvider.overrideWithValue(stations),
+        stationsSocketProvider.overrideWithValue(null),
         balanceProvider.overrideWith((_) => balance()),
         locationRepositoryProvider.overrideWithValue(FakeLocation(me)),
       ],

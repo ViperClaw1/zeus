@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/app.dart';
 import 'package:zeus_mobile/app/app_config_provider.dart';
+import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
+import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
@@ -44,6 +46,12 @@ class FakeLocation implements LocationRepository {
 
   @override
   Future<LatLon?> current({bool openSettings = false}) async => me;
+}
+
+/// The real map needs the native 2GIS SDK; an error keeps it unbuilt.
+class _NoStations implements StationsRepository {
+  @override
+  Future<List<Station>> list() async => throw const NetworkFailure();
 }
 
 /// In-memory onboarding flag.
@@ -81,8 +89,8 @@ Future<ProviderContainer> pumpZeusApp(
         flagsStorageProvider.overrideWithValue(flags),
         initialOnboardingSeenProvider.overrideWithValue(flags.onboardingSeen),
       ],
-      // The real map needs the native 2GIS SDK; an error keeps it unbuilt.
-      stationsProvider.overrideWith((_) => throw const NetworkFailure()),
+      stationsRepositoryProvider.overrideWithValue(_NoStations()),
+      stationsSocketProvider.overrideWithValue(null),
       balanceProvider.overrideWith((_) => balance),
       locationRepositoryProvider.overrideWithValue(FakeLocation()),
     ],

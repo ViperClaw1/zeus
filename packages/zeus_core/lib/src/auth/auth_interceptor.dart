@@ -6,7 +6,9 @@ import 'package:zeus_core/src/auth/token_storage.dart';
 ///
 /// [QueuedInterceptor] handles errors one at a time, so parallel 401s wait for
 /// the first refresh and then just retry with the new token (refresh tokens
-/// are single-use — a second refresh would revoke the whole chain).
+/// are single-use — a second refresh would revoke the whole chain). Callers
+/// outside dio (the realtime socket) go through [freshAccessToken], which
+/// shares the same in-flight refresh.
 class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor({
     required TokenStorage storage,
@@ -47,7 +49,9 @@ class AuthInterceptor extends QueuedInterceptor {
     final refreshedMeanwhile =
         current != null &&
         request.headers['Authorization'] != 'Bearer $current';
-    if (!refreshedMeanwhile && !await _refresh()) return handler.next(err);
+    if (!refreshedMeanwhile && !await _refreshOnce()) {
+      return handler.next(err);
+    }
 
     try {
       request.headers['Authorization'] = 'Bearer ${_storage.accessToken}';
@@ -56,6 +60,22 @@ class AuthInterceptor extends QueuedInterceptor {
       handler.next(e);
     }
   }
+
+  /// Access token for a non-dio caller: the current one, unless it is
+  /// missing (cold start: it lives in memory only) or the server just
+  /// [rejected] it — then one shared refresh. Null: signed out or the refresh
+  /// failed (network) — try later.
+  Future<String?> freshAccessToken({String? rejected}) async {
+    final current = _storage.accessToken;
+    if (current != null && current != rejected) return current;
+    return await _refreshOnce() ? _storage.accessToken : null;
+  }
+
+  Future<bool>? _refreshing;
+
+  /// Concurrent callers share one refresh request.
+  Future<bool> _refreshOnce() =>
+      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
   /// `false` → caller passes the original 401 on. Network errors keep the
   /// session; only a rejected refresh token signs the user out.

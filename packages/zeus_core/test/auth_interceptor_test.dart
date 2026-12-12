@@ -39,6 +39,7 @@ void main() {
   late FakeAdapter adapter;
   late Dio dio;
   late int expired;
+  late AuthInterceptor auth;
 
   const tokens = {'accessToken': 'new', 'refreshToken': 'r2', 'role': 'client'};
 
@@ -46,13 +47,12 @@ void main() {
     adapter = FakeAdapter(routes);
     final plain = Dio()..httpClientAdapter = adapter;
     dio = Dio()..httpClientAdapter = adapter;
-    dio.interceptors.add(
-      AuthInterceptor(
-        storage: storage,
-        plainDio: plain,
-        onSessionExpired: () => expired++,
-      ),
+    auth = AuthInterceptor(
+      storage: storage,
+      plainDio: plain,
+      onSessionExpired: () => expired++,
     );
+    dio.interceptors.add(auth);
   }
 
   setUp(() async {
@@ -125,5 +125,36 @@ void main() {
     );
     expect(expired, 0);
     expect(await storage.readRefreshToken(), 'r1');
+  });
+
+  group('freshAccessToken (realtime socket)', () {
+    test('current token as is; rejected or missing → refresh', () async {
+      setUpDio({'/auth/refresh': (_) => (200, tokens)});
+      expect(await auth.freshAccessToken(), 'old');
+      expect(adapter.calls, isEmpty);
+      expect(await auth.freshAccessToken(rejected: 'old'), 'new');
+      storage.accessToken = null; // cold start: memory only
+      expect(await auth.freshAccessToken(), 'new');
+      expect(adapter.calls, hasLength(2));
+    });
+
+    test('shares one refresh with a parallel 401', () async {
+      setUpDio({'/wallet': okIfNew, '/auth/refresh': (_) => (200, tokens)});
+      final results = await Future.wait([
+        auth.freshAccessToken(rejected: 'old'),
+        dio.get<dynamic>('/wallet'),
+      ]);
+      expect(results.first, 'new');
+      expect(
+        adapter.calls.where((c) => c.path == '/auth/refresh'),
+        hasLength(1),
+      );
+    });
+
+    test('refresh fails on the network → null, session kept', () async {
+      setUpDio({'/auth/refresh': (_) => (500, null)});
+      expect(await auth.freshAccessToken(rejected: 'old'), isNull);
+      expect(expired, 0);
+    });
   });
 }

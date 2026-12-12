@@ -8,21 +8,28 @@ import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 /// Overridden in `bootstrap()`: the same instance whose role was read on start.
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 
-final dioProvider = Provider<Dio>((ref) {
-  final options = BaseOptions(
+final _dioOptionsProvider = Provider<BaseOptions>(
+  (ref) => BaseOptions(
     baseUrl: ref.watch(appConfigProvider).apiBaseUrl,
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 15),
-  );
-  return Dio(options)
-    ..interceptors.add(
-      AuthInterceptor(
-        storage: ref.watch(tokenStorageProvider),
-        plainDio: Dio(options),
-        onSessionExpired: () => ref.read(sessionProvider.notifier).state = null,
-      ),
-    );
-});
+  ),
+);
+
+/// One instance for dio and the realtime socket: refreshes are shared.
+final authInterceptorProvider = Provider<AuthInterceptor>(
+  (ref) => AuthInterceptor(
+    storage: ref.watch(tokenStorageProvider),
+    plainDio: Dio(ref.watch(_dioOptionsProvider)),
+    onSessionExpired: () => ref.read(sessionProvider.notifier).state = null,
+  ),
+);
+
+final dioProvider = Provider<Dio>(
+  (ref) =>
+      Dio(ref.watch(_dioOptionsProvider))
+        ..interceptors.add(ref.watch(authInterceptorProvider)),
+);
 
 /// `interceptors: []` — auth is ours ([AuthInterceptor]), not the generator's.
 final zeusApiProvider = Provider<api.ZeusApi>(

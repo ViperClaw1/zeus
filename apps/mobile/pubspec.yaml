@@ -19,6 +19,7 @@ dependencies:
   go_router: ^17.5.0
   intl: any
   url_launcher: ^6.3.3
+  web_socket_channel: ^3.0.3
   zeus_api:
     path: ../../packages/zeus_api
   zeus_core:

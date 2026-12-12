@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/providers.dart';
+import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 
 final stationsRepositoryProvider = Provider<StationsRepository>(
@@ -65,6 +68,57 @@ StationConnector connectorFromApi(api.Connector c) => StationConnector(
   },
 );
 
-final stationsProvider = FutureProvider<List<Station>>(
-  (ref) => ref.watch(stationsRepositoryProvider).list(),
-);
+/// `station.status` payload (a whole `StationSummary`) → domain.
+Station stationFromJson(Object? json) =>
+    stationFromApi(api.StationSummary.fromJson(json! as Map<String, dynamic>));
+
+final stationsProvider =
+    AsyncNotifierProvider<StationsController, List<Station>>(
+      StationsController.new,
+    );
+
+/// `GET /stations`, then live statuses from WS `/v1/ws/stations`: an event
+/// replaces its station whole by `id` (no field merging); an unknown `id` is
+/// ignored — the admin adds stations, the next reload brings them. Every
+/// socket (re)connect reloads the list: events missed offline are not
+/// replayed (ADR-0012).
+class StationsController extends AsyncNotifier<List<Station>> {
+  @override
+  Future<List<Station>> build() {
+    final socket = ref.watch(stationsSocketProvider);
+    if (socket != null) {
+      final subs = [
+        socket.events.listen(_onEvent),
+        socket.ready.listen((_) => unawaited(_reload())),
+      ];
+      ref.onDispose(() {
+        for (final sub in subs) {
+          unawaited(sub.cancel());
+        }
+      });
+    }
+    return ref.watch(stationsRepositoryProvider).list();
+  }
+
+  void _onEvent(Map<String, dynamic> msg) {
+    final list = state.valueOrNull;
+    if (msg['type'] != 'station.status' || list == null) return;
+    final Station station;
+    try {
+      station = stationFromJson(msg['station']);
+    } on Object {
+      return; // a malformed event must not break the map
+    }
+    final i = list.indexWhere((s) => s.id == station.id);
+    if (i < 0) return;
+    state = AsyncData([...list]..[i] = station);
+  }
+
+  Future<void> _reload() async {
+    try {
+      state = AsyncData(await ref.read(stationsRepositoryProvider).list());
+    } on AppFailure {
+      // Keep the last list; the next reconnect tries again.
+    }
+  }
+}

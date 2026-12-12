@@ -732,7 +732,7 @@ components:
           type: [integer, 'null']
           minimum: 0
           maximum: 10000
-          description: 'Доля партнёра с выручки сессии, базисные пункты (7000 = 70 %). Обязательна при `partnerId`, при `partnerId: null` должна быть null'
+          description: 'Доля партнёра по договору от выручки станции за период за вычетом opex, базисные пункты (5000 = 50 %). Обязательна при `partnerId`, при `partnerId: null` должна быть null'
         tariff: { $ref: '#/components/schemas/Tariff' }
         connectors:
           type: array

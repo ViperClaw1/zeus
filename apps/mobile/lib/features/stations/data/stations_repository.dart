@@ -20,7 +20,8 @@ class StationsRepository {
     try {
       final res = await _api.listStations();
       return [
-        for (final s in res.data ?? const <api.StationSummary>[]) _station(s),
+        for (final s in res.data ?? const <api.StationSummary>[])
+          stationFromApi(s),
       ];
     } on Object catch (e) {
       throw AppFailure.from(e);
@@ -28,7 +29,8 @@ class StationsRepository {
   }
 }
 
-Station _station(api.StationSummary s) => Station(
+/// DTO → domain; also for `station.status` events (same schema).
+Station stationFromApi(api.StationSummary s) => Station(
   id: s.id,
   number: s.number,
   name: s.name,
@@ -39,6 +41,28 @@ Station _station(api.StationSummary s) => Station(
   maxPowerKw: s.maxPowerKw.round(),
   availableConnectors: s.availableConnectors,
   totalConnectors: s.totalConnectors,
+  connectors: [for (final c in s.connectors) connectorFromApi(c)],
+);
+
+StationConnector connectorFromApi(api.Connector c) => StationConnector(
+  id: c.id,
+  ocppConnectorId: c.ocppConnectorId,
+  type: switch (c.type) {
+    api.ConnectorType.CCS2 => ConnectorType.ccs2,
+    api.ConnectorType.TYPE2 => ConnectorType.type2,
+    api.ConnectorType.GBT => ConnectorType.gbt,
+    api.ConnectorType.CHADEMO => ConnectorType.chademo,
+  },
+  powerKw: c.powerKw.round(),
+  isDc: c.currentType == api.ConnectorCurrentTypeEnum.DC,
+  status: switch (c.status) {
+    api.ConnectorStatus.available => ConnectorStatus.available,
+    api.ConnectorStatus.occupied => ConnectorStatus.occupied,
+    api.ConnectorStatus.charging => ConnectorStatus.charging,
+    api.ConnectorStatus.faulted => ConnectorStatus.faulted,
+    api.ConnectorStatus.unavailable => ConnectorStatus.unavailable,
+    api.ConnectorStatus.offline => ConnectorStatus.offline,
+  },
 );
 
 final stationsProvider = FutureProvider<List<Station>>(

@@ -7,18 +7,7 @@ import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/stations/presentation/stations_map_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
-Station station({bool online = true, int free = 1}) => Station(
-  id: 's1',
-  number: 'ZEUS #24',
-  name: 'Манаса',
-  address: 'пр. Манаса, 101',
-  lat: 43.23,
-  lon: 76.9,
-  online: online,
-  maxPowerKw: 60,
-  availableConnectors: free,
-  totalConnectors: 2,
-);
+import 'fixtures.dart';
 
 class FakeStationsRepository implements StationsRepository {
   final results = <Object>[];
@@ -49,7 +38,12 @@ void main() {
     test('offline wins, then free connectors decide', () {
       expect(station(online: false).marker, StationMarker.offline);
       expect(station().marker, StationMarker.available);
-      expect(station(free: 0).marker, StationMarker.busy);
+      expect(
+        station(
+          connectors: [connector(status: ConnectorStatus.charging)],
+        ).marker,
+        StationMarker.busy,
+      );
     });
 
     test('2GIS route goes to the station from my location', () {

@@ -1,6 +1,43 @@
 /// Pin colour on the map (Figma «Карта · масштабы»).
 enum StationMarker { available, busy, offline }
 
+/// Connector plug (`ConnectorType` in the API).
+enum ConnectorType { ccs2, type2, gbt, chademo }
+
+/// `ConnectorStatus` in the API. The station being offline makes all of its
+/// connectors [offline] (decided by the backend).
+enum ConnectorStatus {
+  available,
+  occupied,
+  charging,
+  faulted,
+  unavailable,
+  offline,
+}
+
+/// A connector of a station: what the map filters and the station card need.
+class StationConnector {
+  const StationConnector({
+    required this.id,
+    required this.type,
+    required this.powerKw,
+    required this.isDc,
+    required this.status,
+    this.ocppConnectorId,
+  });
+
+  final String id;
+
+  /// Number on the station («Порт #1»); matches a QR with a connector.
+  final int? ocppConnectorId;
+  final ConnectorType type;
+  final int powerKw;
+  final bool isDc;
+  final ConnectorStatus status;
+
+  bool get isAvailable => status == ConnectorStatus.available;
+}
+
 /// A station on the map (`StationSummary` in the API).
 class Station {
   const Station({
@@ -13,6 +50,7 @@ class Station {
     required this.maxPowerKw,
     required this.availableConnectors,
     required this.totalConnectors,
+    required this.connectors,
     this.address,
   });
 
@@ -28,6 +66,10 @@ class Station {
   final int maxPowerKw;
   final int availableConnectors;
   final int totalConnectors;
+
+  /// Full list, also in `station.status` events: the client filters the map
+  /// by them (spec stations-map).
+  final List<StationConnector> connectors;
 
   StationMarker get marker => !online
       ? StationMarker.offline

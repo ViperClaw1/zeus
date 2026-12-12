@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/partner_dashboard.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
@@ -178,7 +179,7 @@ _responseData = rawData == null ? null : deserialize<List<StationSummary>, Stati
     );
   }
 
-  /// resetPartnerStation
+  /// Перезагрузить свою станцию (Soft Reset); ждёт ответа станции до 40 с
   /// 
   ///
   /// Parameters:
@@ -190,9 +191,9 @@ _responseData = rawData == null ? null : deserialize<List<StationSummary>, Stati
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future]
+  /// Returns a [Future] containing a [Response] with a [CommandOutcome] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> resetPartnerStation({ 
+  Future<Response<CommandOutcome>> resetPartnerStation({ 
     required String stationId,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -228,7 +229,32 @@ _responseData = rawData == null ? null : deserialize<List<StationSummary>, Stati
       onReceiveProgress: onReceiveProgress,
     );
 
-    return _response;
+    CommandOutcome? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<CommandOutcome, CommandOutcome>(rawData, 'CommandOutcome', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<CommandOutcome>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
 }

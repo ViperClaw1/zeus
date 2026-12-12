@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { recordAudit } from '../audit/audit';
+import { recordAudit, type AuditEntry } from '../audit/audit';
 import { PrismaService } from '../infra/infra.module';
 import type { StationInputDto } from './dto/station-input.dto';
 import { withConnectors, type StationRow } from './stations.repository';
@@ -13,6 +13,11 @@ export class AdminStationsRepository {
 
   find(id: string): Promise<StationRow | null> {
     return this.prisma.station.findUnique({ where: { id }, include: withConnectors });
+  }
+
+  /** An action without a row change (remote commands). */
+  audit(e: AuditEntry): Promise<void> {
+    return recordAudit(this.prisma, e);
   }
 
   async isPartner(id: string): Promise<boolean> {

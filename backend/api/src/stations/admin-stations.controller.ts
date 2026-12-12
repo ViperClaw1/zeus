@@ -15,6 +15,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { AdminStationsService, type AdminStation } from './admin-stations.service';
 import { StationInputDto } from './dto/station-input.dto';
+import { StationCommandsService, type CommandOutcome } from './station-commands.service';
 import { MAX_PHOTO_BYTES, StationPhotosService, type Upload } from './station-photos.service';
 
 @Controller('admin/stations')
@@ -23,6 +24,7 @@ export class AdminStationsController {
   constructor(
     private readonly stations: AdminStationsService,
     private readonly photos: StationPhotosService,
+    private readonly commands: StationCommandsService,
   ) {}
 
   @Get()
@@ -47,6 +49,22 @@ export class AdminStationsController {
     @Body() body: StationInputDto,
   ): Promise<AdminStation> {
     return this.stations.update(admin.id, id, body);
+  }
+
+  @Post(':stationId/reset')
+  @HttpCode(200)
+  reset(@CurrentUser() admin: AuthUser, @Param('stationId', ParseUUIDPipe) id: string): Promise<CommandOutcome> {
+    return this.commands.reset(admin.id, id);
+  }
+
+  @Post(':stationId/connectors/:connectorId/unlock')
+  @HttpCode(200)
+  unlock(
+    @CurrentUser() admin: AuthUser,
+    @Param('stationId', ParseUUIDPipe) id: string,
+    @Param('connectorId', ParseUUIDPipe) connectorId: string,
+  ): Promise<CommandOutcome> {
+    return this.commands.unlock(admin.id, id, connectorId);
   }
 
   /** multipart/form-data, field `file`: JPEG / PNG / WebP up to 5 MB. */

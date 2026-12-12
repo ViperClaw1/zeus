@@ -51,6 +51,16 @@ describe('execute', () => {
     assert.deepEqual(steve.calls, [['RemoteStopTransaction', { chargeBoxIdList: ['ST-1'], transactionId: 7 }]]);
   });
 
+  it('Reset sends resetType, UnlockConnector the connectorId', async () => {
+    const steve = fakeSteve({ status: 'Accepted' });
+    await execute(steve, { ...start, type: 'Reset', resetType: 'Soft' }, now);
+    await execute(steve, { ...start, type: 'UnlockConnector', connectorId: 2 }, now);
+    assert.deepEqual(steve.calls, [
+      ['Reset', { chargeBoxIdList: ['ST-1'], resetType: 'Soft' }],
+      ['UnlockConnector', { chargeBoxIdList: ['ST-1'], connectorId: 2 }],
+    ]);
+  });
+
   it('older than 60 s → Failed expired, SteVe is not called', async () => {
     const steve = fakeSteve({ status: 'Accepted' });
     const r = await execute(steve, { ...start, issuedAt: '2026-12-10T11:58:59Z' }, now);

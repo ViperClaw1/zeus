@@ -22,6 +22,7 @@ export 'package:zeus_api/src/api/wallet_api.dart';
 export 'package:zeus_api/src/model/admin_station.dart';
 export 'package:zeus_api/src/model/auth_tokens.dart';
 export 'package:zeus_api/src/model/charging_session.dart';
+export 'package:zeus_api/src/model/command_outcome.dart';
 export 'package:zeus_api/src/model/connector.dart';
 export 'package:zeus_api/src/model/connector_input.dart';
 export 'package:zeus_api/src/model/connector_status.dart';

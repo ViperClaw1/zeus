@@ -256,6 +256,7 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
    */
   async onCommandResult(r: CommandResult): Promise<void> {
     if (r.status === 'Accepted' || !isUUID(r.correlationId)) return;
+    if (r.type !== 'RemoteStartTransaction' && r.type !== 'RemoteStopTransaction') return; // late Reset / Unlock answer
     if (r.status === 'Failed') this.logger.warn(`${r.type} ${r.correlationId} failed: ${r.reason ?? ''}`);
     if (r.type === 'RemoteStopTransaction') {
       if (await this.repo.transition(r.correlationId, ['stopping'], { status: 'charging' })) {

@@ -54,6 +54,11 @@ export class VirtualStation {
     for (let i = 1; i <= opts.connectors; i++) this.connectors.set(i, { status: 'Available' });
   }
 
+  /** Booted and connected (false during a drop or a Reset reboot). */
+  get isOnline(): boolean {
+    return this.online;
+  }
+
   /** Cold start: BootNotification, then a status for every connector. */
   async boot(): Promise<void> {
     await this.connect();

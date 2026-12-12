@@ -126,18 +126,38 @@ export const RemoteStopTransaction = z.object({
   transactionId,
 });
 
-export const OcppCommand = z.discriminatedUnion('type', [RemoteStartTransaction, RemoteStopTransaction]);
+/** Admin / partner «перезагрузка»; Soft stops transactions first (OCPP 1.6 §5.14). */
+export const Reset = z.object({
+  ...command,
+  type: z.literal('Reset'),
+  resetType: z.enum(['Soft', 'Hard']),
+});
+
+export const UnlockConnector = z.object({
+  ...command,
+  type: z.literal('UnlockConnector'),
+  connectorId: z.number().int().min(1),
+});
+
+export const OcppCommand = z.discriminatedUnion('type', [
+  RemoteStartTransaction,
+  RemoteStopTransaction,
+  Reset,
+  UnlockConnector,
+]);
 export type OcppCommand = z.infer<typeof OcppCommand>;
 
 /**
  * Written to `ocpp.command-results`. `Accepted`/`Rejected` come from the
- * station; `Failed` = never reached it (SteVe 400: tag blocked, station
- * offline, no such transaction; or the 30 s timeout) — see ADR-0005.
+ * station (UnlockConnector: `Unlocked` → Accepted, `UnlockFailed` /
+ * `NotSupported` → Rejected with that reason); `Failed` = never reached it
+ * (SteVe 400: tag blocked, station offline, no such transaction; or the 30 s
+ * timeout) — see ADR-0005.
  */
 export const CommandResult = z.object({
   correlationId: z.string().min(1),
   stationId: z.string().min(1),
-  type: z.enum(['RemoteStartTransaction', 'RemoteStopTransaction']),
+  type: z.enum(['RemoteStartTransaction', 'RemoteStopTransaction', 'Reset', 'UnlockConnector']),
   status: z.enum(['Accepted', 'Rejected', 'Failed']),
   reason: z.string().optional(),
   occurredAt: z.iso.datetime({ offset: true }),

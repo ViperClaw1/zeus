@@ -2,10 +2,10 @@ import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleD
 import type Redis from 'ioredis';
 import { REDIS } from '../infra/infra.module';
 import { parseObject, StreamConsumer } from '../infra/stream-consumer';
-import { parseCommandResult } from './ocpp-commands';
+import { OcppCommands, parseCommandResult } from './ocpp-commands';
 import { SessionsService } from './sessions.service';
 
-/** `ocpp.command-results` → session transitions (guarded: redelivery is harmless). */
+/** `ocpp.command-results` → a waiting `request()` (Reset, Unlock) or session transitions (guarded: redelivery is harmless). */
 @Injectable()
 export class CommandResultsConsumer implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(CommandResultsConsumer.name);
@@ -14,6 +14,7 @@ export class CommandResultsConsumer implements OnApplicationBootstrap, OnModuleD
   constructor(
     @Inject(REDIS) private readonly redis: Redis,
     private readonly sessions: SessionsService,
+    private readonly commands: OcppCommands,
   ) {}
 
   onApplicationBootstrap(): Promise<void> {
@@ -28,6 +29,7 @@ export class CommandResultsConsumer implements OnApplicationBootstrap, OnModuleD
     const raw = parseObject(json);
     const result = raw && parseCommandResult(raw);
     if (!result) return this.logger.warn(`skipped result: ${json.slice(0, 200)}`);
+    if (this.commands.resolve(result)) return;
     await this.sessions.onCommandResult(result);
   }
 }

@@ -3,6 +3,7 @@ import { ENV, type Env } from '../config/env';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { SessionsModule } from '../sessions/sessions.module';
 import { DisabledPhotoStorage, PHOTO_STORAGE, S3PhotoStorage } from './providers/photo-storage';
+import { StationCommandsService } from './station-commands.service';
 import { StationPhotosService } from './station-photos.service';
 import { AdminStationsController } from './admin-stations.controller';
 import { AdminStationsRepository } from './admin-stations.repository';
@@ -22,6 +23,7 @@ import { StationsService } from './stations.service';
     AdminStationsService,
     AdminStationsRepository,
     StationPhotosService,
+    StationCommandsService,
     {
       provide: PHOTO_STORAGE,
       inject: [ENV],

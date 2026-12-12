@@ -387,11 +387,18 @@ paths:
     post:
       tags: [partner]
       operationId: resetPartnerStation
+      summary: Перезагрузить свою станцию (Soft Reset); ждёт ответа станции до 40 с
       parameters:
         - $ref: '#/components/parameters/StationId'
       responses:
-        '202': { description: Команда отправлена }
+        '200':
+          description: Ответ станции
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandOutcome' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StationOffline' }
   /partner/dashboard:
     get:
       tags: [partner]
@@ -502,6 +509,45 @@ paths:
         '409':
           description: '`station_exists` — номер или `ocppId` уже заняты; `connector_in_use` — у удаляемого коннектора есть история зарядок'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/stations/{stationId}/reset:
+    post:
+      tags: [admin]
+      operationId: resetStation
+      summary: Перезагрузить станцию (Soft Reset, пишется в аудит); ждёт ответа станции до 40 с
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+      responses:
+        '200':
+          description: Ответ станции
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandOutcome' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StationOffline' }
+  /admin/stations/{stationId}/connectors/{connectorId}/unlock:
+    post:
+      tags: [admin]
+      operationId: unlockConnector
+      summary: Разблокировать коннектор (UnlockConnector, пишется в аудит); ждёт ответа станции до 40 с
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - {
+            name: connectorId,
+            in: path,
+            required: true,
+            schema: { type: string, format: uuid },
+            description: '`Connector.id`',
+          }
+      responses:
+        '200':
+          description: Ответ станции
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandOutcome' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StationOffline' }
   /admin/stations/{stationId}/photos:
     post:
       tags: [admin]
@@ -615,6 +661,9 @@ components:
     NotFound:
       description: Не найдено (в т.ч. чужой ресурс партнёра)
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    StationOffline:
+      description: '`station_offline` — станция не на связи, команда не отправлена'
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     TooManyRequests:
       description: Превышен лимит
       headers:
@@ -623,6 +672,13 @@ components:
           schema: { type: integer, minimum: 1 }
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   schemas:
+    CommandOutcome:
+      type: object
+      description: 'Ответ на удалённую команду. `accepted` — станция выполнит; `rejected` — станция отказала (`reason`: например `UnlockFailed`, `NotSupported`); `failed` — до станции не дошло (`reason`: `timeout` и др.)'
+      required: [status]
+      properties:
+        status: { type: string, enum: [accepted, rejected, failed] }
+        reason: { type: string }
     Problem:
       type: object
       description: RFC 9457

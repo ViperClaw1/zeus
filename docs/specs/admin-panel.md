@@ -28,13 +28,18 @@
 | PUT | `/admin/stations/{id}` | Заменить данные; коннекторы сопоставляются по `ocppConnectorId`, статус сохраняется |
 | POST | `/admin/stations/{id}/photos` | Загрузить фото (multipart `file`: JPEG/PNG/WebP ≤ 5 МБ, до 10 на станцию) |
 | DELETE | `/admin/stations/{id}/photos/{photoId}` | Удалить фото (`photoId` — последний сегмент URL) |
+| POST | `/admin/stations/{id}/reset` | Перезагрузка (Soft Reset), ответ станции |
+| POST | `/admin/stations/{id}/connectors/{connectorId}/unlock` | Разблокировать коннектор (`connectorId` — `Connector.id`), ответ станции |
 | POST | `/admin/refunds` | Ручной возврат |
 
-Коды ошибок станций: `station_exists` (409 — номер или `ocppId` заняты), `connector_in_use` (409 — у удаляемого коннектора есть история зарядок, его можно только оставить), `partner_not_found` (400), `partner_rate_mismatch` (400 — `partnerRateBp` обязательна у станции партнёра и запрещена у станции ZEUS), `duplicate_connector` (400), `unsupported_photo` и `too_many_photos` (400), `payload_too_large` (413), `storage_unavailable` (503 — S3 не настроен).
+Коды ошибок станций: `station_exists` (409 — номер или `ocppId` заняты), `connector_in_use` (409 — у удаляемого коннектора есть история зарядок, его можно только оставить), `partner_not_found` (400), `partner_rate_mismatch` (400 — `partnerRateBp` обязательна у станции партнёра и запрещена у станции ZEUS), `duplicate_connector` (400), `unsupported_photo` и `too_many_photos` (400), `payload_too_large` (413), `storage_unavailable` (503 — S3 не настроен), `station_offline` (409 — команда не отправлена, станция не на связи).
+
+Удалённые команды (Reset, UnlockConnector) отвечают синхронно, до 40 с: `CommandOutcome.status` = `accepted` (станция выполнит), `rejected` (станция отказала, `reason`: `UnlockFailed`, `NotSupported`…) или `failed` (не дошла, `reason`: `timeout`…). Экран держит индикатор, пока ждёт ответа. Команда и ответ пишутся в аудит (`station.reset`, `connector.unlock`).
 
 ## Состояние реализации
 
 - [x] CRUD станций, коннекторов и тарифа (тариф — поля станции, в тиынах). Удаления нет: в макетах его нет, а у станции будут сессии.
+- [x] Перезагрузка и разблокировка коннектора: API → `ocpp.commands` → CSMS → SteVe; ответ — из `ocpp.command-results` по `correlationId`. Только Soft Reset: Hard — если Soft не поможет на реальной станции.
 - [x] Аудит: таблица `audit_log` (кто, действие, id сущности, до/после JSON), запись в той же транзакции, что и изменение. Только добавление.
 - [x] Фото станции: объект в S3 (MinIO, ADR-0008) `stations/{id}/{uuid}.{ext}`, публичный URL в `stations.photos`, аудит `station.photo.add/remove`. Бакет и политика публичного чтения `stations/*` создаются при первой загрузке. Без `S3_*` загрузка отвечает 503, в production API без них не стартует.
 - [ ] Просмотр журнала аудита в админке — нет в контракте.

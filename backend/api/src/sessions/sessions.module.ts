@@ -13,6 +13,6 @@ import { SessionsService } from './sessions.service';
   imports: [LedgerModule, RealtimeModule, PushModule],
   controllers: [SessionsController],
   providers: [SessionsService, SessionsRepository, OcppCommands, CommandResultsConsumer],
-  exports: [SessionsService],
+  exports: [SessionsService, OcppCommands],
 })
 export class SessionsModule {}

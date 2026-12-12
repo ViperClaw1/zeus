@@ -250,6 +250,9 @@ export class SteveClient {
     if (!res.ok) throw new Error(`SteVe /operations/${name}: HTTP ${res.status}`);
     const answer = json.successResponses?.[0]?.response;
     if (answer === 'Accepted' || answer === 'Rejected') return { status: answer };
+    // UnlockConnector answers UnlockStatus instead.
+    if (answer === 'Unlocked') return { status: 'Accepted' };
+    if (answer === 'UnlockFailed' || answer === 'NotSupported') return { status: 'Rejected', reason: answer };
     return { status: 'Failed', reason: JSON.stringify([json.errorResponses, json.exceptions]).slice(0, 300) };
   }
 

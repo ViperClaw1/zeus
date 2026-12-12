@@ -31,6 +31,13 @@ describe(`commands via ocpp.commands (${s.stationId})`, () => {
     assert.equal(r.status, 'Rejected');
   });
 
+  it('UnlockConnector: charging connector → Rejected UnlockFailed, free one → Accepted', async () => {
+    const busy = await s.command({ type: 'UnlockConnector', connectorId: 1 });
+    assert.deepEqual([busy.status, busy.reason], ['Rejected', 'UnlockFailed']);
+    const free = await s.command({ type: 'UnlockConnector', connectorId: 2 });
+    assert.equal(free.status, 'Accepted', free.reason);
+  });
+
   it('RemoteStop → Accepted, connector Available', async () => {
     const [transactionId] = s.station.activeTransactions;
     const r = await s.command({ type: 'RemoteStopTransaction', transactionId: transactionId! });
@@ -49,5 +56,15 @@ describe(`commands via ocpp.commands (${s.stationId})`, () => {
     const r = await s.command({ type: 'RemoteStartTransaction', connectorId: 2, idTag: TAG, issuedAt });
     assert.deepEqual([r.status, r.reason], ['Failed', 'expired']);
     assert.deepEqual(s.station.activeTransactions, []);
+  });
+
+  it('Reset Soft → Accepted, the station reboots', async () => {
+    const r = await s.command({ type: 'Reset', resetType: 'Soft' });
+    assert.equal(r.status, 'Accepted', r.reason);
+    // The station reboots 500 ms after answering; wait for it, or close() races its BootNotification.
+    const deadline = Date.now() + 30_000;
+    do await new Promise((res) => setTimeout(res, 500));
+    while (!s.station.isOnline && Date.now() < deadline);
+    assert.ok(s.station.isOnline, 'station back online after Reset');
   });
 });

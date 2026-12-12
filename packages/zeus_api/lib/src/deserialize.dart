@@ -1,6 +1,7 @@
 import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/auth_tokens.dart';
 import 'package:zeus_api/src/model/charging_session.dart';
+import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/connector.dart';
 import 'package:zeus_api/src/model/connector_input.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
@@ -51,6 +52,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChargingSession':
           return ChargingSession.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CommandOutcome':
+          return CommandOutcome.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Connector':
           return Connector.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectorInput':

@@ -28,7 +28,13 @@ export async function execute(steve: Steve, cmd: OcppCommand, now: () => Date): 
       const out = await steve.operation(cmd.type, { ...target, connectorId: cmd.connectorId, idTag: cmd.idTag });
       return result(out.status, out.reason);
     }
-    const out = await steve.operation(cmd.type, { ...target, transactionId: cmd.transactionId });
+    const params =
+      cmd.type === 'RemoteStopTransaction'
+        ? { transactionId: cmd.transactionId }
+        : cmd.type === 'Reset'
+          ? { resetType: cmd.resetType }
+          : { connectorId: cmd.connectorId };
+    const out = await steve.operation(cmd.type, { ...target, ...params });
     return result(out.status, out.reason);
   } catch (e) {
     return result('Failed', e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : String(e));

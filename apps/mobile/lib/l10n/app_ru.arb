@@ -70,6 +70,10 @@
   "stationAvailability": "Свободно {free} из {total} · до {kw} кВт",
   "@stationAvailability": { "placeholders": { "free": { "type": "int" }, "total": { "type": "int" }, "kw": { "type": "int" } } },
   "stationOffline": "Нет связи",
+  "pinBusy": "{total}/{total} • занята",
+  "@pinBusy": { "placeholders": { "total": { "type": "int" } } },
+  "stationsCaption": "{n, plural, one{станция} few{станции} other{станций}}",
+  "@stationsCaption": { "placeholders": { "n": { "type": "int" } } },
   "openIn2gis": "Открыть в 2ГИС",
   "mapUnavailable": "Карта временно недоступна"
 }

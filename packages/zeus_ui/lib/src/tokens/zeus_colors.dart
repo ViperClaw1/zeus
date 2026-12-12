@@ -20,4 +20,8 @@ abstract final class ZeusColors {
   static const statusError = Color(0xFFD64545);
   static const statusEnergy = Color(0xFFF2C94C);
   static const statusSuccessText = Color(0xFF007D64);
+
+  // Map pins (Figma «Карта / Пин», 649:1447).
+  static const pinBusy = Color(0xFFF2A93B);
+  static const pinOffline = Color(0xFFA3ABAE);
 }

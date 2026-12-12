@@ -196,6 +196,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stationOffline => 'Нет связи';
 
   @override
+  String pinBusy(int total) {
+    return '$total/$total • занята';
+  }
+
+  @override
+  String stationsCaption(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'станций',
+      few: 'станции',
+      one: 'станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openIn2gis => 'Открыть в 2ГИС';
 
   @override

@@ -196,6 +196,21 @@ class AppLocalizationsKk extends AppLocalizations {
   String get stationOffline => 'Байланыс жоқ';
 
   @override
+  String pinBusy(int total) {
+    return '$total/$total • бос емес';
+  }
+
+  @override
+  String stationsCaption(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get openIn2gis => '2ГИС-те ашу';
 
   @override

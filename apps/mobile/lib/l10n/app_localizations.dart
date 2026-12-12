@@ -434,6 +434,18 @@ abstract class AppLocalizations {
   /// **'Нет связи'**
   String get stationOffline;
 
+  /// No description provided for @pinBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'{total}/{total} • занята'**
+  String pinBusy(int total);
+
+  /// No description provided for @stationsCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{станция} few{станции} other{станций}}'**
+  String stationsCaption(int n);
+
   /// No description provided for @openIn2gis.
   ///
   /// In ru, this message translates to:

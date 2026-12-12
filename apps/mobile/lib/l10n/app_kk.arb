@@ -62,6 +62,10 @@
   "powerKw": "{kw} кВт",
   "stationAvailability": "{total} ішінен {free} бос · {kw} кВт дейін",
   "stationOffline": "Байланыс жоқ",
+  "pinBusy": "{total}/{total} • бос емес",
+  "@pinBusy": { "placeholders": { "total": { "type": "int" } } },
+  "stationsCaption": "{n, plural, other{станция}}",
+  "@stationsCaption": { "placeholders": { "n": { "type": "int" } } },
   "openIn2gis": "2ГИС-те ашу",
   "mapUnavailable": "Карта уақытша қолжетімсіз"
 }

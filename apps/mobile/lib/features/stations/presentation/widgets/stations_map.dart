@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/pin_images.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -37,7 +40,17 @@ class _StationsMapState extends State<StationsMap> {
   sdk.MapWidgetController? _controller;
   bool _failed = false;
   sdk.MapObjectManager? _manager;
-  Map<StationMarker, sdk.Image> _icons = const {};
+  StreamSubscription<sdk.CameraChange>? _camera;
+  late ui.FlutterView _view;
+  late double _ratio;
+
+  /// Rendered pins by look + status + label; clusters by count.
+  final _pins = <String, Future<_Pin>>{};
+  final _clusters = <int, sdk.Image>{};
+  PinLook _look = pinLookAt(_almaty.zoom.value);
+
+  /// Bumped by every redraw; a slower, older one drops its result.
+  int _generation = 0;
 
   @override
   void initState() {
@@ -61,6 +74,8 @@ class _StationsMapState extends State<StationsMap> {
       return;
     }
     if (!mounted) return;
+    _view = View.of(context);
+    _ratio = MediaQuery.devicePixelRatioOf(context);
     final controller = sdk.MapWidgetController(
       _sdk,
       controllerOptions: sdk.MapControllerOptions(
@@ -73,54 +88,90 @@ class _StationsMapState extends State<StationsMap> {
     );
     setState(() => _controller = controller);
     final map = await controller.mapAsync;
-    final loader = sdk.ImageLoader(_sdk);
-    final icons = {
-      for (final m in StationMarker.values)
-        m: await loader.loadSVGFromAsset(
-          'assets/markers/station_${m.name}.svg',
-        ),
-    };
-    final cluster = await loader.loadSVGFromAsset('assets/markers/cluster.svg');
     if (!mounted) return;
-    _icons = icons;
     _manager = sdk.MapObjectManager.withClustering(
       map,
       const sdk.LogicalPixel(80),
-      const sdk.Zoom(15),
-      _ClusterRenderer(cluster),
+      const sdk.Zoom(clusterMaxZoom),
+      _ClusterRenderer(_clusters),
     );
     controller.addObjectTappedCallback(_onTap);
-    _showStations();
+    // Redraw only when the zoom crosses a look threshold, not every frame.
+    _camera = map.camera.changed.listen((_) {
+      final look = pinLookAt(map.camera.position.zoom.value);
+      if (look == _look) return;
+      _look = look;
+      unawaited(_showStations());
+    });
+    unawaited(_showStations());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_camera?.cancel());
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(StationsMap old) {
     super.didUpdateWidget(old);
-    if (old.stations != widget.stations) _showStations();
+    if (old.stations != widget.stations) unawaited(_showStations());
   }
 
-  void _showStations() {
+  Future<_Pin> _pin(String key, Widget pin, PinLook? look) =>
+      _pins.putIfAbsent(key, () async {
+        final p = await renderPin(pin, view: _view, pixelRatio: _ratio);
+        return (
+          image: sdk.ImageLoader(_sdk).loadPngFromByteData(
+            p.png,
+            p.height,
+            p.width,
+          ),
+          width: p.logicalWidth,
+          anchorY: look == null ? 0.5 : pinAnchorY(look, p, _ratio),
+        );
+      });
+
+  Future<void> _showStations() async {
     final manager = _manager;
     if (manager == null) return;
+    final generation = ++_generation;
     final l10n = AppLocalizations.of(context);
+    final look = _look;
+    final stations = widget.stations;
+    // The cluster renderer is synchronous: every possible count is ready.
+    for (var n = 2; n <= min(stations.length, 100); n++) {
+      _clusters[n] ??= (await _pin('c$n', clusterPin(n, l10n), null)).image;
+    }
+    final markers = <sdk.Marker>[];
+    for (final s in stations) {
+      final status = pinStatus(s).name;
+      final p = await _pin(
+        look == PinLook.detailed
+            ? '${look.name}:$status:${pinLabel(s, l10n)}'
+            : '${look.name}:$status',
+        stationPin(s, look, l10n),
+        look,
+      );
+      markers.add(
+        sdk.Marker(
+          sdk.MarkerOptions(
+            position: sdk.GeoPointWithElevation(
+              latitude: sdk.Latitude(s.lat),
+              longitude: sdk.Longitude(s.lon),
+            ),
+            icon: p.image,
+            anchor: sdk.Anchor(y: p.anchorY),
+            iconWidth: sdk.LogicalPixel(p.width),
+            userData: s.id,
+          ),
+        ),
+      );
+    }
+    if (generation != _generation || !mounted) return;
     manager
       ..removeAll()
-      ..addObjects([
-        for (final s in widget.stations)
-          sdk.Marker(
-            sdk.MarkerOptions(
-              position: sdk.GeoPointWithElevation(
-                latitude: sdk.Latitude(s.lat),
-                longitude: sdk.Longitude(s.lon),
-              ),
-              icon: _icons[s.marker],
-              anchor: const sdk.Anchor(y: 1),
-              iconWidth: const sdk.LogicalPixel(32),
-              text: l10n.powerKw(s.maxPowerKw),
-              userData: s.id,
-            ),
-          ),
-      ]);
+      ..addObjects(markers);
   }
 
   /// Moves the camera to [point] (current centre if null), zoom + [delta].
@@ -174,17 +225,19 @@ class _StationsMapState extends State<StationsMap> {
         };
 }
 
-class _ClusterRenderer implements sdk.SimpleClusterRenderer {
-  _ClusterRenderer(this._icon);
+typedef _Pin = ({sdk.Image image, double width, double anchorY});
 
-  final sdk.Image _icon;
+class _ClusterRenderer implements sdk.SimpleClusterRenderer {
+  _ClusterRenderer(this._icons);
+
+  /// Filled by [_StationsMapState._showStations] before markers are added.
+  final Map<int, sdk.Image> _icons;
 
   @override
   sdk.SimpleClusterOptions renderCluster(sdk.SimpleClusterObject cluster) =>
       sdk.SimpleClusterOptions(
-        icon: _icon,
-        text: '${cluster.objectCount}',
-        iconWidth: const sdk.LogicalPixel(40),
+        icon: _icons[min(cluster.objectCount, 100)],
+        iconWidth: const sdk.LogicalPixel(48 + 2 * pinGlow),
         zIndex: const sdk.ZIndex(1),
       );
 }

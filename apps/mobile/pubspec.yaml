@@ -36,5 +36,4 @@ flutter:
   # assets/dgissdk.key is not in git (2GIS key, docs/ci.md); the folder is.
   assets:
     - assets/
-    - assets/markers/
     - assets/onboarding/

@@ -74,5 +74,21 @@ void main() {
       expect(authRedirect(Role.client, '/partner'), '/client');
       expect(authRedirect(Role.partner, '/partner'), isNull);
     });
+
+    test('first launch → onboarding, wherever it starts', () {
+      expect(
+        authRedirect(null, '/login', onboardingSeen: false),
+        '/onboarding',
+      );
+      expect(authRedirect(null, '/onboarding', onboardingSeen: false), isNull);
+    });
+
+    test('onboarding seen or signed in → no onboarding', () {
+      expect(authRedirect(null, '/onboarding'), '/login');
+      expect(
+        authRedirect(Role.client, '/onboarding', onboardingSeen: false),
+        '/client',
+      );
+    });
   });
 }

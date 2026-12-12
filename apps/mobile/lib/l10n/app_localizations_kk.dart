@@ -27,6 +27,76 @@ class AppLocalizationsKk extends AppLocalizations {
   String get logout => 'Шығу';
 
   @override
+  String get onboardingSkip => 'Өткізіп жіберу';
+
+  @override
+  String get onboardingStart => 'Бастау';
+
+  @override
+  String get onboarding1Title => 'Қозғалысқа\nарналған энергия';
+
+  @override
+  String get onboarding1Text =>
+      'Электромобиліңізге арналған\nзаманауи зарядтау станциялары.';
+
+  @override
+  String get onboarding2Title => 'Зарядтау\nәрқашан жақын';
+
+  @override
+  String get onboarding2Text =>
+      'Қалаларда, трассаларда және негізгі\nлокацияларда мыңдаған ZEUS ENERGY\nзарядтау станциялары.';
+
+  @override
+  String get onboarding3Title => 'Бәрі\nбақылауда';
+
+  @override
+  String get onboarding3Text =>
+      'Зарядты, уақытты және құнды\nнақты уақытта бақылаңыз.';
+
+  @override
+  String get onboardingDemoStation => 'Зарядтау станциясы';
+
+  @override
+  String get onboardingDemoRoute => '3.2 км · 8 мин';
+
+  @override
+  String get onboardingDemoName => 'ZEUS Energy';
+
+  @override
+  String get onboardingDemoPlace => 'Европейский СО';
+
+  @override
+  String get onboardingDemoDistance => '2.8 км';
+
+  @override
+  String get onboardingDemoCost => '50 ₸';
+
+  @override
+  String pinLabel(int free, int total, int kw) {
+    return '$free/$total • $kw кВт';
+  }
+
+  @override
+  String minutes(int m) {
+    return '$m мин';
+  }
+
+  @override
+  String get charging => 'Зарядтау';
+
+  @override
+  String get power => 'Қуат';
+
+  @override
+  String get time => 'Уақыт';
+
+  @override
+  String get cost => 'Құны';
+
+  @override
+  String get stationFree => 'Бос';
+
+  @override
   String get phoneTitle => 'Телефон нөмірін енгізіңіз';
 
   @override

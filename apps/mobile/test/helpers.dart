@@ -6,6 +6,7 @@ import 'package:zeus_mobile/app/app.dart';
 import 'package:zeus_mobile/app/app_config_provider.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
+import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
@@ -32,11 +33,24 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> logout() async => calls.add('logout');
 }
 
-/// The real app (router, l10n, theme) with a fake repository.
+/// In-memory onboarding flag.
+class FakeFlagsStorage implements FlagsStorage {
+  bool onboardingSeen = false;
+
+  @override
+  Future<bool> readOnboardingSeen() async => onboardingSeen;
+
+  @override
+  Future<void> markOnboardingSeen() async => onboardingSeen = true;
+}
+
+/// The real app (router, l10n, theme) with fake repository and storage.
+/// Starts past the onboarding unless [flags] says it was not seen.
 Future<ProviderContainer> pumpZeusApp(
   WidgetTester tester, {
   required FakeAuthRepository repo,
   Role? initialRole,
+  FakeFlagsStorage? flags,
   Locale locale = const Locale('ru'),
 }) async {
   // MaterialApp resolves against the device's preferred locales list.
@@ -49,6 +63,10 @@ Future<ProviderContainer> pumpZeusApp(
       ),
       authRepositoryProvider.overrideWithValue(repo),
       initialRoleProvider.overrideWithValue(initialRole),
+      if (flags != null) ...[
+        flagsStorageProvider.overrideWithValue(flags),
+        initialOnboardingSeenProvider.overrideWithValue(flags.onboardingSeen),
+      ],
       // The real map needs the native 2GIS SDK; an error keeps it unbuilt.
       stationsProvider.overrideWith((_) => throw const NetworkFailure()),
     ],

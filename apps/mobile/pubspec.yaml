@@ -14,6 +14,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^2.6.1
+  flutter_svg: ^2.3.4
   go_router: ^17.5.0
   intl: any
   url_launcher: ^6.3.3
@@ -36,3 +37,4 @@ flutter:
   assets:
     - assets/
     - assets/markers/
+    - assets/onboarding/

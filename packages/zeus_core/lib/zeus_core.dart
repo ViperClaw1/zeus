@@ -6,3 +6,4 @@ export 'src/auth/role.dart';
 export 'src/auth/token_storage.dart';
 export 'src/config/app_config.dart';
 export 'src/errors/app_failure.dart';
+export 'src/storage/flags_storage.dart';

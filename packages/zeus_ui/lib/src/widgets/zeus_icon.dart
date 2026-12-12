@@ -1,0 +1,41 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+/// ZEUS icon set (Figma «ZEUS / Иконки», 474:3835). Stroke icons: [ZeusIcon]
+/// recolours them with `color`; without it the Figma colour stays.
+enum ZeusIcons {
+  arrowRight('arrow_right'),
+  bolt('bolt'),
+  chevronRight('chevron_right'),
+  power('power'),
+  time('time'),
+  cost('cost');
+
+  const ZeusIcons(this._file);
+
+  final String _file;
+
+  String get asset => 'assets/icons/$_file.svg';
+}
+
+class ZeusIcon extends StatelessWidget {
+  const ZeusIcon(this.icon, {this.size = 20, this.color, super.key});
+
+  final ZeusIcons icon;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = color;
+    return SvgPicture.asset(
+      icon.asset,
+      package: 'zeus_ui',
+      width: size,
+      height: size,
+      colorFilter: tint == null
+          ? null
+          : ColorFilter.mode(tint, BlendMode.srcIn),
+    );
+  }
+}

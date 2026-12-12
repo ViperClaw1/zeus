@@ -7,11 +7,21 @@ import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
+import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/stations_map_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
-/// Signed out → `/login*` only; signed in → the shell of the role (ADR-0003).
-String? authRedirect(Role? role, String location) {
+/// First launch → `/onboarding`; signed out → `/login*` only; signed in →
+/// the shell of the role (ADR-0003). A signed-in user never sees onboarding.
+String? authRedirect(
+  Role? role,
+  String location, {
+  bool onboardingSeen = true,
+}) {
+  if (role == null && !onboardingSeen) {
+    return location == '/onboarding' ? null : '/onboarding';
+  }
   final onLogin = location.startsWith('/login');
   if (role == null) return onLogin ? null : '/login';
   final home = role == Role.partner ? '/partner' : '/client';
@@ -20,15 +30,26 @@ String? authRedirect(Role? role, String location) {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<Role?>(ref.read(sessionProvider));
+  final onboarding = ValueNotifier<bool>(ref.read(onboardingSeenProvider));
   ref
     ..listen(sessionProvider, (_, role) => session.value = role)
-    ..onDispose(session.dispose);
+    ..listen(onboardingSeenProvider, (_, seen) => onboarding.value = seen)
+    ..onDispose(session.dispose)
+    ..onDispose(onboarding.dispose);
 
   return GoRouter(
     initialLocation: '/login',
-    refreshListenable: session,
-    redirect: (_, state) => authRedirect(session.value, state.matchedLocation),
+    refreshListenable: Listenable.merge([session, onboarding]),
+    redirect: (_, state) => authRedirect(
+      session.value,
+      state.matchedLocation,
+      onboardingSeen: onboarding.value,
+    ),
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (_, _) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: '/login',
         builder: (_, _) => const PhoneScreen(mode: Role.client),

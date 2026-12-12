@@ -6,3 +6,8 @@ export 'src/tokens/zeus_colors.dart';
 export 'src/tokens/zeus_text_styles.dart';
 export 'src/widgets/error_view.dart';
 export 'src/widgets/zeus_button.dart';
+export 'src/widgets/zeus_icon.dart';
+export 'src/widgets/zeus_logo.dart';
+export 'src/widgets/zeus_map_pin.dart';
+export 'src/widgets/zeus_nav_card.dart';
+export 'src/widgets/zeus_page_dots.dart';

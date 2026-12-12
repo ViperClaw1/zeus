@@ -134,6 +134,132 @@ abstract class AppLocalizations {
   /// **'Выйти'**
   String get logout;
 
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать'**
+  String get onboardingStart;
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Энергия\nдля движения'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Text.
+  ///
+  /// In ru, this message translates to:
+  /// **'Современные зарядные станции\nдля вашего электромобиля.'**
+  String get onboarding1Text;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка\nвсегда рядом'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Text.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тысячи зарядных станций ZEUS ENERGY\nв городах, на трассах и в ключевых\nлокациях.'**
+  String get onboarding2Text;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё под\nконтролем'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding3Text.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следите за зарядом, временем\nи стоимостью в реальном времени.'**
+  String get onboarding3Text;
+
+  /// No description provided for @onboardingDemoStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядная станция'**
+  String get onboardingDemoStation;
+
+  /// No description provided for @onboardingDemoRoute.
+  ///
+  /// In ru, this message translates to:
+  /// **'3.2 км · 8 мин'**
+  String get onboardingDemoRoute;
+
+  /// No description provided for @onboardingDemoName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ZEUS Energy'**
+  String get onboardingDemoName;
+
+  /// No description provided for @onboardingDemoPlace.
+  ///
+  /// In ru, this message translates to:
+  /// **'ТЦ Европейский'**
+  String get onboardingDemoPlace;
+
+  /// No description provided for @onboardingDemoDistance.
+  ///
+  /// In ru, this message translates to:
+  /// **'2.8 км'**
+  String get onboardingDemoDistance;
+
+  /// No description provided for @onboardingDemoCost.
+  ///
+  /// In ru, this message translates to:
+  /// **'50 ₸'**
+  String get onboardingDemoCost;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{free}/{total} • {kw} кВт'**
+  String pinLabel(int free, int total, int kw);
+
+  /// No description provided for @minutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{m} мин'**
+  String minutes(int m);
+
+  /// No description provided for @charging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка'**
+  String get charging;
+
+  /// No description provided for @power.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мощность'**
+  String get power;
+
+  /// No description provided for @time.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get time;
+
+  /// No description provided for @cost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоимость'**
+  String get cost;
+
+  /// No description provided for @stationFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободна'**
+  String get stationFree;
+
   /// No description provided for @phoneTitle.
   ///
   /// In ru, this message translates to:

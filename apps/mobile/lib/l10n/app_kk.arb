@@ -54,6 +54,10 @@
   "errorForbidden": "Қолжетімділік жоқ",
 
   "partnerHome": "Серіктес кабинеті осында болады",
+  "profile": "Профиль",
+  "profileSoon": "Профиль осында болады",
+  "topUp": "Толтыру",
+  "scanQr": "QR сканерлеу",
 
   "powerKw": "{kw} кВт",
   "stationAvailability": "{total} ішінен {free} бос · {kw} кВт дейін",

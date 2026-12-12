@@ -60,6 +60,10 @@
   "errorForbidden": "Нет доступа",
 
   "partnerHome": "Кабинет партнёра появится здесь",
+  "profile": "Профиль",
+  "profileSoon": "Профиль появится здесь",
+  "topUp": "Пополнить",
+  "scanQr": "Сканировать QR",
 
   "powerKw": "{kw} кВт",
   "@powerKw": { "placeholders": { "kw": { "type": "int" } } },

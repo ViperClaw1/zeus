@@ -171,6 +171,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get partnerHome => 'Кабинет партнёра появится здесь';
 
   @override
+  String get profile => 'Профиль';
+
+  @override
+  String get profileSoon => 'Профиль появится здесь';
+
+  @override
+  String get topUp => 'Пополнить';
+
+  @override
+  String get scanQr => 'Сканировать QR';
+
+  @override
   String powerKw(int kw) {
     return '$kw кВт';
   }

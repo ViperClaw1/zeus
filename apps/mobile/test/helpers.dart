@@ -8,6 +8,7 @@ import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
+import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
 class FakeAuthRepository implements AuthRepository {
@@ -52,6 +53,7 @@ Future<ProviderContainer> pumpZeusApp(
   Role? initialRole,
   FakeFlagsStorage? flags,
   Locale locale = const Locale('ru'),
+  int balance = 12443400,
 }) async {
   // MaterialApp resolves against the device's preferred locales list.
   tester.platformDispatcher.localesTestValue = [locale];
@@ -69,6 +71,7 @@ Future<ProviderContainer> pumpZeusApp(
       ],
       // The real map needs the native 2GIS SDK; an error keeps it unbuilt.
       stationsProvider.overrideWith((_) => throw const NetworkFailure()),
+      balanceProvider.overrideWith((_) => balance),
     ],
   );
   addTearDown(container.dispose);

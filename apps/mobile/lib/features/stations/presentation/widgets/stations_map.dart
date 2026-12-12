@@ -123,18 +123,26 @@ class _StationsMapState extends State<StationsMap> {
       ]);
   }
 
+  /// Moves the camera to [point] (current centre if null), zoom + [delta].
+  void _zoom(double delta, [sdk.GeoPoint? point]) {
+    final camera = _controller?.map?.camera;
+    if (camera == null) return;
+    camera.moveToCameraPosition(
+      sdk.CameraPosition(
+        point: point ?? camera.position.point,
+        zoom: sdk.Zoom(camera.position.zoom.value + delta),
+      ),
+    );
+  }
+
   void _onTap(sdk.RenderedObjectInfo info) {
     final object = info.item.item;
     if (object is sdk.SimpleClusterObject) {
-      final camera = _controller?.map?.camera;
       final p = object.position;
-      camera?.moveToCameraPosition(
-        sdk.CameraPosition(
-          point: sdk.GeoPoint(latitude: p.latitude, longitude: p.longitude),
-          zoom: sdk.Zoom(camera.position.zoom.value + 2),
-        ),
+      return _zoom(
+        2,
+        sdk.GeoPoint(latitude: p.latitude, longitude: p.longitude),
       );
-      return;
     }
     if (object is sdk.Marker) {
       final id = object.userData;
@@ -148,9 +156,19 @@ class _StationsMapState extends State<StationsMap> {
   Widget build(BuildContext context) => _failed
       ? ErrorView(message: AppLocalizations.of(context).mapUnavailable)
       : switch (_controller) {
-          final controller? => sdk.MapWidget(
-            sdkContext: _sdk,
-            controller: controller,
+          final controller? => Stack(
+            children: [
+              sdk.MapWidget(sdkContext: _sdk, controller: controller),
+              // Figma «Главная · зум»: right edge, above the bottom bar.
+              Positioned(
+                right: 16,
+                bottom: 170,
+                child: ZeusZoomControl(
+                  onZoomIn: () => _zoom(1),
+                  onZoomOut: () => _zoom(-1),
+                ),
+              ),
+            ],
           ),
           null => const SizedBox.expand(),
         };

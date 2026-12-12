@@ -9,7 +9,10 @@ enum ZeusIcons {
   chevronRight('chevron_right'),
   power('power'),
   time('time'),
-  cost('cost');
+  cost('cost'),
+  plus('plus'),
+  scan('scan'),
+  user('user');
 
   const ZeusIcons(this._file);
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/client_home_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
-import 'package:zeus_mobile/features/stations/presentation/stations_map_screen.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 import '../../helpers.dart';
@@ -50,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls.last, 'verify +77001234567 000000 client');
     expect(container.read(sessionProvider), Role.client);
-    expect(find.byType(StationsMapScreen), findsOneWidget);
+    expect(find.byType(ClientHomeScreen), findsOneWidget);
   });
 
   testWidgets('terms link opens placeholder and does not check the box', (

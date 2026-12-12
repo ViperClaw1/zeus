@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/client_home_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
@@ -9,7 +10,6 @@ import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
-import 'package:zeus_mobile/features/stations/presentation/stations_map_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 /// First launch → `/onboarding`; signed out → `/login*` only; signed in →
@@ -70,17 +70,33 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/client',
-        builder: (_, _) => const StationsMapScreen(),
+        builder: (_, _) => const ClientHomeScreen(),
+        routes: [
+          // Top-up (Kaspi / card) and the full profile — Н7.
+          GoRoute(
+            path: 'topup',
+            builder: (context, _) =>
+                HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+          ),
+          GoRoute(
+            path: 'profile',
+            builder: (context, _) =>
+                _placeholder(context, (l) => l.profileSoon),
+          ),
+        ],
       ),
-      GoRoute(path: '/partner', builder: (context, _) => _partnerHome(context)),
+      GoRoute(
+        path: '/partner',
+        builder: (context, _) => _placeholder(context, (l) => l.partnerHome),
+      ),
     ],
   );
 });
 
-HomePlaceholder _partnerHome(BuildContext context) {
+HomePlaceholder _placeholder(
+  BuildContext context,
+  String Function(AppLocalizations) text,
+) {
   final l10n = AppLocalizations.of(context);
-  return HomePlaceholder(
-    text: l10n.partnerHome,
-    logoutLabel: l10n.logout,
-  );
+  return HomePlaceholder(text: text(l10n), logoutLabel: l10n.logout);
 }

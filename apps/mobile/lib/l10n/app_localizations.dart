@@ -392,6 +392,30 @@ abstract class AppLocalizations {
   /// **'Кабинет партнёра появится здесь'**
   String get partnerHome;
 
+  /// No description provided for @profile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль'**
+  String get profile;
+
+  /// No description provided for @profileSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профиль появится здесь'**
+  String get profileSoon;
+
+  /// No description provided for @topUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнить'**
+  String get topUp;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сканировать QR'**
+  String get scanQr;
+
   /// No description provided for @powerKw.
   ///
   /// In ru, this message translates to:

@@ -171,6 +171,18 @@ class AppLocalizationsKk extends AppLocalizations {
   String get partnerHome => 'Серіктес кабинеті осында болады';
 
   @override
+  String get profile => 'Профиль';
+
+  @override
+  String get profileSoon => 'Профиль осында болады';
+
+  @override
+  String get topUp => 'Толтыру';
+
+  @override
+  String get scanQr => 'QR сканерлеу';
+
+  @override
   String powerKw(int kw) {
     return '$kw кВт';
   }

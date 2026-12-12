@@ -10,6 +10,7 @@ import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:zeus_mobile/features/stations/presentation/station_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 /// First launch → `/onboarding`; signed out → `/login*` only; signed in →
@@ -72,6 +73,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/client',
         builder: (_, _) => const ClientHomeScreen(),
         routes: [
+          GoRoute(
+            path: 'stations/:id',
+            builder: (_, state) =>
+                StationScreen(id: state.pathParameters['id']!),
+          ),
+          // Limit and start — Н5 (charging-session.md).
+          GoRoute(
+            path: 'charge',
+            builder: (context, _) =>
+                HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+          ),
           // Top-up (Kaspi / card) and the full profile — Н7.
           GoRoute(
             path: 'topup',

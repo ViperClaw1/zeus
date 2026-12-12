@@ -41,6 +41,7 @@ void main() {
       AppFailure.from(http(403, code: 'role_mismatch')),
       isA<ForbiddenFailure>(),
     );
+    expect(AppFailure.from(http(404)), isA<NotFoundFailure>());
   });
 
   test('429 carries Retry-After', () {

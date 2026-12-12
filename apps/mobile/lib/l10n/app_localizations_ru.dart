@@ -188,11 +188,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String stationAvailability(int free, int total, int kw) {
-    return 'Свободно $free из $total · до $kw кВт';
-  }
-
-  @override
   String get stationOffline => 'Нет связи';
 
   @override
@@ -247,4 +242,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mapUnavailable => 'Карта временно недоступна';
+
+  @override
+  String get back => 'Назад';
+
+  @override
+  String get stationAvailable => 'Доступна';
+
+  @override
+  String get stationBusy => 'Занята';
+
+  @override
+  String get stationDown => 'Недоступна';
+
+  @override
+  String get connectorFree => 'Свободен';
+
+  @override
+  String get connectorBusy => 'Занят';
+
+  @override
+  String get connectorUnavailable => 'Недоступен';
+
+  @override
+  String get perKwh => 'за 1 кВт·ч';
+
+  @override
+  String get buildRoute => 'Построить маршрут';
+
+  @override
+  String get startCharging => 'Начать зарядку';
+
+  @override
+  String get stationUnavailable => 'Станция временно недоступна';
+
+  @override
+  String get errorNotFound => 'Станция не найдена';
 }

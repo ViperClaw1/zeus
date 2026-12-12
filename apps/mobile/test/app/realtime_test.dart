@@ -65,6 +65,9 @@ class ScriptedStations implements StationsRepository {
   int calls = 0;
 
   @override
+  Future<StationDetails> details(String id) => throw UnimplementedError();
+
+  @override
   Future<List<Station>> list() async {
     calls++;
     return next;

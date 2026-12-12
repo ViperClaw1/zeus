@@ -67,8 +67,6 @@
 
   "powerKw": "{kw} кВт",
   "@powerKw": { "placeholders": { "kw": { "type": "int" } } },
-  "stationAvailability": "Свободно {free} из {total} · до {kw} кВт",
-  "@stationAvailability": { "placeholders": { "free": { "type": "int" }, "total": { "type": "int" }, "kw": { "type": "int" } } },
   "stationOffline": "Нет связи",
   "searchHint": "Поиск: номер, название, адрес",
   "filterFast": "Быстрая",
@@ -86,5 +84,17 @@
   "stationsCaption": "{n, plural, one{станция} few{станции} other{станций}}",
   "@stationsCaption": { "placeholders": { "n": { "type": "int" } } },
   "openIn2gis": "Открыть в 2ГИС",
-  "mapUnavailable": "Карта временно недоступна"
+  "mapUnavailable": "Карта временно недоступна",
+  "back": "Назад",
+  "stationAvailable": "Доступна",
+  "stationBusy": "Занята",
+  "stationDown": "Недоступна",
+  "connectorFree": "Свободен",
+  "connectorBusy": "Занят",
+  "connectorUnavailable": "Недоступен",
+  "perKwh": "за 1 кВт·ч",
+  "buildRoute": "Построить маршрут",
+  "startCharging": "Начать зарядку",
+  "stationUnavailable": "Станция временно недоступна",
+  "errorNotFound": "Станция не найдена"
 }

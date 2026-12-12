@@ -28,6 +28,7 @@ sealed class AppFailure implements Exception {
       (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
       (401, _) => const UnauthorizedFailure(),
       (403, _) => const ForbiddenFailure(),
+      (404, _) => const NotFoundFailure(),
       _ => UnknownFailure(error),
     };
   }
@@ -66,6 +67,11 @@ final class OtpLockedFailure extends AppFailure {
 
 final class PartnerNotFoundFailure extends AppFailure {
   const PartnerNotFoundFailure();
+}
+
+/// Any other 404: the resource is gone (a station removed by the admin).
+final class NotFoundFailure extends AppFailure {
+  const NotFoundFailure();
 }
 
 final class UnknownFailure extends AppFailure {

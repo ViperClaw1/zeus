@@ -15,6 +15,7 @@ extension FailureMessage on AppFailure {
     ),
     PartnerNotFoundFailure() => l10n.errorPartnerNotFound,
     ForbiddenFailure() => l10n.errorForbidden,
+    NotFoundFailure() => l10n.errorNotFound,
     UnauthorizedFailure() || UnknownFailure() => l10n.errorUnknown,
   };
 }

@@ -188,11 +188,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String stationAvailability(int free, int total, int kw) {
-    return '$total ішінен $free бос · $kw кВт дейін';
-  }
-
-  @override
   String get stationOffline => 'Байланыс жоқ';
 
   @override
@@ -245,4 +240,40 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get mapUnavailable => 'Карта уақытша қолжетімсіз';
+
+  @override
+  String get back => 'Артқа';
+
+  @override
+  String get stationAvailable => 'Қолжетімді';
+
+  @override
+  String get stationBusy => 'Бос емес';
+
+  @override
+  String get stationDown => 'Қолжетімсіз';
+
+  @override
+  String get connectorFree => 'Бос';
+
+  @override
+  String get connectorBusy => 'Бос емес';
+
+  @override
+  String get connectorUnavailable => 'Қолжетімсіз';
+
+  @override
+  String get perKwh => '1 кВт·сағ үшін';
+
+  @override
+  String get buildRoute => 'Маршрут құру';
+
+  @override
+  String get startCharging => 'Зарядтауды бастау';
+
+  @override
+  String get stationUnavailable => 'Станция уақытша қолжетімсіз';
+
+  @override
+  String get errorNotFound => 'Станция табылмады';
 }

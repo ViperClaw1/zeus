@@ -10,7 +10,6 @@ import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/stations/presentation/station_filter_controller.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/distance.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/station_search.dart';
-import 'package:zeus_mobile/features/stations/presentation/widgets/station_sheet.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/stations_map.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
@@ -43,10 +42,7 @@ class ClientHomeScreen extends ConsumerStatefulWidget {
 class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
   final _map = StationsMapController();
 
-  void _open(Station s) => showModalBottomSheet<void>(
-    context: context,
-    builder: (_) => StationSheet(station: s),
-  );
+  void _open(Station s) => context.push('/client/stations/${s.id}');
 
   void _pick(Station s) {
     _map.focus(s);

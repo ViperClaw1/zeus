@@ -92,3 +92,39 @@ class Station {
   Uri get dgisRouteUri =>
       Uri.parse('https://2gis.kz/almaty/directions/points/%7C$lon%2C$lat');
 }
+
+/// The full station card (`GET /stations/{id}`): the summary plus photos and
+/// the tariff. [station] is swapped for the live one from the map list, so
+/// connector statuses follow WS without another request.
+class StationDetails {
+  const StationDetails({
+    required this.station,
+    required this.photos,
+    required this.pricePerKwh,
+  });
+
+  final Station station;
+
+  /// Public URLs.
+  final List<String> photos;
+
+  /// Tiyn per kWh.
+  final int pricePerKwh;
+
+  StationDetails withLive(Station live) =>
+      StationDetails(station: live, photos: photos, pricePerKwh: pricePerKwh);
+}
+
+/// The connector to charge from: the one the user [picked] while it is still
+/// free, else the only free one. A pick that went busy drops by itself.
+StationConnector? selectedConnector(Station s, String? picked) {
+  final free = [
+    if (s.online)
+      for (final c in s.connectors)
+        if (c.isAvailable) c,
+  ];
+  for (final c in free) {
+    if (c.id == picked) return c;
+  }
+  return free.length == 1 ? free.single : null;
+}

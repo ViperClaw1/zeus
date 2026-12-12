@@ -30,6 +30,20 @@ class StationsRepository {
       throw AppFailure.from(e);
     }
   }
+
+  Future<StationDetails> details(String id) async {
+    try {
+      final s = (await _api.getStation(stationId: id)).data!;
+      return StationDetails(
+        // `Station` is `StationSummary` plus photos and tariff.
+        station: stationFromJson(s.toJson()),
+        photos: s.photos ?? const [],
+        pricePerKwh: s.tariff.pricePerKwh,
+      );
+    } on Object catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
 }
 
 /// DTO → domain; also for `station.status` events (same schema).
@@ -122,3 +136,25 @@ class StationsController extends AsyncNotifier<List<Station>> {
     }
   }
 }
+
+/// `GET /stations/{id}`, once per open card; retry invalidates this one.
+final AutoDisposeFutureProviderFamily<StationDetails, String>
+stationRequestProvider = FutureProvider.autoDispose
+    .family<StationDetails, String>(
+      (ref, id) => ref.watch(stationsRepositoryProvider).details(id),
+    );
+
+/// The card with live connector statuses: the map list (WS) replaces the
+/// fetched station without another request.
+final AutoDisposeProviderFamily<AsyncValue<StationDetails>, String>
+stationDetailsProvider = Provider.autoDispose
+    .family<AsyncValue<StationDetails>, String>((ref, id) {
+      final live = ref.watch(
+        stationsProvider.select(
+          (list) => list.valueOrNull?.where((s) => s.id == id).firstOrNull,
+        ),
+      );
+      return ref
+          .watch(stationRequestProvider(id))
+          .whenData((d) => live == null ? d : d.withLive(live));
+    });

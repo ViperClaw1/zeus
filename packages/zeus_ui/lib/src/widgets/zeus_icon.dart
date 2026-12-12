@@ -4,9 +4,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// ZEUS icon set (Figma «ZEUS / Иконки», 474:3835). Stroke icons: [ZeusIcon]
 /// recolours them with `color`; without it the Figma colour stays.
 enum ZeusIcons {
+  arrowLeft('arrow_left'),
   arrowRight('arrow_right'),
   bolt('bolt'),
+  check('check'),
   chevronRight('chevron_right'),
+  location('location'),
+  plug('plug'),
+  routing('routing'),
+  tariff('tariff'),
   power('power'),
   time('time'),
   cost('cost'),

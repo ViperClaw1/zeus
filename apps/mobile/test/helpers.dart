@@ -51,6 +51,9 @@ class FakeLocation implements LocationRepository {
 /// The real map needs the native 2GIS SDK; an error keeps it unbuilt.
 class _NoStations implements StationsRepository {
   @override
+  Future<StationDetails> details(String id) => throw UnimplementedError();
+
+  @override
   Future<List<Station>> list() async => throw const NetworkFailure();
 }
 

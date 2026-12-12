@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
+import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 
@@ -63,4 +65,66 @@ void main() {
   test('no current type → not DC (never counted as fast)', () {
     expect(connectorFromApi(dto(current: null)).isDc, isFalse);
   });
+
+  test('GET /stations/{id} → details: photos, tariff in tiyn, 404', () async {
+    final repo = StationsRepository(
+      FakeStationsApi(
+        api.Station(
+          id: 's1',
+          number: 'ZEUS #24',
+          name: 'Манаса',
+          lat: 43.23,
+          lon: 76.9,
+          online: true,
+          maxPowerKw: 60,
+          availableConnectors: 1,
+          totalConnectors: 1,
+          connectors: [dto()],
+          photos: ['https://cdn.example/1.jpg'],
+          tariff: api.Tariff(pricePerKwh: 1950),
+        ),
+      ),
+    );
+    final d = await repo.details('s1');
+    expect(d.station.connectors.single.type, ConnectorType.ccs2);
+    expect(d.photos, ['https://cdn.example/1.jpg']);
+    expect(d.pricePerKwh, 1950);
+
+    await expectLater(
+      StationsRepository(FakeStationsApi(null)).details('gone'),
+      throwsA(isA<NotFoundFailure>()),
+    );
+  });
+}
+
+/// `getStation` answers [station], or 404 when it is null.
+class FakeStationsApi implements api.StationsApi {
+  FakeStationsApi(this.station);
+
+  final api.Station? station;
+
+  @override
+  Future<Response<api.Station>> getStation({
+    required String stationId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final options = RequestOptions(path: '/stations/$stationId');
+    final s = station;
+    if (s == null) {
+      throw DioException.badResponse(
+        statusCode: 404,
+        requestOptions: options,
+        response: Response(requestOptions: options, statusCode: 404),
+      );
+    }
+    return Response(requestOptions: options, data: s);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

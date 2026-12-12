@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
 import 'package:zeus_mobile/app/realtime/stations_socket.dart';
@@ -17,6 +18,9 @@ import '../features/stations/fixtures.dart';
 import '../helpers.dart';
 
 class FakeStationsRepository implements StationsRepository {
+  @override
+  Future<StationDetails> details(String id) => throw UnimplementedError();
+
   final results = <Object>[];
 
   @override
@@ -57,11 +61,23 @@ Future<void> pumpHome(
         balanceProvider.overrideWith((_) => balance()),
         locationRepositoryProvider.overrideWithValue(FakeLocation(me)),
       ],
-      child: const MaterialApp(
-        locale: Locale('ru'),
+      child: MaterialApp.router(
+        locale: const Locale('ru'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ClientHomeScreen(mapBuilder: fakeMap),
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const ClientHomeScreen(mapBuilder: fakeMap),
+            ),
+            GoRoute(
+              path: '/client/stations/:id',
+              builder: (_, state) =>
+                  Text('station ${state.pathParameters['id']}'),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -91,7 +107,7 @@ void main() {
 
     await tester.tap(find.text('Манаса · пр. Манаса, 101'));
     await tester.pumpAndSettle();
-    expect(find.text('Открыть в 2ГИС'), findsOneWidget);
+    expect(find.text('station s1'), findsOneWidget);
   });
 
   testWidgets('no match → «Ничего не найдено»', (tester) async {
@@ -127,7 +143,7 @@ void main() {
     expect(find.text('ZEUS #7'), findsOneWidget);
   });
 
-  testWidgets('location → nearest free station card opens its sheet', (
+  testWidgets('location → nearest free station card opens its card', (
     tester,
   ) async {
     final repo = FakeStationsRepository()
@@ -148,7 +164,7 @@ void main() {
     expect(find.text('ZEUS #24 · 1.1 км'), findsOneWidget);
     await tester.tap(find.text('ZEUS #24 · 1.1 км'));
     await tester.pumpAndSettle();
-    expect(find.text('Открыть в 2ГИС'), findsOneWidget);
+    expect(find.text('station s1'), findsOneWidget);
   });
 
   testWidgets('no location permission → no nearest card, map works', (
@@ -160,7 +176,7 @@ void main() {
     expect(find.text('ZEUS #24'), findsOneWidget);
   });
 
-  testWidgets('error → retry → map; pin tap opens the station sheet', (
+  testWidgets('error → retry → map; pin tap opens the station card', (
     tester,
   ) async {
     final repo = FakeStationsRepository()
@@ -175,8 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ZEUS #24'));
     await tester.pumpAndSettle();
-    expect(find.text('Свободно 1 из 2 · до 60 кВт'), findsOneWidget);
-    expect(find.text('Открыть в 2ГИС'), findsOneWidget);
+    expect(find.text('station s1'), findsOneWidget);
   });
 
   testWidgets('balance in tenge over the map', (tester) async {

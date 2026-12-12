@@ -422,12 +422,6 @@ abstract class AppLocalizations {
   /// **'{kw} кВт'**
   String powerKw(int kw);
 
-  /// No description provided for @stationAvailability.
-  ///
-  /// In ru, this message translates to:
-  /// **'Свободно {free} из {total} · до {kw} кВт'**
-  String stationAvailability(int free, int total, int kw);
-
   /// No description provided for @stationOffline.
   ///
   /// In ru, this message translates to:
@@ -505,6 +499,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Карта временно недоступна'**
   String get mapUnavailable;
+
+  /// No description provided for @back.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get back;
+
+  /// No description provided for @stationAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступна'**
+  String get stationAvailable;
+
+  /// No description provided for @stationBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занята'**
+  String get stationBusy;
+
+  /// No description provided for @stationDown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступна'**
+  String get stationDown;
+
+  /// No description provided for @connectorFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободен'**
+  String get connectorFree;
+
+  /// No description provided for @connectorBusy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занят'**
+  String get connectorBusy;
+
+  /// No description provided for @connectorUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступен'**
+  String get connectorUnavailable;
+
+  /// No description provided for @perKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'за 1 кВт·ч'**
+  String get perKwh;
+
+  /// No description provided for @buildRoute.
+  ///
+  /// In ru, this message translates to:
+  /// **'Построить маршрут'**
+  String get buildRoute;
+
+  /// No description provided for @startCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать зарядку'**
+  String get startCharging;
+
+  /// No description provided for @stationUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция временно недоступна'**
+  String get stationUnavailable;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция не найдена'**
+  String get errorNotFound;
 }
 
 class _AppLocalizationsDelegate

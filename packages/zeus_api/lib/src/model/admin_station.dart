@@ -42,9 +42,9 @@ class AdminStation {
 
     required  this.totalConnectors,
 
-     this.photos,
-
     required  this.connectors,
+
+     this.photos,
 
     required  this.tariff,
 
@@ -177,18 +177,7 @@ class AdminStation {
 
 
 
-  @JsonKey(
-    
-    name: r'photos',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final List<String>? photos;
-
-
-
+      /// Нужны клиенту для фильтров карты (тип, «Быстрая», свободный коннектор) — фильтрация на клиенте, в т. ч. по событиям `station.status`
   @JsonKey(
     
     name: r'connectors',
@@ -198,6 +187,18 @@ class AdminStation {
 
 
   final List<Connector> connectors;
+
+
+
+  @JsonKey(
+    
+    name: r'photos',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<String>? photos;
 
 
 
@@ -275,8 +276,8 @@ class AdminStation {
       other.maxPowerKw == maxPowerKw &&
       other.availableConnectors == availableConnectors &&
       other.totalConnectors == totalConnectors &&
-      other.photos == photos &&
       other.connectors == connectors &&
+      other.photos == photos &&
       other.tariff == tariff &&
       other.stationNo == stationNo &&
       other.ocppId == ocppId &&
@@ -295,8 +296,8 @@ class AdminStation {
         maxPowerKw.hashCode +
         availableConnectors.hashCode +
         totalConnectors.hashCode +
-        photos.hashCode +
         connectors.hashCode +
+        photos.hashCode +
         tariff.hashCode +
         stationNo.hashCode +
         ocppId.hashCode +

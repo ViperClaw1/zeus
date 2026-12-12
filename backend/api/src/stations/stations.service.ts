@@ -17,11 +17,7 @@ export interface StationSummary {
   maxPowerKw: number;
   availableConnectors: number;
   totalConnectors: number;
-}
-
-/** OpenAPI `Station`. Money is tiyn as a JSON integer (`Number` is exact below 2^53). */
-export interface Station extends StationSummary {
-  photos: string[];
+  /** The map filters run on the client against these (spec stations-map). */
   connectors: {
     id: string;
     ocppConnectorId: number;
@@ -30,6 +26,11 @@ export interface Station extends StationSummary {
     currentType: string;
     status: string;
   }[];
+}
+
+/** OpenAPI `Station`. Money is tiyn as a JSON integer (`Number` is exact below 2^53). */
+export interface Station extends StationSummary {
+  photos: string[];
   tariff: { pricePerKwh: number; idleFeePerMinute?: number };
 }
 
@@ -46,8 +47,8 @@ export class StationsService {
     return rows.map((row) => ({ ...row, online: false }));
   }
 
-  // ponytail: no bbox / q / connectorType / fast yet — one city, a few dozen
-  // stations; filters come with search (spec stations-map, Н3 F).
+  // ponytail: whole city in one response, search and filters on the client;
+  // add bbox paging if the list grows past a few hundred stations.
   async list(partnerId?: string): Promise<StationSummary[]> {
     return (await this.live(await this.repo.list(partnerId))).map(summary);
   }
@@ -71,15 +72,6 @@ export function card(row: StationRow): Station {
   return {
     ...summary(row),
     photos: row.photos,
-    connectors: row.connectors.map((c) => ({
-      id: c.id,
-      ocppConnectorId: c.ocppConnectorId,
-      type: c.type,
-      powerKw: c.powerKw,
-      currentType: c.currentType,
-      // A station without a link cannot report: its connectors are offline.
-      status: row.online ? c.status : 'offline',
-    })),
     tariff: {
       pricePerKwh: Number(row.pricePerKwh),
       ...(row.idleFeePerMinute === null ? {} : { idleFeePerMinute: Number(row.idleFeePerMinute) }),
@@ -99,5 +91,14 @@ export function summary(row: StationRow): StationSummary {
     maxPowerKw: Math.max(0, ...row.connectors.map((c) => c.powerKw)),
     availableConnectors: row.online ? row.connectors.filter((c) => c.status === 'available').length : 0,
     totalConnectors: row.connectors.length,
+    connectors: row.connectors.map((c) => ({
+      id: c.id,
+      ocppConnectorId: c.ocppConnectorId,
+      type: c.type,
+      powerKw: c.powerKw,
+      currentType: c.currentType,
+      // A station without a link cannot report: its connectors are offline.
+      status: row.online ? c.status : 'offline',
+    })),
   };
 }

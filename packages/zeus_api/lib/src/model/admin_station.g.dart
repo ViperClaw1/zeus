@@ -27,9 +27,9 @@ abstract class _$AdminStationCWProxy {
 
   AdminStation totalConnectors(int totalConnectors);
 
-  AdminStation photos(List<String>? photos);
-
   AdminStation connectors(List<Connector> connectors);
+
+  AdminStation photos(List<String>? photos);
 
   AdminStation tariff(Tariff tariff);
 
@@ -58,8 +58,8 @@ abstract class _$AdminStationCWProxy {
     num maxPowerKw,
     int availableConnectors,
     int totalConnectors,
-    List<String>? photos,
     List<Connector> connectors,
+    List<String>? photos,
     Tariff tariff,
     int stationNo,
     String ocppId,
@@ -107,11 +107,11 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
       this(totalConnectors: totalConnectors);
 
   @override
-  AdminStation photos(List<String>? photos) => this(photos: photos);
-
-  @override
   AdminStation connectors(List<Connector> connectors) =>
       this(connectors: connectors);
+
+  @override
+  AdminStation photos(List<String>? photos) => this(photos: photos);
 
   @override
   AdminStation tariff(Tariff tariff) => this(tariff: tariff);
@@ -147,8 +147,8 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
     Object? maxPowerKw = const $CopyWithPlaceholder(),
     Object? availableConnectors = const $CopyWithPlaceholder(),
     Object? totalConnectors = const $CopyWithPlaceholder(),
-    Object? photos = const $CopyWithPlaceholder(),
     Object? connectors = const $CopyWithPlaceholder(),
+    Object? photos = const $CopyWithPlaceholder(),
     Object? tariff = const $CopyWithPlaceholder(),
     Object? stationNo = const $CopyWithPlaceholder(),
     Object? ocppId = const $CopyWithPlaceholder(),
@@ -196,14 +196,14 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
           ? _value.totalConnectors
           // ignore: cast_nullable_to_non_nullable
           : totalConnectors as int,
-      photos: photos == const $CopyWithPlaceholder()
-          ? _value.photos
-          // ignore: cast_nullable_to_non_nullable
-          : photos as List<String>?,
       connectors: connectors == const $CopyWithPlaceholder()
           ? _value.connectors
           // ignore: cast_nullable_to_non_nullable
           : connectors as List<Connector>,
+      photos: photos == const $CopyWithPlaceholder()
+          ? _value.photos
+          // ignore: cast_nullable_to_non_nullable
+          : photos as List<String>?,
       tariff: tariff == const $CopyWithPlaceholder()
           ? _value.tariff
           // ignore: cast_nullable_to_non_nullable
@@ -277,15 +277,15 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
           'totalConnectors',
           (v) => (v as num).toInt(),
         ),
-        photos: $checkedConvert(
-          'photos',
-          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
-        ),
         connectors: $checkedConvert(
           'connectors',
           (v) => (v as List<dynamic>)
               .map((e) => Connector.fromJson(e as Map<String, dynamic>))
               .toList(),
+        ),
+        photos: $checkedConvert(
+          'photos',
+          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
         ),
         tariff: $checkedConvert(
           'tariff',
@@ -314,8 +314,8 @@ Map<String, dynamic> _$AdminStationToJson(AdminStation instance) =>
       'maxPowerKw': instance.maxPowerKw,
       'availableConnectors': instance.availableConnectors,
       'totalConnectors': instance.totalConnectors,
-      'photos': ?instance.photos,
       'connectors': instance.connectors.map((e) => e.toJson()).toList(),
+      'photos': ?instance.photos,
       'tariff': instance.tariff.toJson(),
       'stationNo': instance.stationNo,
       'ocppId': instance.ocppId,

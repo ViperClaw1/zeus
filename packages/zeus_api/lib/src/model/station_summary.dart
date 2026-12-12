@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:zeus_api/src/model/connector.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -39,6 +40,8 @@ class StationSummary {
     required  this.availableConnectors,
 
     required  this.totalConnectors,
+
+    required  this.connectors,
   });
 
   @JsonKey(
@@ -161,6 +164,19 @@ class StationSummary {
 
 
 
+      /// Нужны клиенту для фильтров карты (тип, «Быстрая», свободный коннектор) — фильтрация на клиенте, в т. ч. по событиям `station.status`
+  @JsonKey(
+    
+    name: r'connectors',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<Connector> connectors;
+
+
+
 
 
     @override
@@ -174,7 +190,8 @@ class StationSummary {
       other.online == online &&
       other.maxPowerKw == maxPowerKw &&
       other.availableConnectors == availableConnectors &&
-      other.totalConnectors == totalConnectors;
+      other.totalConnectors == totalConnectors &&
+      other.connectors == connectors;
 
     @override
     int get hashCode =>
@@ -187,7 +204,8 @@ class StationSummary {
         online.hashCode +
         maxPowerKw.hashCode +
         availableConnectors.hashCode +
-        totalConnectors.hashCode;
+        totalConnectors.hashCode +
+        connectors.hashCode;
 
   factory StationSummary.fromJson(Map<String, dynamic> json) => _$StationSummaryFromJson(json);
 

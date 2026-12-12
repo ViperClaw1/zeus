@@ -27,6 +27,8 @@ abstract class _$StationSummaryCWProxy {
 
   StationSummary totalConnectors(int totalConnectors);
 
+  StationSummary connectors(List<Connector> connectors);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `StationSummary(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -44,6 +46,7 @@ abstract class _$StationSummaryCWProxy {
     num maxPowerKw,
     int availableConnectors,
     int totalConnectors,
+    List<Connector> connectors,
   });
 }
 
@@ -86,6 +89,10 @@ class _$StationSummaryCWProxyImpl implements _$StationSummaryCWProxy {
       this(totalConnectors: totalConnectors);
 
   @override
+  StationSummary connectors(List<Connector> connectors) =>
+      this(connectors: connectors);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `StationSummary(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -103,6 +110,7 @@ class _$StationSummaryCWProxyImpl implements _$StationSummaryCWProxy {
     Object? maxPowerKw = const $CopyWithPlaceholder(),
     Object? availableConnectors = const $CopyWithPlaceholder(),
     Object? totalConnectors = const $CopyWithPlaceholder(),
+    Object? connectors = const $CopyWithPlaceholder(),
   }) {
     return StationSummary(
       id: id == const $CopyWithPlaceholder()
@@ -145,6 +153,10 @@ class _$StationSummaryCWProxyImpl implements _$StationSummaryCWProxy {
           ? _value.totalConnectors
           // ignore: cast_nullable_to_non_nullable
           : totalConnectors as int,
+      connectors: connectors == const $CopyWithPlaceholder()
+          ? _value.connectors
+          // ignore: cast_nullable_to_non_nullable
+          : connectors as List<Connector>,
     );
   }
 }
@@ -173,6 +185,7 @@ StationSummary _$StationSummaryFromJson(Map<String, dynamic> json) =>
           'maxPowerKw',
           'availableConnectors',
           'totalConnectors',
+          'connectors',
         ],
       );
       final val = StationSummary(
@@ -192,6 +205,12 @@ StationSummary _$StationSummaryFromJson(Map<String, dynamic> json) =>
           'totalConnectors',
           (v) => (v as num).toInt(),
         ),
+        connectors: $checkedConvert(
+          'connectors',
+          (v) => (v as List<dynamic>)
+              .map((e) => Connector.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
       );
       return val;
     });
@@ -208,4 +227,5 @@ Map<String, dynamic> _$StationSummaryToJson(StationSummary instance) =>
       'maxPowerKw': instance.maxPowerKw,
       'availableConnectors': instance.availableConnectors,
       'totalConnectors': instance.totalConnectors,
+      'connectors': instance.connectors.map((e) => e.toJson()).toList(),
     };

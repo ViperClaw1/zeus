@@ -62,6 +62,16 @@ describe('stations (e2e, spec docs/specs/stations-map.md)', () => {
         maxPowerKw: 60,
         availableConnectors: 1,
         totalConnectors: 2,
+        connectors: [
+          expect.objectContaining({
+            ocppConnectorId: 1,
+            type: 'CCS2',
+            currentType: 'DC',
+            powerKw: 60,
+            status: 'available',
+          }),
+          expect.objectContaining({ ocppConnectorId: 2, type: 'TYPE2', currentType: 'AC', status: 'charging' }),
+        ],
       },
     ]);
   });

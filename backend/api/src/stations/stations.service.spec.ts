@@ -61,11 +61,13 @@ describe('StationsService', () => {
       availableConnectors: 1,
       totalConnectors: 2,
     });
+    // The map filters need type, power, AC/DC and live status per connector.
+    expect(s?.connectors[0]).toMatchObject({ type: 'CCS2', currentType: 'DC', powerKw: 60, status: 'available' });
   });
 
   it('offline station: nothing free, connectors offline', async () => {
     const svc = service([row({ online: false })]);
-    expect((await svc.list())[0]?.availableConnectors).toBe(0);
+    expect((await svc.list())[0]).toMatchObject({ availableConnectors: 0, connectors: [{ status: 'offline' }, {}] });
     const station = await svc.get('s1');
     expect(station.connectors.map((c) => c.status)).toEqual(['offline', 'offline']);
   });

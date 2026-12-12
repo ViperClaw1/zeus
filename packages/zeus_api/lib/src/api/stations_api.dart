@@ -9,7 +9,6 @@ import 'dart:convert';
 import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
-import 'package:zeus_api/src/model/connector_type.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/station.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
@@ -98,14 +97,10 @@ _responseData = rawData == null ? null : deserialize<Station, Station>(rawData, 
     );
   }
 
-  /// Станции в области карты, с поиском и фильтрами
+  /// Все станции города; поиск и фильтры — на клиенте
   /// 
   ///
   /// Parameters:
-  /// * [bbox] - minLon,minLat,maxLon,maxLat
-  /// * [q] - Поиск по номеру, названию, адресу
-  /// * [connectorType] 
-  /// * [fast] - Только DC ≥ 50 кВт
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -116,10 +111,6 @@ _responseData = rawData == null ? null : deserialize<Station, Station>(rawData, 
   /// Returns a [Future] containing a [Response] with a [List<StationSummary>] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<List<StationSummary>>> listStations({ 
-    String? bbox,
-    String? q,
-    List<ConnectorType>? connectorType,
-    bool? fast,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -146,17 +137,9 @@ _responseData = rawData == null ? null : deserialize<Station, Station>(rawData, 
       validateStatus: validateStatus,
     );
 
-    final _queryParameters = <String, dynamic>{
-      if (bbox != null) r'bbox': bbox,
-      if (q != null) r'q': q,
-      if (connectorType != null) r'connectorType': connectorType,
-      if (fast != null) r'fast': fast,
-    };
-
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
-      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,

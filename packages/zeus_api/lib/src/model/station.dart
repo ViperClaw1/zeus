@@ -42,9 +42,9 @@ class Station {
 
     required  this.totalConnectors,
 
-     this.photos,
-
     required  this.connectors,
+
+     this.photos,
 
     required  this.tariff,
   });
@@ -169,18 +169,7 @@ class Station {
 
 
 
-  @JsonKey(
-    
-    name: r'photos',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final List<String>? photos;
-
-
-
+      /// Нужны клиенту для фильтров карты (тип, «Быстрая», свободный коннектор) — фильтрация на клиенте, в т. ч. по событиям `station.status`
   @JsonKey(
     
     name: r'connectors',
@@ -190,6 +179,18 @@ class Station {
 
 
   final List<Connector> connectors;
+
+
+
+  @JsonKey(
+    
+    name: r'photos',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<String>? photos;
 
 
 
@@ -219,8 +220,8 @@ class Station {
       other.maxPowerKw == maxPowerKw &&
       other.availableConnectors == availableConnectors &&
       other.totalConnectors == totalConnectors &&
-      other.photos == photos &&
       other.connectors == connectors &&
+      other.photos == photos &&
       other.tariff == tariff;
 
     @override
@@ -235,8 +236,8 @@ class Station {
         maxPowerKw.hashCode +
         availableConnectors.hashCode +
         totalConnectors.hashCode +
-        photos.hashCode +
         connectors.hashCode +
+        photos.hashCode +
         tariff.hashCode;
 
   factory Station.fromJson(Map<String, dynamic> json) => _$StationFromJson(json);

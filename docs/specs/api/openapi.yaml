@@ -173,27 +173,7 @@ paths:
     get:
       tags: [stations]
       operationId: listStations
-      summary: Станции в области карты, с поиском и фильтрами
-      parameters:
-        - name: bbox
-          in: query
-          description: 'minLon,minLat,maxLon,maxLat'
-          schema: { type: string }
-        - name: q
-          in: query
-          description: Поиск по номеру, названию, адресу
-          schema: { type: string, maxLength: 100 }
-        - name: connectorType
-          in: query
-          schema:
-            type: array
-            items: { $ref: '#/components/schemas/ConnectorType' }
-          style: form
-          explode: false
-        - name: fast
-          in: query
-          description: Только DC ≥ 50 кВт
-          schema: { type: boolean }
+      summary: Все станции города; поиск и фильтры — на клиенте
       responses:
         '200':
           description: Станции
@@ -771,7 +751,7 @@ components:
             partnerRateBp: { type: [integer, 'null'] }
     StationSummary:
       type: object
-      required: [id, number, name, lat, lon, online, maxPowerKw, availableConnectors, totalConnectors]
+      required: [id, number, name, lat, lon, online, maxPowerKw, availableConnectors, totalConnectors, connectors]
       properties:
         id: { type: string, format: uuid }
         number: { type: string, examples: ['ZEUS #24'] }
@@ -783,14 +763,17 @@ components:
         maxPowerKw: { type: number }
         availableConnectors: { type: integer }
         totalConnectors: { type: integer }
+        connectors:
+          description: 'Нужны клиенту для фильтров карты (тип, «Быстрая», свободный коннектор) — фильтрация на клиенте, в т. ч. по событиям `station.status`'
+          type: array
+          items: { $ref: '#/components/schemas/Connector' }
     Station:
       allOf:
         - $ref: '#/components/schemas/StationSummary'
         - type: object
-          required: [connectors, tariff]
+          required: [tariff]
           properties:
             photos: { type: array, items: { type: string, format: uri } }
-            connectors: { type: array, items: { $ref: '#/components/schemas/Connector' } }
             tariff: { $ref: '#/components/schemas/Tariff' }
     StartSessionRequest:
       type: object

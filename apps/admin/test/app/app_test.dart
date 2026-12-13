@@ -1,34 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
-import 'package:zeus_admin/app/app.dart';
-import 'package:zeus_admin/app/app_config_provider.dart';
-import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_admin/app/router.dart';
+
+import '../helpers.dart';
 
 void main() {
-  Future<void> pumpApp(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appConfigProvider.overrideWithValue(
-            const AppConfig(
-              flavor: Flavor.dev,
-              apiBaseUrl: 'http://localhost/v1',
-            ),
-          ),
-        ],
-        child: const ZeusAdminApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  group('adminRedirect', () {
+    test('signed out → login only', () {
+      expect(adminRedirect(signedIn: false, location: '/stations'), '/login');
+      expect(adminRedirect(signedIn: false, location: '/'), '/login');
+      expect(adminRedirect(signedIn: false, location: '/login'), isNull);
+      expect(adminRedirect(signedIn: false, location: '/login/code'), isNull);
+    });
+
+    test('signed in → never login', () {
+      expect(adminRedirect(signedIn: true, location: '/login'), '/stations');
+      expect(adminRedirect(signedIn: true, location: '/'), '/stations');
+      expect(adminRedirect(signedIn: true, location: '/users'), isNull);
+    });
+  });
 
   testWidgets('opens on stations; sidebar switches sections', (tester) async {
-    await pumpApp(tester);
+    await pumpAdmin(tester, signedIn: true);
     expect(
       find.text('Мониторинг и управление зарядными станциями'),
       findsOneWidget,
@@ -53,5 +47,14 @@ void main() {
     await tester.tap(find.text('Настройки'));
     await tester.pumpAndSettle();
     expect(find.text('Настройки'), findsNWidgets(2));
+  });
+
+  testWidgets('logout from the sidebar → login screen', (tester) async {
+    final auth = FakeAuthRepository();
+    await pumpAdmin(tester, signedIn: true, auth: auth);
+    await tester.tap(find.byTooltip('Выйти'));
+    await tester.pumpAndSettle();
+    expect(auth.calls, ['logout']);
+    expect(find.text('Введите номер телефона'), findsOneWidget);
   });
 }

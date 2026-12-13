@@ -9,16 +9,27 @@ import 'package:zeus_core/src/auth/token_storage.dart';
 /// are single-use — a second refresh would revoke the whole chain). Callers
 /// outside dio (the realtime socket) go through [freshAccessToken], which
 /// shares the same in-flight refresh.
+///
+/// `cookieRefresh` (admin web, ADR-0015): the refresh token is an httpOnly
+/// cookie, so `/auth/refresh` goes without a body. `refreshLock` wraps every
+/// refresh, e.g. in a Web Lock shared by browser tabs: tabs share one cookie,
+/// and two parallel refreshes of one token revoke the whole chain.
 class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor({
     required TokenStorage storage,
     required Dio plainDio,
     required void Function() onSessionExpired,
+    bool cookieRefresh = false,
+    Future<bool> Function(Future<bool> Function() refresh)? refreshLock,
   }) : _storage = storage,
        _plain = plainDio,
-       _onSessionExpired = onSessionExpired;
+       _onSessionExpired = onSessionExpired,
+       _cookieRefresh = cookieRefresh,
+       _refreshLock = refreshLock;
 
   final TokenStorage _storage;
+  final bool _cookieRefresh;
+  final Future<bool> Function(Future<bool> Function())? _refreshLock;
 
   /// Same base URL, no interceptors: used for `/auth/refresh` and retries.
   final Dio _plain;
@@ -75,30 +86,34 @@ class AuthInterceptor extends QueuedInterceptor {
 
   /// Concurrent callers share one refresh request.
   Future<bool> _refreshOnce() =>
-      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+      _refreshing ??= (_refreshLock?.call(_refresh) ?? _refresh()).whenComplete(
+        () => _refreshing = null,
+      );
 
   /// `false` → caller passes the original 401 on. Network errors keep the
-  /// session; only a rejected refresh token signs the user out.
+  /// session; only a rejected refresh token (401, or 403 `origin_forbidden`
+  /// for the cookie) signs the user out.
   Future<bool> _refresh() async {
     final refreshToken = await _storage.readRefreshToken();
-    if (refreshToken == null) {
+    if (refreshToken == null && !_cookieRefresh) {
       await _expire();
       return false;
     }
     try {
       final res = await _plain.post<Map<String, dynamic>>(
         '/auth/refresh',
-        data: {'refreshToken': refreshToken},
+        data: refreshToken == null ? null : {'refreshToken': refreshToken},
       );
       final body = res.data!;
       await _storage.save(
         accessToken: body['accessToken'] as String,
-        refreshToken: body['refreshToken'] as String,
+        refreshToken: body['refreshToken'] as String?,
         role: Role.tryParse(body['role'] as String?) ?? Role.client,
       );
       return true;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) await _expire();
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) await _expire();
       return false;
     }
   }

@@ -11,5 +11,58 @@
   "navSupport": "Техподдержка",
   "navSettings": "Настройки",
   "roleAdmin": "Администратор",
-  "stationsSubtitle": "Мониторинг и управление зарядными станциями"
+  "stationsSubtitle": "Мониторинг и управление зарядными станциями",
+  "logout": "Выйти",
+  "errorNetwork": "Нет подключения к интернету",
+  "errorUnknown": "Что-то пошло не так. Попробуйте ещё раз",
+  "errorOtpInvalid": "Код введён неверно",
+  "errorOtpExpired": "Код истёк, запросите новый",
+  "errorOtpLocked": "Номер заблокирован на {minutes} мин",
+  "@errorOtpLocked": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "errorRateLimited": "Слишком много попыток. Повторите через {seconds} сек",
+  "@errorRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNotAdmin": "Вход только для сотрудников ZEUS",
+  "loginHeadline": "Управляйте\nсетью зарядных станций",
+  "loginTagline": "Станции, пользователи, финансы, LED-экраны\nи камеры — в одной панели ZEUS Energy.",
+  "loginBadge": "Админ-панель",
+  "phoneTitle": "Введите номер телефона",
+  "phoneSubtitle": "Мы отправим SMS с кодом для входа",
+  "phoneLabel": "Номер телефона",
+  "phoneHint": "Вход доступен только сотрудникам ZEUS",
+  "getCode": "Получить код",
+  "back": "Назад",
+  "codeTitle": "Введите код подтверждения",
+  "codeSentTo": "Отправили SMS на {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "Изменить номер",
+  "resendIn": "Повторная отправка SMS через",
+  "resend": "Отправить код повторно",
+  "signIn": "Войти",
+  "codeWarning": "Никому не сообщайте код — сотрудники ZEUS его не спрашивают",
+  "copyright": "© {year} ZEUS Energy",
+  "@copyright": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  }
 }

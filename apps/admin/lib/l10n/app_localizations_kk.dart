@@ -43,4 +43,89 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get stationsSubtitle => 'Зарядтау станцияларын бақылау және басқару';
+
+  @override
+  String get logout => 'Шығу';
+
+  @override
+  String get errorNetwork => 'Интернет байланысы жоқ';
+
+  @override
+  String get errorUnknown => 'Бірдеңе дұрыс болмады. Қайталап көріңіз';
+
+  @override
+  String get errorOtpInvalid => 'Код қате енгізілді';
+
+  @override
+  String get errorOtpExpired => 'Кодтың мерзімі өтті, жаңасын сұраңыз';
+
+  @override
+  String errorOtpLocked(int minutes) {
+    return 'Нөмір $minutes минутқа бұғатталды';
+  }
+
+  @override
+  String errorRateLimited(int seconds) {
+    return 'Әрекет тым көп. $seconds секундтан кейін қайталаңыз';
+  }
+
+  @override
+  String get errorNotAdmin => 'Кіру тек ZEUS қызметкерлеріне арналған';
+
+  @override
+  String get loginHeadline => 'Зарядтау станциялары\nжелісін басқарыңыз';
+
+  @override
+  String get loginTagline =>
+      'Станциялар, пайдаланушылар, қаржы, LED-экрандар\nжәне камералар — ZEUS Energy бір панелінде.';
+
+  @override
+  String get loginBadge => 'Әкімші панелі';
+
+  @override
+  String get phoneTitle => 'Телефон нөмірін енгізіңіз';
+
+  @override
+  String get phoneSubtitle => 'Кіру коды бар SMS жібереміз';
+
+  @override
+  String get phoneLabel => 'Телефон нөмірі';
+
+  @override
+  String get phoneHint => 'Кіру тек ZEUS қызметкерлеріне қолжетімді';
+
+  @override
+  String get getCode => 'Код алу';
+
+  @override
+  String get back => 'Артқа';
+
+  @override
+  String get codeTitle => 'Растау кодын енгізіңіз';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'SMS $phone нөміріне жіберілді';
+  }
+
+  @override
+  String get changeNumber => 'Нөмірді өзгерту';
+
+  @override
+  String get resendIn => 'SMS қайта жіберу';
+
+  @override
+  String get resend => 'Кодты қайта жіберу';
+
+  @override
+  String get signIn => 'Кіру';
+
+  @override
+  String get codeWarning =>
+      'Кодты ешкімге айтпаңыз — ZEUS қызметкерлері оны сұрамайды';
+
+  @override
+  String copyright(int year) {
+    return '© $year ZEUS Energy';
+  }
 }

@@ -65,6 +65,7 @@ SMS-шлюз — [ADR-0014](../adr/0014-sms-gateway.md). В dev и CI `OTP_TEST_
 - После перезагрузки страницы админка вызывает `/auth/refresh` без тела: 200 — сессия восстановлена, 401 — экран входа.
 - Refresh из нескольких вкладок сериализуется через Web Locks API (`navigator.locks`) — иначе параллельный refresh отзовёт цепочку.
 - Dev: админка и API на разных origin — `CORS_ORIGINS=<origin flutter run>`, `AUTH_COOKIE_SECURE=false` (http), `withCredentials` у dio на Web.
+- Реализация F: `TokenStorage.memory()` (ничего не пишется в браузер) и `AuthInterceptor(cookieRefresh: true, refreshLock: …)` из `zeus_core`; блокировка — `apps/admin/lib/app/web_lock_web.dart` (`navigator.locks`, имя `zeus.refresh`). Сессия восстанавливается в `main()` до первого кадра.
 
 ## Онбординг
 

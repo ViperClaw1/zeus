@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -30,7 +32,7 @@ enum AdminSection {
 }
 
 /// Desktop layout: sidebar, then topbar and [child] on the app background.
-class AdminShell extends StatelessWidget {
+class AdminShell extends ConsumerWidget {
   const AdminShell({required this.section, required this.child, super.key});
 
   final AdminSection section;
@@ -40,7 +42,7 @@ class AdminShell extends StatelessWidget {
       ZeusSidebarItem(icon: s.icon, label: s.label(l));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     const main = AdminSection.values;
     final top = main.where((s) => s != AdminSection.settings).toList();
@@ -59,6 +61,8 @@ class AdminShell extends StatelessWidget {
             onSelect: (i) => context.go(main[i].path),
             userName: l.roleAdmin,
             userRole: 'ZEUS',
+            onLogout: () => ref.read(authControllerProvider.notifier).logout(),
+            logoutTooltip: l.logout,
           ),
           Expanded(
             child: Column(

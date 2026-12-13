@@ -7,6 +7,7 @@ environment:
   sdk: '>=3.8.0 <4.0.0'
 
 dependencies:
+  dio: ^5.11.1
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -14,6 +15,9 @@ dependencies:
   flutter_riverpod: ^2.6.1
   go_router: ^17.5.0
   intl: any
+  web: ^1.1.1
+  zeus_api:
+    path: ../../packages/zeus_api
   zeus_core:
     path: ../../packages/zeus_core
   zeus_ui:
@@ -27,3 +31,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/

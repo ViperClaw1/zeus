@@ -157,4 +157,51 @@ void main() {
       expect(expired, 0);
     });
   });
+
+  group('cookie session (admin web, ADR-0015)', () {
+    const cookieTokens = {
+      'accessToken': 'new',
+      'refreshToken': null,
+      'role': 'admin',
+    };
+    late List<String> locked;
+
+    void setUpCookie(Map<String, (int, Object?) Function(RequestOptions)> r) {
+      storage = TokenStorage.memory();
+      locked = [];
+      adapter = FakeAdapter(r);
+      auth = AuthInterceptor(
+        storage: storage,
+        plainDio: Dio()..httpClientAdapter = adapter,
+        onSessionExpired: () => expired++,
+        cookieRefresh: true,
+        refreshLock: (refresh) async {
+          locked.add('in');
+          final ok = await refresh();
+          locked.add('out');
+          return ok;
+        },
+      );
+    }
+
+    test(
+      'restores the session after a page load: no body, in the lock',
+      () async {
+        setUpCookie({'/auth/refresh': (_) => (200, cookieTokens)});
+        expect(await auth.freshAccessToken(), 'new');
+        expect(adapter.calls.single.data, isNull);
+        expect(locked, ['in', 'out']);
+        expect(await storage.readRefreshToken(), isNull); // nothing persisted
+      },
+    );
+
+    test('no cookie (401) or foreign origin (403) → signed out', () async {
+      for (final status in [401, 403]) {
+        expired = 0;
+        setUpCookie({'/auth/refresh': (_) => (status, null)});
+        expect(await auth.freshAccessToken(), isNull);
+        expect(expired, 1);
+      }
+    });
+  });
 }

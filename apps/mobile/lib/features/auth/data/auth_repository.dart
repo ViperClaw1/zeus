@@ -38,7 +38,7 @@ class AuthRepository {
     await _storage.save(
       accessToken: tokens.accessToken,
       // null only for `mode: admin` (cookie, ADR-0015), never sent from mobile.
-      refreshToken: tokens.refreshToken!,
+      refreshToken: tokens.refreshToken,
       role: role,
     );
     return role;

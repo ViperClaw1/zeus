@@ -41,7 +41,9 @@ enum ZeusIcons {
   arrowDown('arrow_down'),
   refresh('refresh'),
   more('more'),
-  trash('trash');
+  trash('trash'),
+  shieldTick('shield_tick'),
+  arrowCircleRight('arrow_circle_right');
 
   const ZeusIcons(this._file);
 

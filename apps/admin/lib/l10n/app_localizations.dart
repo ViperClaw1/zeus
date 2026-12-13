@@ -169,6 +169,156 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Мониторинг и управление зарядными станциями'**
   String get stationsSubtitle;
+
+  /// No description provided for @logout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get logout;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подключения к интернету'**
+  String get errorNetwork;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что-то пошло не так. Попробуйте ещё раз'**
+  String get errorUnknown;
+
+  /// No description provided for @errorOtpInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код введён неверно'**
+  String get errorOtpInvalid;
+
+  /// No description provided for @errorOtpExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код истёк, запросите новый'**
+  String get errorOtpExpired;
+
+  /// No description provided for @errorOtpLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер заблокирован на {minutes} мин'**
+  String errorOtpLocked(int minutes);
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Повторите через {seconds} сек'**
+  String errorRateLimited(int seconds);
+
+  /// No description provided for @errorNotAdmin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход только для сотрудников ZEUS'**
+  String get errorNotAdmin;
+
+  /// No description provided for @loginHeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управляйте\nсетью зарядных станций'**
+  String get loginHeadline;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станции, пользователи, финансы, LED-экраны\nи камеры — в одной панели ZEUS Energy.'**
+  String get loginTagline;
+
+  /// No description provided for @loginBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Админ-панель'**
+  String get loginBadge;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите номер телефона'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы отправим SMS с кодом для входа'**
+  String get phoneSubtitle;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер телефона'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход доступен только сотрудникам ZEUS'**
+  String get phoneHint;
+
+  /// No description provided for @getCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получить код'**
+  String get getCode;
+
+  /// No description provided for @back.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get back;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код подтверждения'**
+  String get codeTitle;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправили SMS на {phone}'**
+  String codeSentTo(String phone);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить номер'**
+  String get changeNumber;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторная отправка SMS через'**
+  String get resendIn;
+
+  /// No description provided for @resend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить код повторно'**
+  String get resend;
+
+  /// No description provided for @signIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get signIn;
+
+  /// No description provided for @codeWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Никому не сообщайте код — сотрудники ZEUS его не спрашивают'**
+  String get codeWarning;
+
+  /// No description provided for @copyright.
+  ///
+  /// In ru, this message translates to:
+  /// **'© {year} ZEUS Energy'**
+  String copyright(int year);
 }
 
 class _AppLocalizationsDelegate

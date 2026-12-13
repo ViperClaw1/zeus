@@ -31,15 +31,9 @@ enum AdminSection {
 
 /// Desktop layout: sidebar, then topbar and [child] on the app background.
 class AdminShell extends StatelessWidget {
-  const AdminShell({
-    required this.section,
-    required this.child,
-    this.subtitle,
-    super.key,
-  });
+  const AdminShell({required this.section, required this.child, super.key});
 
   final AdminSection section;
-  final String? subtitle;
   final Widget child;
 
   ZeusSidebarItem _item(AppLocalizations l, AdminSection s) =>
@@ -70,7 +64,12 @@ class AdminShell extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ZeusTopbar(title: section.label(l), subtitle: subtitle),
+                ZeusTopbar(
+                  title: section.label(l),
+                  subtitle: section == AdminSection.stations
+                      ? l.stationsSubtitle
+                      : null,
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),

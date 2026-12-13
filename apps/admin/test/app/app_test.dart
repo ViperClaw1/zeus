@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/app.dart';
 import 'package:zeus_admin/app/app_config_provider.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -36,6 +37,12 @@ void main() {
     expect(find.text('Станции'), findsNWidgets(2));
 
     await tester.tap(find.text('Пользователи'));
+    // No page transition: the desktop zoom transition shook the whole UI.
+    await tester.pump();
+    final route = ModalRoute.of(
+      tester.element(find.byType(AdminCard, skipOffstage: false).last),
+    )!;
+    expect(route.animation!.status, AnimationStatus.completed);
     await tester.pumpAndSettle();
     expect(find.text('Пользователи'), findsNWidgets(2));
     expect(

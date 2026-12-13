@@ -6,6 +6,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
+import 'package:zeus_mobile/features/charging/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
@@ -21,17 +22,25 @@ class _Stations extends StationsController {
   Future<List<Station>> build() async => [station()];
 }
 
+/// Wallet reads, to check the balance follows the session.
+int balanceReads = 0;
+
 Future<FakeSessions> pumpSession(
   WidgetTester tester,
-  ChargingSession s,
-) async {
-  final repo = FakeSessions(const [], [s]);
+  ChargingSession s, {
+  List<ChargingSession>? then,
+}) async {
+  balanceReads = 0;
+  final repo = FakeSessions(const [], [s, ...?then]);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         sessionsRepositoryProvider.overrideWithValue(repo),
         stationsProvider.overrideWith(_Stations.new),
-        balanceProvider.overrideWith((_) => 12443400),
+        balanceProvider.overrideWith((_) {
+          balanceReads++;
+          return 12443400;
+        }),
       ],
       child: MaterialApp.router(
         locale: const Locale('ru'),
@@ -141,6 +150,27 @@ void main() {
       session(status: SessionStatus.failed, failure: 'start_timeout'),
     );
     expect(find.text('Станция не начала зарядку'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('the balance is read again when the status changes', (
+    tester,
+  ) async {
+    await pumpSession(
+      tester,
+      session(),
+      then: [
+        session(status: SessionStatus.completed, endedAt: DateTime.now()),
+      ],
+    );
+    final before = balanceReads;
+    await tester.pump(SessionController.pollEvery);
+    await tester.pump();
+    expect(balanceReads, greaterThan(before));
+    final settled = balanceReads;
+    await tester.tap(button('На главную'));
+    await tester.pumpAndSettle();
+    expect(balanceReads, greaterThan(settled));
     await unmount(tester);
   });
 }

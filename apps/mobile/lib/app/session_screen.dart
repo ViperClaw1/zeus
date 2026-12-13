@@ -24,6 +24,12 @@ class SessionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider(id));
+    // The wallet changes with the session: the hold at the start, the
+    // settlement at the end. `balanceProvider` is cached app-wide.
+    ref.listen(
+      sessionProvider(id).select((s) => s.valueOrNull?.status),
+      (_, _) => ref.invalidate(balanceProvider),
+    );
     return Scaffold(
       backgroundColor: ZeusColors.backgroundApp,
       body: SafeArea(
@@ -121,7 +127,11 @@ class _Action extends ConsumerWidget {
     if (!session.active) {
       return ZeusButton(
         label: l10n.toHome,
-        onPressed: () => context.go('/client'),
+        onPressed: () {
+          // Settlement may land just after the final status: read it again.
+          ref.invalidate(balanceProvider);
+          context.go('/client');
+        },
       );
     }
     return ZeusButton(

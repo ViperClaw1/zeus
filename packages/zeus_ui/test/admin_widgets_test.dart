@@ -199,4 +199,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(results, [true, false]);
   });
+
+  testWidgets('drawer: filter chips and switch report taps, dim closes', (
+    tester,
+  ) async {
+    final chips = <String>[];
+    final switches = <bool>[];
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => ZeusAdminDrawer.show<void>(
+            context,
+            width: 460,
+            radius: 24,
+            child: Column(
+              children: [
+                ZeusFilterChip(
+                  label: 'CCS2',
+                  selected: true,
+                  onTap: () => chips.add('CCS2'),
+                ),
+                ZeusFilterChip(
+                  label: 'GB/T',
+                  selected: false,
+                  onTap: () => chips.add('GB/T'),
+                ),
+                ZeusAdminSwitch(value: false, onChanged: switches.add),
+              ],
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('✓'), findsOneWidget); // only the selected chip
+    await tester.tap(find.text('GB/T'));
+    await tester.tap(find.byType(ZeusAdminSwitch));
+    expect(chips, ['GB/T']);
+    expect(switches, [true]);
+
+    await tester.tapAt(const Offset(100, 100)); // the dim
+    await tester.pumpAndSettle();
+    expect(find.text('GB/T'), findsNothing);
+  });
+
+  testWidgets('selected icon button is dark with a white glyph', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      ZeusAdminIconButton(
+        icon: ZeusIcons.filter,
+        tooltip: 'Фильтры',
+        selected: true,
+        onPressed: () {},
+      ),
+    );
+    final glyph = tester.widget<ZeusIcon>(find.byType(ZeusIcon));
+    expect(glyph.color, ZeusColors.surfaceCard);
+  });
 }

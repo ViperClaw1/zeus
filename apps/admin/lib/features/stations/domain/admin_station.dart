@@ -8,6 +8,38 @@ enum ConnectorStatus {
   offline,
 }
 
+/// `ConnectorType` of the contract; [label] as on the plug.
+enum ConnectorType {
+  ccs2('CCS2'),
+  type2('Type 2'),
+  gbt('GB/T'),
+  chademo('CHAdeMO');
+
+  const ConnectorType(this.label);
+
+  final String label;
+}
+
+/// A station's connector as the list and the quick view show it.
+class AdminConnector {
+  const AdminConnector({
+    required this.number,
+    required this.type,
+    required this.powerKw,
+    required this.dc,
+    required this.status,
+  });
+
+  /// `ocppConnectorId`; null — not reported.
+  final int? number;
+  final ConnectorType type;
+  final int powerKw;
+
+  /// Null — current type not reported.
+  final bool? dc;
+  final ConnectorStatus status;
+}
+
 /// Station status in the admin list and its tabs; disjoint.
 enum StationState { online, charging, offline, error }
 
@@ -25,7 +57,7 @@ class StationLive {
   final bool online;
   final int availableConnectors;
   final int totalConnectors;
-  final List<ConnectorStatus> connectors;
+  final List<AdminConnector> connectors;
 }
 
 /// A row of the admin station list (`AdminStation`, fields the list shows).
@@ -38,6 +70,7 @@ class AdminStation {
     required this.maxPowerKw,
     required this.pricePerKwh,
     required this.partnerId,
+    required this.hasBarrier,
     required this.live,
   });
 
@@ -52,22 +85,26 @@ class AdminStation {
 
   /// Null — a ZEUS station.
   final String? partnerId;
+
+  /// `barrierPhones != null`: entry by a call.
+  final bool hasBarrier;
   final StationLive live;
 
   /// Offline wins; then any faulted connector; then any charging one.
   StationState get state {
     if (!live.online) return StationState.offline;
-    if (live.connectors.contains(ConnectorStatus.faulted)) {
-      return StationState.error;
-    }
-    if (live.connectors.contains(ConnectorStatus.charging)) {
+    if (_has(ConnectorStatus.faulted)) return StationState.error;
+    if (_has(ConnectorStatus.charging)) {
       return StationState.charging;
     }
     return StationState.online;
   }
 
+  bool _has(ConnectorStatus status) =>
+      live.connectors.any((c) => c.status == status);
+
   int get chargingCount =>
-      live.connectors.where((c) => c == ConnectorStatus.charging).length;
+      live.connectors.where((c) => c.status == ConnectorStatus.charging).length;
 
   AdminStation withLive(StationLive live) => AdminStation(
     id: id,
@@ -77,6 +114,7 @@ class AdminStation {
     maxPowerKw: maxPowerKw,
     pricePerKwh: pricePerKwh,
     partnerId: partnerId,
+    hasBarrier: hasBarrier,
     live: live,
   );
 
@@ -90,7 +128,56 @@ class AdminStation {
   static String _fold(String s) => s.toLowerCase().replaceAll('ё', 'е');
 }
 
-/// One page of the list: `search` narrows everything, tab [counts] follow
+/// Owner filter: null — all stations.
+enum StationOwner { zeus, partners }
+
+/// The filter panel (01.1), applied on the client. Empty sets don't narrow.
+/// [types] and [powers] must meet on one connector: «CCS2 + 120 кВт» is a
+/// 120 kW CCS2 plug, not a CCS2 and some other 120 kW one.
+class StationFilter {
+  const StationFilter({
+    this.owner,
+    this.types = const {},
+    this.powers = const {},
+    this.barrier = false,
+  });
+
+  final StationOwner? owner;
+  final Set<ConnectorType> types;
+
+  /// Connector power, kW.
+  final Set<int> powers;
+
+  /// Only stations with a barrier.
+  final bool barrier;
+
+  /// Chosen chips and switches («Фильтры · 4»); 0 — no filter.
+  int get count =>
+      (owner == null ? 0 : 1) +
+      types.length +
+      powers.length +
+      (barrier ? 1 : 0);
+
+  bool passes(AdminStation s) {
+    if (owner == StationOwner.zeus && s.partnerId != null) return false;
+    if (owner == StationOwner.partners && s.partnerId == null) return false;
+    if (barrier && !s.hasBarrier) return false;
+    if (types.isEmpty && powers.isEmpty) return true;
+    return s.live.connectors.any(
+      (c) =>
+          (types.isEmpty || types.contains(c.type)) &&
+          (powers.isEmpty || powers.contains(c.powerKw)),
+    );
+  }
+
+  /// Power chips: every connector power in the network, ascending.
+  static List<int> powersOf(List<AdminStation> all) => {
+    for (final s in all)
+      for (final c in s.live.connectors) c.powerKw,
+  }.toList()..sort();
+}
+
+/// One page of the list: `search` and `filter` narrow everything, tab [counts] follow
 /// it, `tab` (null — «Все») picks rows, [page] is clamped to what exists.
 class StationsPage {
   factory StationsPage.of(
@@ -98,10 +185,11 @@ class StationsPage {
     required String search,
     required StationState? tab,
     required int page,
+    StationFilter filter = const StationFilter(),
   }) {
     final found = [
       for (final s in all)
-        if (s.matches(search)) s,
+        if (s.matches(search) && filter.passes(s)) s,
     ];
     final counts = {
       for (final state in StationState.values)

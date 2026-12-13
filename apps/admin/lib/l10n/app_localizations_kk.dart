@@ -303,8 +303,92 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get nothingFoundText =>
-      'Сұрауды өзгертіңіз немесе басқа қойындыны таңдаңыз.';
+      'Сұрауды, сүзгілерді немесе қойындыны өзгертіңіз.';
 
   @override
   String get retry => 'Қайталау';
+
+  @override
+  String get filters => 'Сүзгілер';
+
+  @override
+  String get resetAll => 'Барлығын тазалау';
+
+  @override
+  String get resetFilters => 'Тазалау';
+
+  @override
+  String get close => 'Жабу';
+
+  @override
+  String get filterOwner => 'Иесі';
+
+  @override
+  String get ownerPartners => 'Серіктестер';
+
+  @override
+  String get filterType => 'Қосқыш түрі';
+
+  @override
+  String get filterMore => 'Қосымша';
+
+  @override
+  String get filterBarrier => 'Шлагбаум бар';
+
+  @override
+  String get filterBarrierHint => 'Қоңырау арқылы кіру';
+
+  @override
+  String showStations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станцияны көрсету',
+      zero: 'Станция жоқ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickView => 'Жылдам қарау';
+
+  @override
+  String get connectorsTitle => 'Қосқыштар';
+
+  @override
+  String get infoTitle => 'Ақпарат';
+
+  @override
+  String chargingOf(int charging, int total) {
+    return 'Зарядтауда · $total ішінен $charging';
+  }
+
+  @override
+  String get linkOk => 'Байланыста';
+
+  @override
+  String get connAvailable => 'Бос';
+
+  @override
+  String get connOccupied => 'Бос емес';
+
+  @override
+  String get connCharging => 'Зарядтауда';
+
+  @override
+  String get connFaulted => 'Қате';
+
+  @override
+  String get connUnavailable => 'Қолжетімсіз';
+
+  @override
+  String get connOffline => 'Байланыс жоқ';
+
+  @override
+  String offlineTitle(String number) {
+    return '$number байланыста емес';
+  }
+
+  @override
+  String get offlineText => 'Қосқыштардың күйі өзекті болмауы мүмкін.';
 }

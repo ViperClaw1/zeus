@@ -10,11 +10,13 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 /// «Перезагрузить» → confirm (13, 365:6115) → `POST .../reset` → snackbar
 /// with the station's answer. Red on a station in error; disabled while
-/// its reset is in flight (the server waits up to 40 s).
+/// its reset is in flight (the server waits up to 40 s). [compact] — the
+/// 40 px table-row size.
 class ResetButton extends ConsumerWidget {
-  const ResetButton({required this.station, super.key});
+  const ResetButton({required this.station, this.compact = true, super.key});
 
   final AdminStation station;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,7 +27,7 @@ class ResetButton extends ConsumerWidget {
     return ZeusAdminButton(
       label: l.reset,
       icon: ZeusIcons.refresh,
-      compact: true,
+      compact: compact,
       type: station.state == StationState.error
           ? ZeusAdminButtonType.danger
           : ZeusAdminButtonType.secondary,

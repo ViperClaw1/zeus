@@ -53,12 +53,13 @@ class StationsRepository {
     maxPowerKw: s.maxPowerKw.round(),
     pricePerKwh: s.tariff.pricePerKwh,
     partnerId: s.partnerId,
+    hasBarrier: s.barrierPhones != null,
     live: StationLive(
       id: s.id,
       online: s.online,
       availableConnectors: s.availableConnectors,
       totalConnectors: s.totalConnectors,
-      connectors: [for (final c in s.connectors) _status(c.status)],
+      connectors: [for (final c in s.connectors) _connector(c)],
     ),
   );
 }
@@ -71,9 +72,24 @@ StationLive liveFromJson(Object? json) {
     online: s.online,
     availableConnectors: s.availableConnectors,
     totalConnectors: s.totalConnectors,
-    connectors: [for (final c in s.connectors) _status(c.status)],
+    connectors: [for (final c in s.connectors) _connector(c)],
   );
 }
+
+AdminConnector _connector(api.Connector c) => AdminConnector(
+  number: c.ocppConnectorId,
+  type: switch (c.type) {
+    api.ConnectorType.CCS2 => ConnectorType.ccs2,
+    api.ConnectorType.TYPE2 => ConnectorType.type2,
+    api.ConnectorType.GBT => ConnectorType.gbt,
+    api.ConnectorType.CHADEMO => ConnectorType.chademo,
+  },
+  powerKw: c.powerKw.round(),
+  dc: c.currentType == null
+      ? null
+      : c.currentType == api.ConnectorCurrentTypeEnum.DC,
+  status: _status(c.status),
+);
 
 ConnectorStatus _status(api.ConnectorStatus s) => switch (s) {
   api.ConnectorStatus.available => ConnectorStatus.available,

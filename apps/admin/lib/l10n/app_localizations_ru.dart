@@ -313,8 +313,94 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nothingFound => 'Станции не найдены';
 
   @override
-  String get nothingFoundText => 'Измените запрос или выберите другую вкладку.';
+  String get nothingFoundText => 'Измените запрос, фильтры или вкладку.';
 
   @override
   String get retry => 'Повторить';
+
+  @override
+  String get filters => 'Фильтры';
+
+  @override
+  String get resetAll => 'Сбросить всё';
+
+  @override
+  String get resetFilters => 'Сбросить';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get filterOwner => 'Владелец';
+
+  @override
+  String get ownerPartners => 'Партнёры';
+
+  @override
+  String get filterType => 'Тип разъёма';
+
+  @override
+  String get filterMore => 'Дополнительно';
+
+  @override
+  String get filterBarrier => 'Есть шлагбаум';
+
+  @override
+  String get filterBarrierHint => 'Въезд по звонку';
+
+  @override
+  String showStations(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count станций',
+      few: 'Показать $count станции',
+      one: 'Показать $count станцию',
+      zero: 'Нет станций',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quickView => 'Быстрый просмотр';
+
+  @override
+  String get connectorsTitle => 'Коннекторы';
+
+  @override
+  String get infoTitle => 'Информация';
+
+  @override
+  String chargingOf(int charging, int total) {
+    return 'Заряжает · $charging из $total';
+  }
+
+  @override
+  String get linkOk => 'На связи';
+
+  @override
+  String get connAvailable => 'Свободен';
+
+  @override
+  String get connOccupied => 'Занят';
+
+  @override
+  String get connCharging => 'Заряжает';
+
+  @override
+  String get connFaulted => 'Ошибка';
+
+  @override
+  String get connUnavailable => 'Недоступен';
+
+  @override
+  String get connOffline => 'Нет связи';
+
+  @override
+  String offlineTitle(String number) {
+    return '$number не на связи';
+  }
+
+  @override
+  String get offlineText => 'Статусы коннекторов могут быть неактуальны.';
 }

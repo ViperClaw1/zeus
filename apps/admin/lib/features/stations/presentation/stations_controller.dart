@@ -56,12 +56,15 @@ class StationsController extends AsyncNotifier<List<AdminStation>> {
   }
 }
 
-/// Topbar search, the status tab (null — «Все») and the 0-based page; they
-/// reset when the stations screen closes (the search field remounts empty).
+/// Topbar search, the status tab (null — «Все»), the filter panel and the
+/// 0-based page; they reset when the stations screen closes (the search
+/// field remounts empty).
 final AutoDisposeStateProvider<String> stationsSearchProvider =
     StateProvider.autoDispose((ref) => '');
 final AutoDisposeStateProvider<StationState?> stationsTabProvider =
     StateProvider.autoDispose((ref) => null);
+final AutoDisposeStateProvider<StationFilter> stationsFilterProvider =
+    StateProvider.autoDispose((ref) => const StationFilter());
 final AutoDisposeStateProvider<int> stationsPageIndexProvider =
     StateProvider.autoDispose((ref) => 0);
 
@@ -77,6 +80,7 @@ final AutoDisposeProvider<AsyncValue<StationsPage>> stationsPageProvider =
               all,
               search: ref.watch(stationsSearchProvider),
               tab: ref.watch(stationsTabProvider),
+              filter: ref.watch(stationsFilterProvider),
               page: ref.watch(stationsPageIndexProvider),
             ),
           ),

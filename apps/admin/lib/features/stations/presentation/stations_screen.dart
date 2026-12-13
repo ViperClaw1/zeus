@@ -4,13 +4,15 @@ import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/filter_sheet.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/stations_table.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// «01 Станции» (655:17062) without aggregates (Н9): KPI tiles, status
-/// tabs, the table, 8 rows a page. Search lives in the topbar.
+/// tabs, the filter panel (01.1), the table, 8 rows a page. Search lives in
+/// the topbar.
 class StationsScreen extends ConsumerWidget {
   const StationsScreen({super.key});
 
@@ -100,6 +102,7 @@ class _Table extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final tab = ref.watch(stationsTabProvider);
+    final filters = ref.watch(stationsFilterProvider).count;
     void select(StationState? state) {
       ref.read(stationsTabProvider.notifier).state = state;
       ref.read(stationsPageIndexProvider.notifier).state = 0;
@@ -137,6 +140,12 @@ class _Table extends ConsumerWidget {
                 c[StationState.offline]!,
               ),
               chip(StationState.error, l.stateError, c[StationState.error]!),
+              ZeusAdminIconButton(
+                icon: ZeusIcons.filter,
+                tooltip: l.filters,
+                selected: filters > 0,
+                onPressed: () => FilterSheet.show(context),
+              ),
             ],
           ),
         ),

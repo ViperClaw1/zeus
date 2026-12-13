@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/reset_button.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/station_quick_view.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// Column flex weights; actions take a fixed width on the right.
 const _flex = [28, 16, 12, 10, 14, 10];
-const _actionsWidth = 170.0;
+const _actionsWidth = 216.0;
 
 extension StationStateText on StationState {
   String label(AppLocalizations l) => switch (this) {
@@ -74,7 +75,7 @@ class StationsHeadRow extends StatelessWidget {
 }
 
 /// A station row (655:17132): number and address, status, free/total
-/// connectors, power, tariff, owner, «Перезагрузить».
+/// connectors, power, tariff, owner, «Перезагрузить» and the quick view.
 class StationRow extends StatelessWidget {
   const StationRow({required this.station, super.key});
 
@@ -90,17 +91,30 @@ class StationRow extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZeusColors.borderDefault)),
       ),
-      child: _cells([
-        _Title(number: s.number, address: s.address ?? s.name),
-        ZeusStatusChip(label: s.state.label(l), tone: s.state.tone),
-        Text(
-          '${s.live.availableConnectors} / ${s.live.totalConnectors}',
-          style: ZeusTextStyles.bodyMedium,
+      child: _cells(
+        [
+          _Title(number: s.number, address: s.address ?? s.name),
+          ZeusStatusChip(label: s.state.label(l), tone: s.state.tone),
+          Text(
+            '${s.live.availableConnectors} / ${s.live.totalConnectors}',
+            style: ZeusTextStyles.bodyMedium,
+          ),
+          plain(l.powerKw(s.maxPowerKw)),
+          plain(l.tariffPerKwh(formatTenge(s.pricePerKwh, withTiyn: true))),
+          plain(s.partnerId == null ? 'ZEUS' : l.ownerPartner),
+        ],
+        Row(
+          spacing: 8,
+          children: [
+            ResetButton(station: s),
+            ZeusAdminIconButton(
+              icon: ZeusIcons.eye,
+              tooltip: l.quickView,
+              onPressed: () => StationQuickView.show(context, s.id),
+            ),
+          ],
         ),
-        plain(l.powerKw(s.maxPowerKw)),
-        plain(l.tariffPerKwh(formatTenge(s.pricePerKwh, withTiyn: true))),
-        plain(s.partnerId == null ? 'ZEUS' : l.ownerPartner),
-      ], ResetButton(station: s)),
+      ),
     );
   }
 }

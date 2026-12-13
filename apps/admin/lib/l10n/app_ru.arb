@@ -186,6 +186,54 @@
   },
   "errorStationOffline": "Станция не на связи",
   "nothingFound": "Станции не найдены",
-  "nothingFoundText": "Измените запрос или выберите другую вкладку.",
-  "retry": "Повторить"
+  "nothingFoundText": "Измените запрос, фильтры или вкладку.",
+  "retry": "Повторить",
+  "filters": "Фильтры",
+  "resetAll": "Сбросить всё",
+  "resetFilters": "Сбросить",
+  "close": "Закрыть",
+  "filterOwner": "Владелец",
+  "ownerPartners": "Партнёры",
+  "filterType": "Тип разъёма",
+  "filterMore": "Дополнительно",
+  "filterBarrier": "Есть шлагбаум",
+  "filterBarrierHint": "Въезд по звонку",
+  "showStations": "{count, plural, =0{Нет станций} one{Показать {count} станцию} few{Показать {count} станции} other{Показать {count} станций}}",
+  "@showStations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickView": "Быстрый просмотр",
+  "connectorsTitle": "Коннекторы",
+  "infoTitle": "Информация",
+  "chargingOf": "Заряжает · {charging} из {total}",
+  "@chargingOf": {
+    "placeholders": {
+      "charging": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "linkOk": "На связи",
+  "connAvailable": "Свободен",
+  "connOccupied": "Занят",
+  "connCharging": "Заряжает",
+  "connFaulted": "Ошибка",
+  "connUnavailable": "Недоступен",
+  "connOffline": "Нет связи",
+  "offlineTitle": "{number} не на связи",
+  "@offlineTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineText": "Статусы коннекторов могут быть неактуальны."
 }

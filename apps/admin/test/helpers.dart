@@ -61,32 +61,52 @@ class FakeStationsRepository implements StationsRepository {
   }
 }
 
-/// A station row; [connectors] default to one free.
+/// A connector: CCS2 120 kW DC unless told otherwise.
+AdminConnector plug(
+  ConnectorStatus status, {
+  ConnectorType type = ConnectorType.ccs2,
+  int powerKw = 120,
+}) => AdminConnector(
+  number: null,
+  type: type,
+  powerKw: powerKw,
+  dc: true,
+  status: status,
+);
+
+/// A station row; `connectors` (statuses of default plugs) default to one
+/// free, `plugs` replace them.
 AdminStation station({
   String id = 's1',
   String number = 'ZEUS #24',
   String address = 'пр. Манаса, 101',
   bool online = true,
   List<ConnectorStatus> connectors = const [ConnectorStatus.available],
+  List<AdminConnector>? plugs,
   String? partnerId,
-}) => AdminStation(
-  id: id,
-  number: number,
-  name: 'Манаса',
-  address: address,
-  maxPowerKw: 120,
-  pricePerKwh: 1950,
-  partnerId: partnerId,
-  live: StationLive(
+  bool barrier = false,
+}) {
+  final all = plugs ?? [for (final c in connectors) plug(c)];
+  return AdminStation(
     id: id,
-    online: online,
-    availableConnectors: connectors
-        .where((c) => c == ConnectorStatus.available)
-        .length,
-    totalConnectors: connectors.length,
-    connectors: connectors,
-  ),
-);
+    number: number,
+    name: 'Манаса',
+    address: address,
+    maxPowerKw: 120,
+    pricePerKwh: 1950,
+    partnerId: partnerId,
+    hasBarrier: barrier,
+    live: StationLive(
+      id: id,
+      online: online,
+      availableConnectors: all
+          .where((c) => c.status == ConnectorStatus.available)
+          .length,
+      totalConnectors: all.length,
+      connectors: all,
+    ),
+  );
+}
 
 /// The whole admin app at 1440×900 with fake repositories and no socket.
 Future<ProviderContainer> pumpAdmin(

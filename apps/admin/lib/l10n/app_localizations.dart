@@ -593,7 +593,7 @@ abstract class AppLocalizations {
   /// No description provided for @nothingFoundText.
   ///
   /// In ru, this message translates to:
-  /// **'Измените запрос или выберите другую вкладку.'**
+  /// **'Измените запрос, фильтры или вкладку.'**
   String get nothingFoundText;
 
   /// No description provided for @retry.
@@ -601,6 +601,150 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Повторить'**
   String get retry;
+
+  /// No description provided for @filters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры'**
+  String get filters;
+
+  /// No description provided for @resetAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить всё'**
+  String get resetAll;
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get resetFilters;
+
+  /// No description provided for @close.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get close;
+
+  /// No description provided for @filterOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get filterOwner;
+
+  /// No description provided for @ownerPartners.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёры'**
+  String get ownerPartners;
+
+  /// No description provided for @filterType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип разъёма'**
+  String get filterType;
+
+  /// No description provided for @filterMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительно'**
+  String get filterMore;
+
+  /// No description provided for @filterBarrier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть шлагбаум'**
+  String get filterBarrier;
+
+  /// No description provided for @filterBarrierHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Въезд по звонку'**
+  String get filterBarrierHint;
+
+  /// No description provided for @showStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, =0{Нет станций} one{Показать {count} станцию} few{Показать {count} станции} other{Показать {count} станций}}'**
+  String showStations(int count);
+
+  /// No description provided for @quickView.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый просмотр'**
+  String get quickView;
+
+  /// No description provided for @connectorsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коннекторы'**
+  String get connectorsTitle;
+
+  /// No description provided for @infoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Информация'**
+  String get infoTitle;
+
+  /// No description provided for @chargingOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряжает · {charging} из {total}'**
+  String chargingOf(int charging, int total);
+
+  /// No description provided for @linkOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'На связи'**
+  String get linkOk;
+
+  /// No description provided for @connAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободен'**
+  String get connAvailable;
+
+  /// No description provided for @connOccupied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Занят'**
+  String get connOccupied;
+
+  /// No description provided for @connCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряжает'**
+  String get connCharging;
+
+  /// No description provided for @connFaulted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get connFaulted;
+
+  /// No description provided for @connUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступен'**
+  String get connUnavailable;
+
+  /// No description provided for @connOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи'**
+  String get connOffline;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} не на связи'**
+  String offlineTitle(String number);
+
+  /// No description provided for @offlineText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статусы коннекторов могут быть неактуальны.'**
+  String get offlineText;
 }
 
 class _AppLocalizationsDelegate

@@ -79,7 +79,9 @@ class ZeusAdminButton extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          Text(label),
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
         ],
       ),
     );
@@ -101,18 +103,21 @@ class ZeusAdminButton extends StatelessWidget {
   }
 }
 
-/// «Admin / Icon button» (341:1480): 38×38 grey square for table actions.
+/// «Admin / Icon button» (341:1480): 38×38 grey square for table actions;
+/// [selected] — dark with a white glyph (the filter button with a filter on).
 class ZeusAdminIconButton extends StatelessWidget {
   const ZeusAdminIconButton({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.selected = false,
     super.key,
   });
 
   final ZeusIcons icon;
   final String tooltip;
   final VoidCallback? onPressed;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -120,14 +125,19 @@ class ZeusAdminIconButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        backgroundColor: ZeusColors.surfaceInput,
+        backgroundColor: selected
+            ? ZeusColors.textPrimary
+            : ZeusColors.surfaceInput,
         fixedSize: const Size.square(38),
         minimumSize: const Size.square(38),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      icon: ZeusIcon(icon, color: ZeusColors.textPrimary),
+      icon: ZeusIcon(
+        icon,
+        color: selected ? ZeusColors.surfaceCard : ZeusColors.textPrimary,
+      ),
     );
   }
 }

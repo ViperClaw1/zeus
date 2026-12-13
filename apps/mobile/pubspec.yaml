@@ -21,7 +21,6 @@ dependencies:
   intl: any
   mobile_scanner: ^7.5.1
   url_launcher: ^6.3.3
-  web_socket_channel: ^3.0.3
   zeus_api:
     path: ../../packages/zeus_api
   zeus_core:

@@ -4,6 +4,12 @@ import 'dart:math';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+/// `http://host/v1` + `/ws/stations` → `ws://host/v1/ws/stations`.
+Uri wsUrl(String apiBaseUrl, String path) {
+  final url = Uri.parse('$apiBaseUrl$path');
+  return url.replace(scheme: url.scheme == 'https' ? 'wss' : 'ws');
+}
+
 /// Access token for the socket; [rejected] — the one the server just closed
 /// with 4401. Null: no token now (signed out, or refresh failed) — retry later.
 typedef SocketToken = Future<String?> Function({String? rejected});

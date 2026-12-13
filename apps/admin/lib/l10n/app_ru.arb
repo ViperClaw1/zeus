@@ -72,5 +72,120 @@
   "notFoundSubtitle": "Ошибка 404",
   "notFoundHeadline": "Похоже, эта станция разрядилась",
   "notFoundText": "Страница не существует или была перемещена. Проверьте адрес или вернитесь к списку станций.",
-  "profileMenu": "Меню профиля"
+  "profileMenu": "Меню профиля",
+  "stationsCount": "{count, plural, one{{count} станция} few{{count} станции} other{{count} станций}}",
+  "@stationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchStations": "Поиск: номер, название, адрес",
+  "kpiTotal": "Станций всего",
+  "kpiActive": "Активные сейчас",
+  "kpiCharging": "{count, plural, one{{count} заряжает} other{{count} заряжают}}",
+  "@kpiCharging": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiFaulty": "Неисправные",
+  "kpiAttention": "Ошибка или нет связи",
+  "allStations": "Все станции",
+  "tabAll": "Все",
+  "stateOnline": "Онлайн",
+  "stateCharging": "Заряжает",
+  "tabCharging": "Заряжают",
+  "stateOffline": "Офлайн",
+  "stateError": "Ошибка",
+  "colStation": "Станция",
+  "colStatus": "Статус",
+  "colConnectors": "Свободно / всего",
+  "colPower": "Мощность",
+  "colTariff": "Тариф",
+  "colOwner": "Владелец",
+  "colActions": "Действия",
+  "powerKw": "{power} кВт",
+  "@powerKw": {
+    "placeholders": {
+      "power": {
+        "type": "int"
+      }
+    }
+  },
+  "tariffPerKwh": "{price}/кВт·ч",
+  "@tariffPerKwh": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerPartner": "Партнёр",
+  "shownOf": "Показано {shown} из {total, plural, one{{total} станции} other{{total} станций}}",
+  "@shownOf": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prevPage": "Предыдущая страница",
+  "nextPage": "Следующая страница",
+  "reset": "Перезагрузить",
+  "resetTitle": "Перезагрузить {number}?",
+  "@resetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "resetText": "Станция будет недоступна 1–2 минуты.",
+  "resetCharging": "{count, plural, one{Сейчас идёт {count} зарядка — она будет завершена.} few{Сейчас идут {count} зарядки — они будут завершены.} other{Сейчас идут {count} зарядок — они будут завершены.}}",
+  "@resetCharging": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancel": "Отмена",
+  "resetAccepted": "{number} перезагружается",
+  "@resetAccepted": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "resetRejected": "{number}: станция отказала ({reason})",
+  "@resetRejected": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "resetFailed": "{number}: станция не ответила, попробуйте позже",
+  "@resetFailed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "errorStationOffline": "Станция не на связи",
+  "nothingFound": "Станции не найдены",
+  "nothingFoundText": "Измените запрос или выберите другую вкладку.",
+  "retry": "Повторить"
 }

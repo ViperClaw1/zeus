@@ -14,6 +14,7 @@ class ZeusAdminButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.type = ZeusAdminButtonType.primary,
+    this.compact = false,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class ZeusAdminButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final ZeusIcons? icon;
   final ZeusAdminButtonType type;
+
+  /// 40 px table-row variant («Перезагрузить» in a row); 46 px otherwise.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -54,9 +58,9 @@ class ZeusAdminButton extends StatelessWidget {
         foregroundColor: foreground,
         disabledBackgroundColor: ZeusColors.surfaceInput,
         disabledForegroundColor: ZeusColors.textMuted,
-        minimumSize: const Size(0, 46),
+        minimumSize: Size(0, compact ? 40 : 46),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 20),
         textStyle: ZeusTextStyles.label,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),

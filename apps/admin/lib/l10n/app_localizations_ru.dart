@@ -154,4 +154,167 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileMenu => 'Меню профиля';
+
+  @override
+  String stationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станций',
+      few: '$count станции',
+      one: '$count станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchStations => 'Поиск: номер, название, адрес';
+
+  @override
+  String get kpiTotal => 'Станций всего';
+
+  @override
+  String get kpiActive => 'Активные сейчас';
+
+  @override
+  String kpiCharging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count заряжают',
+      one: '$count заряжает',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kpiFaulty => 'Неисправные';
+
+  @override
+  String get kpiAttention => 'Ошибка или нет связи';
+
+  @override
+  String get allStations => 'Все станции';
+
+  @override
+  String get tabAll => 'Все';
+
+  @override
+  String get stateOnline => 'Онлайн';
+
+  @override
+  String get stateCharging => 'Заряжает';
+
+  @override
+  String get tabCharging => 'Заряжают';
+
+  @override
+  String get stateOffline => 'Офлайн';
+
+  @override
+  String get stateError => 'Ошибка';
+
+  @override
+  String get colStation => 'Станция';
+
+  @override
+  String get colStatus => 'Статус';
+
+  @override
+  String get colConnectors => 'Свободно / всего';
+
+  @override
+  String get colPower => 'Мощность';
+
+  @override
+  String get colTariff => 'Тариф';
+
+  @override
+  String get colOwner => 'Владелец';
+
+  @override
+  String get colActions => 'Действия';
+
+  @override
+  String powerKw(int power) {
+    return '$power кВт';
+  }
+
+  @override
+  String tariffPerKwh(String price) {
+    return '$price/кВт·ч';
+  }
+
+  @override
+  String get ownerPartner => 'Партнёр';
+
+  @override
+  String shownOf(int shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total станций',
+      one: '$total станции',
+    );
+    return 'Показано $shown из $_temp0';
+  }
+
+  @override
+  String get prevPage => 'Предыдущая страница';
+
+  @override
+  String get nextPage => 'Следующая страница';
+
+  @override
+  String get reset => 'Перезагрузить';
+
+  @override
+  String resetTitle(String number) {
+    return 'Перезагрузить $number?';
+  }
+
+  @override
+  String get resetText => 'Станция будет недоступна 1–2 минуты.';
+
+  @override
+  String resetCharging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сейчас идут $count зарядок — они будут завершены.',
+      few: 'Сейчас идут $count зарядки — они будут завершены.',
+      one: 'Сейчас идёт $count зарядка — она будет завершена.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String resetAccepted(String number) {
+    return '$number перезагружается';
+  }
+
+  @override
+  String resetRejected(String number, String reason) {
+    return '$number: станция отказала ($reason)';
+  }
+
+  @override
+  String resetFailed(String number) {
+    return '$number: станция не ответила, попробуйте позже';
+  }
+
+  @override
+  String get errorStationOffline => 'Станция не на связи';
+
+  @override
+  String get nothingFound => 'Станции не найдены';
+
+  @override
+  String get nothingFoundText => 'Измените запрос или выберите другую вкладку.';
+
+  @override
+  String get retry => 'Повторить';
 }

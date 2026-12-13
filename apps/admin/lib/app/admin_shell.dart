@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/profile_menu.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
+import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -49,14 +50,20 @@ class AdminShell extends ConsumerWidget {
   final String? subtitle;
   final Widget child;
 
-  ZeusSidebarItem _item(AppLocalizations l, AdminSection s) =>
-      ZeusSidebarItem(icon: s.icon, label: s.label(l));
+  ZeusSidebarItem _item(AppLocalizations l, AdminSection s, [int? count]) =>
+      ZeusSidebarItem(
+        icon: s.icon,
+        label: s.label(l),
+        badge: count == null ? null : '$count',
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     const main = AdminSection.values;
     final top = main.where((s) => s != AdminSection.settings).toList();
+    final count = ref.watch(stationsProvider).valueOrNull?.length;
+    final onStations = section == AdminSection.stations;
     return Scaffold(
       backgroundColor: ZeusColors.backgroundApp,
       body: Row(
@@ -66,7 +73,10 @@ class AdminShell extends ConsumerWidget {
             title: 'ZEUS',
             subtitle: l.panelSubtitle,
             sectionLabel: l.navSection,
-            items: [for (final s in top) _item(l, s)],
+            items: [
+              for (final s in top)
+                _item(l, s, s == AdminSection.stations ? count : null),
+            ],
             bottomItems: [_item(l, AdminSection.settings)],
             selected: section?.index,
             onSelect: (i) => context.go(main[i].path),
@@ -83,10 +93,23 @@ class AdminShell extends ConsumerWidget {
                   title: title ?? section?.label(l) ?? '',
                   subtitle:
                       subtitle ??
-                      (section == AdminSection.stations
+                      (!onStations
+                          ? null
+                          : count == null
                           ? l.stationsSubtitle
-                          : null),
-                  actions: const [ProfileMenu()],
+                          : '${l.stationsSubtitle} · ${l.stationsCount(count)}'),
+                  actions: [
+                    if (onStations)
+                      ZeusAdminSearchField(
+                        hint: l.searchStations,
+                        onChanged: (q) {
+                          ref.read(stationsSearchProvider.notifier).state = q;
+                          ref.read(stationsPageIndexProvider.notifier).state =
+                              0;
+                        },
+                      ),
+                    const ProfileMenu(),
+                  ],
                 ),
                 Expanded(
                   child: Padding(

@@ -15,6 +15,7 @@ extension FailureMessage on AppFailure {
     ),
     // `role_mismatch`: the number has no admin role.
     ForbiddenFailure() => l.errorNotAdmin,
+    StationOfflineFailure() => l.errorStationOffline,
     _ => l.errorUnknown,
   };
 }

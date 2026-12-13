@@ -2,16 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/app_config_provider.dart';
 import 'package:zeus_mobile/app/providers.dart';
-import 'package:zeus_mobile/app/realtime/realtime_socket.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
-
-/// `http://host/v1` + `/ws/stations` → `ws://host/v1/ws/stations`.
-Uri wsUrl(String apiBaseUrl, String path) {
-  final url = Uri.parse('$apiBaseUrl$path');
-  return url.replace(scheme: url.scheme == 'https' ? 'wss' : 'ws');
-}
 
 /// `/v1/ws/stations` while signed in (any role); null signed out. Closed in
 /// the background, reopened on resume (then listeners reload, ADR-0012).

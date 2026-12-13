@@ -102,6 +102,52 @@ void main() {
     expect(find.text('Станций всего'), findsOneWidget);
   });
 
+  testWidgets('tab chip and pagination report taps', (tester) async {
+    var tapped = false;
+    final pages = <int>[];
+    await pump(
+      tester,
+      Column(
+        children: [
+          ZeusTabChip(
+            label: 'Онлайн',
+            count: 12,
+            selected: false,
+            onTap: () => tapped = true,
+          ),
+          ZeusPagination(
+            caption: 'Показано 8 из 20',
+            page: 0,
+            pageCount: 3,
+            onPage: pages.add,
+            previousTooltip: 'Назад',
+            nextTooltip: 'Вперёд',
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Онлайн'));
+    expect(tapped, isTrue);
+    expect(find.text('12'), findsOneWidget);
+
+    // First page: «back» is disabled.
+    await tester.tap(find.byTooltip('Назад'));
+    await tester.tap(find.text('3'));
+    await tester.tap(find.byTooltip('Вперёд'));
+    expect(pages, [2, 1]);
+  });
+
+  testWidgets('search field reports input', (tester) async {
+    final typed = <String>[];
+    await pump(
+      tester,
+      ZeusAdminSearchField(hint: 'Поиск', onChanged: typed.add),
+    );
+    expect(find.text('Поиск'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'манаса');
+    expect(typed, ['манаса']);
+  });
+
   testWidgets('empty state: texts and actions', (tester) async {
     var tapped = false;
     await pump(

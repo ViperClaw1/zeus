@@ -6,6 +6,7 @@ import 'package:zeus_admin/app/placeholder_pages.dart';
 import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/stations/presentation/stations_screen.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 
 /// Signed out → `/login*` only; signed in → never `/login*`.
@@ -18,7 +19,7 @@ String? adminRedirect({required bool signedIn, required String location}) {
 /// Sections live in a [ShellRoute]: the sidebar and topbar stay mounted and
 /// only the content swaps, without a page transition (the default desktop
 /// zoom transition scaled the whole screen on every sidebar click).
-/// Unbuilt sections show «Скоро» (stations until PRA4); unknown paths — 404
+/// Unbuilt sections show «Скоро»; unknown paths — 404
 /// in the same layout with nothing selected.
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<bool>(ref.read(sessionProvider));
@@ -74,7 +75,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: section.path,
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
-                child: ComingSoonCard(section: section),
+                child: section == AdminSection.stations
+                    ? const StationsScreen()
+                    : ComingSoonCard(section: section),
               ),
             ),
         ],

@@ -8,4 +8,5 @@ export 'src/config/app_config.dart';
 export 'src/errors/app_failure.dart';
 export 'src/ids/uuid.dart';
 export 'src/money/tenge.dart';
+export 'src/realtime/realtime_socket.dart';
 export 'src/storage/flags_storage.dart';

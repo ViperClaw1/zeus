@@ -367,6 +367,240 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Меню профиля'**
   String get profileMenu;
+
+  /// No description provided for @stationsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} станция} few{{count} станции} other{{count} станций}}'**
+  String stationsCount(int count);
+
+  /// No description provided for @searchStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск: номер, название, адрес'**
+  String get searchStations;
+
+  /// No description provided for @kpiTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станций всего'**
+  String get kpiTotal;
+
+  /// No description provided for @kpiActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активные сейчас'**
+  String get kpiActive;
+
+  /// No description provided for @kpiCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} заряжает} other{{count} заряжают}}'**
+  String kpiCharging(int count);
+
+  /// No description provided for @kpiFaulty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неисправные'**
+  String get kpiFaulty;
+
+  /// No description provided for @kpiAttention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка или нет связи'**
+  String get kpiAttention;
+
+  /// No description provided for @allStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все станции'**
+  String get allStations;
+
+  /// No description provided for @tabAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get tabAll;
+
+  /// No description provided for @stateOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Онлайн'**
+  String get stateOnline;
+
+  /// No description provided for @stateCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряжает'**
+  String get stateCharging;
+
+  /// No description provided for @tabCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряжают'**
+  String get tabCharging;
+
+  /// No description provided for @stateOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Офлайн'**
+  String get stateOffline;
+
+  /// No description provided for @stateError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get stateError;
+
+  /// No description provided for @colStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция'**
+  String get colStation;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get colStatus;
+
+  /// No description provided for @colConnectors.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно / всего'**
+  String get colConnectors;
+
+  /// No description provided for @colPower.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мощность'**
+  String get colPower;
+
+  /// No description provided for @colTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф'**
+  String get colTariff;
+
+  /// No description provided for @colOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get colOwner;
+
+  /// No description provided for @colActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия'**
+  String get colActions;
+
+  /// No description provided for @powerKw.
+  ///
+  /// In ru, this message translates to:
+  /// **'{power} кВт'**
+  String powerKw(int power);
+
+  /// No description provided for @tariffPerKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'{price}/кВт·ч'**
+  String tariffPerKwh(String price);
+
+  /// No description provided for @ownerPartner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёр'**
+  String get ownerPartner;
+
+  /// No description provided for @shownOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показано {shown} из {total, plural, one{{total} станции} other{{total} станций}}'**
+  String shownOf(int shown, int total);
+
+  /// No description provided for @prevPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущая страница'**
+  String get prevPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующая страница'**
+  String get nextPage;
+
+  /// No description provided for @reset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезагрузить'**
+  String get reset;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезагрузить {number}?'**
+  String resetTitle(String number);
+
+  /// No description provided for @resetText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция будет недоступна 1–2 минуты.'**
+  String get resetText;
+
+  /// No description provided for @resetCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{Сейчас идёт {count} зарядка — она будет завершена.} few{Сейчас идут {count} зарядки — они будут завершены.} other{Сейчас идут {count} зарядок — они будут завершены.}}'**
+  String resetCharging(int count);
+
+  /// No description provided for @cancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get cancel;
+
+  /// No description provided for @resetAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} перезагружается'**
+  String resetAccepted(String number);
+
+  /// No description provided for @resetRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number}: станция отказала ({reason})'**
+  String resetRejected(String number, String reason);
+
+  /// No description provided for @resetFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number}: станция не ответила, попробуйте позже'**
+  String resetFailed(String number);
+
+  /// No description provided for @errorStationOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция не на связи'**
+  String get errorStationOffline;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станции не найдены'**
+  String get nothingFound;
+
+  /// No description provided for @nothingFoundText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените запрос или выберите другую вкладку.'**
+  String get nothingFoundText;
+
+  /// No description provided for @retry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

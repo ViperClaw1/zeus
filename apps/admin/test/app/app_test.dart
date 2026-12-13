@@ -25,10 +25,10 @@ void main() {
   testWidgets('opens on stations; sidebar switches sections', (tester) async {
     await pumpAdmin(tester, signedIn: true);
     expect(
-      find.text('Мониторинг и управление зарядными станциями'),
+      find.text('Мониторинг и управление зарядными станциями · 1 станция'),
       findsOneWidget,
     );
-    // Stations: sidebar item + topbar title.
+    // Stations: sidebar item + topbar title; the sidebar counts stations.
     expect(find.text('Станции'), findsNWidgets(2));
 
     await tester.tap(find.text('Пользователи'));
@@ -40,10 +40,7 @@ void main() {
     expect(route.animation!.status, AnimationStatus.completed);
     await tester.pumpAndSettle();
     expect(find.text('Пользователи'), findsNWidgets(2));
-    expect(
-      find.text('Мониторинг и управление зарядными станциями'),
-      findsNothing,
-    );
+    expect(find.textContaining('Мониторинг'), findsNothing);
 
     await tester.tap(find.text('Настройки'));
     await tester.pumpAndSettle();
@@ -80,12 +77,11 @@ void main() {
     tester,
   ) async {
     await pumpAdmin(tester, signedIn: true);
-    // Stations itself: no «К станциям».
-    expect(find.text('Раздел появится позже'), findsOneWidget);
-    expect(find.text('К станциям'), findsNothing);
+    expect(find.text('Раздел появится позже'), findsNothing);
 
     await tester.tap(find.text('Финансы и аналитика'));
     await tester.pumpAndSettle();
+    expect(find.text('Раздел появится позже'), findsOneWidget);
     await tester.tap(find.text('К станциям'));
     await tester.pumpAndSettle();
     expect(find.text('Станции'), findsNWidgets(2));

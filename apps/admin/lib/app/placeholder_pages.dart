@@ -24,9 +24,7 @@ class ComingSoonCard extends StatelessWidget {
         icon: section.icon,
         title: l.comingSoonTitle,
         message: l.comingSoonText,
-        actions: [
-          if (section != AdminSection.stations) _toStations(context),
-        ],
+        actions: [_toStations(context)],
       ),
     );
   }

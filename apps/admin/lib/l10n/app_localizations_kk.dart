@@ -154,4 +154,157 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get profileMenu => 'Профиль мәзірі';
+
+  @override
+  String stationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchStations => 'Іздеу: нөмір, атауы, мекенжай';
+
+  @override
+  String get kpiTotal => 'Барлық станция';
+
+  @override
+  String get kpiActive => 'Қазір белсенді';
+
+  @override
+  String kpiCharging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count зарядтап жатыр',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kpiFaulty => 'Ақаулы';
+
+  @override
+  String get kpiAttention => 'Қате немесе байланыс жоқ';
+
+  @override
+  String get allStations => 'Барлық станциялар';
+
+  @override
+  String get tabAll => 'Барлығы';
+
+  @override
+  String get stateOnline => 'Онлайн';
+
+  @override
+  String get stateCharging => 'Зарядтап жатыр';
+
+  @override
+  String get tabCharging => 'Зарядтауда';
+
+  @override
+  String get stateOffline => 'Офлайн';
+
+  @override
+  String get stateError => 'Қате';
+
+  @override
+  String get colStation => 'Станция';
+
+  @override
+  String get colStatus => 'Күйі';
+
+  @override
+  String get colConnectors => 'Бос / барлығы';
+
+  @override
+  String get colPower => 'Қуаты';
+
+  @override
+  String get colTariff => 'Тариф';
+
+  @override
+  String get colOwner => 'Иесі';
+
+  @override
+  String get colActions => 'Әрекеттер';
+
+  @override
+  String powerKw(int power) {
+    return '$power кВт';
+  }
+
+  @override
+  String tariffPerKwh(String price) {
+    return '$price/кВт·сағ';
+  }
+
+  @override
+  String get ownerPartner => 'Серіктес';
+
+  @override
+  String shownOf(int shown, int total) {
+    return '$total станцияның $shown көрсетілген';
+  }
+
+  @override
+  String get prevPage => 'Алдыңғы бет';
+
+  @override
+  String get nextPage => 'Келесі бет';
+
+  @override
+  String get reset => 'Қайта жүктеу';
+
+  @override
+  String resetTitle(String number) {
+    return '$number қайта жүктелсін бе?';
+  }
+
+  @override
+  String get resetText => 'Станция 1–2 минут қолжетімсіз болады.';
+
+  @override
+  String resetCharging(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Қазір $count зарядтау жүріп жатыр — олар аяқталады.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cancel => 'Болдырмау';
+
+  @override
+  String resetAccepted(String number) {
+    return '$number қайта жүктелуде';
+  }
+
+  @override
+  String resetRejected(String number, String reason) {
+    return '$number: станция бас тартты ($reason)';
+  }
+
+  @override
+  String resetFailed(String number) {
+    return '$number: станция жауап бермеді, кейінірек көріңіз';
+  }
+
+  @override
+  String get errorStationOffline => 'Станцияда байланыс жоқ';
+
+  @override
+  String get nothingFound => 'Станциялар табылмады';
+
+  @override
+  String get nothingFoundText =>
+      'Сұрауды өзгертіңіз немесе басқа қойындыны таңдаңыз.';
+
+  @override
+  String get retry => 'Қайталау';
 }

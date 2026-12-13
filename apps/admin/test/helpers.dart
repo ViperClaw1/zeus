@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/app/app.dart';
 import 'package:zeus_admin/app/app_config_provider.dart';
+import 'package:zeus_admin/app/stations_socket.dart';
 import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/stations/data/stations_repository.dart';
+import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_core/zeus_core.dart';
 
 /// Scripted repository: set the next failure, read what was called.
@@ -29,11 +32,68 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> logout() async => calls.add('logout');
 }
 
-/// The whole admin app at 1440×900 with a fake auth repository.
+/// Scripted stations: [stations] for `list`, [outcome] or [failure] for
+/// `reset`; [resets] records ids.
+class FakeStationsRepository implements StationsRepository {
+  FakeStationsRepository([List<AdminStation>? stations])
+    : stations = stations ?? [station()];
+
+  List<AdminStation> stations;
+  int lists = 0;
+  final resets = <String>[];
+  ({CommandResult result, String? reason}) outcome = (
+    result: CommandResult.accepted,
+    reason: null,
+  );
+  AppFailure? failure;
+
+  @override
+  Future<List<AdminStation>> list() async {
+    lists++;
+    return stations;
+  }
+
+  @override
+  Future<({CommandResult result, String? reason})> reset(String id) async {
+    resets.add(id);
+    if (failure case final f?) throw f;
+    return outcome;
+  }
+}
+
+/// A station row; [connectors] default to one free.
+AdminStation station({
+  String id = 's1',
+  String number = 'ZEUS #24',
+  String address = 'пр. Манаса, 101',
+  bool online = true,
+  List<ConnectorStatus> connectors = const [ConnectorStatus.available],
+  String? partnerId,
+}) => AdminStation(
+  id: id,
+  number: number,
+  name: 'Манаса',
+  address: address,
+  maxPowerKw: 120,
+  pricePerKwh: 1950,
+  partnerId: partnerId,
+  live: StationLive(
+    id: id,
+    online: online,
+    availableConnectors: connectors
+        .where((c) => c == ConnectorStatus.available)
+        .length,
+    totalConnectors: connectors.length,
+    connectors: connectors,
+  ),
+);
+
+/// The whole admin app at 1440×900 with fake repositories and no socket.
 Future<ProviderContainer> pumpAdmin(
   WidgetTester tester, {
   required bool signedIn,
   FakeAuthRepository? auth,
+  FakeStationsRepository? stations,
 }) async {
   tester.view.physicalSize = const Size(1440, 900);
   tester.view.devicePixelRatio = 1;
@@ -44,6 +104,10 @@ Future<ProviderContainer> pumpAdmin(
         const AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://localhost/v1'),
       ),
       authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
+      stationsRepositoryProvider.overrideWithValue(
+        stations ?? FakeStationsRepository(),
+      ),
+      stationsSocketProvider.overrideWithValue(null),
     ],
   );
   addTearDown(container.dispose);

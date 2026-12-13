@@ -31,7 +31,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('code')), '000000');
     await tester.pumpAndSettle();
     expect(auth.calls, ['otp +77001234567', 'verify +77001234567 000000']);
-    expect(find.text('Мониторинг и управление зарядными станциями'), findsOne);
+    expect(find.textContaining('Мониторинг и управление'), findsOne);
   });
 
   testWidgets('not an admin (role_mismatch) → stays, says so', (tester) async {

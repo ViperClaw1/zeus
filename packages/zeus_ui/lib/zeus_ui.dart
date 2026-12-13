@@ -7,6 +7,7 @@ export 'src/tokens/zeus_text_styles.dart';
 export 'src/widgets/error_view.dart';
 export 'src/widgets/zeus_admin_controls.dart';
 export 'src/widgets/zeus_admin_sidebar.dart';
+export 'src/widgets/zeus_admin_table.dart';
 export 'src/widgets/zeus_admin_topbar.dart';
 export 'src/widgets/zeus_button.dart';
 export 'src/widgets/zeus_charging.dart';

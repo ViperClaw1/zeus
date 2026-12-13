@@ -406,4 +406,61 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get errorValidation => 'Зарядтау лимитін тексеріңіз';
+
+  @override
+  String energyKwh(String v) {
+    return '$v кВт·сағ';
+  }
+
+  @override
+  String get energyReceived => 'Алынды';
+
+  @override
+  String get chargingTime => 'Уақыт';
+
+  @override
+  String minutesValue(int n) {
+    return '$n мин';
+  }
+
+  @override
+  String get gaugeBattery => 'Батарея';
+
+  @override
+  String get gaugeLimit => 'Лимит';
+
+  @override
+  String get toHome => 'Басты бетке';
+
+  @override
+  String get cancelCharging => 'Болдырмау';
+
+  @override
+  String get stopCharging => 'Сессияны аяқтау';
+
+  @override
+  String get sessionStarting => 'Станцияға қосылудамыз…';
+
+  @override
+  String get sessionCharging => 'Зарядталуда';
+
+  @override
+  String get sessionStopping => 'Зарядтауды аяқтаудамыз…';
+
+  @override
+  String get sessionCompleted => 'Зарядтау аяқталды';
+
+  @override
+  String get sessionCancelled => 'Зарядтау болдырылмады';
+
+  @override
+  String get sessionStationOffline =>
+      'Станциямен байланыс үзілді, зарядтау тоқтатылды';
+
+  @override
+  String get sessionStationReset =>
+      'Станция қайта қосылды, зарядтау тоқтатылды';
+
+  @override
+  String get sessionNotStarted => 'Станция зарядтауды бастамады';
 }

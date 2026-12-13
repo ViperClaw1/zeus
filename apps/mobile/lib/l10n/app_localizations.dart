@@ -799,6 +799,108 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Проверьте лимит зарядки'**
   String get errorValidation;
+
+  /// No description provided for @energyKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'{v} кВт·ч'**
+  String energyKwh(String v);
+
+  /// No description provided for @energyReceived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено'**
+  String get energyReceived;
+
+  /// No description provided for @chargingTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get chargingTime;
+
+  /// No description provided for @minutesValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} мин'**
+  String minutesValue(int n);
+
+  /// No description provided for @gaugeBattery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Батарея'**
+  String get gaugeBattery;
+
+  /// No description provided for @gaugeLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит'**
+  String get gaugeLimit;
+
+  /// No description provided for @toHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'На главную'**
+  String get toHome;
+
+  /// No description provided for @cancelCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get cancelCharging;
+
+  /// No description provided for @stopCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить сессию'**
+  String get stopCharging;
+
+  /// No description provided for @sessionStarting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключаемся к станции…'**
+  String get sessionStarting;
+
+  /// No description provided for @sessionCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка идёт'**
+  String get sessionCharging;
+
+  /// No description provided for @sessionStopping.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершаем зарядку…'**
+  String get sessionStopping;
+
+  /// No description provided for @sessionCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка завершена'**
+  String get sessionCompleted;
+
+  /// No description provided for @sessionCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка отменена'**
+  String get sessionCancelled;
+
+  /// No description provided for @sessionStationOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция потеряла связь, зарядка остановлена'**
+  String get sessionStationOffline;
+
+  /// No description provided for @sessionStationReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция перезагрузилась, зарядка остановлена'**
+  String get sessionStationReset;
+
+  /// No description provided for @sessionNotStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция не начала зарядку'**
+  String get sessionNotStarted;
 }
 
 class _AppLocalizationsDelegate

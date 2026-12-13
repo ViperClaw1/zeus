@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/charge_limit_screen.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
+import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
@@ -90,11 +91,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               connectorId: state.uri.queryParameters['connector']!,
             ),
           ),
-          // Charging screen — PR 11 (charging-session.md).
           GoRoute(
             path: 'session/:id',
-            builder: (context, _) =>
-                HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+            builder: (_, state) =>
+                SessionScreen(id: state.pathParameters['id']!),
           ),
           // Top-up (Kaspi / card) and the full profile — Н7.
           GoRoute(

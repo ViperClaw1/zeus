@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/widgets/session_parts.dart';
+import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
+import 'package:zeus_mobile/features/charging/presentation/session_controller.dart';
+import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/station_card_parts.dart';
+import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
+import 'package:zeus_mobile/l10n/app_localizations.dart';
+import 'package:zeus_ui/zeus_ui.dart';
+
+/// Charging screen skeleton (Figma «Зарядка идёт», 217:5380): heading with
+/// the station, port and time; the gauge; telemetry; «Завершить сессию».
+/// Final states reuse it with «На главную»; the full summary is Н6.
+class SessionScreen extends ConsumerWidget {
+  const SessionScreen({required this.id, super.key});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final session = ref.watch(sessionProvider(id));
+    return Scaffold(
+      backgroundColor: ZeusColors.backgroundApp,
+      body: SafeArea(
+        child: switch (session) {
+          AsyncValue(:final value?) => _Body(session: value),
+          AsyncError(:final error) => ErrorView(
+            message: error is AppFailure
+                ? error.message(l10n)
+                : l10n.errorUnknown,
+            retryLabel: l10n.retry,
+            onRetry: () => ref.invalidate(sessionProvider(id)),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ),
+    );
+  }
+}
+
+class _Body extends ConsumerWidget {
+  const _Body({required this.session});
+
+  final ChargingSession session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final s = session;
+    final balance = ref.watch(balanceProvider).valueOrNull;
+    final station = ref.watch(
+      stationsProvider.select(
+        (l) => l.valueOrNull?.where((x) => x.id == s.stationId).firstOrNull,
+      ),
+    );
+    final port = station?.connectors
+        .where((c) => c.id == s.connectorId)
+        .firstOrNull
+        ?.ocppConnectorId;
+    const side = EdgeInsets.symmetric(horizontal: 20);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const CardBackButton(),
+              if (balance != null)
+                ZeusBalancePill(
+                  amount: formatTenge(balance),
+                  actionLabel: l10n.topUp,
+                  onAction: () => context.push('/client/topup'),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: side,
+          child: SessionHeading(
+            session: s,
+            where: [
+              ?station?.number,
+              if (port != null) l10n.port(port),
+            ].join(' • '),
+          ),
+        ),
+        Expanded(child: SessionVisual(session: s)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: Column(
+            children: [
+              SessionTelemetry(session: s),
+              const SizedBox(height: 16),
+              _Action(session: s),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// «Отменить» before the start, «Завершить сессию» while charging, a spinner
+/// while stopping, «На главную» once it has ended.
+class _Action extends ConsumerWidget {
+  const _Action({required this.session});
+
+  final ChargingSession session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (!session.active) {
+      return ZeusButton(
+        label: l10n.toHome,
+        onPressed: () => context.go('/client'),
+      );
+    }
+    return ZeusButton(
+      label: session.starting ? l10n.cancelCharging : l10n.stopCharging,
+      loading: session.status == SessionStatus.stopping,
+      onPressed: () async {
+        final failure = await ref
+            .read(sessionProvider(session.id).notifier)
+            .stop();
+        if (failure == null || !context.mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(failure.message(l10n))));
+      },
+    );
+  }
+}

@@ -12,7 +12,7 @@ import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
-import '../features/charging/start_session_controller_test.dart';
+import '../features/charging/fakes.dart';
 import '../features/stations/fixtures.dart';
 
 const nb = ' ';

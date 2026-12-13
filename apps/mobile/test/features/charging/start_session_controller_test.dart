@@ -5,25 +5,7 @@ import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charge_limit.dart';
 import 'package:zeus_mobile/features/charging/presentation/start_session_controller.dart';
 
-/// Answers from [results] in order: an id or an [AppFailure] to throw.
-class FakeSessions implements SessionsRepository {
-  FakeSessions(this.results);
-
-  final List<Object> results;
-  final keys = <String>[];
-
-  @override
-  Future<String> start({
-    required String connectorId,
-    required ChargeLimit limit,
-    required String idempotencyKey,
-  }) async {
-    keys.add(idempotencyKey);
-    final r = results.removeAt(0);
-    if (r is AppFailure) throw r;
-    return r as String;
-  }
-}
+import 'fakes.dart';
 
 void main() {
   const limit = (unit: LimitUnit.money, value: 100000);

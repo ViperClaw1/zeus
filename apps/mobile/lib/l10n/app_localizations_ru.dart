@@ -405,4 +405,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorValidation => 'Проверьте лимит зарядки';
+
+  @override
+  String energyKwh(String v) {
+    return '$v кВт·ч';
+  }
+
+  @override
+  String get energyReceived => 'Получено';
+
+  @override
+  String get chargingTime => 'Время';
+
+  @override
+  String minutesValue(int n) {
+    return '$n мин';
+  }
+
+  @override
+  String get gaugeBattery => 'Батарея';
+
+  @override
+  String get gaugeLimit => 'Лимит';
+
+  @override
+  String get toHome => 'На главную';
+
+  @override
+  String get cancelCharging => 'Отменить';
+
+  @override
+  String get stopCharging => 'Завершить сессию';
+
+  @override
+  String get sessionStarting => 'Подключаемся к станции…';
+
+  @override
+  String get sessionCharging => 'Зарядка идёт';
+
+  @override
+  String get sessionStopping => 'Завершаем зарядку…';
+
+  @override
+  String get sessionCompleted => 'Зарядка завершена';
+
+  @override
+  String get sessionCancelled => 'Зарядка отменена';
+
+  @override
+  String get sessionStationOffline =>
+      'Станция потеряла связь, зарядка остановлена';
+
+  @override
+  String get sessionStationReset =>
+      'Станция перезагрузилась, зарядка остановлена';
+
+  @override
+  String get sessionNotStarted => 'Станция не начала зарядку';
 }

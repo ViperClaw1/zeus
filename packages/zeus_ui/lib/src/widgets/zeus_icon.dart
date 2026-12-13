@@ -23,7 +23,11 @@ enum ZeusIcons {
   plus('plus'),
   scan('scan'),
   scanFrame('scan_frame'),
-  user('user');
+  user('user'),
+  // 28 px charging telemetry (217:5415).
+  metricBolt('metric_bolt'),
+  metricCar('metric_car'),
+  metricWallet('metric_wallet');
 
   const ZeusIcons(this._file);
 

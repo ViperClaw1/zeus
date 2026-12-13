@@ -44,3 +44,7 @@
 - [x] Аудит: таблица `audit_log` (кто, действие, id сущности, до/после JSON), запись в той же транзакции, что и изменение. Только добавление.
 - [x] Фото станции: объект в S3 (MinIO, ADR-0008) `stations/{id}/{uuid}.{ext}`, публичный URL в `stations.photos`, аудит `station.photo.add/remove`. Бакет и политика публичного чтения `stations/*` создаются при первой загрузке. Без `S3_*` загрузка отвечает 503, в production API без них не стартует.
 - [ ] Просмотр журнала аудита в админке — нет в контракте.
+- [x] F: приложение `apps/admin` (Flutter Web, одна точка входа `lib/main.dart`, `--dart-define=FLAVOR`/`API_BASE_URL`; по умолчанию dev и `http://localhost:3000/v1`). Локально: `flutter run -d chrome` в `apps/admin`. Деплой — job `admin-web` в `deploy.yml`.
+- [x] F: компоненты `zeus_ui` по «Компоненты · Admin Web» (`340:1119`): `ZeusSidebar`, `ZeusTopbar`, `ZeusProfileButton`, `ZeusAdminButton`, `ZeusAdminIconButton`, `ZeusStatusChip`, `ZeusKpiTile`, `ZeusConfirmDialog`. Тумблер (`379:8486`) не нужен, пока нет «Вкл» ([design](../design.md#открытые-вопросы-к-заказчику), вопрос 11).
+- [x] F: оболочка — сайдбар со всеми разделами, топбар, маршрут на каждый раздел (пока пустая карточка).
+- [ ] F: вход по SMS, меню профиля и выход, «Скоро» для несделанных разделов, 404, список станций.

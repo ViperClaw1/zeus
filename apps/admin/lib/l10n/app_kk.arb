@@ -1,0 +1,15 @@
+{
+  "@@locale": "kk",
+  "appTitle": "ZEUS Admin",
+  "panelSubtitle": "Әкімші панелі",
+  "navSection": "Басқару",
+  "navStations": "Станциялар",
+  "navUsers": "Пайдаланушылар",
+  "navFinance": "Қаржы және талдау",
+  "navLed": "LED-экрандар",
+  "navCameras": "Қауіпсіздік · Камералар",
+  "navSupport": "Техникалық қолдау",
+  "navSettings": "Баптаулар",
+  "roleAdmin": "Әкімші",
+  "stationsSubtitle": "Зарядтау станцияларын бақылау және басқару"
+}

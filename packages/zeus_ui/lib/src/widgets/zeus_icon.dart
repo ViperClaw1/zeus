@@ -27,7 +27,21 @@ enum ZeusIcons {
   // 28 px charging telemetry (217:5415).
   metricBolt('metric_bolt'),
   metricCar('metric_car'),
-  metricWallet('metric_wallet');
+  metricWallet('metric_wallet'),
+  // Admin Web, vuesax/bold (340:1119): solid, recolour with `color`.
+  flash('flash'),
+  users('users'),
+  chart('chart'),
+  monitor('monitor'),
+  camera('camera'),
+  support('support'),
+  settings('settings'),
+  logout('logout'),
+  search('search'),
+  arrowDown('arrow_down'),
+  refresh('refresh'),
+  more('more'),
+  trash('trash');
 
   const ZeusIcons(this._file);
 

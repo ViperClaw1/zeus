@@ -1,0 +1,15 @@
+{
+  "@@locale": "ru",
+  "appTitle": "ZEUS Admin",
+  "panelSubtitle": "Админ-панель",
+  "navSection": "Управление",
+  "navStations": "Станции",
+  "navUsers": "Пользователи",
+  "navFinance": "Финансы и аналитика",
+  "navLed": "LED-экраны",
+  "navCameras": "СБ · Камеры",
+  "navSupport": "Техподдержка",
+  "navSettings": "Настройки",
+  "roleAdmin": "Администратор",
+  "stationsSubtitle": "Мониторинг и управление зарядными станциями"
+}

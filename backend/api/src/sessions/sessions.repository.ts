@@ -127,6 +127,25 @@ export class SessionsRepository {
   }
 
   /**
+   * The connector turned `available` after the session started and stayed so
+   * since before `availableBefore`, with no StopTransaction: the station lost
+   * the transaction (reboot, power loss). → failed `station_reset`, closed on
+   * the last MeterValues, like `station_offline`. The grace covers a normal
+   * stop whose Available outruns TransactionStopped (adapter polls SteVe).
+   */
+  async failReset(availableBefore: Date): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      UPDATE charging_sessions s SET
+        status = 'failed', failure_reason = 'station_reset', ended_at = now(),
+        active_connector_id = NULL, power_w = 0
+      FROM connectors c
+      WHERE c.id = s.connector_id AND s.status IN ('charging', 'stopping')
+        AND c.status = 'available' AND c.status_at > s.started_at AND c.status_at < ${availableBefore}
+      RETURNING s.id`;
+    return rows.map((r) => r.id);
+  }
+
+  /**
    * The station started after its session had failed (late start, cancel).
    * Ties the transaction to that session so the stop and energy land there;
    * returns the session id to send RemoteStop for, or null.

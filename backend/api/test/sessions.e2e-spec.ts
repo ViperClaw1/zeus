@@ -349,4 +349,71 @@ describe('/sessions (e2e, spec charging-session)', () => {
     }
     throw new Error('late StopTransaction not applied');
   });
+
+  it('connector Available after the start, > 60 s, no StopTransaction → failed station_reset', async () => {
+    await prisma.station.update({ where: { id: stationId }, data: { online: true, offlineSince: null } });
+    const session = await prisma.chargingSession.create({
+      data: {
+        stationId,
+        connectorId: c1,
+        activeConnectorId: c1,
+        status: 'charging',
+        idempotencyKey: 'reset',
+        idTag: 'RESET1',
+        limitAmount: 100_000n,
+        holdAmount: 0n,
+        ocppTransactionId: 778,
+        meterStartWh: 1_000,
+        energyWh: 2_000,
+      },
+    });
+    const row = () => prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } });
+    const connector = () => prisma.connector.findUniqueOrThrow({ where: { id: c1 } });
+    const expire = () => app.get(SessionsService).expire();
+    const status = async (ocpp: string, expected: string) => {
+      await publish('ocpp.events', 'event', {
+        eventId: crypto.randomUUID(),
+        type: 'ConnectorStatusChanged',
+        stationId: 'SESS-E2E',
+        connectorId: 1,
+        status: ocpp,
+        occurredAt: new Date().toISOString(),
+      });
+      for (let i = 0; i < 50; i++) {
+        if ((await connector()).status === expected) return;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      throw new Error(`connector did not become ${expected}`);
+    };
+
+    // Available from before the start does not count.
+    await expire();
+    expect((await row()).status).toBe('charging');
+
+    // Available after the start: a normal stop's TransactionStopped may still be on its way.
+    await status('Charging', 'charging');
+    await status('Available', 'available');
+    await expire();
+    expect((await row()).status).toBe('charging');
+
+    // A repeated Available keeps the age of the first one.
+    const since = new Date(Date.now() - 2 * 60_000);
+    await prisma.chargingSession.update({
+      where: { id: session.id },
+      data: { startedAt: new Date(Date.now() - 10 * 60_000) },
+    });
+    await prisma.connector.update({ where: { id: c1 }, data: { statusAt: since } });
+    await status('Available', 'available');
+    await new Promise((r) => setTimeout(r, 300));
+    expect((await connector()).statusAt).toEqual(since);
+
+    await expire();
+    expect(await row()).toMatchObject({
+      status: 'failed',
+      failureReason: 'station_reset',
+      energyWh: 2_000, // closed on the last MeterValues
+      activeConnectorId: null,
+    });
+    await start(alice, c1).expect(201); // the connector is free again
+  });
 });

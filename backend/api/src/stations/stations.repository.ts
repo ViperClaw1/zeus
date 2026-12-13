@@ -39,11 +39,14 @@ export class StationsRepository {
     return n > 0;
   }
 
+  /** `status_at` moves only on a change: a repeated status keeps its age (`station_reset` waits on it). */
   async setConnectorStatus(ocppId: string, ocppConnectorId: number, status: ConnectorStatus): Promise<boolean> {
-    const res = await this.prisma.connector.updateMany({
-      where: { ocppConnectorId, station: { ocppId } },
-      data: { status },
-    });
-    return res.count > 0;
+    const count = await this.prisma.$executeRaw`
+      UPDATE connectors c SET
+        status = ${status}::"ConnectorStatus",
+        status_at = CASE WHEN c.status = ${status}::"ConnectorStatus" THEN c.status_at ELSE now() END
+      FROM stations s
+      WHERE s.id = c.station_id AND s.ocpp_id = ${ocppId} AND c.ocpp_connector_id = ${ocppConnectorId}`;
+    return count > 0;
   }
 }

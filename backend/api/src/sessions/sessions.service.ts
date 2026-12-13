@@ -52,6 +52,8 @@ export interface ChargingSession {
 export const START_TIMEOUT_MS = 60_000;
 /** Spec charging-session: station offline > 10 min without StopTransaction → failed. */
 export const OFFLINE_LIMIT_MS = 10 * 60_000;
+/** A charging connector `available` this long without StopTransaction → the station lost it (`station_reset`). */
+export const RESET_GRACE_MS = 60_000;
 const SWEEP_MS = 10_000;
 /** Connector states a RemoteStart can work from: `occupied` = cable already in (Preparing). */
 const STARTABLE = new Set(['available', 'occupied']);
@@ -324,7 +326,7 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     });
   }
 
-  /** Time-based transitions: no start within 60 s; station offline > 10 min. */
+  /** Time-based transitions: no start within 60 s; station offline > 10 min; transaction lost by the station. */
   async expire(): Promise<void> {
     const starts = await this.repo.expireStarts(new Date(Date.now() - START_TIMEOUT_MS));
     if (starts.length)
@@ -336,9 +338,13 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     if (offline.length)
       this.logger.warn(`${offline.length} session(s) failed: station offline > 10 min, manual review`);
     await this.push(offline);
+    const reset = await this.repo.failReset(new Date(Date.now() - RESET_GRACE_MS));
+    if (reset.length)
+      this.logger.warn(`${reset.length} session(s) failed: connector available without StopTransaction, manual review`);
+    await this.push(reset);
   }
 
-  /** Bulk transitions (timeouts, offline) and crashes leave holds open: settle them here. */
+  /** Bulk transitions (timeouts, offline, reset) and crashes leave holds open: settle them here. */
   async settlePending(): Promise<void> {
     for (const id of await this.repo.unsettled()) await this.settle(id);
   }

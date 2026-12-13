@@ -31,6 +31,7 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
       currentType: 'DC',
       powerKw: 60,
       status: 'available',
+      statusAt: new Date(0),
     },
     {
       id: 'c2',
@@ -40,6 +41,7 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
       currentType: 'AC',
       powerKw: 22,
       status: 'occupied',
+      statusAt: new Date(0),
     },
   ],
   ...over,

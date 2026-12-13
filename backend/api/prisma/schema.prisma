@@ -99,8 +99,8 @@ model Station {
   partnerId        String?           @map("partner_id") @db.Uuid
   /// Partner's share of session revenue, basis points (7000 = 70 %); set iff partnerId
   /// (checked by the API). Accrual posts revenue → partner_payable:{id} at settle (ADR-0007).
-  partnerRateBp   Int?              @map("partner_rate_bp")
-  partner         User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  partnerRateBp    Int?              @map("partner_rate_bp")
+  partner          User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
   connectors       Connector[]
   sessions         ChargingSession[]
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
@@ -119,6 +119,8 @@ model Connector {
   currentType     CurrentType       @map("current_type")
   powerKw         Float             @map("power_kw")
   status          ConnectorStatus   @default(unavailable)
+  /// When [status] last changed (not on a repeat): `station_reset` needs it.
+  statusAt        DateTime          @default(now()) @map("status_at") @db.Timestamptz
   sessions        ChargingSession[]
 
   @@unique([stationId, ocppConnectorId])

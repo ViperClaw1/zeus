@@ -16,3 +16,7 @@
 - `docker compose exec steve-db mariadb -u<root> -p stevedb -e "UPDATE settings SET heartbeat_interval_in_seconds = 60"`.
 
 Станции получают новый интервал только при следующем BootNotification. Станция, загрузившаяся со старым интервалом (4 ч), после снижения настройки будет показана офлайн, пока не перезагрузится: отправить ей Reset (Soft) из UI SteVe.
+
+## Сессия `station_reset`
+
+Станция сообщила разъём свободным без `StopTransaction` (перезагрузка, питание) — через 60 с API переводит сессию в `failed` с `failure_reason = 'station_reset'`, энергия и списание — по последним MeterValues. Проверка та же, что для `station_offline`: `SELECT id, energy_wh, cost, ended_at FROM charging_sessions WHERE failure_reason = 'station_reset' ORDER BY ended_at DESC;` и сверка с журналом станции. Транзакция в SteVe может остаться открытой — на деньги это не влияет.

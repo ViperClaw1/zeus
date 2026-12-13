@@ -22,7 +22,7 @@ class AuthApi {
   const AuthApi(this._dio);
 
   /// Выйти — отозвать refresh-токен
-  /// 
+  /// Без &#x60;refreshToken&#x60; в теле токен берётся из cookie &#x60;zeus_rt&#x60;, cookie стирается (ADR-0015).
   ///
   /// Parameters:
   /// * [refreshRequest] 
@@ -36,7 +36,7 @@ class AuthApi {
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
   Future<Response<void>> logout({ 
-    required RefreshRequest refreshRequest,
+    RefreshRequest? refreshRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -88,7 +88,7 @@ class AuthApi {
   }
 
   /// Обновить токены
-  /// 
+  /// Без &#x60;refreshToken&#x60; в теле токен берётся из cookie &#x60;zeus_rt&#x60; (админка, ADR-0015); тогда новый токен тоже приходит в &#x60;Set-Cookie&#x60;, а в теле &#x60;refreshToken: null&#x60;.
   ///
   /// Parameters:
   /// * [refreshRequest] 
@@ -102,7 +102,7 @@ class AuthApi {
   /// Returns a [Future] containing a [Response] with a [AuthTokens] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<AuthTokens>> refreshTokens({ 
-    required RefreshRequest refreshRequest,
+    RefreshRequest? refreshRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,

@@ -21,6 +21,8 @@ export class OtpVerifyRequestDto {
 }
 
 export class RefreshRequestDto {
+  /** Absent from the admin: the token is in the `zeus_rt` cookie (ADR-0015). */
+  @IsOptional()
   @IsString()
-  refreshToken!: string;
+  refreshToken?: string;
 }

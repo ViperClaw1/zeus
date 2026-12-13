@@ -94,9 +94,10 @@ paths:
       tags: [auth]
       operationId: refreshTokens
       summary: Обновить токены
+      description: 'Без `refreshToken` в теле токен берётся из cookie `zeus_rt` (админка, ADR-0015); тогда новый токен тоже приходит в `Set-Cookie`, а в теле `refreshToken: null`.'
       security: []
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/RefreshRequest' }
@@ -108,20 +109,27 @@ paths:
               schema: { $ref: '#/components/schemas/AuthTokens' }
         '401':
           $ref: '#/components/responses/Unauthorized'
-          description: '`refresh_invalid` — токен истёк, отозван или уже использован (тогда отзывается вся цепочка ротации)'
+          description: '`refresh_invalid` — токен истёк, отозван, уже использован (тогда отзывается вся цепочка ротации) или не передан ни в теле, ни в cookie'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+          description: '`origin_forbidden` — запрос по cookie с чужого `Origin`'
   /auth/logout:
     post:
       tags: [auth]
       operationId: logout
       summary: Выйти — отозвать refresh-токен
+      description: 'Без `refreshToken` в теле токен берётся из cookie `zeus_rt`, cookie стирается (ADR-0015).'
       security: []
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/RefreshRequest' }
       responses:
-        '204': { description: 'Токен отозван (тот же ответ, если токен уже недействителен)' }
+        '204': { description: 'Токен отозван (тот же ответ, если токен уже недействителен или не передан)' }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+          description: '`origin_forbidden` — запрос по cookie с чужого `Origin`'
   /me:
     delete:
       tags: [users]
@@ -752,7 +760,9 @@ components:
       required: [accessToken, refreshToken, role]
       properties:
         accessToken: { type: string, description: 'JWT, живёт 15 мин' }
-        refreshToken: { type: string, description: 'Живёт 30 дней, одноразовый (ротация)' }
+        refreshToken:
+          type: [string, 'null']
+          description: 'Живёт 30 дней, одноразовый (ротация). `null` для `mode: admin` — токен в httpOnly cookie `zeus_rt` (ADR-0015)'
         role: { $ref: '#/components/schemas/Role' }
       examples:
         - accessToken: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiY2xpZW50In0.mock
@@ -766,9 +776,8 @@ components:
         platform: { type: string, enum: [android, ios] }
     RefreshRequest:
       type: object
-      required: [refreshToken]
       properties:
-        refreshToken: { type: string }
+        refreshToken: { type: string, description: 'Не передаётся из админки: токен в cookie `zeus_rt`' }
     ConnectorType:
       type: string
       enum: [CCS2, TYPE2, GBT, CHADEMO]

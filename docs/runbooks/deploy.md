@@ -46,6 +46,8 @@
 | `NODE_ENV` | `staging` на staging (с `production` API требует S3 и запрещает `OTP_TEST_MODE`, ADR-0014); `production` — только на prod |
 | `OTP_TEST_MODE` | `true` только на staging, пока нет SMS-провайдера; на prod — нет |
 | `CORS_ORIGINS` | пусто: админка и API на одном домене |
+| `AUTH_COOKIE_PATH` | не задавать: `/api/v1/auth` зашит в `prod.yml` под префикс Caddy (ADR-0015) |
+| `AUTH_COOKIE_SECURE` | не задавать (по умолчанию `true`); `false` только в dev по http, с `NODE_ENV=production` API не стартует |
 | `S3_*` | пока не задаём — загрузка фото станций выключена |
 | `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | из JSON-ключа сервисного аккаунта Firebase (`project_id`, `client_email`, `private_key` — с `\n` одной строкой); без них push не отправляются |
 | `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` | MariaDB SteVe |

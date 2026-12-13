@@ -20,18 +20,19 @@ class RefreshRequest {
   /// Returns a new [RefreshRequest] instance.
   RefreshRequest({
 
-    required  this.refreshToken,
+     this.refreshToken,
   });
 
+      /// Не передаётся из админки: токен в cookie `zeus_rt`
   @JsonKey(
     
     name: r'refreshToken',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String refreshToken;
+  final String? refreshToken;
 
 
 

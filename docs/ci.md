@@ -40,7 +40,7 @@ Workflows с `paths`-фильтром не запускаются на нере�
 | GitHub secrets | `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PROPERTIES`, `PLAY_SERVICE_ACCOUNT_JSON` | подпись и публикация Android |
 | GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки: `https://staging.zeus.kz/api/v1`, `https://zeus.kz/api/v1` |
 | Codemagic | integration `ZEUS ASC API key`, group `zeus_prod` | App Store Connect, `DGIS_KEY`, `SENTRY_DSN` |
-| Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`); там же `GH_REPO` и `DOMAIN` для `compose.yml` и Caddy. На staging обязательно `NODE_ENV=staging`: в образе зашит `production`, а с ним API не стартует при `OTP_TEST_MODE=true` (ADR-0014) |
+| Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`); там же `GH_REPO` и `DOMAIN` для `compose.yml` и Caddy. На staging обязательно `NODE_ENV=staging`: в образе зашит `production`, а с ним API не стартует при `OTP_TEST_MODE=true` (ADR-0014). Cookie админки: `AUTH_COOKIE_PATH` зашит в `prod.yml`, `AUTH_COOKIE_SECURE=false` в production запрещён (ADR-0015) |
 | Сервер | `docker login ghcr.io` (PAT `read:packages`) | один раз — иначе `docker compose pull` из приватного GHCR упадёт |
 
 Обновления зависимостей — Dependabot (`.github/dependabot.yml`): actions, npm, pub, docker. Заголовки его PR — `chore(deps): …` / `ci(deps): …`, чтобы проходить проверку Conventional PR title.

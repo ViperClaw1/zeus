@@ -7,7 +7,7 @@ part of 'refresh_request.dart';
 // **************************************************************************
 
 abstract class _$RefreshRequestCWProxy {
-  RefreshRequest refreshToken(String refreshToken);
+  RefreshRequest refreshToken(String? refreshToken);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `RefreshRequest(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -15,7 +15,7 @@ abstract class _$RefreshRequestCWProxy {
   /// ```dart
   /// RefreshRequest(...).copyWith(id: 12, name: "My name")
   /// ````
-  RefreshRequest call({String refreshToken});
+  RefreshRequest call({String? refreshToken});
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfRefreshRequest.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfRefreshRequest.copyWith.fieldName(...)`
@@ -25,7 +25,7 @@ class _$RefreshRequestCWProxyImpl implements _$RefreshRequestCWProxy {
   final RefreshRequest _value;
 
   @override
-  RefreshRequest refreshToken(String refreshToken) =>
+  RefreshRequest refreshToken(String? refreshToken) =>
       this(refreshToken: refreshToken);
 
   @override
@@ -40,7 +40,7 @@ class _$RefreshRequestCWProxyImpl implements _$RefreshRequestCWProxy {
       refreshToken: refreshToken == const $CopyWithPlaceholder()
           ? _value.refreshToken
           // ignore: cast_nullable_to_non_nullable
-          : refreshToken as String,
+          : refreshToken as String?,
     );
   }
 }
@@ -57,12 +57,11 @@ extension $RefreshRequestCopyWith on RefreshRequest {
 
 RefreshRequest _$RefreshRequestFromJson(Map<String, dynamic> json) =>
     $checkedCreate('RefreshRequest', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['refreshToken']);
       final val = RefreshRequest(
-        refreshToken: $checkedConvert('refreshToken', (v) => v as String),
+        refreshToken: $checkedConvert('refreshToken', (v) => v as String?),
       );
       return val;
     });
 
 Map<String, dynamic> _$RefreshRequestToJson(RefreshRequest instance) =>
-    <String, dynamic>{'refreshToken': instance.refreshToken};
+    <String, dynamic>{'refreshToken': ?instance.refreshToken};

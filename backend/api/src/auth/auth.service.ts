@@ -8,7 +8,7 @@ import { OtpService } from './otp.service';
 
 /** Token lifetimes are fixed by the spec, not configurable. */
 export const ACCESS_TTL_SEC = 15 * 60;
-const REFRESH_TTL_MS = 30 * 24 * 3600 * 1000;
+export const REFRESH_TTL_MS = 30 * 24 * 3600 * 1000;
 
 export interface AuthTokens {
   accessToken: string;

@@ -21,7 +21,8 @@ services:
   api:
     <<: *app
     image: ghcr.io/${GH_REPO}/api:${TAG}
-    environment: { NODE_OPTIONS: --max-old-space-size=256 }
+    # AUTH_COOKIE_PATH: the browser sees the API under Caddy's /api prefix (ADR-0015).
+    environment: { NODE_OPTIONS: --max-old-space-size=256, AUTH_COOKIE_PATH: /api/v1/auth }
     depends_on: [postgres, redis]
     deploy: { resources: { limits: { memory: 320m } } }
   csms:

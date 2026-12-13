@@ -8,6 +8,8 @@ export interface Env {
   /** SMS is not sent; the code is always 000000 (ADR-0014). */
   otpTestMode: boolean;
   corsOrigins: string[];
+  /** Admin refresh cookie `zeus_rt` (ADR-0015): path as the browser sees it, behind the proxy prefix. */
+  authCookie: { path: string; secure: boolean };
   /** Station photos; `undefined` → uploads answer 503 (required in production). */
   s3: S3Env | undefined;
   /** Push via FCM HTTP v1 (service account); `undefined` → the fake provider only logs. */
@@ -52,6 +54,10 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean),
+    authCookie: {
+      path: source['AUTH_COOKIE_PATH'] ?? '/v1/auth',
+      secure: source['AUTH_COOKIE_SECURE'] !== 'false',
+    },
     s3: loadS3(source),
     fcm: loadFcm(source),
   };
@@ -61,6 +67,7 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
     if (env.otpTestMode) throw new Error('OTP_TEST_MODE=true is forbidden in production (ADR-0014)');
     if (env.jwtAccessSecret.length < 32) throw new Error('JWT_ACCESS_SECRET must be >= 32 chars in production');
     if (!env.s3) throw new Error('S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY are required in production');
+    if (!env.authCookie.secure) throw new Error('AUTH_COOKIE_SECURE=false is forbidden in production (ADR-0015)');
   }
   if (!env.otpTestMode) {
     // ponytail: only the fake provider exists until the SMS contract (ADR-0014).

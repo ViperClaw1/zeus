@@ -11,7 +11,8 @@ export function configureApp(app: NestExpressApplication): Env {
   app.useGlobalFilters(new ProblemFilter());
   // Behind Caddy in the compose network: real client IP for per-IP limits.
   app.set('trust proxy', 'loopback, uniquelocal');
-  if (env.corsOrigins.length) app.enableCors({ origin: env.corsOrigins });
+  // credentials: the admin's refresh cookie in dev, where admin and API are on different origins (ADR-0015).
+  if (env.corsOrigins.length) app.enableCors({ origin: env.corsOrigins, credentials: true });
   app.enableShutdownHooks();
   return env;
 }

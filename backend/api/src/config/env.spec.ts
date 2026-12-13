@@ -24,6 +24,25 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...base, NODE_ENV: 'production', OTP_TEST_MODE: 'false' })).toThrow(/JWT_ACCESS_SECRET/);
   });
 
+  it('auth cookie: Secure by default, insecure forbidden in production', () => {
+    expect(loadEnv(base).authCookie).toEqual({ path: '/v1/auth', secure: true });
+    expect(loadEnv({ ...base, AUTH_COOKIE_PATH: '/api/v1/auth', AUTH_COOKIE_SECURE: 'false' }).authCookie).toEqual({
+      path: '/api/v1/auth',
+      secure: false,
+    });
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      OTP_TEST_MODE: 'false',
+      JWT_ACCESS_SECRET: 'x'.repeat(32),
+      S3_ENDPOINT: 'http://s3',
+      S3_ACCESS_KEY: 'k',
+      S3_SECRET_KEY: 's',
+      AUTH_COOKIE_SECURE: 'false',
+    };
+    expect(() => loadEnv(prod)).toThrow(/AUTH_COOKIE_SECURE/);
+  });
+
   it('S3: optional outside production, defaults bucket and public URL', () => {
     expect(loadEnv(base).s3).toBeUndefined();
     const s3 = { S3_ENDPOINT: 'http://localhost:9000/', S3_ACCESS_KEY: 'k', S3_SECRET_KEY: 's' };

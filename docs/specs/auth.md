@@ -49,10 +49,22 @@
 | 401 | `otp_invalid` | неверный код | ошибка под полем кода |
 | 401 | `otp_expired` | код старше 3 мин | «Код истёк, запросите новый» |
 | 403 | `role_mismatch` | вход в админку/партнёрский режим без роли | «Нет доступа» |
-| 401 | `refresh_invalid` | refresh истёк, отозван или повторно использован | экран входа |
+| 401 | `refresh_invalid` | refresh истёк, отозван, повторно использован или не передан | экран входа |
+| 403 | `origin_forbidden` | refresh/logout по cookie с чужого `Origin` | экран входа |
 | 409 | `balance_not_zero` | удаление аккаунта с деньгами на балансе | «Обратитесь в поддержку» |
 
 SMS-шлюз — [ADR-0014](../adr/0014-sms-gateway.md). В dev и CI `OTP_TEST_MODE=true`: SMS не отправляется, код `000000`.
+
+## Админка (Web)
+
+Решение — [ADR-0015](../adr/0015-admin-refresh-cookie.md).
+
+- `/auth/verify` с `mode: admin` отдаёт refresh только в cookie `zeus_rt` (`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, 30 дней), в теле `refreshToken: null`. Access — в памяти вкладки.
+- `/auth/refresh` и `/auth/logout` без тела берут токен из cookie; refresh ставит новую cookie, logout отзывает токен и стирает cookie. Ротация и отзыв цепочки — как у мобайла.
+- Запрос по cookie — только с `Origin` админки (свой домен или `CORS_ORIGINS`), иначе 403 `origin_forbidden`.
+- После перезагрузки страницы админка вызывает `/auth/refresh` без тела: 200 — сессия восстановлена, 401 — экран входа.
+- Refresh из нескольких вкладок сериализуется через Web Locks API (`navigator.locks`) — иначе параллельный refresh отзовёт цепочку.
+- Dev: админка и API на разных origin — `CORS_ORIGINS=<origin flutter run>`, `AUTH_COOKIE_SECURE=false` (http), `withCredentials` у dio на Web.
 
 ## Онбординг
 

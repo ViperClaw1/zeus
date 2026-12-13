@@ -126,6 +126,74 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
     await http().post('/v1/auth/refresh').send({ refreshToken: tokens.refreshToken }).expect(401);
   });
 
+  describe('admin refresh cookie (ADR-0015)', () => {
+    const ADMIN = '+77003330000';
+    // Supertest's own Host is a random port: pin it so `Origin` can match it.
+    const post = (path: string, cookie?: string, origin = 'http://admin.test') => {
+      const req = http().post(path).set('Host', 'admin.test').set('Origin', origin);
+      return cookie ? req.set('Cookie', cookie) : req;
+    };
+    const cookieOf = (res: request.Response) => {
+      const header = ([] as string[]).concat(res.headers['set-cookie'] ?? []).find((c) => c.startsWith('zeus_rt='));
+      expect(header).toBeDefined();
+      return header!;
+    };
+    const loginAdmin = async () => {
+      await prisma.user.create({ data: { phone: ADMIN, role: 'admin' } });
+      await otp(ADMIN).expect(204);
+      return verify(ADMIN, CODE, 'admin').expect(200);
+    };
+
+    it('verify admin → httpOnly cookie, refreshToken null', async () => {
+      const res = await loginAdmin();
+      expect(res.body).toMatchObject({ refreshToken: null, role: 'admin' });
+      const cookie = cookieOf(res);
+      expect(cookie).toMatch(/^zeus_rt=[\w-]{20,};/);
+      for (const attr of ['Max-Age=2592000', 'Path=/v1/auth', 'HttpOnly', 'Secure', 'SameSite=Strict']) {
+        expect(cookie).toContain(attr);
+      }
+    });
+
+    it('refresh by cookie rotates; reusing the old cookie revokes the chain', async () => {
+      const first = cookieOf(await loginAdmin()).split(';')[0]!;
+      const res = await post('/v1/auth/refresh', first).expect(200);
+      expect(res.body).toMatchObject({ refreshToken: null, role: 'admin' });
+      const second = cookieOf(res).split(';')[0]!;
+      expect(second).not.toBe(first);
+
+      expect((await post('/v1/auth/refresh', first).expect(401)).body.code).toBe('refresh_invalid');
+      await post('/v1/auth/refresh', second).expect(401);
+    });
+
+    it('no body and no cookie → 401; foreign Origin → 403', async () => {
+      expect((await post('/v1/auth/refresh').expect(401)).body.code).toBe('refresh_invalid');
+      const cookie = cookieOf(await loginAdmin()).split(';')[0]!;
+      const res = await post('/v1/auth/refresh', cookie, 'https://evil.test').expect(403);
+      expect(res.body.code).toBe('origin_forbidden');
+      await http().post('/v1/auth/refresh').set('Cookie', cookie).expect(403);
+      await post('/v1/auth/refresh', cookie).expect(200); // the token survived the rejected attempts
+    });
+
+    it('logout by cookie revokes the token and clears the cookie', async () => {
+      const cookie = cookieOf(await loginAdmin()).split(';')[0]!;
+      const res = await post('/v1/auth/logout', cookie).expect(204);
+      expect(cookieOf(res)).toMatch(/^zeus_rt=;.*Max-Age=0/);
+      await post('/v1/auth/refresh', cookie).expect(401);
+    });
+
+    it('client and partner logins set no cookie', async () => {
+      for (const res of [await verifyFresh(CLIENT), await verifyFresh(PARTNER, 'partner')]) {
+        expect(typeof res.body.refreshToken).toBe('string');
+        expect(res.headers['set-cookie']).toBeUndefined();
+      }
+    });
+
+    const verifyFresh = async (phone: string, mode?: string) => {
+      await otp(phone, mode === 'partner' ? '/v1/auth/partner/otp' : '/v1/auth/otp').expect(204);
+      return verify(phone, CODE, mode).expect(200);
+    };
+  });
+
   it('DELETE /me: 401 without token, 403 for partner, client account deleted', async () => {
     await http().delete('/v1/me').expect(401);
 

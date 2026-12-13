@@ -18,3 +18,4 @@
 | [0012](0012-realtime-and-csms-bus.md) | Realtime и шина API ↔ CSMS | Accepted |
 | [0013](0013-ios-builds-codemagic.md) | iOS-сборки в Codemagic | Accepted |
 | [0014](0014-sms-gateway.md) | SMS-шлюз для кодов входа | Proposed |
+| [0015](0015-admin-refresh-cookie.md) | Refresh-токен админки в httpOnly cookie | Proposed |

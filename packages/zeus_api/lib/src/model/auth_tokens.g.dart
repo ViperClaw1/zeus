@@ -9,7 +9,7 @@ part of 'auth_tokens.dart';
 abstract class _$AuthTokensCWProxy {
   AuthTokens accessToken(String accessToken);
 
-  AuthTokens refreshToken(String refreshToken);
+  AuthTokens refreshToken(String? refreshToken);
 
   AuthTokens role(Role role);
 
@@ -19,7 +19,7 @@ abstract class _$AuthTokensCWProxy {
   /// ```dart
   /// AuthTokens(...).copyWith(id: 12, name: "My name")
   /// ````
-  AuthTokens call({String accessToken, String refreshToken, Role role});
+  AuthTokens call({String accessToken, String? refreshToken, Role role});
 }
 
 /// Proxy class for `copyWith` functionality. This is a callable class and can be used as follows: `instanceOfAuthTokens.copyWith(...)`. Additionally contains functions for specific fields e.g. `instanceOfAuthTokens.copyWith.fieldName(...)`
@@ -32,7 +32,7 @@ class _$AuthTokensCWProxyImpl implements _$AuthTokensCWProxy {
   AuthTokens accessToken(String accessToken) => this(accessToken: accessToken);
 
   @override
-  AuthTokens refreshToken(String refreshToken) =>
+  AuthTokens refreshToken(String? refreshToken) =>
       this(refreshToken: refreshToken);
 
   @override
@@ -58,7 +58,7 @@ class _$AuthTokensCWProxyImpl implements _$AuthTokensCWProxy {
       refreshToken: refreshToken == const $CopyWithPlaceholder()
           ? _value.refreshToken
           // ignore: cast_nullable_to_non_nullable
-          : refreshToken as String,
+          : refreshToken as String?,
       role: role == const $CopyWithPlaceholder()
           ? _value.role
           // ignore: cast_nullable_to_non_nullable
@@ -85,7 +85,7 @@ AuthTokens _$AuthTokensFromJson(Map<String, dynamic> json) =>
       );
       final val = AuthTokens(
         accessToken: $checkedConvert('accessToken', (v) => v as String),
-        refreshToken: $checkedConvert('refreshToken', (v) => v as String),
+        refreshToken: $checkedConvert('refreshToken', (v) => v as String?),
         role: $checkedConvert('role', (v) => $enumDecode(_$RoleEnumMap, v)),
       );
       return val;

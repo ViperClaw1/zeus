@@ -41,16 +41,16 @@ class AuthTokens {
 
 
 
-      /// Живёт 30 дней, одноразовый (ротация)
+      /// Живёт 30 дней, одноразовый (ротация). `null` для `mode: admin` — токен в httpOnly cookie `zeus_rt` (ADR-0015)
   @JsonKey(
     
     name: r'refreshToken',
     required: true,
-    includeIfNull: false,
+    includeIfNull: true,
   )
 
 
-  final String refreshToken;
+  final String? refreshToken;
 
 
 
@@ -77,7 +77,7 @@ class AuthTokens {
     @override
     int get hashCode =>
         accessToken.hashCode +
-        refreshToken.hashCode +
+        (refreshToken == null ? 0 : refreshToken.hashCode) +
         role.hashCode;
 
   factory AuthTokens.fromJson(Map<String, dynamic> json) => _$AuthTokensFromJson(json);

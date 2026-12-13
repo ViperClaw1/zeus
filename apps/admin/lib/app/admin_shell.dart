@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zeus_admin/app/profile_menu.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -32,10 +33,20 @@ enum AdminSection {
 }
 
 /// Desktop layout: sidebar, then topbar and [child] on the app background.
+/// No [section] (404) → nothing selected; [title] and [subtitle] override
+/// the section's.
 class AdminShell extends ConsumerWidget {
-  const AdminShell({required this.section, required this.child, super.key});
+  const AdminShell({
+    required this.child,
+    this.section,
+    this.title,
+    this.subtitle,
+    super.key,
+  });
 
-  final AdminSection section;
+  final AdminSection? section;
+  final String? title;
+  final String? subtitle;
   final Widget child;
 
   ZeusSidebarItem _item(AppLocalizations l, AdminSection s) =>
@@ -57,7 +68,7 @@ class AdminShell extends ConsumerWidget {
             sectionLabel: l.navSection,
             items: [for (final s in top) _item(l, s)],
             bottomItems: [_item(l, AdminSection.settings)],
-            selected: section.index,
+            selected: section?.index,
             onSelect: (i) => context.go(main[i].path),
             userName: l.roleAdmin,
             userRole: 'ZEUS',
@@ -69,10 +80,13 @@ class AdminShell extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ZeusTopbar(
-                  title: section.label(l),
-                  subtitle: section == AdminSection.stations
-                      ? l.stationsSubtitle
-                      : null,
+                  title: title ?? section?.label(l) ?? '',
+                  subtitle:
+                      subtitle ??
+                      (section == AdminSection.stations
+                          ? l.stationsSubtitle
+                          : null),
+                  actions: const [ProfileMenu()],
                 ),
                 Expanded(
                   child: Padding(
@@ -91,15 +105,16 @@ class AdminShell extends ConsumerWidget {
 
 /// The white content card every section sits on (Figma: radius 24).
 class AdminCard extends StatelessWidget {
-  const AdminCard({this.child, super.key});
+  const AdminCard({this.child, this.radius = 24, super.key});
 
   final Widget? child;
+  final double radius;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: ZeusColors.surfaceCard,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(radius),
     ),
     child: child,
   );

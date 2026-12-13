@@ -319,6 +319,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'© {year} ZEUS Energy'**
   String copyright(int year);
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел появится позже'**
+  String get comingSoonTitle;
+
+  /// No description provided for @comingSoonText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы уже работаем над ним. Пока можно управлять станциями.'**
+  String get comingSoonText;
+
+  /// No description provided for @toStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'К станциям'**
+  String get toStations;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страница не найдена'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка 404'**
+  String get notFoundSubtitle;
+
+  /// No description provided for @notFoundHeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Похоже, эта станция разрядилась'**
+  String get notFoundHeadline;
+
+  /// No description provided for @notFoundText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Страница не существует или была перемещена. Проверьте адрес или вернитесь к списку станций.'**
+  String get notFoundText;
+
+  /// No description provided for @profileMenu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меню профиля'**
+  String get profileMenu;
 }
 
 class _AppLocalizationsDelegate

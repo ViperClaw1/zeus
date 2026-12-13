@@ -102,6 +102,25 @@ void main() {
     expect(find.text('Станций всего'), findsOneWidget);
   });
 
+  testWidgets('empty state: texts and actions', (tester) async {
+    var tapped = false;
+    await pump(
+      tester,
+      ZeusEmptyState(
+        icon: ZeusIcons.users,
+        title: 'Раздел появится позже',
+        message: 'Мы работаем над ним',
+        actions: [
+          ZeusAdminButton(label: 'К станциям', onPressed: () => tapped = true),
+        ],
+      ),
+    );
+    expect(find.text('Раздел появится позже'), findsOneWidget);
+    expect(find.text('Мы работаем над ним'), findsOneWidget);
+    await tester.tap(find.text('К станциям'));
+    expect(tapped, isTrue);
+  });
+
   testWidgets('confirm dialog: true on confirm, false on cancel', (
     tester,
   ) async {

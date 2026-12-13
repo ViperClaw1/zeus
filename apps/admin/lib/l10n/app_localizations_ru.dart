@@ -128,4 +128,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String copyright(int year) {
     return '© $year ZEUS Energy';
   }
+
+  @override
+  String get comingSoonTitle => 'Раздел появится позже';
+
+  @override
+  String get comingSoonText =>
+      'Мы уже работаем над ним. Пока можно управлять станциями.';
+
+  @override
+  String get toStations => 'К станциям';
+
+  @override
+  String get notFoundTitle => 'Страница не найдена';
+
+  @override
+  String get notFoundSubtitle => 'Ошибка 404';
+
+  @override
+  String get notFoundHeadline => 'Похоже, эта станция разрядилась';
+
+  @override
+  String get notFoundText =>
+      'Страница не существует или была перемещена. Проверьте адрес или вернитесь к списку станций.';
+
+  @override
+  String get profileMenu => 'Меню профиля';
 }

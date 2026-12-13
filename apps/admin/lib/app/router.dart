@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
+import 'package:zeus_admin/app/placeholder_pages.dart';
 import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/l10n/app_localizations.dart';
 
 /// Signed out → `/login*` only; signed in → never `/login*`.
 String? adminRedirect({required bool signedIn, required String location}) {
@@ -16,8 +18,8 @@ String? adminRedirect({required bool signedIn, required String location}) {
 /// Sections live in a [ShellRoute]: the sidebar and topbar stay mounted and
 /// only the content swaps, without a page transition (the default desktop
 /// zoom transition scaled the whole screen on every sidebar click).
-/// Sections are empty cards until their PR: stations — PRA4, the rest —
-/// «Скоро» and 404 in PRA3.
+/// Unbuilt sections show «Скоро» (stations until PRA4); unknown paths — 404
+/// in the same layout with nothing selected.
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<bool>(ref.read(sessionProvider));
   ref
@@ -27,6 +29,17 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AdminSection.stations.path,
     refreshListenable: session,
+    errorPageBuilder: (context, state) {
+      final l = AppLocalizations.of(context);
+      return NoTransitionPage(
+        key: state.pageKey,
+        child: AdminShell(
+          title: l.notFoundTitle,
+          subtitle: l.notFoundSubtitle,
+          child: const NotFoundCard(),
+        ),
+      );
+    },
     redirect: (_, state) => adminRedirect(
       signedIn: session.value,
       location: state.matchedLocation,
@@ -61,7 +74,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: section.path,
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
-                child: const AdminCard(),
+                child: ComingSoonCard(section: section),
               ),
             ),
         ],

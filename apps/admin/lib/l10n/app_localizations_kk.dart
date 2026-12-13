@@ -128,4 +128,30 @@ class AppLocalizationsKk extends AppLocalizations {
   String copyright(int year) {
     return '© $year ZEUS Energy';
   }
+
+  @override
+  String get comingSoonTitle => 'Бөлім кейінірек пайда болады';
+
+  @override
+  String get comingSoonText =>
+      'Біз оның үстінде жұмыс істеп жатырмыз. Әзірге станцияларды басқаруға болады.';
+
+  @override
+  String get toStations => 'Станцияларға';
+
+  @override
+  String get notFoundTitle => 'Бет табылмады';
+
+  @override
+  String get notFoundSubtitle => 'Қате 404';
+
+  @override
+  String get notFoundHeadline => 'Бұл станцияның заряды таусылған сияқты';
+
+  @override
+  String get notFoundText =>
+      'Бет жоқ немесе басқа жерге көшірілген. Мекенжайды тексеріңіз немесе станциялар тізіміне оралыңыз.';
+
+  @override
+  String get profileMenu => 'Профиль мәзірі';
 }

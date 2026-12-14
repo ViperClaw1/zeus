@@ -140,6 +140,11 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
+  String secondsShort(int seconds) {
+    return '$seconds сек';
+  }
+
+  @override
   String get noCode => 'Код келмеді ме?';
 
   @override

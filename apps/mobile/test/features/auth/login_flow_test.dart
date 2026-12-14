@@ -17,7 +17,7 @@ void main() {
 
   Future<void> enterPhone(WidgetTester tester) async {
     await tester.enterText(find.byKey(const Key('phone')), '7001234567');
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byKey(const Key('termsBox')));
     await tester.pump();
     await tester.tap(find.byType(ZeusButton));
     await tester.pumpAndSettle();
@@ -34,10 +34,10 @@ void main() {
     await tester.enterText(find.byKey(const Key('phone')), '7001234567');
     await tester.pump();
     expect(nextEnabled(tester), isFalse, reason: 'terms not accepted');
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byKey(const Key('termsBox')));
     await tester.pump();
     expect(nextEnabled(tester), isTrue);
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byKey(const Key('termsBox')));
     await tester.pump();
     expect(nextEnabled(tester), isFalse, reason: 'unchecking blocks again');
 
@@ -51,6 +51,23 @@ void main() {
     expect(repo.calls.last, 'verify +77001234567 000000 client');
     expect(container.read(sessionProvider), Role.client);
     expect(find.byType(ClientHomeScreen), findsOneWidget);
+  });
+
+  testWidgets('phone input keeps focus (keyboard stays) on taps elsewhere', (
+    tester,
+  ) async {
+    await pumpZeusApp(tester, repo: repo);
+    bool focused() => tester
+        .widget<TextField>(find.byKey(const Key('phone')))
+        .focusNode!
+        .hasFocus;
+    expect(focused(), isTrue);
+    await tester.tap(find.byKey(const Key('termsBox')));
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await tester.pump();
+    expect(focused(), isTrue);
   });
 
   testWidgets('terms link opens placeholder and does not check the box', (

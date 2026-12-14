@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/widgets/auth_header.dart';
+import 'package:zeus_mobile/features/auth/presentation/widgets/digits_field.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -78,72 +78,81 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     final busy = ref.watch(authControllerProvider).isLoading;
     final masked =
         '+7 ••• ••• •• ${widget.phone.substring(widget.phone.length - 2)}';
-    final failed = _failure != null;
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            AuthHeader(
-              title: l10n.codeTitle,
-              subtitle: Column(
-                children: [
-                  Text(l10n.codeSubtitle(masked)),
-                  _LinkButton(label: l10n.changeNumber, onTap: context.pop),
-                ],
-              ),
-            ),
-            const SizedBox(height: 40),
-            TextField(
-              key: const Key('code'),
-              controller: _code,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              autofillHints: const [AutofillHints.oneTimeCode],
-              textAlign: TextAlign.center,
-              style: ZeusTextStyles.heading1.copyWith(
-                letterSpacing: 16,
-                color: failed ? ZeusColors.statusError : ZeusColors.textPrimary,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(CodeScreen.codeLength),
-              ],
-              decoration: const InputDecoration(
-                filled: false,
-                border: InputBorder.none,
-                counterText: '',
-              ),
-              onChanged: (_) {
-                setState(() => _failure = null);
-                if (_complete && !busy) unawaited(_verify());
-              },
-            ),
-            if (failed)
-              Text(
-                _failure!.message(l10n),
-                textAlign: TextAlign.center,
+    return AuthLayout(
+      title: l10n.codeTitle,
+      subtitle: Column(
+        children: [
+          _highlighted(
+            l10n.codeSubtitle(masked),
+            masked,
+            const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          GestureDetector(
+            onTap: context.pop,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                l10n.changeNumber,
                 style: ZeusTextStyles.caption.copyWith(
-                  color: ZeusColors.statusError,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: ZeusColors.actionLink,
+                  decoration: TextDecoration.underline,
+                  decorationColor: ZeusColors.actionLink,
                 ),
               ),
-            const SizedBox(height: 32),
-            _ResendRow(
+            ),
+          ),
+        ],
+      ),
+      field: DigitsField(
+        fieldKey: const Key('code'),
+        controller: _code,
+        length: CodeScreen.codeLength,
+        gap: 17.23,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        errorText: _failure?.message(l10n),
+        onChanged: (_) {
+          setState(() => _failure = null);
+          if (_complete && !busy) unawaited(_verify());
+        },
+      ),
+      footer: [
+        SizedBox(
+          height: 30,
+          child: Center(
+            child: _ResendRow(
               secondsLeft: _secondsLeft,
               onResend: busy ? null : _resend,
             ),
-            const SizedBox(height: 12),
-            ZeusButton(
-              label: l10n.next,
-              loading: busy,
-              onPressed: _complete ? _verify : null,
-            ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: 16),
+        ZeusButton(
+          label: l10n.next,
+          loading: busy,
+          onPressed: _complete ? _verify : null,
+        ),
+      ],
     );
   }
+}
+
+/// [text] with its first [part] in [accent] (Figma: the phone, the seconds).
+Widget _highlighted(String text, String part, TextStyle accent) {
+  final at = text.indexOf(part);
+  if (at < 0) return Text(text, textAlign: TextAlign.center);
+  return Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: text.substring(0, at)),
+        TextSpan(text: part, style: accent),
+        TextSpan(text: text.substring(at + part.length)),
+      ],
+    ),
+    textAlign: TextAlign.center,
+  );
 }
 
 class _ResendRow extends StatelessWidget {
@@ -156,37 +165,32 @@ class _ResendRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = ZeusTextStyles.caption.copyWith(
-      color: ZeusColors.textSecondary,
+      color: const Color(0xFF6E6E76),
+    );
+    final link = ZeusTextStyles.caption.copyWith(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: ZeusColors.actionLink,
     );
     if (secondsLeft > 0) {
-      return Text(
-        l10n.resendIn(secondsLeft),
-        textAlign: TextAlign.center,
+      return DefaultTextStyle(
         style: style,
+        child: _highlighted(
+          l10n.resendIn(secondsLeft),
+          l10n.secondsShort(secondsLeft),
+          link,
+        ),
       );
     }
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(l10n.noCode, style: style),
-        _LinkButton(label: l10n.resend, onTap: onResend),
+        Text('${l10n.noCode} ', style: style),
+        GestureDetector(
+          onTap: onResend,
+          child: Text(l10n.resend, style: link),
+        ),
       ],
     );
   }
-}
-
-class _LinkButton extends StatelessWidget {
-  const _LinkButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: onTap,
-    child: Text(
-      label,
-      style: ZeusTextStyles.caption.copyWith(color: ZeusColors.actionLink),
-    ),
-  );
 }

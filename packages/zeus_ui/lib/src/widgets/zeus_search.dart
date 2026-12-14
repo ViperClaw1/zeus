@@ -34,6 +34,7 @@ class ZeusSearchField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         style: ZeusTextStyles.body.copyWith(color: ZeusColors.textPrimary),
         decoration: InputDecoration(
           hintText: hint,

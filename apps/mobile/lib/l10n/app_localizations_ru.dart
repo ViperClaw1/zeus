@@ -140,6 +140,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String secondsShort(int seconds) {
+    return '$seconds сек';
+  }
+
+  @override
   String get noCode => 'Не получили код?';
 
   @override

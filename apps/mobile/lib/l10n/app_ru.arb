@@ -47,7 +47,9 @@
   "changeNumber": "Изменить номер",
   "resendIn": "Повторная отправка смс через {seconds} сек",
   "@resendIn": { "placeholders": { "seconds": { "type": "int" } } },
-  "noCode": "Не получили код?",
+  "secondsShort": "{seconds} сек",
+  "@secondsShort": { "placeholders": { "seconds": { "type": "int" } } },
+  "noCode":"Не получили код?",
   "resend": "Отправить повторно",
 
   "errorOtpInvalid": "Код введен неверно",

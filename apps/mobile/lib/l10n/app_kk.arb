@@ -43,7 +43,8 @@
   "codeSubtitle": "Код {phone} нөміріне жіберілді",
   "changeNumber": "Нөмірді өзгерту",
   "resendIn": "СМС-ті қайта жіберу {seconds} сек кейін",
-  "noCode": "Код келмеді ме?",
+  "secondsShort": "{seconds} сек",
+  "noCode":"Код келмеді ме?",
   "resend": "Қайта жіберу",
 
   "errorOtpInvalid": "Код қате енгізілді",

@@ -338,6 +338,12 @@ abstract class AppLocalizations {
   /// **'Повторная отправка смс через {seconds} сек'**
   String resendIn(int seconds);
 
+  /// No description provided for @secondsShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'{seconds} сек'**
+  String secondsShort(int seconds);
+
   /// No description provided for @noCode.
   ///
   /// In ru, this message translates to:

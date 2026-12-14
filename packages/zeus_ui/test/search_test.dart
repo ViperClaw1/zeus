@@ -31,6 +31,26 @@ void main() {
     expect(text.text, isEmpty);
   });
 
+  testWidgets('search field: tap outside drops focus (hides keyboard)', (
+    tester,
+  ) async {
+    final text = TextEditingController();
+    addTearDown(text.dispose);
+    await tester.pumpWidget(
+      wrap(ZeusSearchField(controller: text, hint: 'Поиск', onChanged: (_) {})),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump();
+    expect(
+      FocusManager.instance.primaryFocus?.context?.widget,
+      isNot(isA<EditableText>()),
+    );
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('chip taps and reports selection', (tester) async {
     var taps = 0;
     await tester.pumpWidget(

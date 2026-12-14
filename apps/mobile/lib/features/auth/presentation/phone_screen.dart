@@ -81,6 +81,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               fieldKey: const Key('phone'),
               controller: _digits,
               length: _country.digits,
+              locked: _picking,
               prefix: GestureDetector(
                 key: const Key('country'),
                 behavior: HitTestBehavior.opaque,

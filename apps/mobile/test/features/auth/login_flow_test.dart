@@ -122,6 +122,11 @@ void main() {
       reason: 'keyboard stays while picking',
     );
     expect(find.byKey(const Key('country-kz')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('phone'), skipOffstage: false),
+      '1112223334',
+    );
+    await tester.pump();
     await tester.tap(find.byKey(const Key('country-kg')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('country-kg')), findsNothing);

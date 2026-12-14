@@ -19,6 +19,7 @@ class DigitsField extends StatefulWidget {
     this.autofillHints,
     this.onChanged,
     this.onSubmitted,
+    this.locked = false,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class DigitsField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+
+  /// Input is ignored but focus and the keyboard stay (`readOnly` would
+  /// close the keyboard).
+  final bool locked;
 
   @override
   State<DigitsField> createState() => _DigitsFieldState();
@@ -146,6 +151,9 @@ class _DigitsFieldState extends State<DigitsField> {
           autofillHints: widget.autofillHints,
           style: const TextStyle(color: Colors.transparent),
           inputFormatters: [
+            TextInputFormatter.withFunction(
+              (old, next) => widget.locked ? old : next,
+            ),
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(widget.length),
           ],

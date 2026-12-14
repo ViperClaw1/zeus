@@ -103,15 +103,28 @@ void main() {
     expect(find.text('Кабинет партнёра появится здесь'), findsOneWidget);
   });
 
-  testWidgets('+996 (Кыргызстан): 9 digits, masked on the code screen', (
+  testWidgets('+996: 9 digits, masked on the code screen', (
     tester,
   ) async {
     await pumpZeusApp(tester, repo: repo);
     await tester.enterText(find.byKey(const Key('phone')), '7001234567');
     await tester.tap(find.byKey(const Key('country')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('+996 Кыргызстан').last);
+    expect(find.byKey(const Key('phone')), findsNothing, reason: 'pick mode');
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const Key('phone'), skipOffstage: false),
+          )
+          .focusNode!
+          .hasFocus,
+      isTrue,
+      reason: 'keyboard stays while picking',
+    );
+    expect(find.byKey(const Key('country-kz')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('country-kg')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('country-kg')), findsNothing);
     expect(
       tester.widget<TextField>(find.byKey(const Key('phone'))).controller!.text,
       '700123456',

@@ -103,12 +103,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneSubtitle => 'Мы отправим Вам код для подтверждения';
 
   @override
-  String get countryKz => 'Казахстан';
-
-  @override
-  String get countryKg => 'Кыргызстан';
-
-  @override
   String get termsPrefix => 'Я согласен с ';
 
   @override

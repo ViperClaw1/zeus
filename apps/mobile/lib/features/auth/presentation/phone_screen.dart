@@ -5,26 +5,11 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/widgets/auth_header.dart';
+import 'package:zeus_mobile/features/auth/presentation/widgets/country_picker.dart';
 import 'package:zeus_mobile/features/auth/presentation/widgets/digits_field.dart';
 import 'package:zeus_mobile/features/auth/presentation/widgets/terms_checkbox.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
-
-/// Supported numbers (contract `Phone`): code and digits after it.
-enum PhoneCountry {
-  kz('+7', 10),
-  kg('+996', 9);
-
-  const PhoneCountry(this.code, this.digits);
-
-  final String code;
-  final int digits;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    kz => l10n.countryKz,
-    kg => l10n.countryKg,
-  };
-}
 
 /// Step 1 of login. One login for everyone: the server decides whether the
 /// number is a client or a partner bound by the admin (spec auth).
@@ -40,6 +25,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   PhoneCountry _country = PhoneCountry.kz;
   AppFailure? _failure;
   bool _agreed = false;
+  bool _picking = false;
 
   bool get _complete => _digits.text.length == _country.digits;
   bool get _canSubmit => _complete && _agreed;
@@ -53,6 +39,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   void _setCountry(PhoneCountry country) => setState(() {
     _country = country;
+    _picking = false;
     _failure = null;
     final text = _digits.text;
     if (text.length > country.digits) {
@@ -80,33 +67,44 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     return AuthLayout(
       title: l10n.phoneTitle,
       subtitle: Text(l10n.phoneSubtitle),
-      field: DigitsField(
-        fieldKey: const Key('phone'),
-        controller: _digits,
-        length: _country.digits,
-        prefix: PopupMenuButton<PhoneCountry>(
-          key: const Key('country'),
-          initialValue: _country,
-          onSelected: _setCountry,
-          itemBuilder: (_) => [
-            for (final c in PhoneCountry.values)
-              PopupMenuItem(
-                value: c,
-                child: Text('${c.code} ${c.label(l10n)}'),
+      // The field stays mounted (offstage) while picking: focus and the
+      // keyboard stay.
+      field: Stack(
+        alignment: Alignment.center,
+        children: [
+          Visibility(
+            visible: !_picking,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainFocusability: true,
+            child: DigitsField(
+              fieldKey: const Key('phone'),
+              controller: _digits,
+              length: _country.digits,
+              prefix: GestureDetector(
+                key: const Key('country'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() => _picking = true),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_country.code),
+                    const Icon(
+                      Icons.arrow_drop_down,
+                      color: ZeusColors.textPrimary,
+                    ),
+                  ],
+                ),
               ),
-          ],
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_country.code),
-              const Icon(Icons.arrow_drop_down, color: ZeusColors.textPrimary),
-            ],
+              autofillHints: const [AutofillHints.telephoneNumberNational],
+              errorText: _failure?.message(l10n),
+              onChanged: (_) => setState(() => _failure = null),
+              onSubmitted: (_) => _canSubmit ? _submit() : null,
+            ),
           ),
-        ),
-        autofillHints: const [AutofillHints.telephoneNumberNational],
-        errorText: _failure?.message(l10n),
-        onChanged: (_) => setState(() => _failure = null),
-        onSubmitted: (_) => _canSubmit ? _submit() : null,
+          if (_picking)
+            CountryPicker(selected: _country, onSelected: _setCountry),
+        ],
       ),
       footer: [
         TermsCheckbox(

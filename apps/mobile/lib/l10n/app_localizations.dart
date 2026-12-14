@@ -272,18 +272,6 @@ abstract class AppLocalizations {
   /// **'Мы отправим Вам код для подтверждения'**
   String get phoneSubtitle;
 
-  /// No description provided for @countryKz.
-  ///
-  /// In ru, this message translates to:
-  /// **'Казахстан'**
-  String get countryKz;
-
-  /// No description provided for @countryKg.
-  ///
-  /// In ru, this message translates to:
-  /// **'Кыргызстан'**
-  String get countryKg;
-
   /// No description provided for @termsPrefix.
   ///
   /// In ru, this message translates to:

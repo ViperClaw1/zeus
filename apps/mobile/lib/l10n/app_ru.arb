@@ -59,7 +59,6 @@
 
   "partnerHome": "Кабинет партнёра появится здесь",
   "profile": "Профиль",
-  "profileSoon": "Профиль появится здесь",
   "topUp": "Пополнить",
   "scanQr": "Сканировать QR",
 
@@ -155,5 +154,24 @@
   "sessionCancelled": "Зарядка отменена",
   "sessionStationOffline": "Станция потеряла связь, зарядка остановлена",
   "sessionStationReset": "Станция перезагрузилась, зарядка остановлена",
-  "sessionNotStarted": "Станция не начала зарядку"
+  "sessionNotStarted": "Станция не начала зарядку",
+  "roleClient": "Пользователь",
+  "myCar": "Мой автомобиль",
+  "myCarSoon": "Добавление автомобиля появится позже",
+  "balanceZeus": "Баланс ZEUS",
+  "settings": "Настройки",
+  "chargingHistory": "История зарядок",
+  "aboutApp": "О приложении",
+  "appSettings": "Настройки приложения",
+  "appLanguage": "Язык приложения",
+  "languageRu": "Русский",
+  "languageKk": "Қазақша",
+  "deleteAccount": "Удалить аккаунт",
+  "deleteAccountTitle": "Удалить аккаунт?",
+  "deleteAccountMessage": "Аккаунт и история зарядок будут удалены без возможности восстановления.",
+  "deleteAccountConfirm": "Удалить",
+  "historyEmpty": "Зарядок пока нет",
+  "station": "Станция",
+  "receipt": "Чек",
+  "errorBalanceNotZero": "На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку."
 }

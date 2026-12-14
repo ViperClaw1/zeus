@@ -30,6 +30,7 @@ lib/src/model/create_topup201_response.dart
 lib/src/model/create_topup_request.dart
 lib/src/model/device_registration.dart
 lib/src/model/list_wallet_transactions200_response.dart
+lib/src/model/me.dart
 lib/src/model/otp_request.dart
 lib/src/model/otp_verify_request.dart
 lib/src/model/partner_dashboard.dart

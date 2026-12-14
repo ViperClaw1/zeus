@@ -113,6 +113,17 @@ paths:
           $ref: '#/components/responses/Forbidden'
           description: '`origin_forbidden` — запрос по cookie с чужого `Origin`'
   /me:
+    get:
+      tags: [users]
+      operationId: getMe
+      summary: Свой аккаунт — телефон и роль (шапка профиля)
+      responses:
+        '200':
+          description: Аккаунт
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     delete:
       tags: [users]
       operationId: deleteMe
@@ -721,6 +732,13 @@ components:
     Role:
       type: string
       enum: [client, partner, admin]
+    Me:
+      type: object
+      required: [id, phone, role]
+      properties:
+        id: { type: string, format: uuid }
+        phone: { $ref: '#/components/schemas/Phone' }
+        role: { $ref: '#/components/schemas/Role' }
     OtpRequest:
       type: object
       required: [phone]

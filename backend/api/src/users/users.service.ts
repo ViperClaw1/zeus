@@ -1,9 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersRepository } from './users.repository';
+
+export interface MeView {
+  id: string;
+  phone: string;
+  role: string;
+}
 
 @Injectable()
 export class UsersService {
   constructor(private readonly repo: UsersRepository) {}
+
+  /** Profile header. A valid token for a deleted user → 401: sign in again. */
+  async getMe(userId: string): Promise<MeView> {
+    const me = await this.repo.findById(userId);
+    if (!me) throw new UnauthorizedException();
+    return me;
+  }
 
   /**
    * App Store requirement. Hard delete: tokens go by cascade, charging

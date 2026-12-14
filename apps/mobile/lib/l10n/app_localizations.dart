@@ -380,12 +380,6 @@ abstract class AppLocalizations {
   /// **'Профиль'**
   String get profile;
 
-  /// No description provided for @profileSoon.
-  ///
-  /// In ru, this message translates to:
-  /// **'Профиль появится здесь'**
-  String get profileSoon;
-
   /// No description provided for @topUp.
   ///
   /// In ru, this message translates to:
@@ -883,6 +877,120 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Станция не начала зарядку'**
   String get sessionNotStarted;
+
+  /// No description provided for @roleClient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь'**
+  String get roleClient;
+
+  /// No description provided for @myCar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мой автомобиль'**
+  String get myCar;
+
+  /// No description provided for @myCarSoon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавление автомобиля появится позже'**
+  String get myCarSoon;
+
+  /// No description provided for @balanceZeus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс ZEUS'**
+  String get balanceZeus;
+
+  /// No description provided for @settings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get settings;
+
+  /// No description provided for @chargingHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История зарядок'**
+  String get chargingHistory;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'О приложении'**
+  String get aboutApp;
+
+  /// No description provided for @appSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки приложения'**
+  String get appSettings;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык приложения'**
+  String get appLanguage;
+
+  /// No description provided for @languageRu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский'**
+  String get languageRu;
+
+  /// No description provided for @languageKk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Қазақша'**
+  String get languageKk;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить аккаунт?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт и история зарядок будут удалены без возможности восстановления.'**
+  String get deleteAccountMessage;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядок пока нет'**
+  String get historyEmpty;
+
+  /// No description provided for @station.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция'**
+  String get station;
+
+  /// No description provided for @receipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек'**
+  String get receipt;
+
+  /// No description provided for @errorBalanceNotZero.
+  ///
+  /// In ru, this message translates to:
+  /// **'На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку.'**
+  String get errorBalanceNotZero;
 }
 
 class _AppLocalizationsDelegate

@@ -7,12 +7,16 @@ import 'package:zeus_mobile/app/app_config_provider.dart';
 import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
+import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:zeus_mobile/features/profile/data/profile_repository.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
+
+import 'features/charging/fakes.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
 class FakeAuthRepository implements AuthRepository {
@@ -66,6 +70,30 @@ class FakeFlagsStorage implements FlagsStorage {
 
   @override
   Future<void> markOnboardingSeen() async => onboardingSeen = true;
+
+  String? language;
+
+  @override
+  Future<String?> readLanguage() async => language;
+
+  @override
+  Future<void> saveLanguage(String code) async => language = code;
+}
+
+/// `GET /me` / `DELETE /me`: [deleteFailure] is what a delete throws.
+class FakeProfile implements ProfileRepository {
+  String number = '+77001234567';
+  AppFailure? deleteFailure;
+  int deletes = 0;
+
+  @override
+  Future<String> phone() async => number;
+
+  @override
+  Future<void> deleteAccount() async {
+    deletes++;
+    if (deleteFailure case final f?) throw f;
+  }
 }
 
 /// The real app (router, l10n, theme) with fake repository and storage.
@@ -75,6 +103,8 @@ Future<ProviderContainer> pumpZeusApp(
   required FakeAuthRepository repo,
   Role? initialRole,
   FakeFlagsStorage? flags,
+  FakeProfile? profile,
+  FakeSessions? sessions,
   Locale locale = const Locale('ru'),
   int balance = 12443400,
 }) async {
@@ -96,6 +126,8 @@ Future<ProviderContainer> pumpZeusApp(
       stationsSocketProvider.overrideWithValue(null),
       balanceProvider.overrideWith((_) => balance),
       locationRepositoryProvider.overrideWithValue(FakeLocation()),
+      profileRepositoryProvider.overrideWithValue(profile ?? FakeProfile()),
+      sessionsRepositoryProvider.overrideWithValue(sessions ?? FakeSessions()),
     ],
   );
   addTearDown(container.dispose);

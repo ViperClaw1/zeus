@@ -23,6 +23,7 @@ class ChargingSession {
     this.cost = 0,
     this.holdAmount = 0,
     this.failureReason,
+    this.receiptUrl,
   });
 
   final String id;
@@ -44,6 +45,9 @@ class ChargingSession {
   /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`,
   /// `station_offline`, `station_reset`.
   final String? failureReason;
+
+  /// Fiscal receipt (Webkassa); `null` until it is issued.
+  final String? receiptUrl;
 
   /// Not final yet: the screen keeps refreshing and offers «Завершить».
   bool get active => switch (status) {

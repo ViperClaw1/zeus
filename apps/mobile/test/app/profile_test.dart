@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/profile/history_controller.dart';
+import 'package:zeus_ui/zeus_ui.dart';
+
+import '../features/charging/fakes.dart';
+import '../helpers.dart';
+
+void main() {
+  late FakeAuthRepository auth;
+  setUp(() => auth = FakeAuthRepository());
+
+  Future<void> openProfile(WidgetTester tester) async {
+    await tester.tap(find.byType(ZeusRoundButton));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, String item) async {
+    await tester.ensureVisible(find.text(item));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(item));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('profile: phone from GET /me (+996 too), balance, menu', (
+    tester,
+  ) async {
+    await pumpZeusApp(
+      tester,
+      repo: auth,
+      initialRole: Role.client,
+      profile: FakeProfile()..number = '+996700123456',
+      balance: 2145000,
+    );
+    await openProfile(tester);
+    expect(find.text('+996 700 123 456'), findsOneWidget);
+    expect(find.text('21 450 ₸'), findsOneWidget);
+    expect(find.text('МОЙ АВТОМОБИЛЬ'), findsOneWidget);
+    expect(find.text('История зарядок'), findsOneWidget);
+    expect(find.text('Kaspi Gold'), findsNothing, reason: 'no saved cards yet');
+  });
+
+  testWidgets(
+    'history: rows, «Чек» only with a receipt, next page at the end',
+    (
+      tester,
+    ) async {
+      final sessions = FakeSessions()
+        ..pages[null] = (
+          items: [
+            for (var i = 0; i < 20; i++)
+              session(
+                id: 's$i',
+                energyWh: 38100,
+                cost: 145000,
+                receiptUrl: i == 0 ? 'https://receipt.example/1' : null,
+                startedAt: DateTime(2026, 11, 4, 21, 6),
+              ),
+          ],
+          next: 'c2',
+        )
+        ..pages['c2'] = (items: [session(id: 'last')], next: null);
+      final container = await pumpZeusApp(
+        tester,
+        repo: auth,
+        initialRole: Role.client,
+        sessions: sessions,
+      );
+      await openProfile(tester);
+      await open(tester, 'История зарядок');
+
+      expect(find.text('1 450 ₸'), findsWidgets);
+      expect(find.text('4 ноября, 21:06 · 38,1 кВт·ч'), findsWidgets);
+      expect(find.text('Станция'), findsWidgets, reason: 'unknown stationId');
+      expect(find.text('Чек'), findsOneWidget);
+
+      for (var i = 0; i < 3; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -5000));
+        await tester.pumpAndSettle();
+      }
+      expect(container.read(historyProvider).value!.items, hasLength(21));
+    },
+  );
+
+  testWidgets('history: no sessions → empty text', (tester) async {
+    await pumpZeusApp(tester, repo: auth, initialRole: Role.client);
+    await openProfile(tester);
+    await open(tester, 'История зарядок');
+    expect(find.text('Зарядок пока нет'), findsOneWidget);
+  });
+
+  testWidgets('settings: language switches at once and is saved', (
+    tester,
+  ) async {
+    final flags = FakeFlagsStorage()..onboardingSeen = true;
+    await pumpZeusApp(
+      tester,
+      repo: auth,
+      initialRole: Role.client,
+      flags: flags,
+    );
+    await openProfile(tester);
+    await open(tester, 'Настройки');
+    expect(find.text('Русский'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Қазақша').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Қосымша баптаулары'), findsOneWidget);
+    expect(flags.language, 'kk');
+  });
+
+  testWidgets('delete account: money on the wallet → stays, support hint', (
+    tester,
+  ) async {
+    final profile = FakeProfile()
+      ..deleteFailure = const BalanceNotZeroFailure();
+    await pumpZeusApp(
+      tester,
+      repo: auth,
+      initialRole: Role.client,
+      profile: profile,
+    );
+    await openProfile(tester);
+    await open(tester, 'Настройки');
+    await tester.tap(find.text('Удалить аккаунт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить'));
+    await tester.pumpAndSettle();
+    expect(profile.deletes, 1);
+    expect(find.textContaining('обратитесь в поддержку'), findsOneWidget);
+    expect(auth.calls, isNot(contains('logout')));
+  });
+
+  testWidgets('delete account: confirmed → deleted and signed out', (
+    tester,
+  ) async {
+    final profile = FakeProfile();
+    await pumpZeusApp(
+      tester,
+      repo: auth,
+      initialRole: Role.client,
+      profile: profile,
+    );
+    await openProfile(tester);
+    await open(tester, 'Настройки');
+    await tester.tap(find.text('Удалить аккаунт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
+    expect(profile.deletes, 0, reason: 'cancel deletes nothing');
+
+    await tester.tap(find.text('Удалить аккаунт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить'));
+    await tester.pumpAndSettle();
+    expect(profile.deletes, 1);
+    expect(auth.calls, contains('logout'));
+    expect(find.text('Введите номер телефона'), findsOneWidget);
+  });
+
+  testWidgets('about → terms of use', (tester) async {
+    await pumpZeusApp(tester, repo: auth, initialRole: Role.client);
+    await openProfile(tester);
+    await open(tester, 'О приложении');
+    await tester.tap(find.text('Условия использования'));
+    await tester.pumpAndSettle();
+    expect(find.text('Coming soon...'), findsOneWidget);
+  });
+}

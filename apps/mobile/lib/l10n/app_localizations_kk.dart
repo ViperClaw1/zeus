@@ -167,9 +167,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get profile => 'Профиль';
 
   @override
-  String get profileSoon => 'Профиль осында болады';
-
-  @override
   String get topUp => 'Толтыру';
 
   @override
@@ -456,4 +453,63 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get sessionNotStarted => 'Станция зарядтауды бастамады';
+
+  @override
+  String get roleClient => 'Пайдаланушы';
+
+  @override
+  String get myCar => 'Менің көлігім';
+
+  @override
+  String get myCarSoon => 'Көлікті қосу кейінірек қолжетімді болады';
+
+  @override
+  String get balanceZeus => 'ZEUS балансы';
+
+  @override
+  String get settings => 'Баптаулар';
+
+  @override
+  String get chargingHistory => 'Зарядтау тарихы';
+
+  @override
+  String get aboutApp => 'Қосымша туралы';
+
+  @override
+  String get appSettings => 'Қосымша баптаулары';
+
+  @override
+  String get appLanguage => 'Қосымша тілі';
+
+  @override
+  String get languageRu => 'Русский';
+
+  @override
+  String get languageKk => 'Қазақша';
+
+  @override
+  String get deleteAccount => 'Аккаунтты жою';
+
+  @override
+  String get deleteAccountTitle => 'Аккаунтты жою керек пе?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Аккаунт пен зарядтау тарихы қалпына келтіру мүмкіндігінсіз жойылады.';
+
+  @override
+  String get deleteAccountConfirm => 'Жою';
+
+  @override
+  String get historyEmpty => 'Әзірге зарядтау жоқ';
+
+  @override
+  String get station => 'Станция';
+
+  @override
+  String get receipt => 'Чек';
+
+  @override
+  String get errorBalanceNotZero =>
+      'Балансыңызда ақша бар. Аккаунтты жою үшін қолдау қызметіне хабарласыңыз.';
 }

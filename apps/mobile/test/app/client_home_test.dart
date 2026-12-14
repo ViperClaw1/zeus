@@ -229,7 +229,9 @@ void main() {
 
     await tester.tap(find.byType(ZeusRoundButton));
     await tester.pumpAndSettle();
-    expect(find.text('Профиль появится здесь'), findsOneWidget);
+    expect(find.text('+7 700 123 45 67'), findsOneWidget);
+    await tester.tap(find.text('Настройки'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Выйти'));
     await tester.pumpAndSettle();
     expect(auth.calls, contains('logout'));

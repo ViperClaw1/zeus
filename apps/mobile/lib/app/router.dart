@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/charge_limit_screen.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
+import 'package:zeus_mobile/app/profile/about_screen.dart';
+import 'package:zeus_mobile/app/profile/history_screen.dart';
+import 'package:zeus_mobile/app/profile/profile_screen.dart';
+import 'package:zeus_mobile/app/profile/settings_screen.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
@@ -90,7 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) =>
                 SessionScreen(id: state.pathParameters['id']!),
           ),
-          // Top-up (Kaspi / card) and the full profile — Н7.
+          // Top-up (Kaspi / card) — Н7.
           GoRoute(
             path: 'topup',
             builder: (context, _) =>
@@ -98,8 +102,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: 'profile',
-            builder: (context, _) =>
-                _placeholder(context, (l) => l.profileSoon),
+            builder: (_, _) => const ProfileScreen(),
+            routes: [
+              GoRoute(
+                path: 'settings',
+                builder: (_, _) => const SettingsScreen(),
+              ),
+              GoRoute(
+                path: 'history',
+                builder: (_, _) => const HistoryScreen(),
+              ),
+              GoRoute(
+                path: 'about',
+                builder: (_, _) => const AboutScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'terms',
+                    builder: (_, _) => const TermsScreen(),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

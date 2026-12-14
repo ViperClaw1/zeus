@@ -21,6 +21,7 @@ extension FailureMessage on AppFailure {
     ConnectorUnavailableFailure() => l10n.errorConnectorUnavailable,
     StationOfflineFailure() => l10n.errorStationOffline,
     ValidationFailure() => l10n.errorValidation,
+    BalanceNotZeroFailure() => l10n.errorBalanceNotZero,
     UnauthorizedFailure() || UnknownFailure() => l10n.errorUnknown,
   };
 }

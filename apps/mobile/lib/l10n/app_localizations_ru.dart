@@ -167,9 +167,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profile => 'Профиль';
 
   @override
-  String get profileSoon => 'Профиль появится здесь';
-
-  @override
   String get topUp => 'Пополнить';
 
   @override
@@ -455,4 +452,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sessionNotStarted => 'Станция не начала зарядку';
+
+  @override
+  String get roleClient => 'Пользователь';
+
+  @override
+  String get myCar => 'Мой автомобиль';
+
+  @override
+  String get myCarSoon => 'Добавление автомобиля появится позже';
+
+  @override
+  String get balanceZeus => 'Баланс ZEUS';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get chargingHistory => 'История зарядок';
+
+  @override
+  String get aboutApp => 'О приложении';
+
+  @override
+  String get appSettings => 'Настройки приложения';
+
+  @override
+  String get appLanguage => 'Язык приложения';
+
+  @override
+  String get languageRu => 'Русский';
+
+  @override
+  String get languageKk => 'Қазақша';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Аккаунт и история зарядок будут удалены без возможности восстановления.';
+
+  @override
+  String get deleteAccountConfirm => 'Удалить';
+
+  @override
+  String get historyEmpty => 'Зарядок пока нет';
+
+  @override
+  String get station => 'Станция';
+
+  @override
+  String get receipt => 'Чек';
+
+  @override
+  String get errorBalanceNotZero =>
+      'На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку.';
 }

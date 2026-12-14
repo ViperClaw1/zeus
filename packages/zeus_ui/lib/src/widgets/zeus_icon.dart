@@ -48,7 +48,12 @@ enum ZeusIcons {
   danger('danger'),
   eye('eye'),
   filter('filter'),
-  closeCircle('close_circle');
+  closeCircle('close_circle'),
+  // Profile menu (vuesax/bold).
+  settingsBold('settings_bold'),
+  clock('clock'),
+  infoCircle('info_circle'),
+  download('download');
 
   const ZeusIcons(this._file);
 

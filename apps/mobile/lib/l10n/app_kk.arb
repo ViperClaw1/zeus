@@ -52,7 +52,6 @@
 
   "partnerHome": "Серіктес кабинеті осында болады",
   "profile": "Профиль",
-  "profileSoon": "Профиль осында болады",
   "topUp": "Толтыру",
   "scanQr": "QR сканерлеу",
 
@@ -141,5 +140,24 @@
   "sessionCancelled": "Зарядтау болдырылмады",
   "sessionStationOffline": "Станциямен байланыс үзілді, зарядтау тоқтатылды",
   "sessionStationReset": "Станция қайта қосылды, зарядтау тоқтатылды",
-  "sessionNotStarted": "Станция зарядтауды бастамады"
+  "sessionNotStarted": "Станция зарядтауды бастамады",
+  "roleClient": "Пайдаланушы",
+  "myCar": "Менің көлігім",
+  "myCarSoon": "Көлікті қосу кейінірек қолжетімді болады",
+  "balanceZeus": "ZEUS балансы",
+  "settings": "Баптаулар",
+  "chargingHistory": "Зарядтау тарихы",
+  "aboutApp": "Қосымша туралы",
+  "appSettings": "Қосымша баптаулары",
+  "appLanguage": "Қосымша тілі",
+  "languageRu": "Русский",
+  "languageKk": "Қазақша",
+  "deleteAccount": "Аккаунтты жою",
+  "deleteAccountTitle": "Аккаунтты жою керек пе?",
+  "deleteAccountMessage": "Аккаунт пен зарядтау тарихы қалпына келтіру мүмкіндігінсіз жойылады.",
+  "deleteAccountConfirm": "Жою",
+  "historyEmpty": "Әзірге зарядтау жоқ",
+  "station": "Станция",
+  "receipt": "Чек",
+  "errorBalanceNotZero": "Балансыңызда ақша бар. Аккаунтты жою үшін қолдау қызметіне хабарласыңыз."
 }

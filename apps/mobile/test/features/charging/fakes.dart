@@ -36,6 +36,14 @@ class FakeSessions implements SessionsRepository {
     return r as ChargingSession;
   }
 
+  /// History pages by cursor (`null` — the first one).
+  final pages = <String?, ({List<ChargingSession> items, String? next})>{};
+
+  @override
+  Future<({List<ChargingSession> items, String? next})> history({
+    String? cursor,
+  }) async => pages[cursor] ?? (items: <ChargingSession>[], next: null);
+
   @override
   Future<void> stop(String id) async {
     stops++;
@@ -53,8 +61,11 @@ ChargingSession session({
   String? failure,
   DateTime? startedAt,
   DateTime? endedAt,
+  String id = 'sess-1',
+  String? receiptUrl,
 }) => ChargingSession(
-  id: 'sess-1',
+  id: id,
+  receiptUrl: receiptUrl,
   status: status,
   stationId: 's1',
   connectorId: 'c1',

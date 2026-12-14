@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -130,12 +131,6 @@ class BarrierSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-/// «+77001234567» → «+7 700 123 45 67»; anything else as is.
-String formatPhone(String p) {
-  final m = RegExp(r'^\+7(\d{3})(\d{3})(\d{2})(\d{2})$').firstMatch(p);
-  return m == null ? p : '+7 ${m[1]} ${m[2]} ${m[3]} ${m[4]}';
 }
 
 class _PhoneRow extends StatelessWidget {

@@ -42,6 +42,22 @@ class SessionsRepository {
     }
   }
 
+  /// `GET /sessions`: own sessions, newest first, 20 per page; `next` is
+  /// `null` on the last page.
+  Future<({List<ChargingSession> items, String? next})> history({
+    String? cursor,
+  }) async {
+    try {
+      final page = (await _api.listSessions(cursor: cursor)).data!;
+      return (
+        items: page.items.map(sessionFromApi).toList(),
+        next: page.nextCursor,
+      );
+    } on Object catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
   /// `POST /sessions/{id}/stop`: 202, RemoteStop sent (before the start —
   /// cancelled); 409 `session_finished` once it has ended.
   Future<void> stop(String id) async {
@@ -76,4 +92,5 @@ ChargingSession sessionFromApi(api.ChargingSession s) => ChargingSession(
   cost: s.cost ?? 0,
   holdAmount: s.holdAmount ?? 0,
   failureReason: s.failureReason,
+  receiptUrl: s.receiptUrl,
 );

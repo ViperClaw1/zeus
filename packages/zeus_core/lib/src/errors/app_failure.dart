@@ -25,6 +25,7 @@ sealed class AppFailure implements Exception {
       ),
       (_, 'role_mismatch') => const ForbiddenFailure(),
       (_, 'insufficient_funds') => const InsufficientFundsFailure(),
+      (_, 'balance_not_zero') => const BalanceNotZeroFailure(),
       (_, 'connector_busy') => const ConnectorBusyFailure(),
       (_, 'connector_unavailable') => const ConnectorUnavailableFailure(),
       (_, 'station_offline') => const StationOfflineFailure(),
@@ -67,6 +68,11 @@ final class OtpExpiredFailure extends AppFailure {
 final class OtpLockedFailure extends AppFailure {
   const OtpLockedFailure(this.retryAfter);
   final Duration retryAfter;
+}
+
+/// 409 on `DELETE /me`: money on the wallet — only support can close it.
+final class BalanceNotZeroFailure extends AppFailure {
+  const BalanceNotZeroFailure();
 }
 
 /// 402: wallet below 100 ₸ or below the hold (spec charging-session).

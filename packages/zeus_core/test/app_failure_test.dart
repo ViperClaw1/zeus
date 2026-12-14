@@ -34,6 +34,10 @@ void main() {
       isA<OtpExpiredFailure>(),
     );
     expect(
+      AppFailure.from(http(409, code: 'balance_not_zero')),
+      isA<BalanceNotZeroFailure>(),
+    );
+    expect(
       AppFailure.from(http(403, code: 'role_mismatch')),
       isA<ForbiddenFailure>(),
     );

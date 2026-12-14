@@ -55,8 +55,8 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
     expect(await prisma.user.count({ where: { phone: CLIENT, role: 'client' } })).toBe(1);
   });
 
-  it('errors are problem+json with a code; phone must be +7 and 10 digits', async () => {
-    const res = await otp('+996700000000').expect(400);
+  it('errors are problem+json with a code; phone must be +7 / +996 with the right length', async () => {
+    const res = await otp('+7700000000').expect(400);
     expect(res.headers['content-type']).toMatch(/application\/problem\+json/);
     expect(res.body).toMatchObject({ status: 400, code: 'validation_failed' });
     await verify(CLIENT, '0000').expect(400);
@@ -101,8 +101,8 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
     expect(await prisma.user.count({ where: { phone: PARTNER, role: 'client' } })).toBe(0);
 
     await otp(CLIENT, '/v1/auth/partner/otp').expect(404);
-    await otp(CLIENT).expect(204);
-    expect((await verify(CLIENT, CODE, 'partner').expect(400)).body.code).toBeDefined();
+    // `mode` is validated before the code: no fresh OTP needed.
+    expect((await verify(CLIENT, CODE, 'partner').expect(400)).body.code).toBe('validation_failed');
   });
 
   it('Kyrgyz +996 numbers log in; other formats → 400', async () => {

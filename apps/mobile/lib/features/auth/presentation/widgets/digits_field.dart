@@ -45,7 +45,7 @@ class DigitsField extends StatefulWidget {
   State<DigitsField> createState() => _DigitsFieldState();
 }
 
-class _DigitsFieldState extends State<DigitsField> {
+class _DigitsFieldState extends State<DigitsField> with WidgetsBindingObserver {
   static final TextStyle _style = ZeusTextStyles.heading1.copyWith(
     fontSize: 28.33,
     fontWeight: FontWeight.w500,
@@ -66,11 +66,27 @@ class _DigitsFieldState extends State<DigitsField> {
     super.initState();
     widget.controller.addListener(_redraw);
     _focus.addListener(_keepFocus);
+    WidgetsBinding.instance.addObserver(this);
     _restartBlink();
+    // utofocus alone misses a cold start: the Android window gets input
+    // focus after the first frame, so the keyboard request is dropped.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focusAndShow());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _focusAndShow();
+  }
+
+  void _focusAndShow() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (!_focus.hasFocus) return _focus.requestFocus();
+    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _blinkTimer?.cancel();
     widget.controller.removeListener(_redraw);
     _focus.dispose();
@@ -91,10 +107,7 @@ class _DigitsFieldState extends State<DigitsField> {
 
   void _keepFocus() {
     if (_focus.hasFocus) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
-      _focus.requestFocus();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focusAndShow());
   }
 
   @override

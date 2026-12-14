@@ -32,10 +32,9 @@
   "stationFree": "Свободна",
 
   "phoneTitle": "Введите номер телефона",
-  "phoneTitlePartner": "Вход для партнёров",
   "phoneSubtitle": "Мы отправим Вам код для подтверждения",
-  "switchToPartner": "Я партнёр",
-  "switchToClient": "Я клиент",
+  "countryKz": "Казахстан",
+  "countryKg": "Кыргызстан",
   "termsPrefix": "Я согласен с ",
   "termsLink": "условиями использования",
   "termsTitle": "Условия использования",
@@ -58,7 +57,6 @@
   "@errorOtpLocked": { "placeholders": { "minutes": { "type": "int" } } },
   "errorRateLimited": "Слишком много попыток. Повторите через {seconds} сек",
   "@errorRateLimited": { "placeholders": { "seconds": { "type": "int" } } },
-  "errorPartnerNotFound": "Номер не зарегистрирован как партнёр",
   "errorForbidden": "Нет доступа",
 
   "partnerHome": "Кабинет партнёра появится здесь",

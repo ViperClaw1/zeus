@@ -266,29 +266,23 @@ abstract class AppLocalizations {
   /// **'Введите номер телефона'**
   String get phoneTitle;
 
-  /// No description provided for @phoneTitlePartner.
-  ///
-  /// In ru, this message translates to:
-  /// **'Вход для партнёров'**
-  String get phoneTitlePartner;
-
   /// No description provided for @phoneSubtitle.
   ///
   /// In ru, this message translates to:
   /// **'Мы отправим Вам код для подтверждения'**
   String get phoneSubtitle;
 
-  /// No description provided for @switchToPartner.
+  /// No description provided for @countryKz.
   ///
   /// In ru, this message translates to:
-  /// **'Я партнёр'**
-  String get switchToPartner;
+  /// **'Казахстан'**
+  String get countryKz;
 
-  /// No description provided for @switchToClient.
+  /// No description provided for @countryKg.
   ///
   /// In ru, this message translates to:
-  /// **'Я клиент'**
-  String get switchToClient;
+  /// **'Кыргызстан'**
+  String get countryKg;
 
   /// No description provided for @termsPrefix.
   ///
@@ -379,12 +373,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Слишком много попыток. Повторите через {seconds} сек'**
   String errorRateLimited(int seconds);
-
-  /// No description provided for @errorPartnerNotFound.
-  ///
-  /// In ru, this message translates to:
-  /// **'Номер не зарегистрирован как партнёр'**
-  String get errorPartnerNotFound;
 
   /// No description provided for @errorForbidden.
   ///

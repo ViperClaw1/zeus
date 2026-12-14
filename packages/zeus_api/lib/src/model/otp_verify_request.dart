@@ -27,6 +27,7 @@ class OtpVerifyRequest {
      this.mode,
   });
 
+      /// `+7` (Казахстан) и 10 цифр или `+996` (Кыргызстан) и 9 цифр
   @JsonKey(
     
     name: r'phone',
@@ -51,7 +52,7 @@ class OtpVerifyRequest {
 
 
 
-      /// Режим входа; если не передан — `client`
+      /// Режим входа; если не передан — `client`. `client` — мобильное приложение: роль берётся из учётной записи. Номер, который админ привязал к партнёру, входит как `partner`; любой другой — как `client` (учётная запись создаётся при первом входе). `admin` — админка. 
   @JsonKey(
     
     name: r'mode',
@@ -89,12 +90,10 @@ class OtpVerifyRequest {
 
 }
 
-/// Режим входа; если не передан — `client`
+/// Режим входа; если не передан — `client`. `client` — мобильное приложение: роль берётся из учётной записи. Номер, который админ привязал к партнёру, входит как `partner`; любой другой — как `client` (учётная запись создаётся при первом входе). `admin` — админка. 
 enum OtpVerifyRequestModeEnum {
 @JsonValue(r'client')
 client(r'client'),
-@JsonValue(r'partner')
-partner(r'partner'),
 @JsonValue(r'admin')
 admin(r'admin');
 

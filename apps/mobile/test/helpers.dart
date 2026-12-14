@@ -22,14 +22,14 @@ class FakeAuthRepository implements AuthRepository {
   final calls = <String>[];
 
   @override
-  Future<void> requestOtp(String phone, Role mode) async {
-    calls.add('otp $phone ${mode.name}');
+  Future<void> requestOtp(String phone) async {
+    calls.add('otp $phone');
     if (otpFailure case final f?) throw f;
   }
 
   @override
-  Future<Role> verify(String phone, String code, Role mode) async {
-    calls.add('verify $phone $code ${mode.name}');
+  Future<Role> verify(String phone, String code) async {
+    calls.add('verify $phone $code');
     if (verifyFailure case final f?) throw f;
     return verifyRole;
   }

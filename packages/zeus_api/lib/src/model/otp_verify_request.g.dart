@@ -103,6 +103,5 @@ Map<String, dynamic> _$OtpVerifyRequestToJson(OtpVerifyRequest instance) =>
 
 const _$OtpVerifyRequestModeEnumEnumMap = {
   OtpVerifyRequestModeEnum.client: 'client',
-  OtpVerifyRequestModeEnum.partner: 'partner',
   OtpVerifyRequestModeEnum.admin: 'admin',
 };

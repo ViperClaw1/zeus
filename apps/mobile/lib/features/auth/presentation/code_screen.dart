@@ -14,13 +14,12 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// Step 2 of login: SMS code, resend after 60 s (spec auth). A successful
 /// verify updates the session and the router redirect leaves this screen.
 class CodeScreen extends ConsumerStatefulWidget {
-  const CodeScreen({required this.phone, required this.mode, super.key});
+  const CodeScreen({required this.phone, super.key});
 
   static const codeLength = 6;
   static const resendDelay = Duration(seconds: 60);
 
   final String phone;
-  final Role mode;
 
   @override
   ConsumerState<CodeScreen> createState() => _CodeScreenState();
@@ -58,12 +57,12 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   }
 
   Future<void> _verify() async {
-    final failure = await _auth.verify(widget.phone, _code.text, widget.mode);
+    final failure = await _auth.verify(widget.phone, _code.text);
     if (mounted) setState(() => _failure = failure);
   }
 
   Future<void> _resend() async {
-    final failure = await _auth.requestOtp(widget.phone, widget.mode);
+    final failure = await _auth.requestOtp(widget.phone);
     if (!mounted) return;
     setState(() => _failure = failure);
     _startCountdown(switch (failure) {
@@ -76,8 +75,9 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final busy = ref.watch(authControllerProvider).isLoading;
-    final masked =
-        '+7 ••• ••• •• ${widget.phone.substring(widget.phone.length - 2)}';
+    final phone = widget.phone;
+    final code = phone.startsWith('+996') ? '+996' : '+7';
+    final masked = '$code ••• ••• •• ${phone.substring(phone.length - 2)}';
 
     return AuthLayout(
       title: l10n.codeTitle,

@@ -23,7 +23,6 @@ sealed class AppFailure implements Exception {
       (_, 'otp_locked') => OtpLockedFailure(
         Duration(seconds: retryAfter ?? 900),
       ),
-      (_, 'partner_not_found') => const PartnerNotFoundFailure(),
       (_, 'role_mismatch') => const ForbiddenFailure(),
       (_, 'insufficient_funds') => const InsufficientFundsFailure(),
       (_, 'connector_busy') => const ConnectorBusyFailure(),
@@ -68,10 +67,6 @@ final class OtpExpiredFailure extends AppFailure {
 final class OtpLockedFailure extends AppFailure {
   const OtpLockedFailure(this.retryAfter);
   final Duration retryAfter;
-}
-
-final class PartnerNotFoundFailure extends AppFailure {
-  const PartnerNotFoundFailure();
 }
 
 /// 402: wallet below 100 ₸ or below the hold (spec charging-session).

@@ -16,14 +16,13 @@ class AuthController extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 
-  Future<AppFailure?> requestOtp(String phone, Role mode) =>
-      _run(() => _repo.requestOtp(phone, mode));
+  Future<AppFailure?> requestOtp(String phone) =>
+      _run(() => _repo.requestOtp(phone));
 
-  Future<AppFailure?> verify(String phone, String code, Role mode) =>
-      _run(() async {
-        final role = await _repo.verify(phone, code, mode);
-        ref.read(sessionProvider.notifier).state = role;
-      });
+  Future<AppFailure?> verify(String phone, String code) => _run(() async {
+    final role = await _repo.verify(phone, code);
+    ref.read(sessionProvider.notifier).state = role;
+  });
 
   Future<void> logout() async {
     await _repo.logout();

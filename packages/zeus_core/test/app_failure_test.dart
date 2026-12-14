@@ -34,10 +34,6 @@ void main() {
       isA<OtpExpiredFailure>(),
     );
     expect(
-      AppFailure.from(http(404, code: 'partner_not_found')),
-      isA<PartnerNotFoundFailure>(),
-    );
-    expect(
       AppFailure.from(http(403, code: 'role_mismatch')),
       isA<ForbiddenFailure>(),
     );

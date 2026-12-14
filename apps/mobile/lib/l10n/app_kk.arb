@@ -30,10 +30,9 @@
   "stationFree": "Бос",
 
   "phoneTitle": "Телефон нөмірін енгізіңіз",
-  "phoneTitlePartner": "Серіктестерге кіру",
   "phoneSubtitle": "Біз сізге растау кодын жібереміз",
-  "switchToPartner": "Мен серіктеспін",
-  "switchToClient": "Мен клиентпін",
+  "countryKz": "Қазақстан",
+  "countryKg": "Қырғызстан",
   "termsPrefix": "Мен ",
   "termsLink": "пайдалану шарттарымен келісемін",
   "termsTitle": "Пайдалану шарттары",
@@ -51,7 +50,6 @@
   "errorOtpExpired": "Кодтың мерзімі өтті, жаңасын сұраңыз",
   "errorOtpLocked": "Нөмір {minutes} минутқа бұғатталды",
   "errorRateLimited": "Әрекет тым көп. {seconds} сек кейін қайталаңыз",
-  "errorPartnerNotFound": "Нөмір серіктес ретінде тіркелмеген",
   "errorForbidden": "Қолжетімділік жоқ",
 
   "partnerHome": "Серіктес кабинеті осында болады",

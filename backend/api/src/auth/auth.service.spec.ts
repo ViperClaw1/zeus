@@ -37,13 +37,18 @@ describe('AuthService', () => {
 
   const problemCode = (p: Promise<unknown>) => p.catch((e: ProblemException) => e.code);
 
-  it('partner OTP: unknown number gets 404 and no SMS', async () => {
-    expect(await problemCode(auth.requestPartnerOtp(PHONE))).toBe('partner_not_found');
-    expect(otp.send).not.toHaveBeenCalled();
-
+  it('mobile verify: a number bound to a partner logs in as the partner, no client account', async () => {
     repo.findUser.mockResolvedValue(user(Role.partner));
-    await auth.requestPartnerOtp(PHONE);
-    expect(otp.send).toHaveBeenCalledWith(PHONE);
+    const tokens = await auth.verify(PHONE, '000000', Role.client);
+
+    expect(repo.findUser).toHaveBeenCalledWith(PHONE, Role.partner);
+    expect(repo.upsertClient).not.toHaveBeenCalled();
+    expect(tokens.role).toBe(Role.partner);
+  });
+
+  it('admin verify for a number without the admin role → role_mismatch', async () => {
+    expect(await problemCode(auth.verify(PHONE, '000000', Role.admin))).toBe('role_mismatch');
+    expect(repo.findUser).toHaveBeenCalledWith(PHONE, Role.admin);
   });
 
   it('client verify creates the account and issues tokens; only the hash is stored', async () => {

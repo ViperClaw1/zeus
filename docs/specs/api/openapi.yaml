@@ -29,7 +29,7 @@ paths:
     post:
       tags: [auth]
       operationId: requestOtp
-      summary: Запросить код входа (клиент или админ)
+      summary: Запросить код входа (мобильное приложение или админка)
       security: []
       requestBody:
         required: true
@@ -44,24 +44,6 @@ paths:
           description: |
             `otp_resend_too_early` — повтор раньше 60 с; `otp_hourly_limit` — больше 5 SMS в час;
             `otp_locked` — номер заблокирован после 5 неверных кодов.
-  /auth/partner/otp:
-    post:
-      tags: [auth]
-      operationId: requestPartnerOtp
-      summary: Запросить код входа партнёра
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/OtpRequest' }
-      responses:
-        '204': { description: Код отправлен }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '404':
-          $ref: '#/components/responses/NotFound'
-          description: '`partner_not_found` — номер не привязан к партнёру, код не отправляется'
-        '429': { $ref: '#/components/responses/TooManyRequests' }
   /auth/verify:
     post:
       tags: [auth]
@@ -85,7 +67,7 @@ paths:
           description: '`otp_invalid` — неверный код; `otp_expired` — код истёк (TTL 3 мин) или не запрашивался'
         '403':
           $ref: '#/components/responses/Forbidden'
-          description: '`role_mismatch` — `mode: admin` или `partner` для номера без этой роли'
+          description: '`role_mismatch` — `mode: admin` для номера без роли администратора'
         '429':
           $ref: '#/components/responses/TooManyRequests'
           description: '`otp_locked` — 5 неверных кодов подряд, блокировка 15 мин'
@@ -734,7 +716,8 @@ components:
       description: 'Изменение суммы в тиынах, со знаком: плюс пополняет, минус списывает'
     Phone:
       type: string
-      pattern: '^\+7\d{10}$'
+      pattern: '^(\+7\d{10}|\+996\d{9})$'
+      description: '`+7` (Казахстан) и 10 цифр или `+996` (Кыргызстан) и 9 цифр'
     Role:
       type: string
       enum: [client, partner, admin]
@@ -751,9 +734,13 @@ components:
         code: { type: string, pattern: '^\d{6}$' }
         mode:
           type: string
-          enum: [client, partner, admin]
+          enum: [client, admin]
           # No `default:` — openapi-generator dart-dio emits non-compiling code for enum defaults.
-          description: Режим входа; если не передан — `client`
+          description: |
+            Режим входа; если не передан — `client`.
+            `client` — мобильное приложение: роль берётся из учётной записи. Номер, который админ привязал
+            к партнёру, входит как `partner`; любой другой — как `client` (учётная запись создаётся при первом входе).
+            `admin` — админка.
 
     AuthTokens:
       type: object

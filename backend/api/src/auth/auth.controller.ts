@@ -29,12 +29,6 @@ export class AuthController {
     return this.auth.requestOtp(dto.phone);
   }
 
-  @Post('partner/otp')
-  @HttpCode(204)
-  requestPartnerOtp(@Body() dto: OtpRequestDto): Promise<void> {
-    return this.auth.requestPartnerOtp(dto.phone);
-  }
-
   @Post('verify')
   @HttpCode(200)
   async verify(@Body() dto: OtpVerifyRequestDto, @Res({ passthrough: true }) res: Response): Promise<AuthTokensBody> {

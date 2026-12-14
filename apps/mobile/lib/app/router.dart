@@ -56,19 +56,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/login',
-        builder: (_, _) => const PhoneScreen(mode: Role.client),
+        builder: (_, _) => const PhoneScreen(),
         routes: [
-          GoRoute(
-            path: 'partner',
-            builder: (_, _) => const PhoneScreen(mode: Role.partner),
-          ),
           GoRoute(path: 'terms', builder: (_, _) => const TermsScreen()),
           GoRoute(
             path: 'code',
-            builder: (_, state) => CodeScreen(
-              phone: state.uri.queryParameters['phone']!,
-              mode: Role.values.byName(state.uri.queryParameters['mode']!),
-            ),
+            builder: (_, state) =>
+                CodeScreen(phone: state.uri.queryParameters['phone']!),
           ),
         ],
       ),

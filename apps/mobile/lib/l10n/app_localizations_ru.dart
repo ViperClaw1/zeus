@@ -100,16 +100,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneTitle => 'Введите номер телефона';
 
   @override
-  String get phoneTitlePartner => 'Вход для партнёров';
-
-  @override
   String get phoneSubtitle => 'Мы отправим Вам код для подтверждения';
 
   @override
-  String get switchToPartner => 'Я партнёр';
+  String get countryKz => 'Казахстан';
 
   @override
-  String get switchToClient => 'Я клиент';
+  String get countryKg => 'Кыргызстан';
 
   @override
   String get termsPrefix => 'Я согласен с ';
@@ -165,9 +162,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String errorRateLimited(int seconds) {
     return 'Слишком много попыток. Повторите через $seconds сек';
   }
-
-  @override
-  String get errorPartnerNotFound => 'Номер не зарегистрирован как партнёр';
 
   @override
   String get errorForbidden => 'Нет доступа';

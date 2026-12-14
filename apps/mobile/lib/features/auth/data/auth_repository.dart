@@ -17,21 +17,14 @@ class AuthRepository {
   final api.AuthApi _api;
   final TokenStorage _storage;
 
-  /// [mode] is `client` or `partner`; partner numbers must be pre-registered.
-  Future<void> requestOtp(String phone, Role mode) => _guard(() {
-    final body = api.OtpRequest(phone: phone);
-    return mode == Role.partner
-        ? _api.requestPartnerOtp(otpRequest: body)
-        : _api.requestOtp(otpRequest: body);
-  });
+  Future<void> requestOtp(String phone) =>
+      _guard(() => _api.requestOtp(otpRequest: api.OtpRequest(phone: phone)));
 
-  Future<Role> verify(String phone, String code, Role mode) => _guard(() async {
+  /// One login for everyone: the server picks the role (partner numbers are
+  /// bound by the admin), returned in the tokens.
+  Future<Role> verify(String phone, String code) => _guard(() async {
     final res = await _api.verifyOtp(
-      otpVerifyRequest: api.OtpVerifyRequest(
-        phone: phone,
-        code: code,
-        mode: api.OtpVerifyRequestModeEnum.values.byName(mode.name),
-      ),
+      otpVerifyRequest: api.OtpVerifyRequest(phone: phone, code: code),
     );
     final tokens = res.data!;
     final role = Role.values.byName(tokens.role.value);

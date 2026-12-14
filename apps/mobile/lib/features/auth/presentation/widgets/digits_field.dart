@@ -25,7 +25,9 @@ class DigitsField extends StatefulWidget {
   final Key fieldKey;
   final TextEditingController controller;
   final int length;
-  final String? prefix;
+
+  /// Left of the digits, in the digit style (the country code selector).
+  final Widget? prefix;
   final double gap;
 
   /// Shown in red under the digits; also turns the digits red.
@@ -100,61 +102,17 @@ class _DigitsFieldState extends State<DigitsField> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Stack(
-          alignment: Alignment.center,
+        Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Positioned.fill(
-              child: TextField(
-                key: widget.fieldKey,
-                controller: widget.controller,
-                focusNode: _focus,
-                autofocus: true,
-                expands: true,
-                maxLines: null,
-                showCursor: false,
-                enableInteractiveSelection: false,
-                keyboardType: TextInputType.number,
-                autofillHints: widget.autofillHints,
-                style: const TextStyle(color: Colors.transparent),
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(widget.length),
-                ],
-                decoration: const InputDecoration.collapsed(hintText: null),
-                onChanged: widget.onChanged,
-                onSubmitted: widget.onSubmitted,
+            if (widget.prefix case final prefix?) ...[
+              DefaultTextStyle(
+                style: _style.copyWith(color: color),
+                child: prefix,
               ),
-            ),
-            IgnorePointer(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.prefix case final prefix?) ...[
-                    Text(prefix, style: _style.copyWith(color: color)),
-                    const SizedBox(width: 22.67),
-                  ],
-                  for (var i = 0; i < widget.length; i++) ...[
-                    if (i > 0) SizedBox(width: widget.gap),
-                    if (i == text.length) ...[
-                      Container(
-                        width: 2,
-                        height: 34,
-                        color: _caretOn
-                            ? ZeusColors.actionLink
-                            : Colors.transparent,
-                      ),
-                      SizedBox(width: widget.gap),
-                    ],
-                    Text(
-                      i < text.length ? text[i] : '0',
-                      style: _style.copyWith(
-                        color: i < text.length ? color : _placeholder,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+              const SizedBox(width: 22.67),
+            ],
+            _digits(text, color),
           ],
         ),
         if (error != null) ...[
@@ -170,4 +128,56 @@ class _DigitsFieldState extends State<DigitsField> {
       ],
     );
   }
+
+  Widget _digits(String text, Color color) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Positioned.fill(
+        child: TextField(
+          key: widget.fieldKey,
+          controller: widget.controller,
+          focusNode: _focus,
+          autofocus: true,
+          expands: true,
+          maxLines: null,
+          showCursor: false,
+          enableInteractiveSelection: false,
+          keyboardType: TextInputType.number,
+          autofillHints: widget.autofillHints,
+          style: const TextStyle(color: Colors.transparent),
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(widget.length),
+          ],
+          decoration: const InputDecoration.collapsed(hintText: null),
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+        ),
+      ),
+      IgnorePointer(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < widget.length; i++) ...[
+              if (i > 0) SizedBox(width: widget.gap),
+              if (i == text.length) ...[
+                Container(
+                  width: 2,
+                  height: 34,
+                  color: _caretOn ? ZeusColors.actionLink : Colors.transparent,
+                ),
+                SizedBox(width: widget.gap),
+              ],
+              Text(
+                i < text.length ? text[i] : '0',
+                style: _style.copyWith(
+                  color: i < text.length ? color : _placeholder,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
 }

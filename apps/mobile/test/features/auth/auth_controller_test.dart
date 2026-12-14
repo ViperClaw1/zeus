@@ -26,11 +26,7 @@ void main() {
   group('AuthController', () {
     test('verify success signs in with the role from the server', () async {
       repo.verifyRole = Role.partner;
-      final failure = await auth().verify(
-        '+77001234567',
-        '000000',
-        Role.partner,
-      );
+      final failure = await auth().verify('+77001234567', '000000');
       expect(failure, isNull);
       expect(session(), Role.partner);
       expect(container.read(authControllerProvider).isLoading, isFalse);
@@ -38,11 +34,7 @@ void main() {
 
     test('verify failure is returned, session untouched', () async {
       repo.verifyFailure = const OtpInvalidFailure();
-      final failure = await auth().verify(
-        '+77001234567',
-        '111111',
-        Role.client,
-      );
+      final failure = await auth().verify('+77001234567', '111111');
       expect(failure, isA<OtpInvalidFailure>());
       expect(session(), isNull);
       expect(container.read(authControllerProvider).isLoading, isFalse);
@@ -50,7 +42,7 @@ void main() {
 
     test('requestOtp passes rate limit through', () async {
       repo.otpFailure = const RateLimitedFailure(Duration(seconds: 42));
-      final failure = await auth().requestOtp('+77001234567', Role.client);
+      final failure = await auth().requestOtp('+77001234567');
       expect((failure! as RateLimitedFailure).retryAfter.inSeconds, 42);
     });
 

@@ -7,7 +7,7 @@ function phones(name: string): string[] {
   return (process.env[name] ?? '')
     .split(',')
     .map((p) => p.trim())
-    .filter((p) => /^\+7\d{10}$/.test(p));
+    .filter((p) => /^(\+7\d{10}|\+996\d{9})$/.test(p));
 }
 
 async function main(): Promise<void> {

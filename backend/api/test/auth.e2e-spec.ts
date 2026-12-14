@@ -22,7 +22,7 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
       .post('/v1/auth/verify')
       .send({ phone, code, ...(mode ? { mode } : {}) });
   const login = async (phone: string, mode?: string) => {
-    await otp(phone, mode === 'partner' ? '/v1/auth/partner/otp' : '/v1/auth/otp').expect(204);
+    await otp(phone).expect(204);
     return (await verify(phone, CODE, mode).expect(200)).body as {
       accessToken: string;
       refreshToken: string;
@@ -95,15 +95,23 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
     expect((await otp(CLIENT).expect(429)).body.code).toBe('otp_hourly_limit');
   });
 
-  it('partner: unknown number → 404, no code; known → partner role', async () => {
-    const res = await otp(CLIENT, '/v1/auth/partner/otp').expect(404);
-    expect(res.body.code).toBe('partner_not_found');
-    expect(await redis.exists(`otp:code:${CLIENT}`)).toBe(0);
+  it('one mobile login: the role comes from the account; no partner OTP path, no partner mode', async () => {
+    expect((await login(PARTNER)).role).toBe('partner');
+    expect((await login(CLIENT)).role).toBe('client');
+    expect(await prisma.user.count({ where: { phone: PARTNER, role: 'client' } })).toBe(0);
 
-    expect((await login(PARTNER, 'partner')).role).toBe('partner');
+    await otp(CLIENT, '/v1/auth/partner/otp').expect(404);
+    await otp(CLIENT).expect(204);
+    expect((await verify(CLIENT, CODE, 'partner').expect(400)).body.code).toBeDefined();
   });
 
-  it('admin/partner mode without that role → 403 role_mismatch', async () => {
+  it('Kyrgyz +996 numbers log in; other formats → 400', async () => {
+    expect((await login('+996700123456')).role).toBe('client');
+    await otp('+99670012345').expect(400);
+    await otp('+9967001234567').expect(400);
+  });
+
+  it('admin mode without that role → 403 role_mismatch', async () => {
     await otp(CLIENT).expect(204);
     expect((await verify(CLIENT, CODE, 'admin').expect(403)).body.code).toBe('role_mismatch');
   });
@@ -182,14 +190,14 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
     });
 
     it('client and partner logins set no cookie', async () => {
-      for (const res of [await verifyFresh(CLIENT), await verifyFresh(PARTNER, 'partner')]) {
+      for (const res of [await verifyFresh(CLIENT), await verifyFresh(PARTNER)]) {
         expect(typeof res.body.refreshToken).toBe('string');
         expect(res.headers['set-cookie']).toBeUndefined();
       }
     });
 
     const verifyFresh = async (phone: string, mode?: string) => {
-      await otp(phone, mode === 'partner' ? '/v1/auth/partner/otp' : '/v1/auth/otp').expect(204);
+      await otp(phone).expect(204);
       return verify(phone, CODE, mode).expect(200);
     };
   });
@@ -197,7 +205,7 @@ describe('auth (e2e, spec docs/specs/auth.md)', () => {
   it('DELETE /me: 401 without token, 403 for partner, client account deleted', async () => {
     await http().delete('/v1/me').expect(401);
 
-    const partner = await login(PARTNER, 'partner');
+    const partner = await login(PARTNER);
     const forbidden = await http().delete('/v1/me').set('Authorization', `Bearer ${partner.accessToken}`).expect(403);
     expect(forbidden.body.code).toBe('role_mismatch');
 

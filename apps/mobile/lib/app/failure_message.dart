@@ -14,7 +14,6 @@ extension FailureMessage on AppFailure {
     RateLimitedFailure(:final retryAfter) => l10n.errorRateLimited(
       retryAfter.inSeconds,
     ),
-    PartnerNotFoundFailure() => l10n.errorPartnerNotFound,
     ForbiddenFailure() => l10n.errorForbidden,
     NotFoundFailure() => l10n.errorNotFound,
     InsufficientFundsFailure() => l10n.errorInsufficientFunds,

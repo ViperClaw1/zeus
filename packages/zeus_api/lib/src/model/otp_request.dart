@@ -23,6 +23,7 @@ class OtpRequest {
     required  this.phone,
   });
 
+      /// `+7` (Казахстан) и 10 цифр или `+996` (Кыргызстан) и 9 цифр
   @JsonKey(
     
     name: r'phone',

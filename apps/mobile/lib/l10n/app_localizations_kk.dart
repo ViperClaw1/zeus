@@ -100,16 +100,13 @@ class AppLocalizationsKk extends AppLocalizations {
   String get phoneTitle => 'Телефон нөмірін енгізіңіз';
 
   @override
-  String get phoneTitlePartner => 'Серіктестерге кіру';
-
-  @override
   String get phoneSubtitle => 'Біз сізге растау кодын жібереміз';
 
   @override
-  String get switchToPartner => 'Мен серіктеспін';
+  String get countryKz => 'Қазақстан';
 
   @override
-  String get switchToClient => 'Мен клиентпін';
+  String get countryKg => 'Қырғызстан';
 
   @override
   String get termsPrefix => 'Мен ';
@@ -165,9 +162,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String errorRateLimited(int seconds) {
     return 'Әрекет тым көп. $seconds сек кейін қайталаңыз';
   }
-
-  @override
-  String get errorPartnerNotFound => 'Нөмір серіктес ретінде тіркелмеген';
 
   @override
   String get errorForbidden => 'Қолжетімділік жоқ';

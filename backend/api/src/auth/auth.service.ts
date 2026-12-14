@@ -16,6 +16,13 @@ export interface AuthTokens {
   role: Role;
 }
 
+/** Login modes of `POST /auth/verify`: the mobile app or the admin panel. */
+export type AuthMode = typeof Role.client | typeof Role.admin;
+export const AUTH_MODES: AuthMode[] = [Role.client, Role.admin];
+
+/** `+7` (KZ) + 10 digits or `+996` (KG) + 9 digits — the `Phone` schema. */
+export const PHONE_PATTERN = /^(\+7\d{10}|\+996\d{9})$/;
+
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
 @Injectable()
@@ -30,17 +37,16 @@ export class AuthService {
     return this.otp.send(phone);
   }
 
-  /** The code is not sent to numbers without a partner account (spec auth). */
-  async requestPartnerOtp(phone: string): Promise<void> {
-    if (!(await this.repo.findUser(phone, Role.partner))) {
-      throw new ProblemException(HttpStatus.NOT_FOUND, 'partner_not_found');
-    }
-    await this.otp.send(phone);
-  }
-
-  async verify(phone: string, code: string, mode: Role): Promise<AuthTokens> {
+  /**
+   * `client` mode (the mobile app): the role comes from the account — a number the admin bound to a partner
+   * logs in as the partner, any other number as a client (created on first login). `admin`: the admin panel.
+   */
+  async verify(phone: string, code: string, mode: AuthMode): Promise<AuthTokens> {
     await this.otp.verify(phone, code);
-    const user = mode === Role.client ? await this.repo.upsertClient(phone) : await this.repo.findUser(phone, mode);
+    const user =
+      mode === Role.admin
+        ? await this.repo.findUser(phone, Role.admin)
+        : ((await this.repo.findUser(phone, Role.partner)) ?? (await this.repo.upsertClient(phone)));
     if (!user) throw new ProblemException(HttpStatus.FORBIDDEN, 'role_mismatch');
     return this.issue(user, randomUUID());
   }

@@ -42,13 +42,13 @@ void main() {
     expect(nextEnabled(tester), isFalse, reason: 'unchecking blocks again');
 
     await enterPhone(tester);
-    expect(repo.calls, ['otp +77001234567 client']);
+    expect(repo.calls, ['otp +77001234567']);
     expect(find.text('Введите код подтверждения'), findsOneWidget);
     expect(find.text('Повторная отправка смс через 60 сек'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('code')), '000000');
     await tester.pumpAndSettle();
-    expect(repo.calls.last, 'verify +77001234567 000000 client');
+    expect(repo.calls.last, 'verify +77001234567 000000');
     expect(container.read(sessionProvider), Role.client);
     expect(find.byType(ClientHomeScreen), findsOneWidget);
   });
@@ -89,17 +89,42 @@ void main() {
     );
   });
 
-  testWidgets('partner: unknown number stays on phone screen', (tester) async {
-    repo.otpFailure = const PartnerNotFoundFailure();
-    await pumpZeusApp(tester, repo: repo);
-    await tester.tap(find.text('Я партнёр'));
-    await tester.pumpAndSettle();
-    expect(find.text('Вход для партнёров'), findsOneWidget);
+  testWidgets('no partner switch; server role partner → partner home', (
+    tester,
+  ) async {
+    repo.verifyRole = Role.partner;
+    final container = await pumpZeusApp(tester, repo: repo);
+    expect(find.text('Я партнёр'), findsNothing);
 
     await enterPhone(tester);
-    expect(repo.calls, ['otp +77001234567 partner']);
-    expect(find.text('Номер не зарегистрирован как партнёр'), findsOneWidget);
-    expect(find.text('Введите код подтверждения'), findsNothing);
+    await tester.enterText(find.byKey(const Key('code')), '000000');
+    await tester.pumpAndSettle();
+    expect(container.read(sessionProvider), Role.partner);
+    expect(find.text('Кабинет партнёра появится здесь'), findsOneWidget);
+  });
+
+  testWidgets('+996 (Кыргызстан): 9 digits, masked on the code screen', (
+    tester,
+  ) async {
+    await pumpZeusApp(tester, repo: repo);
+    await tester.enterText(find.byKey(const Key('phone')), '7001234567');
+    await tester.tap(find.byKey(const Key('country')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+996 Кыргызстан').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('phone'))).controller!.text,
+      '700123456',
+      reason: 'cut to 9 digits',
+    );
+
+    await tester.tap(find.byKey(const Key('termsBox')));
+    await tester.pump();
+    expect(nextEnabled(tester), isTrue);
+    await tester.tap(find.byType(ZeusButton));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['otp +996700123456']);
+    expect(find.textContaining('+996 ••• ••• •• 56'), findsOneWidget);
   });
 
   testWidgets('wrong code shows error; resend unlocks after 60 s', (

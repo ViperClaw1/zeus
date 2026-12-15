@@ -178,9 +178,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get stationOffline => 'Нет связи';
-
-  @override
   String get nearestStation => 'Ближайшая свободная станция';
 
   @override

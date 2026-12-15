@@ -25,7 +25,7 @@ void main() {
     final offline = station(online: false);
     expect(pinLabel(free, ru), '1/2 • 60 кВт');
     expect(pinLabel(busy, ru), '1/1 • занята');
-    expect(pinLabel(offline, ru), 'Нет связи');
+    expect(pinLabel(offline, ru), 'Недоступна');
     expect(
       [free, busy, offline].map(pinStatus),
       ZeusPinStatus.values,

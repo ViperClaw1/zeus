@@ -59,9 +59,10 @@ class ConnectorTile extends StatelessWidget {
       ConnectorStatus.available => l10n.connectorFree,
       ConnectorStatus.occupied ||
       ConnectorStatus.charging => l10n.connectorBusy,
+      // One «недоступно» for faults and lost link (docs/design.md, q. 10).
       ConnectorStatus.faulted ||
-      ConnectorStatus.unavailable => l10n.connectorUnavailable,
-      ConnectorStatus.offline => l10n.stationOffline,
+      ConnectorStatus.unavailable ||
+      ConnectorStatus.offline => l10n.connectorUnavailable,
     };
     return Opacity(
       opacity: free ? 1 : 0.6,

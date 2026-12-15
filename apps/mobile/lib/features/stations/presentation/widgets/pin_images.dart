@@ -25,7 +25,7 @@ ZeusPinStatus pinStatus(Station s) => switch (s.marker) {
   StationMarker.offline => ZeusPinStatus.offline,
 };
 
-/// «2/4 • 120 кВт» free, «4/4 • занята» busy, «Нет связи» offline (spec).
+/// «2/4 • 120 кВт» free, «4/4 • занята» busy, «Недоступна» offline (docs/design.md, question 10).
 String pinLabel(Station s, AppLocalizations l10n) => switch (s.marker) {
   StationMarker.available => l10n.pinLabel(
     s.availableConnectors,
@@ -33,7 +33,7 @@ String pinLabel(Station s, AppLocalizations l10n) => switch (s.marker) {
     s.maxPowerKw,
   ),
   StationMarker.busy => l10n.pinBusy(s.totalConnectors),
-  StationMarker.offline => l10n.stationOffline,
+  StationMarker.offline => l10n.stationDown,
 };
 
 Widget stationPin(Station s, PinLook look, AppLocalizations l10n) =>

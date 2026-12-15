@@ -398,12 +398,6 @@ abstract class AppLocalizations {
   /// **'{kw} кВт'**
   String powerKw(int kw);
 
-  /// No description provided for @stationOffline.
-  ///
-  /// In ru, this message translates to:
-  /// **'Нет связи'**
-  String get stationOffline;
-
   /// No description provided for @nearestStation.
   ///
   /// In ru, this message translates to:

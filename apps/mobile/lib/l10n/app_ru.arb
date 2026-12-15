@@ -64,7 +64,6 @@
 
   "powerKw": "{kw} кВт",
   "@powerKw": { "placeholders": { "kw": { "type": "int" } } },
-  "stationOffline": "Нет связи",
   "nearestStation": "Ближайшая свободная станция",
   "nearestSubtitle": "{number} · {distance}",
   "@nearestSubtitle": { "placeholders": { "number": { "type": "String" }, "distance": { "type": "String" } } },

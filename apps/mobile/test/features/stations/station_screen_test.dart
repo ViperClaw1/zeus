@@ -197,7 +197,8 @@ void main() {
     );
     await pumpCard(tester, details(offline));
     expect(find.text('Недоступна'), findsOneWidget);
-    expect(find.text('Нет связи'), findsOneWidget);
+    expect(find.text('Недоступен'), findsOneWidget, reason: 'offline slot');
+    expect(find.text('Нет связи'), findsNothing);
     final button = find.widgetWithText(
       FilledButton,
       'Станция временно недоступна',

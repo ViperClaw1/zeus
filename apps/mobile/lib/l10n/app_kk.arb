@@ -56,7 +56,6 @@
   "scanQr": "QR сканерлеу",
 
   "powerKw": "{kw} кВт",
-  "stationOffline": "Байланыс жоқ",
   "nearestStation": "Ең жақын бос станция",
   "nearestSubtitle": "{number} · {distance}",
   "@nearestSubtitle": { "placeholders": { "number": { "type": "String" }, "distance": { "type": "String" } } },

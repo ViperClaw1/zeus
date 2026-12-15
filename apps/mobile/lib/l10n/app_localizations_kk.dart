@@ -178,9 +178,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String get stationOffline => 'Байланыс жоқ';
-
-  @override
   String get nearestStation => 'Ең жақын бос станция';
 
   @override

@@ -17,6 +17,7 @@ import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/qr_scanner_screen.dart';
+import 'package:zeus_mobile/features/stations/presentation/qr_start_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/station_screen.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
@@ -82,6 +83,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           GoRoute(path: 'scan', builder: (_, _) => const QrScannerScreen()),
+          GoRoute(
+            path: 'qr/:id',
+            builder: (_, state) => QrStartScreen(
+              stationId: state.pathParameters['id']!,
+              connector: int.tryParse(state.uri.queryParameters['c'] ?? ''),
+            ),
+          ),
           GoRoute(
             path: 'charge',
             builder: (_, state) => ChargeLimitScreen(

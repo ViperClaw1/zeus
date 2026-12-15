@@ -53,9 +53,9 @@ Future<void> pumpScanner(WidgetTester tester) async {
             ],
           ),
           GoRoute(
-            path: '/client/stations/:id',
+            path: '/client/qr/:id',
             builder: (_, state) => Text(
-              'station ${state.pathParameters['id']} '
+              'qr ${state.pathParameters['id']} '
               'c=${state.uri.queryParameters['c']}',
             ),
           ),
@@ -85,13 +85,13 @@ void main() {
     expect(find.text('scan zeus'), findsOneWidget);
   });
 
-  testWidgets('a station QR opens its card with the connector', (
+  testWidgets('a station QR goes on to the start with the connector', (
     tester,
   ) async {
     await pumpScanner(tester);
     await tester.tap(find.text('scan zeus'));
     await tester.pumpAndSettle();
-    expect(find.text('station $_id c=2'), findsOneWidget);
+    expect(find.text('qr $_id c=2'), findsOneWidget);
   });
 
   testWidgets('«Готово» goes back', (tester) async {

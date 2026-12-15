@@ -17,9 +17,9 @@ typedef CameraBuilder =
       Widget frame,
     );
 
-/// QR scanner (Figma «Сканирование QR-кода», 217:5539). A station QR opens
-/// its card, the connector from the QR picked (spec charging-session «Формат
-/// QR»); anything else — «Это не QR-код станции ZEUS». [camera] is replaced
+/// QR scanner (Figma «Сканирование QR-кода», 217:5539). A station QR goes
+/// on to `QrStartScreen`: the limit screen, or the card if a connector has to
+/// be picked (spec charging-session «Формат QR»); anything else — «Это не QR-код станции ZEUS». [camera] is replaced
 /// in widget tests: the scanner needs native code.
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({this.camera = liveCamera, super.key});
@@ -71,9 +71,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     }
     _done = true;
     final c = qr.connector;
-    // Replace: back from the card goes home, not to the camera.
+    // Replace: back from the limit screen or the card goes home, not to the
+    // camera.
     context.pushReplacement(
-      '/client/stations/${qr.stationId}${c == null ? '' : '?c=$c'}',
+      '/client/qr/${qr.stationId}${c == null ? '' : '?c=$c'}',
     );
   }
 

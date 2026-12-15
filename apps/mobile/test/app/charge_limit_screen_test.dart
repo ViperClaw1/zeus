@@ -44,7 +44,6 @@ Future<FakeSessions> pumpLimit(
           routes: [
             GoRoute(
               path: '/card',
-              // A Scaffold, as the real card: the snack bar outlives the pop.
               builder: (_, _) => const Scaffold(body: Text('card')),
               routes: [
                 GoRoute(
@@ -55,6 +54,12 @@ Future<FakeSessions> pumpLimit(
                   ),
                 ),
               ],
+            ),
+            GoRoute(
+              path: '/client/stations/:id',
+              // A Scaffold, as the real card: the snack bar outlives the move.
+              builder: (_, s) =>
+                  Scaffold(body: Text('station ${s.pathParameters['id']}')),
             ),
             GoRoute(
               path: '/client/session/:id',
@@ -132,11 +137,13 @@ void main() {
     expect(find.text('topup'), findsOneWidget);
   });
 
-  testWidgets('409 → message and back to the card', (tester) async {
+  testWidgets('409 → message and the station card (also after a QR)', (
+    tester,
+  ) async {
     await pumpLimit(tester, results: [const ConnectorBusyFailure()]);
     await tester.tap(button('Начать зарядку'));
     await tester.pumpAndSettle();
-    expect(find.text('card'), findsOneWidget);
+    expect(find.text('station s1'), findsOneWidget);
     expect(find.text('Разъём уже занят. Выберите другой.'), findsOneWidget);
   });
 }

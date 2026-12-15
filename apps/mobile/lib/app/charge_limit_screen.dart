@@ -149,10 +149,11 @@ class _ChargeLimitScreenState extends ConsumerState<ChargeLimitScreen> {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(message)));
         // The connector or the station is gone: pick again on the card.
+        // `go`, not `pop`: after a QR there is no card below (home → card).
         if (error is ConnectorBusyFailure ||
             error is ConnectorUnavailableFailure ||
             error is StationOfflineFailure) {
-          context.pop();
+          context.go('/client/stations/${widget.stationId}');
         }
       default:
     }

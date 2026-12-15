@@ -108,6 +108,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, _) =>
                 HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
           ),
+          // Support chat (spec support-chat) — phase 5.
+          GoRoute(
+            path: 'support',
+            builder: (context, _) =>
+                HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+          ),
           GoRoute(
             path: 'profile',
             builder: (_, _) => const ProfileScreen(),

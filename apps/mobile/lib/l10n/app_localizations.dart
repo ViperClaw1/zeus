@@ -878,6 +878,42 @@ abstract class AppLocalizations {
   /// **'Баланс ZEUS'**
   String get balanceZeus;
 
+  /// Static placeholder from the mockup (docs/design.md, question 17): no CO₂ data yet.
+  ///
+  /// In ru, this message translates to:
+  /// **'96 кг CO₂'**
+  String get ecoSaved;
+
+  /// No description provided for @ecoSavedWith.
+  ///
+  /// In ru, this message translates to:
+  /// **'сэкономлено с ZEUS ENERGY'**
+  String get ecoSavedWith;
+
+  /// No description provided for @ecoMotto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чище город. Больше энергии для будущего.'**
+  String get ecoMotto;
+
+  /// No description provided for @support247.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержка 24/7'**
+  String get support247;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поможем на любом этапе зарядки'**
+  String get supportHint;
+
+  /// No description provided for @startChat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать чат'**
+  String get startChat;
+
   /// No description provided for @settings.
   ///
   /// In ru, this message translates to:

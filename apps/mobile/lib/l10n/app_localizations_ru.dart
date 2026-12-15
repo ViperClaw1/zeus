@@ -454,6 +454,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get balanceZeus => 'Баланс ZEUS';
 
   @override
+  String get ecoSaved => '96 кг CO₂';
+
+  @override
+  String get ecoSavedWith => 'сэкономлено с ZEUS ENERGY';
+
+  @override
+  String get ecoMotto => 'Чище город. Больше энергии для будущего.';
+
+  @override
+  String get support247 => 'Поддержка 24/7';
+
+  @override
+  String get supportHint => 'Поможем на любом этапе зарядки';
+
+  @override
+  String get startChat => 'Начать чат';
+
+  @override
   String get settings => 'Настройки';
 
   @override

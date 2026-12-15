@@ -155,6 +155,15 @@
   "myCar": "Мой автомобиль",
   "myCarSoon": "Добавление автомобиля появится позже",
   "balanceZeus": "Баланс ZEUS",
+  "ecoSaved": "96 кг CO₂",
+  "@ecoSaved": {
+    "description": "Static placeholder from the mockup (docs/design.md, question 17): no CO₂ data yet."
+  },
+  "ecoSavedWith": "сэкономлено с ZEUS ENERGY",
+  "ecoMotto": "Чище город. Больше энергии для будущего.",
+  "support247": "Поддержка 24/7",
+  "supportHint": "Поможем на любом этапе зарядки",
+  "startChat": "Начать чат",
   "settings": "Настройки",
   "chargingHistory": "История зарядок",
   "aboutApp": "О приложении",

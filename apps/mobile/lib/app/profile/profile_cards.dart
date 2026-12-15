@@ -132,6 +132,119 @@ class CarPlaceholderCard extends StatelessWidget {
   }
 }
 
+/// «Eco statistics» (`217:6689`). ponytail: static «96 кг CO₂» from the
+/// mock-up as a placeholder (docs/design.md, question 17): no CO₂ factor
+/// and no client energy total in the API yet.
+class EcoCard extends StatelessWidget {
+  const EcoCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final white = ZeusTextStyles.captionSmall.copyWith(
+      color: ZeusColors.surfaceCard,
+      height: 15 / 11,
+    );
+    return Material(
+      color: ZeusColors.brandTeal,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const ZeusIcon(ZeusIcons.leaf, size: 28),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.ecoSaved,
+                        style: ZeusTextStyles.heading1.copyWith(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w600,
+                          height: 35 / 25,
+                          color: ZeusColors.surfaceCard,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(l10n.ecoSavedWith, style: white),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(l10n.ecoMotto, style: white),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «Поддержка 24/7» (`217:6697`, named «WhatsApp support» in Figma): our
+/// own in-app chat (docs/design.md, question 18); [onStartChat] opens it.
+class SupportCard extends StatelessWidget {
+  const SupportCard({required this.onStartChat, super.key});
+
+  final VoidCallback onStartChat;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ProfileCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ZeusIcon(ZeusIcons.chat, size: 25),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.support247,
+                      style: ZeusTextStyles.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 21 / 15,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.supportHint,
+                      style: ZeusTextStyles.micro.copyWith(
+                        color: const Color(0xFF898C92),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ZeusButton(
+            label: l10n.startChat,
+            size: ZeusButtonSize.medium,
+            trailing: const ZeusIcon(
+              ZeusIcons.arrowRight,
+              size: 18,
+              color: ZeusColors.surfaceCard,
+            ),
+            onPressed: onStartChat,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// «Баланс и способ оплаты» (`217:6677`) without the saved card: cards come
 /// with the acquirer (Н7).
 class BalanceCard extends StatelessWidget {

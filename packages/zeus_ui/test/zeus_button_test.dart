@@ -17,6 +17,18 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('sizes: large 52 px, medium 42 px (478:4227)', (tester) async {
+    for (final (size, height) in [
+      (ZeusButtonSize.large, 52.0),
+      (ZeusButtonSize.medium, 42.0),
+    ]) {
+      await tester.pumpWidget(
+        wrap(ZeusButton(label: 'Чат', size: size, onPressed: () {})),
+      );
+      expect(tester.getSize(find.byType(FilledButton)).height, height);
+    }
+  });
+
   testWidgets('loading shows spinner and ignores taps', (tester) async {
     var taps = 0;
     await tester.pumpWidget(

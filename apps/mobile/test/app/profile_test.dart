@@ -16,9 +16,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> open(WidgetTester tester, String item) async {
-    await tester.ensureVisible(find.text(item));
+  // The profile list is lazy: items below the screen are not built yet.
+  Future<void> reveal(WidgetTester tester, String item) async {
+    await tester.scrollUntilVisible(
+      find.text(item),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, String item) async {
+    await reveal(tester, item);
     await tester.tap(find.text(item));
     await tester.pumpAndSettle();
   }
@@ -37,8 +46,9 @@ void main() {
     expect(find.text('+996 700 123 456'), findsOneWidget);
     expect(find.text('21 450 ₸'), findsOneWidget);
     expect(find.text('МОЙ АВТОМОБИЛЬ'), findsOneWidget);
-    expect(find.text('История зарядок'), findsOneWidget);
     expect(find.text('Kaspi Gold'), findsNothing, reason: 'no saved cards yet');
+    await reveal(tester, 'История зарядок');
+    expect(find.text('История зарядок'), findsOneWidget);
   });
 
   testWidgets(
@@ -167,6 +177,17 @@ void main() {
     await open(tester, 'О приложении');
     await tester.tap(find.text('Условия использования'));
     await tester.pumpAndSettle();
+    expect(find.text('Coming soon...'), findsOneWidget);
+  });
+
+  testWidgets('CO₂ placeholder; «Начать чат» opens the chat stub', (
+    tester,
+  ) async {
+    await pumpZeusApp(tester, repo: auth, initialRole: Role.client);
+    await openProfile(tester);
+    expect(find.text('96 кг CO₂'), findsOneWidget);
+    expect(find.text('Поддержка 24/7'), findsOneWidget);
+    await open(tester, 'Начать чат');
     expect(find.text('Coming soon...'), findsOneWidget);
   });
 }

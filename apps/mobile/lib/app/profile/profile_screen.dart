@@ -7,9 +7,10 @@ import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-/// «Профиль» (Figma `217:6646`). Not shown until answered by the customer
-/// (docs/design.md, questions 16–18): car data, «CO₂ сэкономлено», the
-/// saved Kaspi card, «Поддержка 24/7» (chat or WhatsApp).
+/// «Профиль» (Figma `217:6646`). «CO₂ сэкономлено» is a static placeholder
+/// (docs/design.md, question 17); «Начать чат» opens a stub until the chat
+/// (phase 5, question 18). Not shown: car data (question 16), the saved
+/// Kaspi card (with the acquirer, Н7).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -25,6 +26,8 @@ class ProfileScreen extends ConsumerWidget {
           balance: ref.watch(balanceProvider).valueOrNull,
           onTopUp: () => context.push('/client/topup'),
         ),
+        const EcoCard(),
+        SupportCard(onStartChat: () => context.push('/client/support')),
         ProfileMenuItem(
           icon: ZeusIcons.settingsBold,
           title: l10n.settings,

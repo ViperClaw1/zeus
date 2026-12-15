@@ -191,6 +191,12 @@ void main() {
     await tester.tap(find.byType(ZeusRoundButton));
     await tester.pumpAndSettle();
     expect(find.text('+7 700 123 45 67'), findsOneWidget);
+    // Below the screen in the lazy profile list.
+    await tester.scrollUntilVisible(
+      find.text('Настройки'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Настройки'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Выйти'));

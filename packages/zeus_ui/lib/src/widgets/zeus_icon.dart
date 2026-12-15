@@ -53,7 +53,10 @@ enum ZeusIcons {
   settingsBold('settings_bold'),
   clock('clock'),
   infoCircle('info_circle'),
-  download('download');
+  download('download'),
+  // Profile cards (217:6689, 217:6697): «Лист · 28» and «Чат · 25».
+  leaf('leaf'),
+  chat('chat');
 
   const ZeusIcons(this._file);
 

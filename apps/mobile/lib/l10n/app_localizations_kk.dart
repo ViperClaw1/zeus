@@ -455,6 +455,24 @@ class AppLocalizationsKk extends AppLocalizations {
   String get balanceZeus => 'ZEUS балансы';
 
   @override
+  String get ecoSaved => '96 кг CO₂';
+
+  @override
+  String get ecoSavedWith => 'ZEUS ENERGY арқылы үнемделді';
+
+  @override
+  String get ecoMotto => 'Таза қала. Болашаққа көбірек энергия.';
+
+  @override
+  String get support247 => 'Қолдау 24/7';
+
+  @override
+  String get supportHint => 'Зарядтаудың кез келген кезеңінде көмектесеміз';
+
+  @override
+  String get startChat => 'Чат бастау';
+
+  @override
   String get settings => 'Баптаулар';
 
   @override

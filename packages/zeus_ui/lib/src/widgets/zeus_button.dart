@@ -6,7 +6,12 @@ import 'package:zeus_ui/src/tokens/zeus_text_styles.dart';
 /// with a grey border «Обводка» («Отмена»).
 enum ZeusButtonType { primary, light, outline }
 
-/// Full-width button «ZEUS / Кнопка» (478:4227), 52 px, radius 16.
+/// Figma «ZEUS / Кнопка» sizes: «Большая» 52 px, radius 16 (forms, bottom
+/// bars); «Средняя» 42 px, radius 14, medium 15 px, no shadow (inside cards,
+/// «Начать чат»).
+enum ZeusButtonSize { large, medium }
+
+/// Full-width button «ZEUS / Кнопка» (478:4227), see [ZeusButtonSize].
 /// `onPressed == null` → disabled; [loading] shows a spinner and blocks taps;
 /// [trailing] is the icon right of the label («Далее →»).
 class ZeusButton extends StatelessWidget {
@@ -14,6 +19,7 @@ class ZeusButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.type = ZeusButtonType.primary,
+    this.size = ZeusButtonSize.large,
     this.trailing,
     this.loading = false,
     super.key,
@@ -22,20 +28,21 @@ class ZeusButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final ZeusButtonType type;
+  final ZeusButtonSize size;
   final Widget? trailing;
   final bool loading;
 
-  static const _radius = BorderRadius.all(Radius.circular(16));
-
   @override
   Widget build(BuildContext context) {
+    final large = size == ZeusButtonSize.large;
+    final radius = BorderRadius.circular(large ? 16 : 14);
     final primary = type == ZeusButtonType.primary;
     final enabled = onPressed != null && !loading;
     final icon = trailing;
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: _radius,
-        boxShadow: primary && enabled
+        borderRadius: radius,
+        boxShadow: primary && enabled && large
             ? const [
                 BoxShadow(
                   color: Color(0x24000000),
@@ -47,7 +54,7 @@ class ZeusButton extends StatelessWidget {
       ),
       child: SizedBox(
         width: double.infinity,
-        height: 52,
+        height: large ? 52 : 42,
         child: FilledButton(
           onPressed: loading ? null : onPressed,
           style: FilledButton.styleFrom(
@@ -59,12 +66,12 @@ class ZeusButton extends StatelessWidget {
                 : ZeusColors.textPrimary,
             disabledBackgroundColor: ZeusColors.borderDefault,
             disabledForegroundColor: ZeusColors.textSecondary,
-            textStyle: ZeusTextStyles.bodyLarge.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            textStyle: large
+                ? ZeusTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)
+                : ZeusTextStyles.bodyMedium,
+            padding: EdgeInsets.symmetric(horizontal: large ? 20 : 16),
             shape: RoundedRectangleBorder(
-              borderRadius: _radius,
+              borderRadius: radius,
               side: type == ZeusButtonType.outline
                   ? const BorderSide(color: ZeusColors.borderDefault)
                   : BorderSide.none,

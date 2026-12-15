@@ -1,8 +1,17 @@
 import { Injectable } from '@nestjs/common';
+import type { SessionStatus } from '@prisma/client';
 import { recordAudit, type AuditEntry } from '../audit/audit';
 import { PrismaService } from '../infra/infra.module';
 import type { StationInputDto } from './dto/station-input.dto';
 import { withConnectors, type StationRow } from './stations.repository';
+
+export interface AdminExtras {
+  partnerName: string | null;
+  activeSessions: { id: string; connectorId: string; startedAt: string }[];
+}
+
+/** Sessions the station is serving now (spec charging-session states). */
+const ACTIVE: SessionStatus[] = ['pending', 'authorized', 'charging', 'stopping'];
 
 /** Change + audit row in one transaction; `audit` maps rows to the logged JSON. */
 type Audit = { actorId: string; snapshot: (row: StationRow) => unknown };
@@ -13,6 +22,31 @@ export class AdminStationsRepository {
 
   find(id: string): Promise<StationRow | null> {
     return this.prisma.station.findUnique({ where: { id }, include: withConnectors });
+  }
+
+  /** Admin-only fields per station: partner name, sessions in progress. */
+  async extras(ids: string[]): Promise<Map<string, AdminExtras>> {
+    const rows = await this.prisma.station.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        partner: { select: { name: true, phone: true } },
+        sessions: {
+          where: { status: { in: ACTIVE } },
+          select: { id: true, connectorId: true, startedAt: true },
+          orderBy: { startedAt: 'asc' },
+        },
+      },
+    });
+    return new Map(
+      rows.map((r) => [
+        r.id,
+        {
+          partnerName: r.partner ? (r.partner.name ?? r.partner.phone) : null,
+          activeSessions: r.sessions.map((s) => ({ ...s, startedAt: s.startedAt.toISOString() })),
+        },
+      ]),
+    );
   }
 
   /** An action without a row change (remote commands). */
@@ -109,6 +143,7 @@ function fields(i: StationInputDto) {
     lat: i.lat,
     lon: i.lon,
     ocppId: i.ocppId,
+    enabled: i.enabled,
     partnerId: i.partnerId ?? null,
     partnerRateBp: i.partnerRateBp ?? null,
     pricePerKwh: BigInt(i.tariff.pricePerKwh),

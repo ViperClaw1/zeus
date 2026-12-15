@@ -22,6 +22,8 @@ class StationInput {
   /// Returns a new [StationInput] instance.
   StationInput({
 
+    required  this.enabled,
+
     required  this.stationNo,
 
     required  this.name,
@@ -44,6 +46,19 @@ class StationInput {
 
     required  this.connectors,
   });
+
+      /// Тумблер «Вкл» / «Станция активна». false — станция остаётся на карте как «Недоступна», старт зарядки запрещён
+  @JsonKey(
+    
+    name: r'enabled',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool enabled;
+
+
 
       /// Номер станции; показывается как `number` («ZEUS #24»)
           // minimum: 1
@@ -193,6 +208,7 @@ class StationInput {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is StationInput &&
+      other.enabled == enabled &&
       other.stationNo == stationNo &&
       other.name == name &&
       other.address == address &&
@@ -207,6 +223,7 @@ class StationInput {
 
     @override
     int get hashCode =>
+        enabled.hashCode +
         stationNo.hashCode +
         name.hashCode +
         address.hashCode +

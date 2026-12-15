@@ -21,6 +21,8 @@ abstract class _$AdminStationCWProxy {
 
   AdminStation online(bool online);
 
+  AdminStation enabled(bool enabled);
+
   AdminStation maxPowerKw(num maxPowerKw);
 
   AdminStation availableConnectors(int availableConnectors);
@@ -41,7 +43,13 @@ abstract class _$AdminStationCWProxy {
 
   AdminStation partnerId(String? partnerId);
 
+  AdminStation partnerName(String? partnerName);
+
   AdminStation partnerRateBp(int? partnerRateBp);
+
+  AdminStation activeSessions(
+    List<AdminStationAllOfActiveSessions> activeSessions,
+  );
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `AdminStation(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -57,6 +65,7 @@ abstract class _$AdminStationCWProxy {
     num lat,
     num lon,
     bool online,
+    bool enabled,
     num maxPowerKw,
     int availableConnectors,
     int totalConnectors,
@@ -67,7 +76,9 @@ abstract class _$AdminStationCWProxy {
     int stationNo,
     String ocppId,
     String? partnerId,
+    String? partnerName,
     int? partnerRateBp,
+    List<AdminStationAllOfActiveSessions> activeSessions,
   });
 }
 
@@ -97,6 +108,9 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
 
   @override
   AdminStation online(bool online) => this(online: online);
+
+  @override
+  AdminStation enabled(bool enabled) => this(enabled: enabled);
 
   @override
   AdminStation maxPowerKw(num maxPowerKw) => this(maxPowerKw: maxPowerKw);
@@ -133,8 +147,17 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
   AdminStation partnerId(String? partnerId) => this(partnerId: partnerId);
 
   @override
+  AdminStation partnerName(String? partnerName) =>
+      this(partnerName: partnerName);
+
+  @override
   AdminStation partnerRateBp(int? partnerRateBp) =>
       this(partnerRateBp: partnerRateBp);
+
+  @override
+  AdminStation activeSessions(
+    List<AdminStationAllOfActiveSessions> activeSessions,
+  ) => this(activeSessions: activeSessions);
 
   @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `AdminStation(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -151,6 +174,7 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
     Object? lat = const $CopyWithPlaceholder(),
     Object? lon = const $CopyWithPlaceholder(),
     Object? online = const $CopyWithPlaceholder(),
+    Object? enabled = const $CopyWithPlaceholder(),
     Object? maxPowerKw = const $CopyWithPlaceholder(),
     Object? availableConnectors = const $CopyWithPlaceholder(),
     Object? totalConnectors = const $CopyWithPlaceholder(),
@@ -161,7 +185,9 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
     Object? stationNo = const $CopyWithPlaceholder(),
     Object? ocppId = const $CopyWithPlaceholder(),
     Object? partnerId = const $CopyWithPlaceholder(),
+    Object? partnerName = const $CopyWithPlaceholder(),
     Object? partnerRateBp = const $CopyWithPlaceholder(),
+    Object? activeSessions = const $CopyWithPlaceholder(),
   }) {
     return AdminStation(
       id: id == const $CopyWithPlaceholder()
@@ -192,6 +218,10 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
           ? _value.online
           // ignore: cast_nullable_to_non_nullable
           : online as bool,
+      enabled: enabled == const $CopyWithPlaceholder()
+          ? _value.enabled
+          // ignore: cast_nullable_to_non_nullable
+          : enabled as bool,
       maxPowerKw: maxPowerKw == const $CopyWithPlaceholder()
           ? _value.maxPowerKw
           // ignore: cast_nullable_to_non_nullable
@@ -232,10 +262,18 @@ class _$AdminStationCWProxyImpl implements _$AdminStationCWProxy {
           ? _value.partnerId
           // ignore: cast_nullable_to_non_nullable
           : partnerId as String?,
+      partnerName: partnerName == const $CopyWithPlaceholder()
+          ? _value.partnerName
+          // ignore: cast_nullable_to_non_nullable
+          : partnerName as String?,
       partnerRateBp: partnerRateBp == const $CopyWithPlaceholder()
           ? _value.partnerRateBp
           // ignore: cast_nullable_to_non_nullable
           : partnerRateBp as int?,
+      activeSessions: activeSessions == const $CopyWithPlaceholder()
+          ? _value.activeSessions
+          // ignore: cast_nullable_to_non_nullable
+          : activeSessions as List<AdminStationAllOfActiveSessions>,
     );
   }
 }
@@ -261,6 +299,7 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
           'lat',
           'lon',
           'online',
+          'enabled',
           'maxPowerKw',
           'availableConnectors',
           'totalConnectors',
@@ -270,7 +309,9 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
           'stationNo',
           'ocppId',
           'partnerId',
+          'partnerName',
           'partnerRateBp',
+          'activeSessions',
         ],
       );
       final val = AdminStation(
@@ -281,6 +322,7 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
         lat: $checkedConvert('lat', (v) => v as num),
         lon: $checkedConvert('lon', (v) => v as num),
         online: $checkedConvert('online', (v) => v as bool),
+        enabled: $checkedConvert('enabled', (v) => v as bool),
         maxPowerKw: $checkedConvert('maxPowerKw', (v) => v as num),
         availableConnectors: $checkedConvert(
           'availableConnectors',
@@ -311,9 +353,20 @@ AdminStation _$AdminStationFromJson(Map<String, dynamic> json) =>
         stationNo: $checkedConvert('stationNo', (v) => (v as num).toInt()),
         ocppId: $checkedConvert('ocppId', (v) => v as String),
         partnerId: $checkedConvert('partnerId', (v) => v as String?),
+        partnerName: $checkedConvert('partnerName', (v) => v as String?),
         partnerRateBp: $checkedConvert(
           'partnerRateBp',
           (v) => (v as num?)?.toInt(),
+        ),
+        activeSessions: $checkedConvert(
+          'activeSessions',
+          (v) => (v as List<dynamic>)
+              .map(
+                (e) => AdminStationAllOfActiveSessions.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList(),
         ),
       );
       return val;
@@ -328,6 +381,7 @@ Map<String, dynamic> _$AdminStationToJson(AdminStation instance) =>
       'lat': instance.lat,
       'lon': instance.lon,
       'online': instance.online,
+      'enabled': instance.enabled,
       'maxPowerKw': instance.maxPowerKw,
       'availableConnectors': instance.availableConnectors,
       'totalConnectors': instance.totalConnectors,
@@ -338,5 +392,7 @@ Map<String, dynamic> _$AdminStationToJson(AdminStation instance) =>
       'stationNo': instance.stationNo,
       'ocppId': instance.ocppId,
       'partnerId': instance.partnerId,
+      'partnerName': instance.partnerName,
       'partnerRateBp': instance.partnerRateBp,
+      'activeSessions': instance.activeSessions.map((e) => e.toJson()).toList(),
     };

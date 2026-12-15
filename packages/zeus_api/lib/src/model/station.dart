@@ -36,6 +36,8 @@ class Station {
 
     required  this.online,
 
+    required  this.enabled,
+
     required  this.maxPowerKw,
 
     required  this.availableConnectors,
@@ -132,6 +134,19 @@ class Station {
 
 
   final bool online;
+
+
+
+      /// false — выключена в админке: показывать «Недоступна», как и при `online: false`; `availableConnectors` = 0, коннекторы `unavailable`
+  @JsonKey(
+    
+    name: r'enabled',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool enabled;
 
 
 
@@ -232,6 +247,7 @@ class Station {
       other.lat == lat &&
       other.lon == lon &&
       other.online == online &&
+      other.enabled == enabled &&
       other.maxPowerKw == maxPowerKw &&
       other.availableConnectors == availableConnectors &&
       other.totalConnectors == totalConnectors &&
@@ -249,6 +265,7 @@ class Station {
         lat.hashCode +
         lon.hashCode +
         online.hashCode +
+        enabled.hashCode +
         maxPowerKw.hashCode +
         availableConnectors.hashCode +
         totalConnectors.hashCode +

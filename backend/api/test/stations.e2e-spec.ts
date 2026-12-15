@@ -59,6 +59,7 @@ describe('stations (e2e, spec docs/specs/stations-map.md)', () => {
         lat: 43.23,
         lon: 76.9,
         online: true,
+        enabled: true,
         maxPowerKw: 60,
         availableConnectors: 1,
         totalConnectors: 2,

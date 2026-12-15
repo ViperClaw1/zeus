@@ -7,6 +7,8 @@ part of 'station_input.dart';
 // **************************************************************************
 
 abstract class _$StationInputCWProxy {
+  StationInput enabled(bool enabled);
+
   StationInput stationNo(int stationNo);
 
   StationInput name(String name);
@@ -36,6 +38,7 @@ abstract class _$StationInputCWProxy {
   /// StationInput(...).copyWith(id: 12, name: "My name")
   /// ````
   StationInput call({
+    bool enabled,
     int stationNo,
     String name,
     String? address,
@@ -55,6 +58,9 @@ class _$StationInputCWProxyImpl implements _$StationInputCWProxy {
   const _$StationInputCWProxyImpl(this._value);
 
   final StationInput _value;
+
+  @override
+  StationInput enabled(bool enabled) => this(enabled: enabled);
 
   @override
   StationInput stationNo(int stationNo) => this(stationNo: stationNo);
@@ -100,6 +106,7 @@ class _$StationInputCWProxyImpl implements _$StationInputCWProxy {
   /// StationInput(...).copyWith(id: 12, name: "My name")
   /// ````
   StationInput call({
+    Object? enabled = const $CopyWithPlaceholder(),
     Object? stationNo = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
     Object? address = const $CopyWithPlaceholder(),
@@ -113,6 +120,10 @@ class _$StationInputCWProxyImpl implements _$StationInputCWProxy {
     Object? connectors = const $CopyWithPlaceholder(),
   }) {
     return StationInput(
+      enabled: enabled == const $CopyWithPlaceholder()
+          ? _value.enabled
+          // ignore: cast_nullable_to_non_nullable
+          : enabled as bool,
       stationNo: stationNo == const $CopyWithPlaceholder()
           ? _value.stationNo
           // ignore: cast_nullable_to_non_nullable
@@ -176,6 +187,7 @@ StationInput _$StationInputFromJson(Map<String, dynamic> json) =>
       $checkKeys(
         json,
         requiredKeys: const [
+          'enabled',
           'stationNo',
           'name',
           'lat',
@@ -186,6 +198,7 @@ StationInput _$StationInputFromJson(Map<String, dynamic> json) =>
         ],
       );
       final val = StationInput(
+        enabled: $checkedConvert('enabled', (v) => v as bool),
         stationNo: $checkedConvert('stationNo', (v) => (v as num).toInt()),
         name: $checkedConvert('name', (v) => v as String),
         address: $checkedConvert('address', (v) => v as String?),
@@ -217,6 +230,7 @@ StationInput _$StationInputFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$StationInputToJson(StationInput instance) =>
     <String, dynamic>{
+      'enabled': instance.enabled,
       'stationNo': instance.stationNo,
       'name': instance.name,
       'address': ?instance.address,

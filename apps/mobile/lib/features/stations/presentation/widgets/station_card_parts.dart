@@ -129,6 +129,13 @@ class StationStatTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: ZeusColors.surfaceCard,
       borderRadius: BorderRadius.circular(21),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x0D000000),
+          offset: Offset(0, 13),
+          blurRadius: 22.5,
+        ),
+      ],
     ),
     child: Row(
       children: [
@@ -157,7 +164,7 @@ class StationStatTile extends StatelessWidget {
               Text(
                 caption,
                 style: ZeusTextStyles.caption.copyWith(
-                  color: ZeusColors.textMuted,
+                  color: const Color(0xFF898C92),
                 ),
               ),
             ],

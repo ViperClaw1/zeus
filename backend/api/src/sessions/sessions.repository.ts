@@ -6,7 +6,7 @@ import type { TransactionEvent } from './session-events';
 type Of<T extends TransactionEvent['type']> = Extract<TransactionEvent, { type: T }>;
 
 const withStation = {
-  station: { select: { ocppId: true, online: true, pricePerKwh: true } },
+  station: { select: { ocppId: true, online: true, enabled: true, pricePerKwh: true } },
 } satisfies Prisma.ConnectorInclude;
 export type StartTarget = Prisma.ConnectorGetPayload<{ include: typeof withStation }>;
 export const PAGE = 20;

@@ -129,7 +129,7 @@
 - `ocpp.command-results` (группа `api`): RemoteStart `Rejected` → `failed` / `station_rejected`, `Failed` → `station_unreachable`; RemoteStop не прошёл → обратно `charging`, клиент может повторить.
 - Таймаут старта: раз в 10 с сессии в `pending`/`authorized` старше 60 с → `failed` / `start_timeout`. Таймер в процессе API (несколько реплик безопасны — условный `UPDATE`); в BullMQ — когда появится `backend/workers`.
 - Станция стартовала после того, как сессия стала `failed` (поздний старт, отмена): транзакция привязывается к этой сессии и сразу останавливается RemoteStop; энергия записывается, статус остаётся `failed` — на ручную проверку.
-- Коды ошибок: `validation_failed` (400), `not_found` (404), `connector_busy`, `connector_unavailable`, `station_offline`, `session_finished` (409).
+- Коды ошибок: `validation_failed` (400), `not_found` (404), `connector_busy`, `connector_unavailable`, `station_offline`, `station_disabled` (станция выключена в админке), `session_finished` (409).
 
 **Н5 — правило 10 минут (B).** У станции `offline_since` — момент перехода в офлайн (сбрасывается при подключении). Тот же таймер раз в 10 с переводит `charging`/`stopping` на станции, офлайн дольше 10 мин, в `failed` / `station_offline`: итог — по последним MeterValues, коннектор свободен, сессия на ручную проверку ([runbook](../runbooks/station-offline.md)). Пока нет `csms:alive` (лежит адаптер), правило не срабатывает: флаги станций устарели. Если `StopTransaction` придёт позже, итоговая энергия запишется, статус останется `failed`.
 

@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNumber,
@@ -41,6 +42,7 @@ export class StationInputDto {
   @IsNumber() @Min(-90) @Max(90) lat!: number;
   @IsNumber() @Min(-180) @Max(180) lon!: number;
   @Matches(/^[A-Za-z0-9_.-]{1,48}$/) ocppId!: string;
+  @IsBoolean() enabled!: boolean;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsUUID() partnerId?: string | null;
   @IsOptional() @ValidateIf((_, v) => v !== null) @IsInt() @Min(0) @Max(10_000) partnerRateBp?: number | null;
   @ValidateNested() @Type(() => TariffDto) tariff!: TariffDto;

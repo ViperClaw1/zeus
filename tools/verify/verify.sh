@@ -59,6 +59,12 @@ run() { # name, command...
   if "$@"; then RESULTS+=("✅ $name"); else RESULTS+=("❌ $name"); FAILED=1; fi
 }
 skip() { RESULTS+=("⏭  $1 — $2"); }
+# dart <subcommand> <flags...> <files...> in batches of 50 files; fails if any batch fails.
+xargs_dart() {
+  local args=() files=()
+  for a in "$@"; do if [[ $a == *.dart ]]; then files+=("$a"); else args+=("$a"); fi; done
+  printf '%s\0' "${files[@]}" | xargs -0 -n 50 dart "${args[@]}"
+}
 why() { # kind(dart|ts) — reason a stack step is skipped
   if [ "$1" = dart ] && ! has_dart; then echo "no Flutter packages yet"
   elif [ "$1" = ts ] && ! has_ts; then echo "no backend packages yet"
@@ -70,8 +76,9 @@ if want format; then
   if has "$DART_RX" && has_dart; then
     # dart format directly: melos scripts run in cmd.exe on Windows, where $(...) does not work
     mapfile -t DF < <(DART_FILES)
-    if [ $FIX = 1 ]; then run "format:dart" dart format "${DF[@]}"
-    else run "format:dart" dart format --output=none --set-exit-if-changed "${DF[@]}"; fi
+    # In chunks: on Windows `dart` is dart.bat, and cmd.exe caps a command line at 8191 chars.
+    if [ $FIX = 1 ]; then run "format:dart" xargs_dart format "${DF[@]}"
+    else run "format:dart" xargs_dart format --output=none --set-exit-if-changed "${DF[@]}"; fi
   else skip "format:dart" "$(why dart)"; fi
   if has "$TS_RX|\.(json|ya?ml)$" && tool npx; then
     PF=$( [ "$MODE" = all ] && echo "." || files '\.(ts|json|ya?ml|mjs|cjs)$' | grep -v '^packages/zeus_api/' | tr '\n' ' ')

@@ -228,7 +228,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: '`connector_busy` — на коннекторе уже идёт сессия; `connector_unavailable` — коннектор заряжает, неисправен или недоступен; `station_offline` — станция не на связи'
+          description: '`connector_busy` — на коннекторе уже идёт сессия; `connector_unavailable` — коннектор заряжает, неисправен или недоступен; `station_offline` — станция не на связи; `station_disabled` — станция выключена в админке'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     get:
       tags: [sessions]
@@ -815,8 +815,13 @@ components:
         powerKw: { type: number, exclusiveMinimum: 0, maximum: 1000 }
     StationInput:
       type: object
-      required: [stationNo, name, lat, lon, ocppId, tariff, connectors]
+      required: [stationNo, name, lat, lon, ocppId, enabled, tariff, connectors]
       properties:
+        enabled:
+          {
+            type: boolean,
+            description: 'Тумблер «Вкл» / «Станция активна». false — станция остаётся на карте как «Недоступна», старт зарядки запрещён',
+          }
         stationNo: { type: integer, minimum: 1, description: 'Номер станции; показывается как `number` («ZEUS #24»)' }
         name: { type: string, minLength: 1, maxLength: 100 }
         address: { type: string, maxLength: 200 }
@@ -844,15 +849,29 @@ components:
       allOf:
         - $ref: '#/components/schemas/Station'
         - type: object
-          required: [stationNo, ocppId, partnerId, partnerRateBp]
+          required: [stationNo, ocppId, partnerId, partnerName, partnerRateBp, activeSessions]
           properties:
             stationNo: { type: integer }
             ocppId: { type: string }
             partnerId: { type: [string, 'null'], format: uuid }
+            partnerName:
+              type: [string, 'null']
+              description: 'Название компании партнёра (если не задано — его телефон); null — станция ZEUS. Для колонки и фильтра «Владелец»'
             partnerRateBp: { type: [integer, 'null'] }
+            activeSessions:
+              description: 'Идущие зарядки — для подтверждения перезагрузки («Сейчас идёт 1 зарядка (коннектор 1, 24 мин)»). Номер коннектора — по `connectorId` из `connectors`'
+              type: array
+              items:
+                type: object
+                required: [id, connectorId, startedAt]
+                properties:
+                  id: { type: string, format: uuid }
+                  connectorId: { type: string, format: uuid }
+                  startedAt: { type: string, format: date-time }
     StationSummary:
       type: object
-      required: [id, number, name, lat, lon, online, maxPowerKw, availableConnectors, totalConnectors, connectors]
+      required:
+        [id, number, name, lat, lon, online, enabled, maxPowerKw, availableConnectors, totalConnectors, connectors]
       properties:
         id: { type: string, format: uuid }
         number: { type: string, examples: ['ZEUS #24'] }
@@ -861,6 +880,9 @@ components:
         lat: { type: number }
         lon: { type: number }
         online: { type: boolean }
+        enabled:
+          type: boolean
+          description: 'false — выключена в админке: показывать «Недоступна», как и при `online: false`; `availableConnectors` = 0, коннекторы `unavailable`'
         maxPowerKw: { type: number }
         availableConnectors: { type: integer }
         totalConnectors: { type: integer }

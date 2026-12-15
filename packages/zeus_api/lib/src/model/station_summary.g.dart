@@ -21,6 +21,8 @@ abstract class _$StationSummaryCWProxy {
 
   StationSummary online(bool online);
 
+  StationSummary enabled(bool enabled);
+
   StationSummary maxPowerKw(num maxPowerKw);
 
   StationSummary availableConnectors(int availableConnectors);
@@ -43,6 +45,7 @@ abstract class _$StationSummaryCWProxy {
     num lat,
     num lon,
     bool online,
+    bool enabled,
     num maxPowerKw,
     int availableConnectors,
     int totalConnectors,
@@ -78,6 +81,9 @@ class _$StationSummaryCWProxyImpl implements _$StationSummaryCWProxy {
   StationSummary online(bool online) => this(online: online);
 
   @override
+  StationSummary enabled(bool enabled) => this(enabled: enabled);
+
+  @override
   StationSummary maxPowerKw(num maxPowerKw) => this(maxPowerKw: maxPowerKw);
 
   @override
@@ -107,6 +113,7 @@ class _$StationSummaryCWProxyImpl implements _$StationSummaryCWProxy {
     Object? lat = const $CopyWithPlaceholder(),
     Object? lon = const $CopyWithPlaceholder(),
     Object? online = const $CopyWithPlaceholder(),
+    Object? enabled = const $CopyWithPlaceholder(),
     Object? maxPowerKw = const $CopyWithPlaceholder(),
     Object? availableConnectors = const $CopyWithPlaceholder(),
     Object? totalConnectors = const $CopyWithPlaceholder(),
@@ -141,6 +148,10 @@ class _$StationSummaryCWProxyImpl implements _$StationSummaryCWProxy {
           ? _value.online
           // ignore: cast_nullable_to_non_nullable
           : online as bool,
+      enabled: enabled == const $CopyWithPlaceholder()
+          ? _value.enabled
+          // ignore: cast_nullable_to_non_nullable
+          : enabled as bool,
       maxPowerKw: maxPowerKw == const $CopyWithPlaceholder()
           ? _value.maxPowerKw
           // ignore: cast_nullable_to_non_nullable
@@ -182,6 +193,7 @@ StationSummary _$StationSummaryFromJson(Map<String, dynamic> json) =>
           'lat',
           'lon',
           'online',
+          'enabled',
           'maxPowerKw',
           'availableConnectors',
           'totalConnectors',
@@ -196,6 +208,7 @@ StationSummary _$StationSummaryFromJson(Map<String, dynamic> json) =>
         lat: $checkedConvert('lat', (v) => v as num),
         lon: $checkedConvert('lon', (v) => v as num),
         online: $checkedConvert('online', (v) => v as bool),
+        enabled: $checkedConvert('enabled', (v) => v as bool),
         maxPowerKw: $checkedConvert('maxPowerKw', (v) => v as num),
         availableConnectors: $checkedConvert(
           'availableConnectors',
@@ -224,6 +237,7 @@ Map<String, dynamic> _$StationSummaryToJson(StationSummary instance) =>
       'lat': instance.lat,
       'lon': instance.lon,
       'online': instance.online,
+      'enabled': instance.enabled,
       'maxPowerKw': instance.maxPowerKw,
       'availableConnectors': instance.availableConnectors,
       'totalConnectors': instance.totalConnectors,

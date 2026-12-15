@@ -1,4 +1,5 @@
 import 'package:zeus_api/src/model/admin_station.dart';
+import 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
 import 'package:zeus_api/src/model/auth_tokens.dart';
 import 'package:zeus_api/src/model/charging_session.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
@@ -47,6 +48,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (value is double ? value : double.parse('$value')) as ReturnType;
         case 'AdminStation':
           return AdminStation.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminStationAllOfActiveSessions':
+          return AdminStationAllOfActiveSessions.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuthTokens':
           return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChargingSession':

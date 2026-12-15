@@ -14,6 +14,7 @@ const input = (over: object = {}) => ({
   lat: 43.23,
   lon: 76.9,
   ocppId: 'ADM-24',
+  enabled: true,
   tariff: { pricePerKwh: 12_000 },
   connectors: [
     { ocppConnectorId: 1, type: 'CCS2', currentType: 'DC', powerKw: 60 },
@@ -46,7 +47,9 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     prisma = app.get(PrismaService);
     await prisma.$executeRawUnsafe('TRUNCATE stations, users, audit_log CASCADE');
     adminId = (await prisma.user.create({ data: { phone: '+77004440001', role: 'admin' } })).id;
-    partnerId = (await prisma.user.create({ data: { phone: '+77004440002', role: 'partner' } })).id;
+    partnerId = (
+      await prisma.user.create({ data: { phone: '+77004440002', role: 'partner', name: 'ОсОО «Энерджи Плюс»' } })
+    ).id;
     const jwt = app.get(JwtService);
     admin = await jwt.signAsync({ sub: adminId, role: 'admin' });
     client = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'client' });
@@ -65,7 +68,10 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
       number: 'ZEUS #24',
       ocppId: 'ADM-24',
       partnerId,
+      partnerName: 'ОсОО «Энерджи Плюс»',
       partnerRateBp: 7000,
+      enabled: true,
+      activeSessions: [],
       tariff: { pricePerKwh: 12_000 },
       totalConnectors: 2,
     });
@@ -186,6 +192,36 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     await expect(
       prisma.chargingSession.create({ data: { ...s, activeConnectorId: null, idempotencyKey: 'c', limitAmount: 1n } }),
     ).rejects.toThrow(/one_limit/);
+  });
+
+  it('activeSessions: sessions in progress for the reboot dialog; finished ones are not listed', async () => {
+    const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
+    const c1 = await prisma.connector.findFirstOrThrow({ where: { stationId: id, ocppConnectorId: 1 } });
+    await prisma.chargingSession.updateMany({ where: { idempotencyKey: 'k' }, data: { status: 'completed' } });
+    const { activeSessions } = (await as(admin).get(`/${id}`).expect(200)).body as {
+      activeSessions: { connectorId: string; startedAt: string }[];
+    };
+    expect(activeSessions).toEqual([{ id: expect.any(String), connectorId: c1.id, startedAt: expect.any(String) }]);
+  });
+
+  it('enabled: false → the client sees «Недоступна»: nothing free, connectors unavailable; audit has the change', async () => {
+    const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
+    await prisma.station.update({ where: { id }, data: { online: true } });
+    const body = input({
+      enabled: false,
+      connectors: [input().connectors[0], { ...input().connectors[0], ocppConnectorId: 3 }],
+    });
+    expect((await as(admin).put(id, body).expect(200)).body.enabled).toBe(false);
+    const card = (await http().get(`/v1/stations/${id}`).set('Authorization', `Bearer ${client}`).expect(200)).body;
+    expect(card).toMatchObject({ online: true, enabled: false, availableConnectors: 0 });
+    expect(card.connectors.map((c: { status: string }) => c.status)).toEqual(['unavailable', 'unavailable']);
+    const last = await prisma.auditLog.findFirst({ where: { entityId: id }, orderBy: { createdAt: 'desc' } });
+    expect(last).toMatchObject({ before: { enabled: true }, after: { enabled: false } });
+    await expect(
+      as(admin)
+        .put(id, { ...body, enabled: undefined })
+        .expect(400),
+    ).resolves.toBeTruthy();
   });
 
   it('client → 403, no token → 401', async () => {

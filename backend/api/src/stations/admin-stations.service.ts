@@ -1,20 +1,23 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ProblemException } from '../common/problem';
-import { AdminStationsRepository } from './admin-stations.repository';
+import { AdminStationsRepository, type AdminExtras } from './admin-stations.repository';
 import type { StationInputDto } from './dto/station-input.dto';
 import { StationsRepository, type StationRow } from './stations.repository';
 import { card, StationsService, type Station } from './stations.service';
 
-/** OpenAPI `AdminStation`. */
-export interface AdminStation extends Station {
+/** The station's own data: also the before/after JSON of its audit rows. */
+export interface AdminStationData extends Station {
   stationNo: number;
   ocppId: string;
   partnerId: string | null;
   partnerRateBp: number | null;
 }
 
-export const toAdmin = (row: StationRow): AdminStation => ({
+/** OpenAPI `AdminStation`. */
+export type AdminStation = AdminStationData & AdminExtras;
+
+export const snapshot = (row: StationRow): AdminStationData => ({
   ...card(row),
   stationNo: row.number,
   ocppId: row.ocppId,
@@ -31,25 +34,38 @@ export class AdminStationsService {
   ) {}
 
   async list(): Promise<AdminStation[]> {
-    return (await this.live.live(await this.stations.list())).map(toAdmin);
+    return this.admin(await this.stations.list());
   }
 
   async get(id: string): Promise<AdminStation> {
     const row = await this.stations.find(id);
     if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
-    return toAdmin((await this.live.live([row]))[0] ?? row);
+    return this.one(row);
   }
 
   async create(actorId: string, input: StationInputDto): Promise<AdminStation> {
     await this.check(input);
-    return toAdmin(await this.unique(() => this.repo.create(input, { actorId, snapshot: toAdmin })));
+    return this.one(await this.unique(() => this.repo.create(input, { actorId, snapshot })));
   }
 
   async update(actorId: string, id: string, input: StationInputDto): Promise<AdminStation> {
     await this.check(input);
-    const row = await this.unique(() => this.repo.update(id, input, { actorId, snapshot: toAdmin }));
+    const row = await this.unique(() => this.repo.update(id, input, { actorId, snapshot }));
     if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
-    return toAdmin(row);
+    return this.one(row);
+  }
+
+  /** Rows → `AdminStation`: live link status plus partner name and sessions in progress. */
+  async admin(rows: StationRow[]): Promise<AdminStation[]> {
+    const [live, extras] = await Promise.all([this.live.live(rows), this.repo.extras(rows.map((r) => r.id))]);
+    return live.map((row) => ({
+      ...snapshot(row),
+      ...(extras.get(row.id) ?? { partnerName: null, activeSessions: [] }),
+    }));
+  }
+
+  async one(row: StationRow): Promise<AdminStation> {
+    return (await this.admin([row]))[0]!;
   }
 
   private async check(input: StationInputDto): Promise<void> {

@@ -113,6 +113,14 @@ describe('/sessions (e2e, spec charging-session)', () => {
     await redis.set('csms:alive', 'e2e');
   });
 
+  it('station disabled in the admin panel → 409 station_disabled, no command', async () => {
+    const where = { connectors: { some: { id: c1 } } };
+    await prisma.station.updateMany({ where, data: { enabled: false } });
+    expect((await start(alice, c1).expect(409)).body.code).toBe('station_disabled');
+    await prisma.station.updateMany({ where, data: { enabled: true } });
+    expect(await commands()).toEqual([]);
+  });
+
   const balance = async (acc: string) => app.get(LedgerService).balance(acc);
   /** Settlement runs right after the status change, so poll a little. */
   const balanceBecomes = async (acc: string, expected: bigint) => {

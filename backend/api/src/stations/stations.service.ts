@@ -14,6 +14,7 @@ export interface StationSummary {
   lat: number;
   lon: number;
   online: boolean;
+  enabled: boolean;
   maxPowerKw: number;
   availableConnectors: number;
   totalConnectors: number;
@@ -94,8 +95,9 @@ export function summary(row: StationRow): StationSummary {
     lat: row.lat,
     lon: row.lon,
     online: row.online,
+    enabled: row.enabled,
     maxPowerKw: Math.max(0, ...row.connectors.map((c) => c.powerKw)),
-    availableConnectors: row.online ? row.connectors.filter((c) => c.status === 'available').length : 0,
+    availableConnectors: row.online && row.enabled ? row.connectors.filter((c) => c.status === 'available').length : 0,
     totalConnectors: row.connectors.length,
     connectors: row.connectors.map((c) => ({
       id: c.id,
@@ -103,8 +105,8 @@ export function summary(row: StationRow): StationSummary {
       type: c.type,
       powerKw: c.powerKw,
       currentType: c.currentType,
-      // A station without a link cannot report: its connectors are offline.
-      status: row.online ? c.status : 'offline',
+      // No link → nothing reported: offline. Disabled by admin → nothing can start: unavailable.
+      status: !row.online ? 'offline' : row.enabled ? c.status : 'unavailable',
     })),
   };
 }

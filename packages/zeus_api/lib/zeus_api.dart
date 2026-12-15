@@ -20,6 +20,7 @@ export 'package:zeus_api/src/api/users_api.dart';
 export 'package:zeus_api/src/api/wallet_api.dart';
 
 export 'package:zeus_api/src/model/admin_station.dart';
+export 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
 export 'package:zeus_api/src/model/auth_tokens.dart';
 export 'package:zeus_api/src/model/charging_session.dart';
 export 'package:zeus_api/src/model/command_outcome.dart';

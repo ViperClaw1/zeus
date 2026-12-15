@@ -152,6 +152,7 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
     if (!connector.station.online || !(await this.redis.exists(CSMS_ALIVE_KEY))) {
       throw new ProblemException(HttpStatus.CONFLICT, 'station_offline');
     }
+    if (!connector.station.enabled) throw new ProblemException(HttpStatus.CONFLICT, 'station_disabled');
     if (!STARTABLE.has(connector.status)) throw new ProblemException(HttpStatus.CONFLICT, 'connector_unavailable');
     return connector;
   }

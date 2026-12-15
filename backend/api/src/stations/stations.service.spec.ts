@@ -14,6 +14,7 @@ const row = (over: Partial<StationRow> = {}): StationRow => ({
   ocppId: 'SIM-1',
   online: true,
   offlineSince: null,
+  enabled: true,
   pricePerKwh: 12_000n,
   idleFeePerMinute: null,
   photos: [],
@@ -74,6 +75,12 @@ describe('StationsService', () => {
     expect((await svc.list())[0]).toMatchObject({ availableConnectors: 0, connectors: [{ status: 'offline' }, {}] });
     const station = await svc.get('s1');
     expect(station.connectors.map((c) => c.status)).toEqual(['offline', 'offline']);
+  });
+
+  it('disabled in the admin panel: online but nothing free, connectors unavailable', async () => {
+    const s = (await service([row({ enabled: false })]).list())[0];
+    expect(s).toMatchObject({ online: true, enabled: false, availableConnectors: 0 });
+    expect(s?.connectors.map((c) => c.status)).toEqual(['unavailable', 'unavailable']);
   });
 
   it('CSMS silent > 2 min (no csms:alive) → every station offline', async () => {

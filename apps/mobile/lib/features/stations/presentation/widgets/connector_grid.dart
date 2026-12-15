@@ -66,51 +66,63 @@ class ConnectorTile extends StatelessWidget {
     };
     return Opacity(
       opacity: free ? 1 : 0.6,
-      child: Material(
-        color: selected ? ZeusColors.textPrimary : ZeusColors.surfaceCard,
-        borderRadius: _radius,
-        child: InkWell(
-          onTap: onTap,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
           borderRadius: _radius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    ZeusIcon(
-                      ZeusIcons.plug,
-                      size: 28,
-                      color: selected ? ZeusColors.brandCyan : null,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        status,
-                        style: free
-                            ? ZeusTextStyles.body.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: ZeusColors.brandCyan,
-                              )
-                            : ZeusTextStyles.micro.copyWith(
-                                color: ZeusColors.textMuted,
-                              ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x0D000000),
+              offset: Offset(0, 13),
+              blurRadius: 45,
+            ),
+          ],
+        ),
+        child: Material(
+          color: selected ? ZeusColors.textPrimary : ZeusColors.surfaceCard,
+          borderRadius: _radius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: _radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ZeusIcon(
+                        ZeusIcons.plug,
+                        size: 28,
+                        color: selected ? ZeusColors.brandCyan : null,
                       ),
-                    ),
-                    if (selected) const ZeusIcon(ZeusIcons.check, size: 18),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  connector.type.label,
-                  style: ZeusTextStyles.label.copyWith(
-                    color: selected
-                        ? ZeusColors.surfaceCard
-                        : ZeusColors.textPrimary,
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          status,
+                          style: free
+                              ? ZeusTextStyles.body.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                  color: ZeusColors.brandCyan,
+                                )
+                              : ZeusTextStyles.micro.copyWith(
+                                  color: ZeusColors.textMuted,
+                                ),
+                        ),
+                      ),
+                      if (selected) const ZeusIcon(ZeusIcons.check, size: 18),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    connector.type.label,
+                    style: ZeusTextStyles.label.copyWith(
+                      color: selected
+                          ? ZeusColors.surfaceCard
+                          : ZeusColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -16,10 +16,11 @@ async function main(): Promise<void> {
     ...phones('SEED_PARTNER_PHONE').map((phone) => ({ phone, role: Role.partner })),
   ];
   for (const row of rows) {
+    const name = row.role === Role.partner ? 'ТОО «Тестовый партнёр»' : null;
     await prisma.user.upsert({
       where: { phone_role: row },
-      create: row,
-      update: {},
+      create: { ...row, name },
+      update: { name },
     });
   }
   process.stdout.write(`seeded ${rows.length} users\n`);

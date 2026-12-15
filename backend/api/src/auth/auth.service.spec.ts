@@ -8,7 +8,7 @@ import type { OtpService } from './otp.service';
 
 const PHONE = '+77001110000';
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
-const user = (role: Role): User => ({ id: `id-${role}`, phone: PHONE, role, createdAt: new Date() });
+const user = (role: Role): User => ({ id: `id-${role}`, phone: PHONE, role, name: null, createdAt: new Date() });
 
 describe('AuthService', () => {
   let repo: Record<keyof AuthRepository, jest.Mock>;

@@ -17,6 +17,7 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/admin_station.dart
+lib/src/model/admin_station_all_of_active_sessions.dart
 lib/src/model/auth_tokens.dart
 lib/src/model/charging_session.dart
 lib/src/model/command_outcome.dart

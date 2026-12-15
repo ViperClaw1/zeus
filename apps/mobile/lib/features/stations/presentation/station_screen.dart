@@ -158,10 +158,8 @@ class _Card extends ConsumerWidget {
           child: ZeusButton(
             label: s.online ? l10n.startCharging : l10n.stationUnavailable,
             trailing: s.online
-                ? const ZeusIcon(
-                    ZeusIcons.arrowRight,
-                    color: ZeusColors.brandCyan,
-                  )
+                // «Кнопка · Начать зарядку» (479:4273): a cyan bolt.
+                ? const ZeusIcon(ZeusIcons.bolt, color: ZeusColors.brandCyan)
                 : null,
             onPressed: selected == null
                 ? null
@@ -196,7 +194,13 @@ class _Title extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(number, style: ZeusTextStyles.heading2),
+              Text(
+                number,
+                style: ZeusTextStyles.heading2.copyWith(
+                  fontSize: 21,
+                  height: 1.3,
+                ),
+              ),
               if (where.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Row(

@@ -36,6 +36,7 @@ Map<String, dynamic> summaryJson({
   'lat': 43.23,
   'lon': 76.9,
   'online': online,
+  'enabled': true,
   'maxPowerKw': 120,
   'availableConnectors': status == 'available' ? 1 : 0,
   'totalConnectors': 1,

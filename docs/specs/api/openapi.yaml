@@ -426,6 +426,20 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/StationOffline' }
+  /partner/accruals:
+    get:
+      tags: [partner]
+      operationId: listPartnerAccruals
+      summary: Начисления по закрытым месяцам своих станций, новые сверху
+      responses:
+        '200':
+          description: Закрытые месяцы
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StationMonth' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /partner/dashboard:
     get:
       tags: [partner]
@@ -575,6 +589,89 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/StationOffline' }
+  /admin/stations/{stationId}/months/{month}:
+    get:
+      tags: [admin]
+      operationId: getStationMonth
+      summary: Выручка, opex и доля партнёра станции за месяц (до закрытия — предварительно)
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/Month'
+      responses:
+        '200':
+          description: Месяц станции
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationMonth' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/stations/{stationId}/months/{month}/opex:
+    post:
+      tags: [admin]
+      operationId: addStationOpex
+      summary: Добавить статью opex за месяц (пишется в аудит)
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/Month'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OpexInput' }
+      responses:
+        '201':
+          description: Месяц станции со статьёй
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationMonth' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/MonthClosed' }
+  /admin/stations/{stationId}/months/{month}/opex/{opexId}:
+    delete:
+      tags: [admin]
+      operationId: deleteStationOpex
+      summary: Удалить статью opex (пишется в аудит)
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/Month'
+        - { name: opexId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Месяц станции без статьи
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationMonth' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/MonthClosed' }
+  /admin/stations/{stationId}/months/{month}/close:
+    post:
+      tags: [admin]
+      operationId: closeStationMonth
+      summary: Закрыть месяц станции партнёра — начислить долю (пишется в аудит)
+      description: >-
+        Фиксирует выручку, opex и ставку партнёра на момент закрытия; доля max(0, выручка − opex) × ставка
+        начисляется проводкой revenue → partner_payable. После закрытия opex не меняется.
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/Month'
+      responses:
+        '200':
+          description: Закрытый месяц
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationMonth' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed`; `not_partner_station` — у станции нет партнёра'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`month_closed` — месяц уже закрыт; `month_not_over` — месяц ещё не закончился (время Алматы)'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /admin/stations/{stationId}/photos:
     post:
       tags: [admin]
@@ -671,6 +768,12 @@ components:
       in: header
       required: true
       schema: { type: string, format: uuid }
+    Month:
+      name: month
+      in: path
+      required: true
+      description: Календарный месяц по времени Алматы
+      schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', examples: ['2026-12'] }
     Cursor:
       name: cursor
       in: query
@@ -687,6 +790,9 @@ components:
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     NotFound:
       description: Не найдено (в т.ч. чужой ресурс партнёра)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    MonthClosed:
+      description: '`month_closed` — месяц закрыт, opex не меняется (исправление — компенсирующей проводкой)'
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     StationOffline:
       description: '`station_offline` — станция не на связи, команда не отправлена'
@@ -968,6 +1074,44 @@ components:
         createdAt: { type: string, format: date-time }
         sessionId: { type: [string, 'null'], format: uuid, description: Зарядка — для `charging` }
         method: { type: [string, 'null'], enum: [kaspi, card, null], description: Способ — для `topup` }
+    OpexInput:
+      type: object
+      required: [item, amount]
+      properties:
+        item:
+          {
+            type: string,
+            minLength: 1,
+            maxLength: 100,
+            description: 'Статья: обслуживание, поддержание, реклама… (перечень даст заказчик)',
+          }
+        amount: { $ref: '#/components/schemas/Money' }
+    StationMonth:
+      type: object
+      description: 'Доля = max(0, revenue − opexTotal) × partnerRateBp / 10000, вниз до тиына. До закрытия (`closed: false`) — по текущей ставке, предварительно'
+      required:
+        [stationId, number, month, revenue, opex, opexTotal, shareBase, partnerRateBp, partnerShare, closed, closedAt]
+      properties:
+        stationId: { type: string, format: uuid }
+        number: { type: string, examples: ['ZEUS #24'] }
+        month: { type: string, examples: ['2026-12'] }
+        revenue: { $ref: '#/components/schemas/Money' }
+        opex:
+          type: array
+          items:
+            type: object
+            required: [id, item, amount, createdAt]
+            properties:
+              id: { type: string, format: uuid }
+              item: { type: string }
+              amount: { $ref: '#/components/schemas/Money' }
+              createdAt: { type: string, format: date-time }
+        opexTotal: { $ref: '#/components/schemas/Money' }
+        shareBase: { $ref: '#/components/schemas/MoneyDelta' }
+        partnerRateBp: { type: [integer, 'null'], description: 'null — станция ZEUS, доли нет' }
+        partnerShare: { $ref: '#/components/schemas/Money' }
+        closed: { type: boolean }
+        closedAt: { type: [string, 'null'], format: date-time }
     PartnerDashboard:
       type: object
       required: [revenue, partnerShare, sessions, energyWh, stationsOnline, stationsTotal]

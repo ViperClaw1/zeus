@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/realtime/session_socket.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 
@@ -13,31 +15,64 @@ final AutoDisposeAsyncNotifierProviderFamily<
 sessionProvider = AsyncNotifierProvider.autoDispose
     .family<SessionController, ChargingSession, String>(SessionController.new);
 
-/// The charging screen's session: `GET /sessions/{id}`, then a refresh every
-/// [pollEvery] while it is active.
-// ponytail: REST polling for the PR 11 skeleton; WS `/ws/sessions/{id}`
-// replaces the timer in Н6 (charging-session.md).
+/// The charging screen's session (spec charging-session): `GET
+/// /sessions/{id}`, then `session.update` from WS `/v1/ws/sessions/{id}` —
+/// the whole session, it replaces the state. Every socket (re)connect and
+/// every return from the background re-reads the REST snapshot: events missed
+/// without the socket are not replayed (ADR-0012). Once the session is final
+/// the socket closes.
 class SessionController
     extends AutoDisposeFamilyAsyncNotifier<ChargingSession, String> {
-  static const pollEvery = Duration(seconds: 2);
-
-  Timer? _timer;
+  RealtimeSocket? _socket;
 
   @override
   Future<ChargingSession> build(String id) async {
-    _timer = Timer.periodic(pollEvery, (_) => unawaited(_poll()));
-    ref.onDispose(() => _timer?.cancel());
-    return ref.read(sessionsRepositoryProvider).get(id);
+    final socket = _socket = ref.watch(sessionSocketProvider(id));
+    if (socket != null) {
+      final subs = [
+        socket.events.listen(_onEvent),
+        socket.ready.listen((_) => unawaited(_reload())),
+      ];
+      // Closed in the background, reopened on resume (then `ready` reloads).
+      final lifecycle = AppLifecycleListener(
+        onPause: socket.stop,
+        onResume: () {
+          if (state.valueOrNull?.active ?? false) socket.start();
+        },
+      );
+      ref.onDispose(() {
+        lifecycle.dispose();
+        for (final sub in subs) {
+          unawaited(sub.cancel());
+        }
+      });
+    }
+    final first = await ref.read(sessionsRepositoryProvider).get(id);
+    if (first.active) socket?.start();
+    return first;
   }
 
-  Future<void> _poll() async {
-    final s = state.valueOrNull;
-    if (s == null) return;
-    if (!s.active) return _timer?.cancel(); // final: nothing changes now
+  void _onEvent(Map<String, dynamic> msg) {
+    if (msg['type'] != 'session.update') return;
+    final ChargingSession s;
     try {
-      state = AsyncData(await ref.read(sessionsRepositoryProvider).get(arg));
+      s = sessionFromJson(msg['session']);
+    } on Object {
+      return; // a malformed event must not break the screen
+    }
+    if (s.id == arg) _set(s);
+  }
+
+  void _set(ChargingSession s) {
+    state = AsyncData(s);
+    if (!s.active) _socket?.stop(); // final: nothing changes now
+  }
+
+  Future<void> _reload() async {
+    try {
+      _set(await ref.read(sessionsRepositoryProvider).get(arg));
     } on AppFailure {
-      // Keep the last snapshot; the next tick tries again.
+      // Keep the last snapshot; the next reconnect tries again.
     }
   }
 
@@ -50,7 +85,7 @@ class SessionController
     } on AppFailure catch (e) {
       failure = e;
     }
-    await _poll();
+    await _reload();
     return state.valueOrNull?.active == false ? null : failure;
   }
 }

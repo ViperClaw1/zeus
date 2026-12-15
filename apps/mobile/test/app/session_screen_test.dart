@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zeus_core/testing.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/realtime/session_socket.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
-import 'package:zeus_mobile/features/charging/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
@@ -25,17 +26,35 @@ class _Stations extends StationsController {
 /// Wallet reads, to check the balance follows the session.
 int balanceReads = 0;
 
+/// The server side of the session sockets the screen opened.
+List<FakeChannel> channels = [];
+
 Future<FakeSessions> pumpSession(
   WidgetTester tester,
   ChargingSession s, {
   List<ChargingSession>? then,
 }) async {
   balanceReads = 0;
+  channels = [];
   final repo = FakeSessions(const [], [s, ...?then]);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         sessionsRepositoryProvider.overrideWithValue(repo),
+        sessionSocketProvider.overrideWith((ref, id) {
+          final socket = RealtimeSocket(
+            url: Uri.parse('ws://test/v1/ws/sessions/$id'),
+            token: ({rejected}) async => 't',
+            connect: (_) {
+              final c = FakeChannel();
+              channels.add(c);
+              return c;
+            },
+            backoff: (_) => const Duration(hours: 1),
+          );
+          ref.onDispose(socket.dispose);
+          return socket;
+        }),
         stationsProvider.overrideWith(_Stations.new),
         balanceProvider.overrideWith((_) {
           balanceReads++;
@@ -164,7 +183,9 @@ void main() {
       ],
     );
     final before = balanceReads;
-    await tester.pump(SessionController.pollEvery);
+    // (Re)connect → the REST snapshot is read again.
+    channels.single.send({'type': 'ready'});
+    await tester.pump();
     await tester.pump();
     expect(balanceReads, greaterThan(before));
     final settled = balanceReads;

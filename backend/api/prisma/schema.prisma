@@ -28,6 +28,7 @@ model User {
   stations      Station[]
   sessions      ChargingSession[]
   devices       Device[]
+  accruals      PartnerAccrual[]
 
   @@unique([phone, role])
   @@map("users")
@@ -107,6 +108,8 @@ model Station {
   partner          User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
   connectors       Connector[]
   sessions         ChargingSession[]
+  opex             StationOpex[]
+  accruals         PartnerAccrual[]
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([partnerId])
@@ -219,6 +222,8 @@ enum LedgerKind {
   capture
   refund
   adjustment
+  /// Month close: revenue → partner_payable (spec partner-mode).
+  partner_share
 }
 
 model LedgerTransaction {
@@ -262,4 +267,38 @@ model Device {
 
   @@index([userId])
   @@map("devices")
+}
+
+/// Monthly station expense by item (spec partner-mode «Opex»). Tiyn; `month` = first day (Asia/Almaty month).
+model StationOpex {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  stationId String   @map("station_id") @db.Uuid
+  station   Station  @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  month     DateTime @db.Date
+  item      String
+  amount    BigInt
+  createdBy String   @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([stationId, month])
+  @@map("station_opex")
+}
+
+/// A closed station month: numbers as at closing; `share` posted revenue → partner_payable:{partnerId}.
+model PartnerAccrual {
+  stationId String   @map("station_id") @db.Uuid
+  station   Station  @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  month     DateTime @db.Date
+  partnerId String   @map("partner_id") @db.Uuid
+  partner   User     @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  revenue   BigInt
+  opex      BigInt
+  rateBp    Int      @map("rate_bp")
+  share     BigInt
+  closedBy  String   @map("closed_by") @db.Uuid
+  closedAt  DateTime @default(now()) @map("closed_at") @db.Timestamptz
+
+  @@id([stationId, month])
+  @@index([partnerId])
+  @@map("partner_accruals")
 }

@@ -1,5 +1,14 @@
 import fc from 'fast-check';
-import { assertBalanced, capture, hold, release, topup, UnbalancedPostingError, type Entry } from './postings';
+import {
+  assertBalanced,
+  capture,
+  hold,
+  partnerShare,
+  release,
+  topup,
+  UnbalancedPostingError,
+  type Entry,
+} from './postings';
 
 const sum = (es: Entry[]) => es.reduce((s, e) => s + e.amount, 0n);
 const tiyn = fc.bigInt({ min: 1n, max: 10n ** 12n });
@@ -9,12 +18,26 @@ describe('postings', () => {
     fc.assert(
       fc.property(tiyn, tiyn, (a, b) => {
         const [held, cost] = a >= b ? [a, b] : [b, a];
-        for (const es of [topup('u', a, 'kaspi'), hold('u', a), release('u', a), capture('u', held, cost)]) {
+        for (const es of [
+          topup('u', a, 'kaspi'),
+          hold('u', a),
+          release('u', a),
+          capture('u', held, cost),
+          partnerShare('p', a),
+        ]) {
           expect(sum(es)).toBe(0n);
           expect(() => assertBalanced(es)).not.toThrow();
         }
       }),
     );
+  });
+
+  it('partnerShare: revenue → partner_payable:{partnerId}', () => {
+    expect(partnerShare('p1', 500n)).toEqual([
+      { account: 'revenue', amount: -500n },
+      { account: 'partner_payable:p1', amount: 500n },
+    ]);
+    expect(() => partnerShare('p1', 0n)).toThrow(UnbalancedPostingError);
   });
 
   it('hold: wallet → hold; release is its mirror', () => {

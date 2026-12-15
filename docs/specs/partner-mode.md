@@ -30,7 +30,13 @@
 - [x] `POST /partner/stations/{id}/reset` — Soft Reset своей станции, тем же фильтром: чужая → 404, не на связи → 409 `station_offline`. Ответ станции синхронно, до 40 с (`CommandOutcome`, как в [admin-panel](admin-panel.md)); пишется в аудит. E2E на изоляцию.
 - [x] `GET /partner/stations/{id}` — карточка (`Station`: коннекторы, тариф, фото) и `GET /partner/stations/{id}/sessions?cursor=` — зарядки станции, новые сверху, по 20 (`SessionPage`, как история клиента). Тем же фильтром: чужая станция → 404, сессии не читаются. Данных клиента в ответе нет, `receiptUrl` всегда null. E2E на изоляцию.
 - [x] Ставка партнёра — на станции: `stations.partner_rate_bp`, базисные пункты (5000 = 50 %, CHECK 0..10000), значение из договора. Задаётся в админке (`StationInput.partnerRateBp`): обязательна при `partnerId`, без него — null, иначе 400 `partner_rate_mismatch`.
-- [ ] Начисление доли (Н9) — за календарный месяц по станции, не с каждой сессии.
+- [x] Доля партнёра за месяц (2026-12-15), модуль `backend/api/src/partners`:
+  - opex по статьям — `POST`/`DELETE /admin/stations/{id}/months/{YYYY-MM}/opex`, таблица `station_opex`; пишется в аудит (`opex.add`, `opex.delete`);
+  - `GET /admin/stations/{id}/months/{YYYY-MM}` — выручка, opex, база и доля (`StationMonth`); до закрытия — предварительно, по текущей ставке;
+  - `POST …/close` — закрытие: строка `partner_accruals` (выручка, opex, ставка, доля, партнёр — на момент закрытия), проводка `revenue → partner_payable:{partnerId}` (`kind = partner_share`, ключ `partner:<stationId>:<YYYY-MM>:share`; при доле 0 — без проводки) и аудит `month.close` — в одной транзакции под блокировкой строки станции. Закрыть можно через 10 мин после конца месяца по Алматы (сессия, рассчитанная в полночь, успевает закоммититься), иначе 409 `month_not_over`; повтор — 409 `month_closed`; станция ZEUS — 400 `not_partner_station`. После закрытия opex не меняется (409 `month_closed`);
+  - выручка — сумма проводок на `revenue` с ключом `session:<id>:settle` сессий станции, рассчитанных в этом месяце;
+  - `GET /partner/accruals` — закрытые месяцы своих станций со статьями opex, новые сверху. E2E: пример заказчика (600 000 − 200 000) × 50 % = 200 000 ₸, база ≤ 0, изоляция партнёров.
+- [ ] Выплаты партнёру (запись «выплачено» `partner_payable → …`) и история выплат — следующим шагом; электричество — после согласования часов.
 - [ ] `GET /partner/profile` — реквизиты и договор: нет ни в контракте, ни в данных; вместе с финансами партнёра.
 
 Сид: станции № 1–2 принадлежат первому номеру из `SEED_PARTNER_PHONE`.
@@ -69,6 +75,10 @@
 | GET | `/partner/stations/{id}` | Карточка |
 | GET | `/partner/stations/{id}/sessions?cursor=` | Зарядки станции |
 | POST | `/partner/stations/{id}/reset` | Перезагрузка |
-| GET | `/partner/payouts` | Начисления и выплаты |
+| GET | `/partner/accruals` | Начисления по закрытым месяцам |
+| GET | `/partner/payouts` | Выплаты (следующий шаг) |
+| GET | `/admin/stations/{id}/months/{YYYY-MM}` | Месяц станции: выручка, opex, доля |
+| POST, DELETE | `/admin/stations/{id}/months/{YYYY-MM}/opex[/{opexId}]` | Статьи opex |
+| POST | `/admin/stations/{id}/months/{YYYY-MM}/close` | Закрыть месяц, начислить долю |
 | GET | `/partner/reports.xlsx?from=&to=` | Отчёт |
 | GET | `/partner/profile` | Реквизиты, договор |

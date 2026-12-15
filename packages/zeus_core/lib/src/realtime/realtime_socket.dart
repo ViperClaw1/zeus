@@ -31,6 +31,10 @@ class RealtimeSocket {
 
   static const unauthorized = 4401;
 
+  /// Not allowed for good (a foreign session, a wrong role): reconnecting
+  /// would not help, the socket stops.
+  static const forbidden = 4403;
+
   final Uri url;
   final SocketToken _token;
   final WebSocketChannel Function(Uri) _connect;
@@ -94,6 +98,10 @@ class RealtimeSocket {
             }
           }
           if (channel.closeCode == unauthorized) rejected = token;
+          if (channel.closeCode == forbidden) {
+            stop();
+            return;
+          }
         } on Object {
           // Connection failed or dropped: back off and retry.
         }

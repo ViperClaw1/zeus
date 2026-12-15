@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
+import 'package:zeus_core/testing.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/realtime/session_socket.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
@@ -9,37 +12,135 @@ import 'package:zeus_mobile/features/charging/presentation/session_controller.da
 
 import 'fakes.dart';
 
+/// `session.update` payload: `ChargingSession` as the API sends it.
+Map<String, dynamic> update({
+  String id = 'sess-1',
+  String status = 'charging',
+  int energyWh = 5000,
+}) => {
+  'type': 'session.update',
+  'session': {
+    'id': id,
+    'status': status,
+    'stationId': 's1',
+    'connectorId': 'c1',
+    'startedAt': '2026-12-15T10:00:00Z',
+    'energyWh': energyWh,
+    'powerW': 60000,
+    'cost': 9750,
+    'holdAmount': 100000,
+  },
+};
+
 void main() {
+  late List<FakeChannel> channels;
+  late RealtimeSocket socket;
+
   (ProviderContainer, FakeSessions) setUp(List<Object> snapshots) {
+    channels = [];
+    socket = RealtimeSocket(
+      url: Uri.parse('ws://test/v1/ws/sessions/sess-1'),
+      token: ({rejected}) async => 't',
+      connect: (_) {
+        final ch = FakeChannel();
+        channels.add(ch);
+        return ch;
+      },
+      backoff: (_) => const Duration(hours: 1),
+    );
     final repo = FakeSessions(const [], snapshots);
     final c = ProviderContainer(
-      overrides: [sessionsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        sessionsRepositoryProvider.overrideWithValue(repo),
+        sessionSocketProvider.overrideWith((_, _) => socket),
+      ],
     )..listen(sessionProvider('sess-1'), (_, _) {});
+    addTearDown(() async {
+      c.dispose();
+      await socket.dispose();
+    });
     return (c, repo);
   }
 
-  testWidgets('refreshes while active, stops polling once final', (
+  SessionStatus status(ProviderContainer c) =>
+      c.read(sessionProvider('sess-1')).value!.status;
+
+  testWidgets('REST snapshot, then session.update replaces it whole', (
     tester,
   ) async {
+    final (c, _) = setUp([session(status: SessionStatus.authorized)]);
+    await tester.pump();
+    expect(status(c), SessionStatus.authorized);
+    expect(channels.single.sent.single['type'], 'auth');
+
+    channels.single.send(update(energyWh: 7400));
+    await tester.pump();
+    final s = c.read(sessionProvider('sess-1')).value!;
+    expect(s.status, SessionStatus.charging);
+    expect(s.energyWh, 7400);
+    expect(s.cost, 9750);
+  });
+
+  testWidgets('foreign id or malformed event → ignored', (tester) async {
+    final (c, _) = setUp([session()]);
+    await tester.pump();
+    channels.single
+      ..send(update(id: 'other', status: 'completed'))
+      ..send({'type': 'session.update', 'session': 'garbage'});
+    await tester.pump();
+    expect(status(c), SessionStatus.charging);
+  });
+
+  testWidgets('final update closes the socket: no reconnect after', (
+    tester,
+  ) async {
+    final (c, _) = setUp([session()]);
+    await tester.pump();
+    channels.single.send(update(status: 'completed'));
+    await tester.pump();
+    expect(status(c), SessionStatus.completed);
+    expect(socket.running, isFalse);
+  });
+
+  testWidgets('every (re)connect reloads the REST snapshot', (tester) async {
     final (c, repo) = setUp([
-      session(status: SessionStatus.authorized),
       session(),
-      const NetworkFailure(), // a failed poll keeps the last snapshot
-      session(status: SessionStatus.completed),
+      const NetworkFailure(), // a failed reload keeps the last snapshot
+      session(status: SessionStatus.stopping),
     ]);
     await tester.pump();
-    SessionStatus status() => c.read(sessionProvider('sess-1')).value!.status;
-    expect(status(), SessionStatus.authorized);
-    await tester.pump(SessionController.pollEvery);
-    expect(status(), SessionStatus.charging);
-    await tester.pump(SessionController.pollEvery);
-    expect(status(), SessionStatus.charging);
-    await tester.pump(SessionController.pollEvery);
-    expect(status(), SessionStatus.completed);
-    final gets = repo.gets;
-    await tester.pump(SessionController.pollEvery * 3);
-    expect(repo.gets, gets);
-    c.dispose();
+    channels.single.send({'type': 'ready'});
+    await tester.pump();
+    expect(status(c), SessionStatus.charging);
+    channels.single.send({'type': 'ready'});
+    await tester.pump();
+    expect(repo.gets, 3);
+    expect(status(c), SessionStatus.stopping);
+  });
+
+  testWidgets('already final → no socket at all', (tester) async {
+    final (c, _) = setUp([session(status: SessionStatus.completed)]);
+    await tester.pump();
+    expect(status(c), SessionStatus.completed);
+    expect(channels, isEmpty);
+  });
+
+  testWidgets('background closes the socket, resume reopens it', (
+    tester,
+  ) async {
+    setUp([session()]);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(socket.running, isFalse);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(socket.running, isTrue);
+    expect(channels, hasLength(2));
   });
 
   testWidgets('stop: 409 session_finished → refreshed, no error', (
@@ -57,7 +158,6 @@ void main() {
       c.read(sessionProvider('sess-1')).value!.status,
       SessionStatus.completed,
     );
-    c.dispose();
   });
 
   testWidgets('stop: a network error while still charging is reported', (
@@ -70,7 +170,6 @@ void main() {
       await c.read(sessionProvider('sess-1').notifier).stop(),
       isA<NetworkFailure>(),
     );
-    c.dispose();
   });
 
   test('gauge: SoC, else the share of the hold spent', () {

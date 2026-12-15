@@ -4,12 +4,13 @@ import { HealthController } from './health/health.controller';
 import { HealthRepository } from './health/health.repository';
 import { HealthService } from './health/health.service';
 import { InfraModule } from './infra/infra.module';
+import { PartnersModule } from './partners/partners.module';
 import { StationsModule } from './stations/stations.module';
 import { UsersModule } from './users/users.module';
 import { WalletModule } from './wallet/wallet.module';
 
 @Module({
-  imports: [InfraModule, AuthModule, UsersModule, StationsModule, WalletModule],
+  imports: [InfraModule, AuthModule, UsersModule, StationsModule, WalletModule, PartnersModule],
   controllers: [HealthController],
   providers: [HealthService, HealthRepository],
 })

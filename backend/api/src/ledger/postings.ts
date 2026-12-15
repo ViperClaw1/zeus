@@ -7,6 +7,8 @@ export const account = {
   kaspi: 'kaspi_clearing',
   acquirer: 'acquirer_clearing',
   revenue: 'revenue',
+  /** What ZEUS owes the partner; paid out manually (spec partner-mode). */
+  partnerPayable: (partnerId: string) => `partner_payable:${partnerId}`,
   /** Manual credits (dev/staging grants, corrections); audited by who ran them. */
   adjustment: 'manual_adjustment',
 } as const;
@@ -64,7 +66,7 @@ export const release = (userId: string, amount: bigint): Entry[] => hold(userId,
 
 /**
  * Session completed: the hold is closed, `cost` goes to revenue, the rest back
- * to the wallet. Partner share (revenue → partner_payable) comes with partners.
+ * to the wallet. The partner share is posted per month, not per session (spec partner-mode).
  */
 export function capture(userId: string, held: bigint, cost: bigint): Entry[] {
   positive(held);
@@ -75,5 +77,11 @@ export function capture(userId: string, held: bigint, cost: bigint): Entry[] {
     { account: account.wallet(userId), amount: held - cost },
   ].filter((e) => e.amount !== 0n);
 }
+
+/** Month close: the partner's share of the station's revenue becomes owed to the partner. */
+export const partnerShare = (partnerId: string, amount: bigint): Entry[] => [
+  { account: account.revenue, amount: -positive(amount) },
+  { account: account.partnerPayable(partnerId), amount },
+];
 
 const negate = (e: Entry): Entry => ({ account: e.account, amount: -e.amount });

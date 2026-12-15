@@ -68,6 +68,15 @@ void main() {
       expect(channels.last.sent.single['token'], 't2');
     });
 
+    test('4403 → stops, no reconnect', () async {
+      socket.start();
+      await pumpEventQueue();
+      await channels.single.close(RealtimeSocket.forbidden);
+      await pumpEventQueue();
+      expect(channels, hasLength(1));
+      expect(socket.running, isFalse);
+    });
+
     test('drop → reconnect and ready again; stop ends it', () async {
       final ready = <void>[];
       socket.ready.listen(ready.add);

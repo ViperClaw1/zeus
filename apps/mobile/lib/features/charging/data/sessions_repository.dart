@@ -79,6 +79,11 @@ api.StartSessionRequest startRequest(String connectorId, ChargeLimit l) =>
       ),
     );
 
+/// A `session.update` payload (the same schema as `GET /sessions/{id}`).
+ChargingSession sessionFromJson(Object? json) => sessionFromApi(
+  api.ChargingSession.fromJson(json! as Map<String, dynamic>),
+);
+
 ChargingSession sessionFromApi(api.ChargingSession s) => ChargingSession(
   id: s.id,
   status: SessionStatus.values.byName(s.status.value),

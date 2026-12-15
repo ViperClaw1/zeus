@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/app.dart';
 import 'package:zeus_mobile/app/app_config_provider.dart';
+import 'package:zeus_mobile/app/realtime/session_socket.dart';
 import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
@@ -124,6 +125,7 @@ Future<ProviderContainer> pumpZeusApp(
       ],
       stationsRepositoryProvider.overrideWithValue(_NoStations()),
       stationsSocketProvider.overrideWithValue(null),
+      sessionSocketProvider.overrideWith((_, _) => null),
       balanceProvider.overrideWith((_) => balance),
       locationRepositoryProvider.overrideWithValue(FakeLocation()),
       profileRepositoryProvider.overrideWithValue(profile ?? FakeProfile()),

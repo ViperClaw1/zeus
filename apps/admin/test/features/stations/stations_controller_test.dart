@@ -23,6 +23,7 @@ Map<String, dynamic> event({
     'lat': 43.23,
     'lon': 76.9,
     'online': online,
+    'enabled': true,
     'maxPowerKw': 120,
     'availableConnectors': 0,
     'totalConnectors': 1,

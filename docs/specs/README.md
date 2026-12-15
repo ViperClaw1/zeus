@@ -5,7 +5,7 @@
 | Спека | Фаза | F, ч | B, ч | Статус |
 | --- | --- | --- | --- | --- |
 | [Вход и роли](auth.md) | 0 | 22 | 36 | Ready |
-| [Карта, поиск, станция](stations-map.md) | 1 | 66 | 40 + CSMS | Ready |
+| [Карта и станция](stations-map.md) | 1 | 66 | 40 + CSMS | Ready |
 | [Зарядка](charging-session.md) | 2 | 62 | 80 + 28 | Ready |
 | [Кошелёк и платежи](wallet-payments.md) | 2 | 28 | 90 | Ready |
 | [Режим партнёра](partner-mode.md) | 3 | 72 | 30 | Ready |

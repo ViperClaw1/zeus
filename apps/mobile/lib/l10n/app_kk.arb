@@ -57,9 +57,6 @@
 
   "powerKw": "{kw} кВт",
   "stationOffline": "Байланыс жоқ",
-  "searchHint": "Іздеу: нөмір, атауы, мекенжай",
-  "filterFast": "Жылдам",
-  "nothingFound": "Ештеңе табылмады",
   "nearestStation": "Ең жақын бос станция",
   "nearestSubtitle": "{number} · {distance}",
   "@nearestSubtitle": { "placeholders": { "number": { "type": "String" }, "distance": { "type": "String" } } },

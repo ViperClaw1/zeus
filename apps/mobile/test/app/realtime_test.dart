@@ -5,8 +5,6 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
-import 'package:zeus_mobile/features/stations/domain/station_filter.dart';
-import 'package:zeus_mobile/features/stations/presentation/station_filter_controller.dart';
 
 import '../features/stations/fixtures.dart';
 
@@ -99,7 +97,7 @@ void main() {
     });
 
     Future<List<Station>> load() async {
-      container.listen(visibleStationsProvider, (_, _) {});
+      container.listen(stationsProvider, (_, _) {});
       final list = await container.read(stationsProvider.future);
       await pumpEventQueue();
       return list;
@@ -127,34 +125,6 @@ void main() {
       await pumpEventQueue();
       expect(container.read(stationsProvider).requireValue, same(before));
     });
-
-    test(
-      'filter follows events: CCS2 drops a busy station, then back',
-      () async {
-        await load();
-        container.read(stationFilterProvider.notifier).state =
-            const StationFilter(types: {ConnectorType.ccs2});
-        List<String> visible() => [
-          for (final s in container.read(visibleStationsProvider).requireValue)
-            s.id,
-        ];
-        expect(visible(), ['s1', 's2']);
-
-        channels.single.send({
-          'type': 'station.status',
-          'station': summaryJson(status: 'charging'),
-        });
-        await pumpEventQueue();
-        expect(visible(), ['s2']);
-
-        channels.single.send({
-          'type': 'station.status',
-          'station': summaryJson(),
-        });
-        await pumpEventQueue();
-        expect(visible(), ['s1', 's2']);
-      },
-    );
 
     test('every (re)connect reloads GET /stations', () async {
       await load();

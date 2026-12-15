@@ -7,9 +7,7 @@ import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
-import 'package:zeus_mobile/features/stations/presentation/station_filter_controller.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/distance.dart';
-import 'package:zeus_mobile/features/stations/presentation/widgets/station_search.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/stations_map.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
@@ -26,8 +24,9 @@ typedef MapBuilder =
     });
 
 /// Client home (Figma «Главная», 137:16596): the 2GIS map with the logo,
-/// balance, search and filter chips, the nearest free station, «Сканировать
-/// QR» and profile over it. Lives in `app/` because it combines the stations
+/// balance, the nearest free station, «Сканировать QR» and profile over it.
+/// No search or filter chips: the home is exactly the mockup (docs/design.md,
+/// question 5). Lives in `app/` because it combines the stations
 /// and wallet features. [mapBuilder] is replaced in widget tests: the SDK
 /// needs native code.
 class ClientHomeScreen extends ConsumerStatefulWidget {
@@ -52,15 +51,13 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // The chips decide what the map, search and nearest card see.
-    final stations = ref.watch(visibleStationsProvider);
+    final stations = ref.watch(stationsProvider);
     // No permission → no card; the map works without location.
     final me = ref.watch(myLocationProvider).valueOrNull;
     final nearest = me == null
         ? null
         : nearestFree(stations.valueOrNull ?? const [], me);
     return Scaffold(
-      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           Positioned.fill(
@@ -88,8 +85,6 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
               child: Column(
                 children: [
                   _Header(l10n: l10n),
-                  const SizedBox(height: 12),
-                  StationSearch(onPick: _pick),
                   const Spacer(),
                   if (nearest != null) ...[
                     ZeusNavCard(

@@ -14,7 +14,7 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 part 'stations_map_pins.dart';
 
-/// Lets the screen move the map: a search result flies to its station.
+/// Lets the screen move the map: the nearest station card flies to it.
 class StationsMapController {
   _StationsMapState? _map;
 

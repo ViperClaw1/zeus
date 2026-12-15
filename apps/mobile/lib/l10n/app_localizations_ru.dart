@@ -181,15 +181,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stationOffline => 'Нет связи';
 
   @override
-  String get searchHint => 'Поиск: номер, название, адрес';
-
-  @override
-  String get filterFast => 'Быстрая';
-
-  @override
-  String get nothingFound => 'Ничего не найдено';
-
-  @override
   String get nearestStation => 'Ближайшая свободная станция';
 
   @override

@@ -85,62 +85,23 @@ Future<void> pumpHome(
 }
 
 void main() {
-  testWidgets('search «манаса» lists the station; a tap opens it', (
+  testWidgets('home is the mockup: no search field or filter chips', (
     tester,
   ) async {
     final repo = FakeStationsRepository()
       ..results.add([
         station(),
         station(
-          id: 's2',
+          id: 'busy',
           number: 'ZEUS #7',
-          name: 'Абая',
-          address: 'пр. Абая, 1',
+          connectors: [connector(status: ConnectorStatus.charging)],
         ),
       ]);
     await pumpHome(tester, stations: repo, balance: () async => 0);
-    await tester.enterText(find.byType(TextField), 'манаса');
-    await tester.pumpAndSettle();
-    expect(find.text('Манаса · пр. Манаса, 101'), findsOneWidget);
-    expect(find.text('Абая · пр. Абая, 1'), findsNothing);
-    expect(find.text('CCS2'), findsNothing, reason: 'results replace chips');
-
-    await tester.tap(find.text('Манаса · пр. Манаса, 101'));
-    await tester.pumpAndSettle();
-    expect(find.text('station s1'), findsOneWidget);
-  });
-
-  testWidgets('no match → «Ничего не найдено»', (tester) async {
-    final repo = FakeStationsRepository()..results.add([station()]);
-    await pumpHome(tester, stations: repo, balance: () async => 0);
-    await tester.enterText(find.byType(TextField), 'zzz');
-    await tester.pumpAndSettle();
-    expect(find.text('Ничего не найдено'), findsOneWidget);
-  });
-
-  testWidgets('CCS2 + «Быстрая» hide a station without a free fast DC CCS2', (
-    tester,
-  ) async {
-    final repo = FakeStationsRepository()
-      ..results.add([
-        station(),
-        station(
-          id: 's2',
-          number: 'ZEUS #7',
-          connectors: [connector(powerKw: 40)],
-        ),
-      ]);
-    await pumpHome(tester, stations: repo, balance: () async => 0);
-    expect(find.text('ZEUS #7'), findsOneWidget);
-    await tester.tap(find.text('CCS2'));
-    await tester.tap(find.text('Быстрая'));
-    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('CCS2'), findsNothing);
     expect(find.text('ZEUS #24'), findsOneWidget);
-    expect(find.text('ZEUS #7'), findsNothing);
-
-    await tester.tap(find.text('Быстрая'));
-    await tester.pumpAndSettle();
-    expect(find.text('ZEUS #7'), findsOneWidget);
+    expect(find.text('ZEUS #7'), findsOneWidget, reason: 'all stations shown');
   });
 
   testWidgets('location → nearest free station card opens its card', (

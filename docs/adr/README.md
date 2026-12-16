@@ -19,3 +19,4 @@
 | [0013](0013-ios-builds-codemagic.md) | iOS-сборки в Codemagic | Accepted |
 | [0014](0014-sms-gateway.md) | SMS-шлюз для кодов входа | Proposed |
 | [0015](0015-admin-refresh-cookie.md) | Refresh-токен админки в httpOnly cookie | Proposed |
+| [0016](0016-xlsx-reports.md) | Отчёты Excel: свой писатель XLSX на fflate | Proposed |

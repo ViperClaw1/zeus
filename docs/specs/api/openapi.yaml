@@ -452,6 +452,33 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PartnerPayouts' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /partner/reports.xlsx:
+    get:
+      tags: [partner]
+      operationId: getPartnerReport
+      summary: Отчёт Excel за период — сессии, начисления и opex своих станций
+      description: >-
+        Листы: «Сессии» — рассчитанные в периоде (как выручка в сводке и при закрытии месяца), с итогом;
+        «Начисления» — закрытые месяцы, попадающие в период, с итогом; «Opex» — статьи этих месяцев.
+        Даты по времени Алматы, обе включительно, период не больше 366 дней.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - name: stationId
+          in: query
+          description: Одна своя станция; без него — все
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Файл XLSX
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed` — нет дат, `from` позже `to` или период больше 366 дней'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /partner/dashboard:
     get:
       tags: [partner]

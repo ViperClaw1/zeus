@@ -13,6 +13,7 @@ import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/opex_input.dart';
+import 'package:zeus_api/src/model/partner_document.dart';
 import 'package:zeus_api/src/model/partner_payouts.dart';
 import 'package:zeus_api/src/model/partner_profile.dart';
 import 'package:zeus_api/src/model/partner_profile_input.dart';
@@ -26,6 +27,110 @@ class AdminApi {
   final Dio _dio;
 
   const AdminApi(this._dio);
+
+  /// Загрузить документ партнёра — PDF до 10 МБ (пишется в аудит)
+  /// Файл хранится закрыто, партнёр скачивает его только через API.
+  ///
+  /// Parameters:
+  /// * [partnerId] 
+  /// * [title] 
+  /// * [file] - PDF до 10 МБ
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [PartnerDocument] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<PartnerDocument>> addPartnerDocument({ 
+    required String partnerId,
+    required String title,
+    required MultipartFile file,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/partners/{partnerId}/documents'.replaceAll('{' r'partnerId' '}', Uri.encodeComponent(partnerId.toString()),);
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'multipart/form-data',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = FormData.fromMap(<String, dynamic>{
+        r'title': title,
+        r'file': file,
+      });
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    PartnerDocument? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<PartnerDocument, PartnerDocument>(rawData, 'PartnerDocument', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<PartnerDocument>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// Добавить статью opex за месяц (пишется в аудит)
   /// 
@@ -481,6 +586,61 @@ _responseData = rawData == null ? null : deserialize<AdminStation, AdminStation>
     );
   }
 
+  /// Удалить документ партнёра (пишется в аудит)
+  /// 
+  ///
+  /// Parameters:
+  /// * [partnerId] 
+  /// * [documentId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deletePartnerDocument({ 
+    required String partnerId,
+    required String documentId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/partners/{partnerId}/documents/{documentId}'.replaceAll('{' r'partnerId' '}', Uri.encodeComponent(partnerId.toString()),).replaceAll('{' r'documentId' '}', Uri.encodeComponent(documentId.toString()),);
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// Удалить статью opex (пишется в аудит)
   /// 
   ///
@@ -843,6 +1003,84 @@ _responseData = rawData == null ? null : deserialize<StationMonth, StationMonth>
     }
 
     return Response<StationMonth>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Документы партнёра, новые сверху
+  /// 
+  ///
+  /// Parameters:
+  /// * [partnerId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<PartnerDocument>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<PartnerDocument>>> listAdminPartnerDocuments({ 
+    required String partnerId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/partners/{partnerId}/documents'.replaceAll('{' r'partnerId' '}', Uri.encodeComponent(partnerId.toString()),);
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<PartnerDocument>? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<PartnerDocument>, PartnerDocument>(rawData, 'List<PartnerDocument>', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<PartnerDocument>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

@@ -31,6 +31,7 @@ model User {
   accruals      PartnerAccrual[]
   payouts       PartnerPayout[]
   profile       PartnerProfile?
+  documents     PartnerDocument[]
 
   @@unique([phone, role])
   @@map("users")
@@ -341,4 +342,19 @@ model PartnerProfile {
   updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz
 
   @@map("partner_profiles")
+}
+
+/// A contract PDF of the partner: a private S3 object, served through the API (spec partner-mode).
+model PartnerDocument {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  partnerId String   @map("partner_id") @db.Uuid
+  partner   User     @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  title     String
+  objectKey String   @map("object_key")
+  sizeBytes Int      @map("size_bytes")
+  createdBy String   @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([partnerId])
+  @@map("partner_documents")
 }

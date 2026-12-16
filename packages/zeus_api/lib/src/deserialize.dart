@@ -16,6 +16,7 @@ import 'package:zeus_api/src/model/opex_input.dart';
 import 'package:zeus_api/src/model/otp_request.dart';
 import 'package:zeus_api/src/model/otp_verify_request.dart';
 import 'package:zeus_api/src/model/partner_dashboard.dart';
+import 'package:zeus_api/src/model/partner_document.dart';
 import 'package:zeus_api/src/model/partner_payouts.dart';
 import 'package:zeus_api/src/model/partner_payouts_items_inner.dart';
 import 'package:zeus_api/src/model/partner_profile.dart';
@@ -96,6 +97,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OtpVerifyRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PartnerDashboard':
           return PartnerDashboard.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PartnerDocument':
+          return PartnerDocument.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PartnerPayouts':
           return PartnerPayouts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PartnerPayoutsItemsInner':

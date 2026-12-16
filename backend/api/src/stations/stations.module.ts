@@ -30,5 +30,7 @@ import { StationsService } from './stations.service';
       useFactory: (env: Env) => (env.s3 ? new S3PhotoStorage(env.s3) : new DisabledPhotoStorage()),
     },
   ],
+  // Partner documents keep their PDFs in the same storage, under the private `partners/` prefix.
+  exports: [PHOTO_STORAGE],
 })
 export class StationsModule {}

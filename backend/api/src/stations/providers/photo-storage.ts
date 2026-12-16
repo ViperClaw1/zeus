@@ -1,7 +1,9 @@
 import {
   CreateBucketCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadBucketCommand,
+  NoSuchKey,
   PutBucketPolicyCommand,
   PutObjectCommand,
   S3Client,
@@ -12,10 +14,15 @@ import type { S3Env } from '../../config/env';
 
 export const PHOTO_STORAGE = Symbol('PHOTO_STORAGE');
 
-/** Public objects for station photos (ADR-0008: MinIO, S3 API). */
+/**
+ * Objects in MinIO (ADR-0008, S3 API). Under `stations/` they are public (photos);
+ * any other prefix (`partners/` — contracts) is private and read only through `get`.
+ */
 export interface PhotoStorage {
-  /** Returns the public URL. */
+  /** Returns the URL; it opens without auth only under `stations/`. */
   put(key: string, body: Buffer, contentType: string): Promise<string>;
+  /** null: no such object. */
+  get(key: string): Promise<Buffer | null>;
   delete(key: string): Promise<void>;
   /** Object key of a URL this storage returned; undefined for foreign URLs. */
   keyOf(url: string): string | undefined;
@@ -40,6 +47,16 @@ export class S3PhotoStorage implements PhotoStorage {
       new PutObjectCommand({ Bucket: this.env.bucket, Key: key, Body: body, ContentType: contentType }),
     );
     return `${this.env.publicUrl}/${key}`;
+  }
+
+  async get(key: string): Promise<Buffer | null> {
+    try {
+      const res = await this.s3.send(new GetObjectCommand({ Bucket: this.env.bucket, Key: key }));
+      return res.Body ? Buffer.from(await res.Body.transformToByteArray()) : null;
+    } catch (e) {
+      if (e instanceof NoSuchKey) return null;
+      throw e;
+    }
   }
 
   async delete(key: string): Promise<void> {
@@ -75,6 +92,9 @@ export class DisabledPhotoStorage implements PhotoStorage {
   put(): Promise<string> {
     return Promise.reject(new ProblemException(HttpStatus.SERVICE_UNAVAILABLE, 'storage_unavailable'));
   }
+  get(): Promise<Buffer | null> {
+    return Promise.reject(new ProblemException(HttpStatus.SERVICE_UNAVAILABLE, 'storage_unavailable'));
+  }
   delete(): Promise<void> {
     return Promise.resolve();
   }
@@ -89,6 +109,9 @@ export class FakePhotoStorage implements PhotoStorage {
   put(key: string, body: Buffer): Promise<string> {
     this.objects.set(key, body);
     return Promise.resolve(`fake://${key}`);
+  }
+  get(key: string): Promise<Buffer | null> {
+    return Promise.resolve(this.objects.get(key) ?? null);
   }
   delete(key: string): Promise<void> {
     this.objects.delete(key);

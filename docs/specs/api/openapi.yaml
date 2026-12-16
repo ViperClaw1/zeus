@@ -491,6 +491,38 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PartnerProfile' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /partner/documents:
+    get:
+      tags: [partner]
+      operationId: listPartnerDocuments
+      summary: Договор и другие документы партнёра, новые сверху
+      responses:
+        '200':
+          description: Документы
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PartnerDocument' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /partner/documents/{documentId}:
+    get:
+      tags: [partner]
+      operationId: getPartnerDocument
+      summary: Скачать свой документ (PDF)
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Файл PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503':
+          description: '`storage_unavailable` — хранилище не настроено'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /partner/dashboard:
     get:
       tags: [partner]
@@ -803,6 +835,67 @@ paths:
           description: '`validation_failed`, в т. ч. `contractTo` раньше `contractFrom`'
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /admin/partners/{partnerId}/documents:
+    parameters:
+      - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [admin]
+      operationId: listAdminPartnerDocuments
+      summary: Документы партнёра, новые сверху
+      responses:
+        '200':
+          description: Документы
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PartnerDocument' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [admin]
+      operationId: addPartnerDocument
+      summary: Загрузить документ партнёра — PDF до 10 МБ (пишется в аудит)
+      description: Файл хранится закрыто, партнёр скачивает его только через API.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, file]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 100, examples: ['Договор № 18/07-24'] }
+                file: { type: string, format: binary, description: PDF до 10 МБ }
+      responses:
+        '201':
+          description: Документ добавлен
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerDocument' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed` — нет названия; `unsupported_document` — нет файла или не PDF'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413':
+          description: '`payload_too_large` — больше 10 МБ'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '503':
+          description: '`storage_unavailable` — хранилище не настроено'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/partners/{partnerId}/documents/{documentId}:
+    delete:
+      tags: [admin]
+      operationId: deletePartnerDocument
+      summary: Удалить документ партнёра (пишется в аудит)
+      parameters:
+        - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '204': { description: Документ удалён }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/stations/{stationId}/photos:
     post:
       tags: [admin]
@@ -905,6 +998,11 @@ components:
       required: true
       description: Календарный месяц по времени Алматы
       schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', examples: ['2026-12'] }
+    DocumentId:
+      name: documentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     Cursor:
       name: cursor
       in: query
@@ -1325,6 +1423,14 @@ components:
           type: array
           items: { type: integer }
           description: 'Разные ставки доли его станций, по возрастанию, базисные пункты (5000 = 50 %)'
+    PartnerDocument:
+      type: object
+      required: [id, title, sizeBytes, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        sizeBytes: { type: integer }
+        createdAt: { type: string, format: date-time }
     PartnerDashboard:
       type: object
       description: 'Цифры периода предварительные: доля считается только при закрытии месяца, поэтому `partnerShare` — за последний закрытый месяц'

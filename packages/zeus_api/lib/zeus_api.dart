@@ -39,6 +39,7 @@ export 'package:zeus_api/src/model/opex_input.dart';
 export 'package:zeus_api/src/model/otp_request.dart';
 export 'package:zeus_api/src/model/otp_verify_request.dart';
 export 'package:zeus_api/src/model/partner_dashboard.dart';
+export 'package:zeus_api/src/model/partner_document.dart';
 export 'package:zeus_api/src/model/partner_payouts.dart';
 export 'package:zeus_api/src/model/partner_payouts_items_inner.dart';
 export 'package:zeus_api/src/model/partner_profile.dart';

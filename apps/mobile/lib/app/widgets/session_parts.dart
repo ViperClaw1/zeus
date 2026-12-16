@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/widgets/energy_pulse.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -120,20 +121,30 @@ class SessionVisual extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [..._fade, Color(0x00EEEEEE), ZeusColors.backgroundApp],
-                stops: [0, 0.25, 0.75, 1],
+          child: Stack(
+            children: [
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ..._fade,
+                      Color(0x00EEEEEE),
+                      ZeusColors.backgroundApp,
+                    ],
+                    stops: [0, 0.25, 0.75, 1],
+                  ),
+                ),
+                child: Image.asset(
+                  'assets/charging/car.jpg',
+                  fit: BoxFit.fitWidth,
+                ),
               ),
-            ),
-            child: Image.asset(
-              'assets/charging/car.jpg',
-              fit: BoxFit.fitWidth,
-            ),
+              if (s.status == SessionStatus.charging)
+                const Positioned.fill(child: EnergyPulse()),
+            ],
           ),
         ),
         // Soft top edge where a short screen cuts the photo.
@@ -156,10 +167,18 @@ class SessionVisual extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: Padding(
             padding: const EdgeInsets.only(top: 9),
-            child: ZeusChargeGauge(
-              progress: s.progress,
-              value: '${soc ?? (s.progress * 100).floor()}%',
-              label: soc != null ? l10n.gaugeBattery : l10n.gaugeLimit,
+            // Counts up on open and glides between updates (562:1208).
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: s.progress.clamp(0, 1)),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (_, p, _) => ZeusChargeGauge(
+                progress: p,
+                value: '${(p * 100).floor()}%',
+                label: soc != null ? l10n.gaugeBattery : l10n.gaugeLimit,
+              ),
             ),
           ),
         ),

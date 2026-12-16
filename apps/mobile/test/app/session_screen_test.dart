@@ -6,6 +6,7 @@ import 'package:zeus_core/testing.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/realtime/session_socket.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
+import 'package:zeus_mobile/app/widgets/energy_pulse.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
@@ -107,6 +108,8 @@ void main() {
     expect(find.text('2.2 кВт·ч'), findsOneWidget);
     expect(find.text('18 мин'), findsOneWidget);
     expect(find.text('266$nb₸'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget, reason: 'the gauge counts up');
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('26%'), findsOneWidget);
     expect(find.text('Лимит'), findsOneWidget);
     expect(button('Завершить сессию'), findsOneWidget);
@@ -115,8 +118,44 @@ void main() {
 
   testWidgets('SoC from the station → «Батарея»', (tester) async {
     await pumpSession(tester, session(soc: 68));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('68%'), findsOneWidget);
     expect(find.text('Батарея'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  test('pulse path: floor → plug, clamped', () {
+    expect(EnergyPulse.at(0), EnergyPulse.path.first);
+    expect(EnergyPulse.at(1), EnergyPulse.path.last);
+    expect(EnergyPulse.at(2), EnergyPulse.path.last);
+    expect(EnergyPulse.at(0.5), EnergyPulse.path[2]);
+  });
+
+  testWidgets('energy pulse runs only while charging', (tester) async {
+    await pumpSession(tester, session());
+    expect(find.byType(EnergyPulse), findsOneWidget);
+    await unmount(tester);
+    await pumpSession(tester, session(status: SessionStatus.stopping));
+    expect(find.byType(EnergyPulse), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('reduce motion: no pulse, the gauge shows the value at once', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpSession(tester, session());
+    await tester.pump();
+    expect(find.text('26%'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(EnergyPulse),
+        matching: find.byType(Stack),
+      ),
+      findsNothing,
+    );
     await unmount(tester);
   });
 

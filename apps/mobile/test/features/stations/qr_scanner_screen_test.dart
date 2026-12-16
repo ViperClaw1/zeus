@@ -53,7 +53,7 @@ Future<void> pumpScanner(WidgetTester tester) async {
             ],
           ),
           GoRoute(
-            path: '/client/qr/:id',
+            path: '/client/stations/:id',
             builder: (_, state) => Text(
               'qr ${state.pathParameters['id']} '
               'c=${state.uri.queryParameters['c']}',

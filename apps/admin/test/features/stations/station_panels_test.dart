@@ -78,7 +78,8 @@ void main() {
     await pump(tester);
     await tester.tap(find.byTooltip('Фильтры'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ZeusAdminSwitch));
+    // The panel's switch; the rows have «Вкл» ones too.
+    await tester.tap(find.byType(ZeusAdminSwitch).last);
     await tester.pumpAndSettle();
     expect(find.text('Показать 1 станцию'), findsOneWidget);
 

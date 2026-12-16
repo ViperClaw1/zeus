@@ -379,7 +379,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorConnectorUnavailable => 'Разъём недоступен. Выберите другой.';
 
   @override
-  String get errorStationOffline => 'Станция не на связи. Попробуйте позже.';
+  String get errorStationOffline => 'Станция недоступна. Попробуйте позже.';
 
   @override
   String get errorValidation => 'Проверьте лимит зарядки';

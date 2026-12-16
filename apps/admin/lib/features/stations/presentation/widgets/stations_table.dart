@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/enabled_switch.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/reset_button.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/station_quick_view.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
@@ -7,8 +8,9 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// Column flex weights; actions take a fixed width on the right.
-const _flex = [28, 16, 12, 10, 14, 10];
+const _flex = [24, 20, 12, 10, 14, 10];
 const _actionsWidth = 216.0;
+const _switchWidth = 70.0;
 
 extension StationStateText on StationState {
   String label(AppLocalizations l) => switch (this) {
@@ -16,23 +18,37 @@ extension StationStateText on StationState {
     StationState.charging => l.stateCharging,
     StationState.offline => l.stateOffline,
     StationState.error => l.stateError,
+    StationState.disabled => l.stateDisabled,
   };
 
   ZeusStatusTone get tone => switch (this) {
     StationState.online => ZeusStatusTone.online,
     StationState.charging => ZeusStatusTone.charging,
-    StationState.offline => ZeusStatusTone.offline,
+    StationState.offline || StationState.disabled => ZeusStatusTone.offline,
     StationState.error => ZeusStatusTone.error,
   };
 }
 
-Widget _cells(List<Widget> cells, Widget actions) => Row(
+/// [dimmed] — a disabled station: data cells fade, «Вкл» and actions don't.
+Widget _cells(
+  List<Widget> cells,
+  Widget toggle,
+  Widget actions, {
+  bool dimmed = false,
+}) => Row(
   children: [
     for (final (i, cell) in cells.indexed)
       Expanded(
         flex: _flex[i],
-        child: Align(alignment: Alignment.centerLeft, child: cell),
+        child: Opacity(
+          opacity: dimmed ? 0.5 : 1,
+          child: Align(alignment: Alignment.centerLeft, child: cell),
+        ),
       ),
+    SizedBox(
+      width: _switchWidth,
+      child: Align(alignment: Alignment.centerLeft, child: toggle),
+    ),
     SizedBox(
       width: _actionsWidth,
       // Scales down rather than overflow on a narrow window.
@@ -62,14 +78,18 @@ class StationsHeadRow extends StatelessWidget {
         color: ZeusColors.surfaceInput,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: _cells([
-        head(l.colStation),
-        head(l.colStatus),
-        head(l.colConnectors),
-        head(l.colPower),
-        head(l.colTariff),
-        head(l.colOwner),
-      ], head(l.colActions)),
+      child: _cells(
+        [
+          head(l.colStation),
+          head(l.colStatus),
+          head(l.colConnectors),
+          head(l.colPower),
+          head(l.colTariff),
+          head(l.colOwner),
+        ],
+        head(l.colEnabled),
+        head(l.colActions),
+      ),
     );
   }
 }
@@ -103,6 +123,8 @@ class StationRow extends StatelessWidget {
           plain(l.tariffPerKwh(formatTenge(s.pricePerKwh, withTiyn: true))),
           plain(s.partnerId == null ? 'ZEUS' : l.ownerPartner),
         ],
+        EnabledSwitch(station: s),
+        dimmed: !s.live.enabled,
         Row(
           spacing: 8,
           children: [

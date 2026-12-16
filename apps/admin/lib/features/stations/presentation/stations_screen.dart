@@ -101,21 +101,7 @@ class _Table extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final tab = ref.watch(stationsTabProvider);
     final filters = ref.watch(stationsFilterProvider).count;
-    void select(StationState? state) {
-      ref.read(stationsTabProvider.notifier).state = state;
-      ref.read(stationsPageIndexProvider.notifier).state = 0;
-    }
-
-    ZeusTabChip chip(StationState? state, String label, int count) =>
-        ZeusTabChip(
-          label: label,
-          count: count,
-          selected: tab == state,
-          onTap: () => select(state),
-        );
-    final c = page.counts;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -124,22 +110,8 @@ class _Table extends ConsumerWidget {
           child: Row(
             spacing: 12,
             children: [
-              Expanded(
-                child: Text(l.allStations, style: ZeusTextStyles.heading3),
-              ),
-              chip(null, l.tabAll, page.found),
-              chip(StationState.online, l.stateOnline, c[StationState.online]!),
-              chip(
-                StationState.charging,
-                l.tabCharging,
-                c[StationState.charging]!,
-              ),
-              chip(
-                StationState.offline,
-                l.stateOffline,
-                c[StationState.offline]!,
-              ),
-              chip(StationState.error, l.stateError, c[StationState.error]!),
+              Text(l.allStations, style: ZeusTextStyles.heading3),
+              Expanded(child: _Tabs(page: page)),
               ZeusAdminIconButton(
                 icon: ZeusIcons.filter,
                 tooltip: l.filters,
@@ -171,7 +143,55 @@ class _Table extends ConsumerWidget {
           previousTooltip: l.prevPage,
           nextTooltip: l.nextPage,
         ),
+        Text(
+          l.disabledHint,
+          style: ZeusTextStyles.caption.copyWith(
+            color: ZeusColors.textSecondary,
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// Status tabs with counters, right-aligned; scroll sideways when a narrow
+/// window can't fit all six.
+class _Tabs extends ConsumerWidget {
+  const _Tabs({required this.page});
+
+  final StationsPage page;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final tab = ref.watch(stationsTabProvider);
+    ZeusTabChip chip(StationState? state, String label, int count) =>
+        ZeusTabChip(
+          label: label,
+          count: count,
+          selected: tab == state,
+          onTap: () {
+            ref.read(stationsTabProvider.notifier).state = state;
+            ref.read(stationsPageIndexProvider.notifier).state = 0;
+          },
+        );
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      reverse: true,
+      child: Row(
+        spacing: 12,
+        children: [
+          chip(null, l.tabAll, page.found),
+          for (final (state, label) in [
+            (StationState.online, l.stateOnline),
+            (StationState.charging, l.tabCharging),
+            (StationState.offline, l.stateOffline),
+            (StationState.error, l.stateError),
+            (StationState.disabled, l.tabDisabled),
+          ])
+            chip(state, label, page.counts[state]!),
+        ],
+      ),
     );
   }
 }

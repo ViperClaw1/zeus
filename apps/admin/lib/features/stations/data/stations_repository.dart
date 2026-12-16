@@ -45,6 +45,53 @@ class StationsRepository {
     }
   }
 
+  /// «Вкл»: the contract has no PATCH, so the fresh station is read and
+  /// `PUT` back whole with another `enabled` (admin-panel.md).
+  Future<AdminStation> setEnabled(String id, {required bool enabled}) async {
+    try {
+      final s = (await _api.getAdminStation(stationId: id)).data!;
+      final res = await _api.updateStation(
+        stationId: id,
+        stationInput: _input(s, enabled: enabled),
+      );
+      return _map(res.data!);
+    } on Object catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  static api.StationInput _input(api.AdminStation s, {required bool enabled}) =>
+      api.StationInput(
+        enabled: enabled,
+        stationNo: s.stationNo,
+        name: s.name,
+        address: s.address,
+        lat: s.lat,
+        lon: s.lon,
+        ocppId: s.ocppId,
+        partnerId: s.partnerId,
+        partnerRateBp: s.partnerRateBp,
+        tariff: s.tariff,
+        barrierPhones: s.barrierPhones,
+        connectors: [
+          for (final c in s.connectors)
+            api.ConnectorInput(
+              // An input needs both; a station without them can't be re-sent.
+              ocppConnectorId:
+                  c.ocppConnectorId ?? (throw const ValidationFailure()),
+              type: c.type,
+              currentType: switch (c.currentType) {
+                api.ConnectorCurrentTypeEnum.AC =>
+                  api.ConnectorInputCurrentTypeEnum.AC,
+                api.ConnectorCurrentTypeEnum.DC =>
+                  api.ConnectorInputCurrentTypeEnum.DC,
+                null => throw const ValidationFailure(),
+              },
+              powerKw: c.powerKw,
+            ),
+        ],
+      );
+
   static AdminStation _map(api.AdminStation s) => AdminStation(
     id: s.id,
     number: s.number,
@@ -57,6 +104,7 @@ class StationsRepository {
     live: StationLive(
       id: s.id,
       online: s.online,
+      enabled: s.enabled,
       availableConnectors: s.availableConnectors,
       totalConnectors: s.totalConnectors,
       connectors: [for (final c in s.connectors) _connector(c)],
@@ -70,6 +118,7 @@ StationLive liveFromJson(Object? json) {
   return StationLive(
     id: s.id,
     online: s.online,
+    enabled: s.enabled,
     availableConnectors: s.availableConnectors,
     totalConnectors: s.totalConnectors,
     connectors: [for (final c in s.connectors) _connector(c)],

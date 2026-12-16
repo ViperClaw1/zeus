@@ -71,7 +71,8 @@ class Station {
   final double lat;
   final double lon;
 
-  /// Decided by the backend: no heartbeat for > 2 min → offline.
+  /// Connected (no heartbeat for > 2 min → offline) and not disabled in the
+  /// admin; false → «Недоступна», no start.
   final bool online;
   final int maxPowerKw;
   final int availableConnectors;

@@ -212,6 +212,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get stateError => 'Қате';
 
   @override
+  String get stateDisabled => 'Өшірулі';
+
+  @override
+  String get tabDisabled => 'Өшірулі';
+
+  @override
   String get colStation => 'Станция';
 
   @override
@@ -230,7 +236,14 @@ class AppLocalizationsKk extends AppLocalizations {
   String get colOwner => 'Иесі';
 
   @override
+  String get colEnabled => 'Қосулы';
+
+  @override
   String get colActions => 'Әрекеттер';
+
+  @override
+  String get disabledHint =>
+      'Өшірулі станция зарядтауды қабылдамайды. Клиент қосымшасында ол «Қолжетімсіз» белгісі бар сұр түйреуішпен көрсетіледі.';
 
   @override
   String powerKw(int power) {

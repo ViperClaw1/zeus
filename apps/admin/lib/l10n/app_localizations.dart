@@ -452,6 +452,18 @@ abstract class AppLocalizations {
   /// **'Ошибка'**
   String get stateError;
 
+  /// No description provided for @stateDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключена'**
+  String get stateDisabled;
+
+  /// No description provided for @tabDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключены'**
+  String get tabDisabled;
+
   /// No description provided for @colStation.
   ///
   /// In ru, this message translates to:
@@ -488,11 +500,23 @@ abstract class AppLocalizations {
   /// **'Владелец'**
   String get colOwner;
 
+  /// No description provided for @colEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вкл'**
+  String get colEnabled;
+
   /// No description provided for @colActions.
   ///
   /// In ru, this message translates to:
   /// **'Действия'**
   String get colActions;
+
+  /// No description provided for @disabledHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключенная станция не принимает зарядки. В приложении клиента она показывается серым пином с плашкой «Недоступна».'**
+  String get disabledHint;
 
   /// No description provided for @powerKw.
   ///

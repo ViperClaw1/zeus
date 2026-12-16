@@ -28,7 +28,10 @@ sealed class AppFailure implements Exception {
       (_, 'balance_not_zero') => const BalanceNotZeroFailure(),
       (_, 'connector_busy') => const ConnectorBusyFailure(),
       (_, 'connector_unavailable') => const ConnectorUnavailableFailure(),
-      (_, 'station_offline') => const StationOfflineFailure(),
+      // Disabled in the admin: the client shows one «Недоступна» for both
+      // (docs/design.md, questions 10–11).
+      (_, 'station_offline' || 'station_disabled') =>
+        const StationOfflineFailure(),
       (_, 'validation_failed') => const ValidationFailure(),
       (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
       (401, _) => const UnauthorizedFailure(),
@@ -90,7 +93,8 @@ final class ConnectorUnavailableFailure extends AppFailure {
   const ConnectorUnavailableFailure();
 }
 
-/// 409: the station is not connected.
+/// 409: the station is not connected (`station_offline`) or is disabled in
+/// the admin (`station_disabled`).
 final class StationOfflineFailure extends AppFailure {
   const StationOfflineFailure();
 }

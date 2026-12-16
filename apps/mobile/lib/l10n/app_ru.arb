@@ -130,7 +130,7 @@
   "insufficientFundsHint": "Пополните баланс, чтобы начать зарядку с этим лимитом.",
   "errorConnectorBusy": "Разъём уже занят. Выберите другой.",
   "errorConnectorUnavailable": "Разъём недоступен. Выберите другой.",
-  "errorStationOffline": "Станция не на связи. Попробуйте позже.",
+  "errorStationOffline": "Станция недоступна. Попробуйте позже.",
   "errorValidation": "Проверьте лимит зарядки",
   "energyKwh": "{v} кВт·ч",
   "@energyKwh": {"placeholders": {"v": {"type": "String"}}},

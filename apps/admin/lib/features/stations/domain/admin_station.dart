@@ -41,13 +41,14 @@ class AdminConnector {
 }
 
 /// Station status in the admin list and its tabs; disjoint.
-enum StationState { online, charging, offline, error }
+enum StationState { online, charging, offline, error, disabled }
 
 /// What a `station.status` event carries for an admin row.
 class StationLive {
   const StationLive({
     required this.id,
     required this.online,
+    required this.enabled,
     required this.availableConnectors,
     required this.totalConnectors,
     required this.connectors,
@@ -55,6 +56,9 @@ class StationLive {
 
   final String id;
   final bool online;
+
+  /// The «Вкл» switch; false — no new charges, the client shows «Недоступна».
+  final bool enabled;
   final int availableConnectors;
   final int totalConnectors;
   final List<AdminConnector> connectors;
@@ -90,8 +94,10 @@ class AdminStation {
   final bool hasBarrier;
   final StationLive live;
 
-  /// Offline wins; then any faulted connector; then any charging one.
+  /// Disabled wins (an admin's choice beats the link); then offline; then any
+  /// faulted connector; then any charging one.
   StationState get state {
+    if (!live.enabled) return StationState.disabled;
     if (!live.online) return StationState.offline;
     if (_has(ConnectorStatus.faulted)) return StationState.error;
     if (_has(ConnectorStatus.charging)) {

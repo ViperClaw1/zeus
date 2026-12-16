@@ -13,6 +13,7 @@ import '../../helpers.dart';
 Map<String, dynamic> event({
   String id = 's1',
   bool online = true,
+  bool enabled = true,
   String status = 'charging',
 }) => {
   'type': 'station.status',
@@ -23,7 +24,7 @@ Map<String, dynamic> event({
     'lat': 43.23,
     'lon': 76.9,
     'online': online,
-    'enabled': true,
+    'enabled': enabled,
     'maxPowerKw': 120,
     'availableConnectors': 0,
     'totalConnectors': 1,
@@ -99,6 +100,27 @@ void main() {
       container.read(stationsProvider).requireValue.first.state,
       StationState.offline,
     );
+  });
+
+  test('disabled event moves the station to «Выключена»', () async {
+    await load();
+    channels.single.send(event(enabled: false, status: 'unavailable'));
+    await pumpEventQueue();
+    expect(
+      container.read(stationsProvider).requireValue.first.state,
+      StationState.disabled,
+    );
+  });
+
+  test('setEnabled puts the server answer into the row', () async {
+    await load();
+    await container
+        .read(stationsProvider.notifier)
+        .setEnabled('s2', enabled: false);
+    expect(repo.toggles, ['s2 false']);
+    final list = container.read(stationsProvider).requireValue;
+    expect(list[1].state, StationState.disabled);
+    expect(list.first.state, StationState.online);
   });
 
   test('unknown id or malformed event → list unchanged', () async {

@@ -10,7 +10,14 @@ void main() {
       List<ConnectorStatus> c = const [ConnectorStatus.available],
     }) => station(online: online, connectors: c).state;
 
-    test('offline wins over everything', () {
+    test('disabled wins even over offline', () {
+      expect(
+        station(enabled: false, online: false).state,
+        StationState.disabled,
+      );
+    });
+
+    test('offline wins over the rest', () {
       expect(
         of(online: false, c: [ConnectorStatus.faulted]),
         StationState.offline,
@@ -80,6 +87,7 @@ void main() {
         StationState.charging: 0,
         StationState.offline: 1,
         StationState.error: 1,
+        StationState.disabled: 0,
       });
     });
 

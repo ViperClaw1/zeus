@@ -215,6 +215,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stateError => 'Ошибка';
 
   @override
+  String get stateDisabled => 'Выключена';
+
+  @override
+  String get tabDisabled => 'Выключены';
+
+  @override
   String get colStation => 'Станция';
 
   @override
@@ -233,7 +239,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get colOwner => 'Владелец';
 
   @override
+  String get colEnabled => 'Вкл';
+
+  @override
   String get colActions => 'Действия';
+
+  @override
+  String get disabledHint =>
+      'Выключенная станция не принимает зарядки. В приложении клиента она показывается серым пином с плашкой «Недоступна».';
 
   @override
   String powerKw(int power) {

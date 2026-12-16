@@ -379,8 +379,7 @@ class AppLocalizationsKk extends AppLocalizations {
       'Қосқыш қолжетімсіз. Басқасын таңдаңыз.';
 
   @override
-  String get errorStationOffline =>
-      'Станциямен байланыс жоқ. Кейінірек көріңіз.';
+  String get errorStationOffline => 'Станция қолжетімсіз. Кейінірек көріңіз.';
 
   @override
   String get errorValidation => 'Зарядтау лимитін тексеріңіз';

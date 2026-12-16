@@ -59,6 +59,27 @@ class FakeStationsRepository implements StationsRepository {
     if (failure case final f?) throw f;
     return outcome;
   }
+
+  /// [toggles] records `id enabled`; answers the listed station switched.
+  final toggles = <String>[];
+
+  @override
+  Future<AdminStation> setEnabled(String id, {required bool enabled}) async {
+    toggles.add('$id $enabled');
+    if (failure case final f?) throw f;
+    final s = stations.firstWhere((s) => s.id == id);
+    final l = s.live;
+    return s.withLive(
+      StationLive(
+        id: id,
+        online: l.online,
+        enabled: enabled,
+        availableConnectors: l.availableConnectors,
+        totalConnectors: l.totalConnectors,
+        connectors: l.connectors,
+      ),
+    );
+  }
 }
 
 /// A connector: CCS2 120 kW DC unless told otherwise.
@@ -81,6 +102,7 @@ AdminStation station({
   String number = 'ZEUS #24',
   String address = 'пр. Манаса, 101',
   bool online = true,
+  bool enabled = true,
   List<ConnectorStatus> connectors = const [ConnectorStatus.available],
   List<AdminConnector>? plugs,
   String? partnerId,
@@ -99,6 +121,7 @@ AdminStation station({
     live: StationLive(
       id: id,
       online: online,
+      enabled: enabled,
       availableConnectors: all
           .where((c) => c.status == ConnectorStatus.available)
           .length,

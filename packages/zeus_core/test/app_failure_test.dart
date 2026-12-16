@@ -59,6 +59,10 @@ void main() {
       isA<StationOfflineFailure>(),
     );
     expect(
+      AppFailure.from(http(409, code: 'station_disabled')),
+      isA<StationOfflineFailure>(),
+    );
+    expect(
       AppFailure.from(http(400, code: 'validation_failed')),
       isA<ValidationFailure>(),
     );

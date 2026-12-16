@@ -55,7 +55,9 @@ Station stationFromApi(api.StationSummary s) => Station(
   address: s.address,
   lat: s.lat.toDouble(),
   lon: s.lon.toDouble(),
-  online: s.online,
+  // One «Недоступна» for no link and disabled in the admin (design.md,
+  // questions 10–11): the client never tells them apart.
+  online: s.online && s.enabled,
   maxPowerKw: s.maxPowerKw.round(),
   availableConnectors: s.availableConnectors,
   totalConnectors: s.totalConnectors,

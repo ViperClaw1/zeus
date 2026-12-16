@@ -47,6 +47,17 @@ class StationsController extends AsyncNotifier<List<AdminStation>> {
     state = AsyncData([...list]..[i] = list[i].withLive(live));
   }
 
+  /// «Вкл»: the row takes the server's answer; a failure is the caller's.
+  Future<void> setEnabled(String id, {required bool enabled}) async {
+    final s = await ref
+        .read(stationsRepositoryProvider)
+        .setEnabled(id, enabled: enabled);
+    final list = state.valueOrNull;
+    final i = list?.indexWhere((e) => e.id == id) ?? -1;
+    if (i < 0) return;
+    state = AsyncData([...list!]..[i] = s);
+  }
+
   Future<void> _reload() async {
     try {
       state = AsyncData(await ref.read(stationsRepositoryProvider).list());
@@ -70,6 +81,9 @@ final AutoDisposeStateProvider<int> stationsPageIndexProvider =
 
 /// Ids with a reset in flight: their «Перезагрузить» is disabled.
 final resettingProvider = StateProvider<Set<String>>((ref) => const {});
+
+/// Ids with a «Вкл» switch in flight: taps on them are ignored.
+final togglingProvider = StateProvider<Set<String>>((ref) => const {});
 
 final AutoDisposeProvider<AsyncValue<StationsPage>> stationsPageProvider =
     Provider.autoDispose(

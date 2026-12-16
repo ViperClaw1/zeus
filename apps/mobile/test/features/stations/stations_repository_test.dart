@@ -54,6 +54,27 @@ void main() {
     expect(s.connectors.last.status, ConnectorStatus.occupied);
   });
 
+  test('disabled in the admin → «Недоступна», like no link', () {
+    api.StationSummary summary({required bool online, required bool enabled}) =>
+        api.StationSummary(
+          id: 's1',
+          number: 'ZEUS #24',
+          name: 'Манаса',
+          lat: 43.23,
+          lon: 76.9,
+          online: online,
+          enabled: enabled,
+          maxPowerKw: 60,
+          availableConnectors: 0,
+          totalConnectors: 1,
+          connectors: [dto(status: api.ConnectorStatus.unavailable)],
+        );
+    final disabled = stationFromApi(summary(online: true, enabled: false));
+    expect(disabled.online, isFalse);
+    expect(disabled.marker, StationMarker.offline);
+    expect(stationFromApi(summary(online: true, enabled: true)).online, isTrue);
+  });
+
   test('every API type and status has a domain value', () {
     for (final t in api.ConnectorType.values) {
       expect(connectorFromApi(dto(type: t)).type.name, t.value.toLowerCase());

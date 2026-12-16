@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorStationOffline.
   ///
   /// In ru, this message translates to:
-  /// **'Станция не на связи. Попробуйте позже.'**
+  /// **'Станция недоступна. Попробуйте позже.'**
   String get errorStationOffline;
 
   /// No description provided for @errorValidation.

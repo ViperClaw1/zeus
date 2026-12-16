@@ -145,4 +145,36 @@ void main() {
       expect(find.text('Станция не на связи'), findsOneWidget);
     });
   });
+
+  group('«Вкл»', () {
+    testWidgets('off → «Выключена», tab «Выключены»; on again', (tester) async {
+      final repo = FakeStationsRepository();
+      await pumpAdmin(tester, signedIn: true, stations: repo);
+      await tester.tap(find.byType(ZeusAdminSwitch));
+      await tester.pumpAndSettle();
+      expect(repo.toggles, ['s1 false']);
+      expect(
+        find.widgetWithText(ZeusStatusChip, 'Выключена'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(ZeusTabChip, 'Выключены'));
+      await tester.pumpAndSettle();
+      expect(find.text('ZEUS #24'), findsOneWidget);
+
+      await tester.tap(find.byType(ZeusAdminSwitch));
+      await tester.pumpAndSettle();
+      expect(repo.toggles, ['s1 false', 's1 true']);
+      expect(find.text('ZEUS #24'), findsNothing); // left the tab
+    });
+
+    testWidgets('failure → snackbar, row unchanged', (tester) async {
+      final repo = FakeStationsRepository()
+        ..failure = const StationOfflineFailure();
+      await pumpAdmin(tester, signedIn: true, stations: repo);
+      await tester.tap(find.byType(ZeusAdminSwitch));
+      await tester.pumpAndSettle();
+      expect(find.text('Станция не на связи'), findsOneWidget);
+      expect(find.widgetWithText(ZeusStatusChip, 'Онлайн'), findsOneWidget);
+    });
+  });
 }

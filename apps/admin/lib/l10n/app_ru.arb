@@ -101,13 +101,17 @@
   "tabCharging": "Заряжают",
   "stateOffline": "Офлайн",
   "stateError": "Ошибка",
+  "stateDisabled": "Выключена",
+  "tabDisabled": "Выключены",
   "colStation": "Станция",
   "colStatus": "Статус",
   "colConnectors": "Свободно / всего",
   "colPower": "Мощность",
   "colTariff": "Тариф",
   "colOwner": "Владелец",
+  "colEnabled": "Вкл",
   "colActions": "Действия",
+  "disabledHint": "Выключенная станция не принимает зарядки. В приложении клиента она показывается серым пином с плашкой «Недоступна».",
   "powerKw": "{power} кВт",
   "@powerKw": {
     "placeholders": {

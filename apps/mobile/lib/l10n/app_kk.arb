@@ -118,7 +118,7 @@
   "insufficientFundsHint": "Осы лимитпен зарядтауды бастау үшін балансты толтырыңыз.",
   "errorConnectorBusy": "Қосқыш бос емес. Басқасын таңдаңыз.",
   "errorConnectorUnavailable": "Қосқыш қолжетімсіз. Басқасын таңдаңыз.",
-  "errorStationOffline": "Станциямен байланыс жоқ. Кейінірек көріңіз.",
+  "errorStationOffline": "Станция қолжетімсіз. Кейінірек көріңіз.",
   "errorValidation": "Зарядтау лимитін тексеріңіз",
   "energyKwh": "{v} кВт·сағ",
   "energyReceived": "Алынды",

@@ -36,6 +36,9 @@ lib/src/model/opex_input.dart
 lib/src/model/otp_request.dart
 lib/src/model/otp_verify_request.dart
 lib/src/model/partner_dashboard.dart
+lib/src/model/partner_payouts.dart
+lib/src/model/partner_payouts_items_inner.dart
+lib/src/model/payout_input.dart
 lib/src/model/problem.dart
 lib/src/model/refresh_request.dart
 lib/src/model/role.dart

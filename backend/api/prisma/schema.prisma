@@ -29,6 +29,7 @@ model User {
   sessions      ChargingSession[]
   devices       Device[]
   accruals      PartnerAccrual[]
+  payouts       PartnerPayout[]
 
   @@unique([phone, role])
   @@map("users")
@@ -224,6 +225,8 @@ enum LedgerKind {
   adjustment
   /// Month close: revenue → partner_payable (spec partner-mode).
   partner_share
+  /// Manual payout recorded by the admin: partner_payable → partner_payouts.
+  partner_payout
 }
 
 model LedgerTransaction {
@@ -301,4 +304,20 @@ model PartnerAccrual {
   @@id([stationId, month])
   @@index([partnerId])
   @@map("partner_accruals")
+}
+
+/// A transfer accounting made to the partner; posted partner_payable:{partnerId} → partner_payouts.
+model PartnerPayout {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  partnerId String   @map("partner_id") @db.Uuid
+  partner   User     @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  amount    BigInt
+  /// Bank payment order number; unique per partner.
+  reference String
+  paidOn    DateTime @map("paid_on") @db.Date
+  createdBy String   @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([partnerId, reference])
+  @@map("partner_payouts")
 }

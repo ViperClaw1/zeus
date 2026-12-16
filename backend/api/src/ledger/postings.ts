@@ -9,12 +9,15 @@ export const account = {
   revenue: 'revenue',
   /** What ZEUS owes the partner; paid out manually (spec partner-mode). */
   partnerPayable: (partnerId: string) => `partner_payable:${partnerId}`,
+  /** Money accounting transferred to partners; matched against the bank statement. */
+  partnerPayouts: 'partner_payouts',
   /** Manual credits (dev/staging grants, corrections); audited by who ran them. */
   adjustment: 'manual_adjustment',
 } as const;
 
 /** These may never go below 0: a posting that would do it is refused (InsufficientFundsError). */
-export const nonNegative = (acc: string): boolean => acc.startsWith('user_wallet:') || acc.startsWith('user_hold:');
+export const nonNegative = (acc: string): boolean =>
+  acc.startsWith('user_wallet:') || acc.startsWith('user_hold:') || acc.startsWith('partner_payable:');
 
 export interface Entry {
   account: string;
@@ -82,6 +85,12 @@ export function capture(userId: string, held: bigint, cost: bigint): Entry[] {
 export const partnerShare = (partnerId: string, amount: bigint): Entry[] => [
   { account: account.revenue, amount: -positive(amount) },
   { account: account.partnerPayable(partnerId), amount },
+];
+
+/** Accounting paid the partner: the debt shrinks by the transfer (never below 0, see nonNegative). */
+export const partnerPayout = (partnerId: string, amount: bigint): Entry[] => [
+  { account: account.partnerPayable(partnerId), amount: -positive(amount) },
+  { account: account.partnerPayouts, amount },
 ];
 
 const negate = (e: Entry): Entry => ({ account: e.account, amount: -e.amount });

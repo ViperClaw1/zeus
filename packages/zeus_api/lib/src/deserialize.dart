@@ -16,6 +16,9 @@ import 'package:zeus_api/src/model/opex_input.dart';
 import 'package:zeus_api/src/model/otp_request.dart';
 import 'package:zeus_api/src/model/otp_verify_request.dart';
 import 'package:zeus_api/src/model/partner_dashboard.dart';
+import 'package:zeus_api/src/model/partner_payouts.dart';
+import 'package:zeus_api/src/model/partner_payouts_items_inner.dart';
+import 'package:zeus_api/src/model/payout_input.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
 import 'package:zeus_api/src/model/session_page.dart';
@@ -91,6 +94,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OtpVerifyRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PartnerDashboard':
           return PartnerDashboard.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PartnerPayouts':
+          return PartnerPayouts.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PartnerPayoutsItemsInner':
+          return PartnerPayoutsItemsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PayoutInput':
+          return PayoutInput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Problem':
           return Problem.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshRequest':

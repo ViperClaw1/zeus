@@ -36,7 +36,11 @@
   - `POST …/close` — закрытие: строка `partner_accruals` (выручка, opex, ставка, доля, партнёр — на момент закрытия), проводка `revenue → partner_payable:{partnerId}` (`kind = partner_share`, ключ `partner:<stationId>:<YYYY-MM>:share`; при доле 0 — без проводки) и аудит `month.close` — в одной транзакции под блокировкой строки станции. Закрыть можно через 10 мин после конца месяца по Алматы (сессия, рассчитанная в полночь, успевает закоммититься), иначе 409 `month_not_over`; повтор — 409 `month_closed`; станция ZEUS — 400 `not_partner_station`. После закрытия opex не меняется (409 `month_closed`);
   - выручка — сумма проводок на `revenue` с ключом `session:<id>:settle` сессий станции, рассчитанных в этом месяце;
   - `GET /partner/accruals` — закрытые месяцы своих станций со статьями opex, новые сверху. E2E: пример заказчика (600 000 − 200 000) × 50 % = 200 000 ₸, база ≤ 0, изоляция партнёров.
-- [ ] Выплаты партнёру (запись «выплачено» `partner_payable → …`) и история выплат — следующим шагом; электричество — после согласования часов.
+- [x] Выплаты партнёру (2026-12-16). Переводит бухгалтерия, админ вносит перевод по платёжному поручению:
+  - `POST /admin/partners/{id}/payouts` (`PayoutInput`: сумма, номер поручения, дата перевода). Пишет строку `partner_payouts`, проводку `partner_payable:{id} → partner_payouts` (`kind = partner_payout`, ключ `partner:<partnerId>:payout:<номер>`) и аудит `payout.record` в одной транзакции;
+  - `partner_payable` не уходит в минус: сумма больше долга — 409 `payout_exceeds_owed`; повтор номера поручения у того же партнёра — 409 `payout_duplicate`; не партнёр — 404;
+  - `GET /admin/partners/{id}/payouts` и `GET /partner/payouts` (`PartnerPayouts`): долг `owed` = баланс `partner_payable` и выплаты, новые сверху. E2E: сумма больше долга, повтор, изоляция партнёров.
+- [ ] Электричество — после согласования часов.
 - [ ] `GET /partner/profile` — реквизиты и договор: нет ни в контракте, ни в данных; вместе с финансами партнёра.
 
 Сид: станции № 1–2 принадлежат первому номеру из `SEED_PARTNER_PHONE`.
@@ -76,7 +80,8 @@
 | GET | `/partner/stations/{id}/sessions?cursor=` | Зарядки станции |
 | POST | `/partner/stations/{id}/reset` | Перезагрузка |
 | GET | `/partner/accruals` | Начисления по закрытым месяцам |
-| GET | `/partner/payouts` | Выплаты (следующий шаг) |
+| GET | `/partner/payouts` | Выплаты и долг ZEUS перед партнёром |
+| GET, POST | `/admin/partners/{id}/payouts` | Выплаты партнёра; записать перевод бухгалтерии |
 | GET | `/admin/stations/{id}/months/{YYYY-MM}` | Месяц станции: выручка, opex, доля |
 | POST, DELETE | `/admin/stations/{id}/months/{YYYY-MM}/opex[/{opexId}]` | Статьи opex |
 | POST | `/admin/stations/{id}/months/{YYYY-MM}/close` | Закрыть месяц, начислить долю |

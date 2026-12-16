@@ -3,6 +3,8 @@ import {
   assertBalanced,
   capture,
   hold,
+  nonNegative,
+  partnerPayout,
   partnerShare,
   release,
   topup,
@@ -24,6 +26,7 @@ describe('postings', () => {
           release('u', a),
           capture('u', held, cost),
           partnerShare('p', a),
+          partnerPayout('p', a),
         ]) {
           expect(sum(es)).toBe(0n);
           expect(() => assertBalanced(es)).not.toThrow();
@@ -38,6 +41,16 @@ describe('postings', () => {
       { account: 'partner_payable:p1', amount: 500n },
     ]);
     expect(() => partnerShare('p1', 0n)).toThrow(UnbalancedPostingError);
+  });
+
+  it('partnerPayout: partner_payable → partner_payouts, the debt never goes below 0', () => {
+    expect(partnerPayout('p1', 500n)).toEqual([
+      { account: 'partner_payable:p1', amount: -500n },
+      { account: 'partner_payouts', amount: 500n },
+    ]);
+    expect(() => partnerPayout('p1', 0n)).toThrow(UnbalancedPostingError);
+    expect(nonNegative('partner_payable:p1')).toBe(true);
+    expect(nonNegative('partner_payouts')).toBe(false);
   });
 
   it('hold: wallet → hold; release is its mirror', () => {

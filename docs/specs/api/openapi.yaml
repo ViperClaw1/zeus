@@ -440,6 +440,18 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/StationMonth' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /partner/payouts:
+    get:
+      tags: [partner]
+      operationId: listPartnerPayouts
+      summary: Выплаты партнёру, новые сверху, и сколько ему ещё должны
+      responses:
+        '200':
+          description: Выплаты
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerPayouts' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /partner/dashboard:
     get:
       tags: [partner]
@@ -671,6 +683,45 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: '`month_closed` — месяц уже закрыт; `month_not_over` — месяц ещё не закончился (время Алматы)'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/partners/{partnerId}/payouts:
+    parameters:
+      - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [admin]
+      operationId: listAdminPartnerPayouts
+      summary: Выплаты партнёру и долг ZEUS перед ним
+      responses:
+        '200':
+          description: Выплаты
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerPayouts' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [admin]
+      operationId: recordPartnerPayout
+      summary: Записать выплату, которую провела бухгалтерия (пишется в аудит)
+      description: >-
+        Проводка partner_payable → partner_payouts. Деньги не переводит: перевод делает бухгалтерия,
+        админ вносит его по платёжному поручению. Исправление — только компенсирующей проводкой.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PayoutInput' }
+      responses:
+        '201':
+          description: Выплаты с новой
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerPayouts' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`payout_exceeds_owed` — сумма больше долга перед партнёром; `payout_duplicate` — это платёжное поручение уже внесено'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /admin/stations/{stationId}/photos:
     post:
@@ -1112,6 +1163,32 @@ components:
         partnerShare: { $ref: '#/components/schemas/Money' }
         closed: { type: boolean }
         closedAt: { type: [string, 'null'], format: date-time }
+    PayoutInput:
+      type: object
+      required: [amount, reference, paidOn]
+      properties:
+        amount: { $ref: '#/components/schemas/Money' }
+        reference: { type: string, minLength: 1, maxLength: 50, description: Номер платёжного поручения }
+        paidOn: { type: string, format: date, description: Дата перевода }
+    PartnerPayouts:
+      type: object
+      required: [owed, items]
+      properties:
+        owed:
+          $ref: '#/components/schemas/Money'
+          description: 'Начислено и ещё не выплачено: баланс partner_payable'
+        items:
+          type: array
+          description: Новые сверху
+          items:
+            type: object
+            required: [id, amount, reference, paidOn, createdAt]
+            properties:
+              id: { type: string, format: uuid }
+              amount: { $ref: '#/components/schemas/Money' }
+              reference: { type: string }
+              paidOn: { type: string, format: date }
+              createdAt: { type: string, format: date-time }
     PartnerDashboard:
       type: object
       required: [revenue, partnerShare, sessions, energyWh, stationsOnline, stationsTotal]

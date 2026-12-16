@@ -9,11 +9,14 @@ import { PartnerDashboardService } from './partner-dashboard.service';
 import { AdminPartnerPayoutsController, PartnerPayoutsController } from './partner-payouts.controller';
 import { PartnerPayoutsRepository } from './partner-payouts.repository';
 import { PartnerPayoutsService } from './partner-payouts.service';
+import { AdminPartnerProfileController, PartnerProfileController } from './partner-profile.controller';
+import { PartnerProfileRepository } from './partner-profile.repository';
+import { PartnerProfileService } from './partner-profile.service';
 import { PartnerReportController } from './partner-report.controller';
 import { PartnerReportRepository } from './partner-report.repository';
 import { PartnerReportService } from './partner-report.service';
 
-/** Partner money: opex, month close, accruals, payouts, home and Excel report (spec partner-mode). */
+/** Partner mode: opex, month close, accruals, payouts, home, Excel report, profile (spec partner-mode). */
 @Module({
   imports: [LedgerModule],
   controllers: [
@@ -23,6 +26,8 @@ import { PartnerReportService } from './partner-report.service';
     PartnerPayoutsController,
     PartnerDashboardController,
     PartnerReportController,
+    AdminPartnerProfileController,
+    PartnerProfileController,
   ],
   providers: [
     PartnerAccrualsService,
@@ -33,6 +38,8 @@ import { PartnerReportService } from './partner-report.service';
     PartnerDashboardRepository,
     PartnerReportService,
     PartnerReportRepository,
+    PartnerProfileService,
+    PartnerProfileRepository,
   ],
 })
 export class PartnersModule {}

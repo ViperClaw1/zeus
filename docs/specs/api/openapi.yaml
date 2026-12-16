@@ -479,6 +479,18 @@ paths:
           description: '`validation_failed` — нет дат, `from` позже `to` или период больше 366 дней'
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /partner/profile:
+    get:
+      tags: [partner]
+      operationId: getPartnerProfile
+      summary: Компания, реквизиты для выплат и договор — только просмотр, меняет поддержка ZEUS
+      responses:
+        '200':
+          description: Профиль; счёт показан только последними 4 символами
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerProfile' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /partner/dashboard:
     get:
       tags: [partner]
@@ -756,6 +768,41 @@ paths:
         '409':
           description: '`payout_exceeds_owed` — сумма больше долга перед партнёром; `payout_duplicate` — это платёжное поручение уже внесено'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/partners/{partnerId}/profile:
+    parameters:
+      - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [admin]
+      operationId: getAdminPartnerProfile
+      summary: Профиль партнёра со счётом целиком
+      responses:
+        '200':
+          description: Профиль
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerProfile' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [admin]
+      operationId: updatePartnerProfile
+      summary: Задать компанию, реквизиты и договор партнёра (пишется в аудит)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerProfileInput' }
+      responses:
+        '200':
+          description: Профиль
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerProfile' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed`, в т. ч. `contractTo` раньше `contractFrom`'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/stations/{stationId}/photos:
     post:
       tags: [admin]
@@ -1222,6 +1269,62 @@ components:
               reference: { type: string }
               paidOn: { type: string, format: date }
               createdAt: { type: string, format: date-time }
+    PartnerProfileInput:
+      type: object
+      required: [name, taxId, contactName, email, bankName, bankAccount, contractNumber, contractFrom, contractTo]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200, examples: ['ОсОО «Энерджи Плюс»'] }
+        taxId:
+          {
+            type: string,
+            pattern: '^(\d{12}|\d{14})$',
+            description: 'БИН (Казахстан, 12 цифр) или ИНН (Кыргызстан, 14 цифр)',
+          }
+        contactName: { type: [string, 'null'], maxLength: 200 }
+        email: { type: [string, 'null'], format: email, maxLength: 200 }
+        bankName: { type: string, minLength: 1, maxLength: 200 }
+        bankAccount: { type: string, pattern: '^[A-Z0-9]{8,34}$', description: 'Счёт для выплат (IBAN), без пробелов' }
+        contractNumber: { type: string, minLength: 1, maxLength: 50 }
+        contractFrom: { type: string, format: date }
+        contractTo: { type: [string, 'null'], format: date, description: 'null — бессрочный' }
+    PartnerProfile:
+      type: object
+      description: 'Поля компании, счёта и договора — null, пока админ не заполнил профиль'
+      required:
+        [
+          name,
+          phone,
+          taxId,
+          contactName,
+          email,
+          bankName,
+          bankAccount,
+          contractNumber,
+          contractFrom,
+          contractTo,
+          stationsTotal,
+          ratesBp,
+        ]
+      properties:
+        name: { type: [string, 'null'] }
+        phone: { $ref: '#/components/schemas/Phone' }
+        taxId: { type: [string, 'null'] }
+        contactName: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        bankName: { type: [string, 'null'] }
+        bankAccount:
+          {
+            type: [string, 'null'],
+            description: 'Партнёру — только последние 4 символа (`•••• 4417`), админу — целиком',
+          }
+        contractNumber: { type: [string, 'null'] }
+        contractFrom: { type: [string, 'null'], format: date }
+        contractTo: { type: [string, 'null'], format: date }
+        stationsTotal: { type: integer, description: Станций партнёра }
+        ratesBp:
+          type: array
+          items: { type: integer }
+          description: 'Разные ставки доли его станций, по возрастанию, базисные пункты (5000 = 50 %)'
     PartnerDashboard:
       type: object
       description: 'Цифры периода предварительные: доля считается только при закрытии месяца, поэтому `partnerShare` — за последний закрытый месяц'

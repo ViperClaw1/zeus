@@ -30,6 +30,7 @@ model User {
   devices       Device[]
   accruals      PartnerAccrual[]
   payouts       PartnerPayout[]
+  profile       PartnerProfile?
 
   @@unique([phone, role])
   @@map("users")
@@ -320,4 +321,24 @@ model PartnerPayout {
 
   @@unique([partnerId, reference])
   @@map("partner_payouts")
+}
+
+/// Partner company details, payout account and contract; the admin enters them (spec partner-mode).
+model PartnerProfile {
+  userId         String    @id @map("user_id") @db.Uuid
+  user           User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  /// БИН (KZ, 12 digits) or ИНН (KG, 14 digits).
+  taxId          String    @map("tax_id")
+  contactName    String?   @map("contact_name")
+  email          String?
+  bankName       String    @map("bank_name")
+  /// Payout account (IBAN); the partner sees only its last 4 characters.
+  bankAccount    String    @map("bank_account")
+  contractNumber String    @map("contract_number")
+  contractFrom   DateTime  @map("contract_from") @db.Date
+  contractTo     DateTime? @map("contract_to") @db.Date
+  updatedBy      String    @map("updated_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("partner_profiles")
 }

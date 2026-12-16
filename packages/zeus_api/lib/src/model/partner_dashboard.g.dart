@@ -7,15 +7,19 @@ part of 'partner_dashboard.dart';
 // **************************************************************************
 
 abstract class _$PartnerDashboardCWProxy {
+  PartnerDashboard from(DateTime from);
+
   PartnerDashboard revenue(int revenue);
-
-  PartnerDashboard partnerShare(int partnerShare);
-
-  PartnerDashboard nextPayout(int? nextPayout);
 
   PartnerDashboard sessions(int sessions);
 
   PartnerDashboard energyWh(int energyWh);
+
+  PartnerDashboard closedMonth(String? closedMonth);
+
+  PartnerDashboard partnerShare(int partnerShare);
+
+  PartnerDashboard owed(int owed);
 
   PartnerDashboard stationsOnline(int stationsOnline);
 
@@ -28,11 +32,13 @@ abstract class _$PartnerDashboardCWProxy {
   /// PartnerDashboard(...).copyWith(id: 12, name: "My name")
   /// ````
   PartnerDashboard call({
+    DateTime from,
     int revenue,
-    int partnerShare,
-    int? nextPayout,
     int sessions,
     int energyWh,
+    String? closedMonth,
+    int partnerShare,
+    int owed,
     int stationsOnline,
     int stationsTotal,
   });
@@ -45,20 +51,27 @@ class _$PartnerDashboardCWProxyImpl implements _$PartnerDashboardCWProxy {
   final PartnerDashboard _value;
 
   @override
+  PartnerDashboard from(DateTime from) => this(from: from);
+
+  @override
   PartnerDashboard revenue(int revenue) => this(revenue: revenue);
-
-  @override
-  PartnerDashboard partnerShare(int partnerShare) =>
-      this(partnerShare: partnerShare);
-
-  @override
-  PartnerDashboard nextPayout(int? nextPayout) => this(nextPayout: nextPayout);
 
   @override
   PartnerDashboard sessions(int sessions) => this(sessions: sessions);
 
   @override
   PartnerDashboard energyWh(int energyWh) => this(energyWh: energyWh);
+
+  @override
+  PartnerDashboard closedMonth(String? closedMonth) =>
+      this(closedMonth: closedMonth);
+
+  @override
+  PartnerDashboard partnerShare(int partnerShare) =>
+      this(partnerShare: partnerShare);
+
+  @override
+  PartnerDashboard owed(int owed) => this(owed: owed);
 
   @override
   PartnerDashboard stationsOnline(int stationsOnline) =>
@@ -76,27 +89,25 @@ class _$PartnerDashboardCWProxyImpl implements _$PartnerDashboardCWProxy {
   /// PartnerDashboard(...).copyWith(id: 12, name: "My name")
   /// ````
   PartnerDashboard call({
+    Object? from = const $CopyWithPlaceholder(),
     Object? revenue = const $CopyWithPlaceholder(),
-    Object? partnerShare = const $CopyWithPlaceholder(),
-    Object? nextPayout = const $CopyWithPlaceholder(),
     Object? sessions = const $CopyWithPlaceholder(),
     Object? energyWh = const $CopyWithPlaceholder(),
+    Object? closedMonth = const $CopyWithPlaceholder(),
+    Object? partnerShare = const $CopyWithPlaceholder(),
+    Object? owed = const $CopyWithPlaceholder(),
     Object? stationsOnline = const $CopyWithPlaceholder(),
     Object? stationsTotal = const $CopyWithPlaceholder(),
   }) {
     return PartnerDashboard(
+      from: from == const $CopyWithPlaceholder()
+          ? _value.from
+          // ignore: cast_nullable_to_non_nullable
+          : from as DateTime,
       revenue: revenue == const $CopyWithPlaceholder()
           ? _value.revenue
           // ignore: cast_nullable_to_non_nullable
           : revenue as int,
-      partnerShare: partnerShare == const $CopyWithPlaceholder()
-          ? _value.partnerShare
-          // ignore: cast_nullable_to_non_nullable
-          : partnerShare as int,
-      nextPayout: nextPayout == const $CopyWithPlaceholder()
-          ? _value.nextPayout
-          // ignore: cast_nullable_to_non_nullable
-          : nextPayout as int?,
       sessions: sessions == const $CopyWithPlaceholder()
           ? _value.sessions
           // ignore: cast_nullable_to_non_nullable
@@ -105,6 +116,18 @@ class _$PartnerDashboardCWProxyImpl implements _$PartnerDashboardCWProxy {
           ? _value.energyWh
           // ignore: cast_nullable_to_non_nullable
           : energyWh as int,
+      closedMonth: closedMonth == const $CopyWithPlaceholder()
+          ? _value.closedMonth
+          // ignore: cast_nullable_to_non_nullable
+          : closedMonth as String?,
+      partnerShare: partnerShare == const $CopyWithPlaceholder()
+          ? _value.partnerShare
+          // ignore: cast_nullable_to_non_nullable
+          : partnerShare as int,
+      owed: owed == const $CopyWithPlaceholder()
+          ? _value.owed
+          // ignore: cast_nullable_to_non_nullable
+          : owed as int,
       stationsOnline: stationsOnline == const $CopyWithPlaceholder()
           ? _value.stationsOnline
           // ignore: cast_nullable_to_non_nullable
@@ -133,20 +156,25 @@ PartnerDashboard _$PartnerDashboardFromJson(
   $checkKeys(
     json,
     requiredKeys: const [
+      'from',
       'revenue',
-      'partnerShare',
       'sessions',
       'energyWh',
+      'closedMonth',
+      'partnerShare',
+      'owed',
       'stationsOnline',
       'stationsTotal',
     ],
   );
   final val = PartnerDashboard(
+    from: $checkedConvert('from', (v) => DateTime.parse(v as String)),
     revenue: $checkedConvert('revenue', (v) => (v as num).toInt()),
-    partnerShare: $checkedConvert('partnerShare', (v) => (v as num).toInt()),
-    nextPayout: $checkedConvert('nextPayout', (v) => (v as num?)?.toInt()),
     sessions: $checkedConvert('sessions', (v) => (v as num).toInt()),
     energyWh: $checkedConvert('energyWh', (v) => (v as num).toInt()),
+    closedMonth: $checkedConvert('closedMonth', (v) => v as String?),
+    partnerShare: $checkedConvert('partnerShare', (v) => (v as num).toInt()),
+    owed: $checkedConvert('owed', (v) => (v as num).toInt()),
     stationsOnline: $checkedConvert(
       'stationsOnline',
       (v) => (v as num).toInt(),
@@ -158,11 +186,13 @@ PartnerDashboard _$PartnerDashboardFromJson(
 
 Map<String, dynamic> _$PartnerDashboardToJson(PartnerDashboard instance) =>
     <String, dynamic>{
+      'from': instance.from.toIso8601String(),
       'revenue': instance.revenue,
-      'partnerShare': instance.partnerShare,
-      'nextPayout': ?instance.nextPayout,
       'sessions': instance.sessions,
       'energyWh': instance.energyWh,
+      'closedMonth': instance.closedMonth,
+      'partnerShare': instance.partnerShare,
+      'owed': instance.owed,
       'stationsOnline': instance.stationsOnline,
       'stationsTotal': instance.stationsTotal,
     };

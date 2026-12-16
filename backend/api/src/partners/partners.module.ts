@@ -3,11 +3,14 @@ import { LedgerModule } from '../ledger/ledger.module';
 import { AdminStationMonthsController, PartnerAccrualsController } from './partner-accruals.controller';
 import { PartnerAccrualsRepository } from './partner-accruals.repository';
 import { PartnerAccrualsService } from './partner-accruals.service';
+import { PartnerDashboardController } from './partner-dashboard.controller';
+import { PartnerDashboardRepository } from './partner-dashboard.repository';
+import { PartnerDashboardService } from './partner-dashboard.service';
 import { AdminPartnerPayoutsController, PartnerPayoutsController } from './partner-payouts.controller';
 import { PartnerPayoutsRepository } from './partner-payouts.repository';
 import { PartnerPayoutsService } from './partner-payouts.service';
 
-/** Partner money: opex, month close, accruals, payouts (spec partner-mode). */
+/** Partner money: opex, month close, accruals, payouts, the partner's home (spec partner-mode). */
 @Module({
   imports: [LedgerModule],
   controllers: [
@@ -15,7 +18,15 @@ import { PartnerPayoutsService } from './partner-payouts.service';
     PartnerAccrualsController,
     AdminPartnerPayoutsController,
     PartnerPayoutsController,
+    PartnerDashboardController,
   ],
-  providers: [PartnerAccrualsService, PartnerAccrualsRepository, PartnerPayoutsService, PartnerPayoutsRepository],
+  providers: [
+    PartnerAccrualsService,
+    PartnerAccrualsRepository,
+    PartnerPayoutsService,
+    PartnerPayoutsRepository,
+    PartnerDashboardService,
+    PartnerDashboardRepository,
+  ],
 })
 export class PartnersModule {}

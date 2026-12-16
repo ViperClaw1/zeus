@@ -25,6 +25,15 @@ export function parseMonth(key: string): Month | null {
   };
 }
 
+const ALMATY_MS = 5 * 3600_000;
+
+/** Start of today, this week (Monday) or this month in Almaty, as an instant. */
+export function periodStart(period: 'day' | 'week' | 'month', now: Date): Date {
+  const local = new Date(now.getTime() + ALMATY_MS); // UTC fields now read as Almaty wall time
+  const day = period === 'month' ? 1 : local.getUTCDate() - (period === 'week' ? (local.getUTCDay() + 6) % 7 : 0);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), day) - ALMATY_MS);
+}
+
 /** DATE column value → `YYYY-MM`. */
 export const monthKey = (date: Date): string => date.toISOString().slice(0, 7);
 

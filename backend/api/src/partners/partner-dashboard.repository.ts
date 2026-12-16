@@ -1,0 +1,47 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../infra/infra.module';
+
+@Injectable()
+export class PartnerDashboardRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Sessions of the partner's stations settled since `from`: their `revenue` entries
+   * (key `session:<id>:settle`, as month close counts them), count and energy.
+   * A session that charged 0 has no revenue entry and is not counted.
+   */
+  async period(partnerId: string, from: Date): Promise<{ revenue: bigint; sessions: number; energyWh: bigint }> {
+    const [row] = await this.prisma.$queryRaw<{ revenue: bigint; sessions: number; energyWh: bigint }[]>`
+      SELECT COALESCE(SUM(e.amount), 0)::bigint AS revenue, COUNT(*)::int AS sessions,
+             COALESCE(SUM(s.energy_wh), 0)::bigint AS "energyWh"
+      FROM charging_sessions s
+      JOIN stations st ON st.id = s.station_id AND st.partner_id = ${partnerId}::uuid
+      JOIN ledger_transactions t ON t.idempotency_key = 'session:' || s.id || ':settle'
+      JOIN ledger_entries e ON e.transaction_id = t.id AND e.account = 'revenue'
+      WHERE t.created_at >= ${from}`;
+    return row ?? { revenue: 0n, sessions: 0, energyWh: 0n };
+  }
+
+  /** The partner's latest closed month and the share over all its stations. */
+  async lastShare(partnerId: string): Promise<{ month: Date; share: bigint } | null> {
+    const last = await this.prisma.partnerAccrual.findFirst({
+      where: { partnerId },
+      orderBy: { month: 'desc' },
+      select: { month: true },
+    });
+    if (!last) return null;
+    const sum = await this.prisma.partnerAccrual.aggregate({
+      where: { partnerId, month: last.month },
+      _sum: { share: true },
+    });
+    return { month: last.month, share: sum._sum.share ?? 0n };
+  }
+
+  async stations(partnerId: string): Promise<{ online: number; total: number }> {
+    const [online, total] = await Promise.all([
+      this.prisma.station.count({ where: { partnerId, online: true } }),
+      this.prisma.station.count({ where: { partnerId } }),
+    ]);
+    return { online, total };
+  }
+}

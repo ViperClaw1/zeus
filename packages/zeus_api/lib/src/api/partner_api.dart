@@ -24,11 +24,11 @@ class PartnerApi {
 
   const PartnerApi(this._dio);
 
-  /// getPartnerDashboard
+  /// Сводка по своим станциям — главная партнёра
   /// 
   ///
   /// Parameters:
-  /// * [period] 
+  /// * [period] - Сегодня, текущая неделя с понедельника или текущий месяц — по времени Алматы, до текущего момента
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -39,7 +39,7 @@ class PartnerApi {
   /// Returns a [Future] containing a [Response] with a [PartnerDashboard] as data
   /// Throws [DioException] if API call or serialization fails
   Future<Response<PartnerDashboard>> getPartnerDashboard({ 
-    String? period,
+    String? period = 'day',
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,

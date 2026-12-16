@@ -456,14 +456,20 @@ paths:
     get:
       tags: [partner]
       operationId: getPartnerDashboard
+      summary: Сводка по своим станциям — главная партнёра
       parameters:
-        - { name: period, in: query, schema: { type: string, enum: [day, week, month] } }
+        - name: period
+          in: query
+          description: 'Сегодня, текущая неделя с понедельника или текущий месяц — по времени Алматы, до текущего момента'
+          schema: { type: string, enum: [day, week, month], default: day }
       responses:
         '200':
           description: Сводка партнёра
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PartnerDashboard' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /admin/refunds:
     post:
       tags: [admin]
@@ -1191,13 +1197,27 @@ components:
               createdAt: { type: string, format: date-time }
     PartnerDashboard:
       type: object
-      required: [revenue, partnerShare, sessions, energyWh, stationsOnline, stationsTotal]
+      description: 'Цифры периода предварительные: доля считается только при закрытии месяца, поэтому `partnerShare` — за последний закрытый месяц'
+      required: [from, revenue, sessions, energyWh, closedMonth, partnerShare, owed, stationsOnline, stationsTotal]
       properties:
-        revenue: { $ref: '#/components/schemas/Money' }
-        partnerShare: { $ref: '#/components/schemas/Money' }
-        nextPayout: { $ref: '#/components/schemas/Money' }
-        sessions: { type: integer }
-        energyWh: { type: integer }
+        from: { type: string, format: date-time, description: Начало периода }
+        revenue:
+          $ref: '#/components/schemas/Money'
+          description: Выручка своих станций — сессии, рассчитанные с `from`
+        sessions: { type: integer, description: Число этих сессий }
+        energyWh: { type: integer, description: Энергия этих сессий }
+        closedMonth:
+          {
+            type: [string, 'null'],
+            examples: ['2026-11'],
+            description: 'Последний закрытый месяц; null — закрытых нет',
+          }
+        partnerShare:
+          $ref: '#/components/schemas/Money'
+          description: Доля за `closedMonth` по всем станциям
+        owed:
+          $ref: '#/components/schemas/Money'
+          description: 'Начислено и ещё не выплачено: баланс partner_payable'
         stationsOnline: { type: integer }
         stationsTotal: { type: integer }
     SupportTicket:

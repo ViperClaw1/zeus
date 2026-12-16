@@ -20,22 +20,39 @@ class PartnerDashboard {
   /// Returns a new [PartnerDashboard] instance.
   PartnerDashboard({
 
+    required  this.from,
+
     required  this.revenue,
-
-    required  this.partnerShare,
-
-     this.nextPayout,
 
     required  this.sessions,
 
     required  this.energyWh,
+
+    required  this.closedMonth,
+
+    required  this.partnerShare,
+
+    required  this.owed,
 
     required  this.stationsOnline,
 
     required  this.stationsTotal,
   });
 
-      /// Сумма в тиынах (KZT × 100)
+      /// Начало периода
+  @JsonKey(
+    
+    name: r'from',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final DateTime from;
+
+
+
+      /// Выручка своих станций — сессии, рассчитанные с `from`
           // minimum: 0
   @JsonKey(
     
@@ -49,7 +66,46 @@ class PartnerDashboard {
 
 
 
-      /// Сумма в тиынах (KZT × 100)
+      /// Число этих сессий
+  @JsonKey(
+    
+    name: r'sessions',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int sessions;
+
+
+
+      /// Энергия этих сессий
+  @JsonKey(
+    
+    name: r'energyWh',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int energyWh;
+
+
+
+      /// Последний закрытый месяц; null — закрытых нет
+  @JsonKey(
+    
+    name: r'closedMonth',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? closedMonth;
+
+
+
+      /// Доля за `closedMonth` по всем станциям
           // minimum: 0
   @JsonKey(
     
@@ -63,41 +119,17 @@ class PartnerDashboard {
 
 
 
-      /// Сумма в тиынах (KZT × 100)
+      /// Начислено и ещё не выплачено: баланс partner_payable
           // minimum: 0
   @JsonKey(
     
-    name: r'nextPayout',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? nextPayout;
-
-
-
-  @JsonKey(
-    
-    name: r'sessions',
+    name: r'owed',
     required: true,
     includeIfNull: false,
   )
 
 
-  final int sessions;
-
-
-
-  @JsonKey(
-    
-    name: r'energyWh',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int energyWh;
+  final int owed;
 
 
 
@@ -129,21 +161,25 @@ class PartnerDashboard {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is PartnerDashboard &&
+      other.from == from &&
       other.revenue == revenue &&
-      other.partnerShare == partnerShare &&
-      other.nextPayout == nextPayout &&
       other.sessions == sessions &&
       other.energyWh == energyWh &&
+      other.closedMonth == closedMonth &&
+      other.partnerShare == partnerShare &&
+      other.owed == owed &&
       other.stationsOnline == stationsOnline &&
       other.stationsTotal == stationsTotal;
 
     @override
     int get hashCode =>
+        from.hashCode +
         revenue.hashCode +
-        partnerShare.hashCode +
-        nextPayout.hashCode +
         sessions.hashCode +
         energyWh.hashCode +
+        (closedMonth == null ? 0 : closedMonth.hashCode) +
+        partnerShare.hashCode +
+        owed.hashCode +
         stationsOnline.hashCode +
         stationsTotal.hashCode;
 

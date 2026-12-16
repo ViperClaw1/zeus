@@ -1,4 +1,4 @@
-import { monthKey, parseMonth, shareOf } from './month';
+import { monthKey, parseMonth, periodStart, shareOf } from './month';
 
 describe('parseMonth', () => {
   it('Almaty month bounds; December rolls the year', () => {
@@ -13,6 +13,21 @@ describe('parseMonth', () => {
 
   it('rejects anything but YYYY-MM', () => {
     for (const bad of ['2026-13', '2026-1', '26-12', '2026-12-01', '']) expect(parseMonth(bad)).toBeNull();
+  });
+});
+
+describe('periodStart', () => {
+  // Wednesday 2026-12-16 02:00 in Almaty = Tuesday 21:00 UTC.
+  const now = new Date('2026-12-15T21:00:00Z');
+
+  it('day, week from Monday, month — Almaty midnight', () => {
+    expect(periodStart('day', now)).toEqual(new Date('2026-12-15T19:00:00Z'));
+    expect(periodStart('week', now)).toEqual(new Date('2026-12-13T19:00:00Z'));
+    expect(periodStart('month', now)).toEqual(new Date('2026-11-30T19:00:00Z'));
+  });
+
+  it('Sunday belongs to the week that began on Monday; week can cross the month', () => {
+    expect(periodStart('week', new Date('2026-11-01T10:00:00Z'))).toEqual(new Date('2026-10-25T19:00:00Z'));
   });
 });
 

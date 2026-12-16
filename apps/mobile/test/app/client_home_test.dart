@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
 import 'package:zeus_mobile/app/realtime/stations_socket.dart';
+import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
+import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
@@ -14,6 +16,7 @@ import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
+import '../features/charging/fakes.dart';
 import '../features/stations/fixtures.dart';
 import '../helpers.dart';
 
@@ -52,6 +55,7 @@ Future<void> pumpHome(
   required FakeStationsRepository stations,
   required Future<int> Function() balance,
   LatLon? me,
+  FakeSessions? sessions,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -60,6 +64,9 @@ Future<void> pumpHome(
         stationsSocketProvider.overrideWithValue(null),
         balanceProvider.overrideWith((_) => balance()),
         locationRepositoryProvider.overrideWithValue(FakeLocation(me)),
+        sessionsRepositoryProvider.overrideWithValue(
+          sessions ?? FakeSessions(),
+        ),
       ],
       child: MaterialApp.router(
         locale: const Locale('ru'),
@@ -70,6 +77,11 @@ Future<void> pumpHome(
             GoRoute(
               path: '/',
               builder: (_, _) => const ClientHomeScreen(mapBuilder: fakeMap),
+            ),
+            GoRoute(
+              path: '/client/session/:id',
+              builder: (_, state) =>
+                  Text('session ${state.pathParameters['id']}'),
             ),
             GoRoute(
               path: '/client/stations/:id',
@@ -126,6 +138,41 @@ void main() {
     await tester.tap(find.text('ZEUS #24 · 1.1 км'));
     await tester.pumpAndSettle();
     expect(find.text('station s1'), findsOneWidget);
+  });
+
+  group('a session in progress (after a restart too)', () {
+    FakeSessions with_(List<ChargingSession> items) =>
+        FakeSessions()..pages[null] = (items: items, next: null);
+
+    testWidgets('card instead of the nearest one; tap opens the session', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        stations: FakeStationsRepository()..results.add([station()]),
+        balance: () async => 0,
+        me: (lat: 43.24, lon: 76.9),
+        sessions: with_([session(id: 'live')]),
+      );
+      expect(find.text('Зарядка идёт'), findsOneWidget);
+      expect(find.text('ZEUS #24 · Открыть экран зарядки'), findsOneWidget);
+      expect(find.text('Ближайшая свободная станция'), findsNothing);
+      await tester.tap(find.text('Зарядка идёт'));
+      await tester.pumpAndSettle();
+      expect(find.text('session live'), findsOneWidget);
+    });
+
+    testWidgets('only finished sessions → no card', (tester) async {
+      await pumpHome(
+        tester,
+        stations: FakeStationsRepository()..results.add([station()]),
+        balance: () async => 0,
+        sessions: with_([
+          session(status: SessionStatus.completed, endedAt: DateTime.now()),
+        ]),
+      );
+      expect(find.textContaining('Открыть экран зарядки'), findsNothing);
+    });
   });
 
   testWidgets('no location permission → no nearest card, map works', (

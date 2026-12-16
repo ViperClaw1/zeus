@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/widgets/session_parts.dart';
+import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
+import 'package:zeus_mobile/features/charging/presentation/active_session.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
@@ -54,6 +57,7 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
     final stations = ref.watch(stationsProvider);
     // No permission → no card; the map works without location.
     final me = ref.watch(myLocationProvider).valueOrNull;
+    final active = ref.watch(activeSessionProvider).valueOrNull;
     final nearest = me == null
         ? null
         : nearestFree(stations.valueOrNull ?? const [], me);
@@ -86,7 +90,10 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                 children: [
                   _Header(l10n: l10n),
                   const Spacer(),
-                  if (nearest != null) ...[
+                  if (active != null) ...[
+                    _ActiveCard(session: active, stations: stations),
+                    const SizedBox(height: 16),
+                  ] else if (nearest != null) ...[
                     ZeusNavCard(
                       icon: const ZeusIcon(
                         ZeusIcons.bolt,
@@ -108,6 +115,30 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The way back to a session in progress (after a restart too): its state
+/// and station; tap → the session screen.
+class _ActiveCard extends StatelessWidget {
+  const _ActiveCard({required this.session, required this.stations});
+
+  final ChargingSession session;
+  final AsyncValue<List<Station>> stations;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final number = stations.valueOrNull
+        ?.where((s) => s.id == session.stationId)
+        .firstOrNull
+        ?.number;
+    return ZeusNavCard(
+      icon: const ZeusIcon(ZeusIcons.bolt, color: ZeusColors.textPrimary),
+      title: sessionTitle(session, l10n),
+      subtitle: [?number, l10n.openSession].join(' · '),
+      onTap: () => context.push('/client/session/${session.id}'),
     );
   }
 }

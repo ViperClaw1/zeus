@@ -1069,6 +1069,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Осталось {amount} из лимита — скоро зарядка остановится'**
   String holdLow(String amount);
+
+  /// No description provided for @openSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть экран зарядки'**
+  String get openSession;
 }
 
 class _AppLocalizationsDelegate

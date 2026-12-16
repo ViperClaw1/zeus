@@ -553,4 +553,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String holdLow(String amount) {
     return 'Лимиттен $amount қалды — зарядтау жақында тоқтайды';
   }
+
+  @override
+  String get openSession => 'Зарядтау экранын ашу';
 }

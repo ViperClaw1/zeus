@@ -552,4 +552,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String holdLow(String amount) {
     return 'Осталось $amount из лимита — скоро зарядка остановится';
   }
+
+  @override
+  String get openSession => 'Открыть экран зарядки';
 }

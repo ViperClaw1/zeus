@@ -190,5 +190,6 @@
   "receiptPdf": "Скачать чек PDF",
   "receiptPending": "Чек формируется",
   "holdLow": "Осталось {amount} из лимита — скоро зарядка остановится",
-  "@holdLow": {"placeholders": {"amount": {"type": "String"}}}
+  "@holdLow": {"placeholders": {"amount": {"type": "String"}}},
+  "openSession": "Открыть экран зарядки"
 }

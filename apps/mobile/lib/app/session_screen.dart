@@ -6,6 +6,7 @@ import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/app/widgets/session_summary.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
+import 'package:zeus_mobile/features/charging/presentation/active_session.dart';
 import 'package:zeus_mobile/features/charging/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/station_card_parts.dart';
@@ -30,7 +31,12 @@ class SessionScreen extends ConsumerWidget {
     // settlement at the end. `balanceProvider` is cached app-wide.
     ref.listen(
       sessionProvider(id).select((s) => s.valueOrNull?.status),
-      (_, _) => ref.invalidate(balanceProvider),
+      (_, _) {
+        ref
+          ..invalidate(balanceProvider)
+          // The home card follows the session: shown, then gone at the end.
+          ..invalidate(activeSessionProvider);
+      },
     );
     return Scaffold(
       backgroundColor: ZeusColors.backgroundApp,

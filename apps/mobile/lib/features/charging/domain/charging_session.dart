@@ -23,6 +23,7 @@ class ChargingSession {
     this.cost = 0,
     this.holdAmount = 0,
     this.failureReason,
+    this.stopReason,
     this.receiptUrl,
   });
 
@@ -45,6 +46,10 @@ class ChargingSession {
   /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`,
   /// `station_offline`, `station_reset`.
   final String? failureReason;
+
+  /// Stopped by the system: `low_balance` (the money limit is spent) or
+  /// `limit_reached` (the kWh limit).
+  final String? stopReason;
 
   /// Fiscal receipt (Webkassa); `null` until it is issued.
   final String? receiptUrl;

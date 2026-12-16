@@ -97,5 +97,6 @@ ChargingSession sessionFromApi(api.ChargingSession s) => ChargingSession(
   cost: s.cost ?? 0,
   holdAmount: s.holdAmount ?? 0,
   failureReason: s.failureReason,
+  stopReason: s.stopReason,
   receiptUrl: s.receiptUrl,
 );

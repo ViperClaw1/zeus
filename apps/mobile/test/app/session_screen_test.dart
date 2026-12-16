@@ -172,6 +172,58 @@ void main() {
     await unmount(tester);
   });
 
+  group('completed: the summary (217:5324)', () {
+    final start = DateTime(2026, 11, 20, 14, 32);
+    ChargingSession done({String? stop, String? receipt}) => session(
+      status: SessionStatus.completed,
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 24)),
+      energyWh: 34200,
+      cost: 143400,
+      stopReason: stop,
+      receiptUrl: receipt,
+    );
+
+    testWidgets('receipt card: station, time, energy, total', (tester) async {
+      await pumpSession(tester, done());
+      expect(find.text('Зарядка завершена'), findsOneWidget);
+      expect(find.text('Хорошей дороги. До новой энергии!'), findsOneWidget);
+      expect(find.text('ZEUS #24 · пр. Манаса, 101'), findsOneWidget);
+      expect(find.text('20 ноября · 14:32–14:56 · CCS2'), findsOneWidget);
+      expect(find.text('34.2 кВт·ч'), findsOneWidget);
+      expect(find.text('24 мин'), findsOneWidget);
+      expect(find.text('Кошелёк'), findsOneWidget);
+      expect(find.text('1${nb}434$nb₸'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'fits the screen');
+      await unmount(tester);
+    });
+
+    testWidgets('no receipt yet → «Чек формируется», disabled', (
+      tester,
+    ) async {
+      await pumpSession(tester, done());
+      final pending = tester.widget<FilledButton>(button('Чек формируется'));
+      expect(pending.onPressed, isNull);
+      await unmount(tester);
+    });
+
+    testWidgets('receipt issued → «Скачать чек PDF»', (tester) async {
+      await pumpSession(tester, done(receipt: 'https://zeus.kz/r/1.pdf'));
+      final pdf = tester.widget<FilledButton>(button('Скачать чек PDF'));
+      expect(pdf.onPressed, isNotNull);
+      await unmount(tester);
+    });
+
+    testWidgets('stopped by the system says why', (tester) async {
+      await pumpSession(tester, done(stop: 'low_balance'));
+      expect(find.text('Остановлена: исчерпан лимит по сумме'), findsOneWidget);
+      await unmount(tester);
+      await pumpSession(tester, done(stop: 'limit_reached'));
+      expect(find.text('Остановлена: достигнут лимит кВт·ч'), findsOneWidget);
+      await unmount(tester);
+    });
+  });
+
   testWidgets('the balance is read again when the status changes', (
     tester,
   ) async {

@@ -1003,6 +1003,66 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку.'**
   String get errorBalanceNotZero;
+
+  /// No description provided for @summaryMotto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хорошей дороги. До новой энергии!'**
+  String get summaryMotto;
+
+  /// No description provided for @summaryStopLowBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановлена: исчерпан лимит по сумме'**
+  String get summaryStopLowBalance;
+
+  /// No description provided for @summaryStopLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остановлена: достигнут лимит кВт·ч'**
+  String get summaryStopLimit;
+
+  /// No description provided for @summaryEnergy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получено энергии'**
+  String get summaryEnergy;
+
+  /// No description provided for @summaryTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время зарядки'**
+  String get summaryTime;
+
+  /// No description provided for @summaryPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата'**
+  String get summaryPayment;
+
+  /// No description provided for @summaryWallet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кошелёк'**
+  String get summaryWallet;
+
+  /// No description provided for @summaryTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого'**
+  String get summaryTotal;
+
+  /// No description provided for @receiptPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать чек PDF'**
+  String get receiptPdf;
+
+  /// No description provided for @receiptPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек формируется'**
+  String get receiptPending;
 }
 
 class _AppLocalizationsDelegate

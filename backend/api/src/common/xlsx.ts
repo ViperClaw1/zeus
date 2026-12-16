@@ -37,9 +37,12 @@ const STYLES = `${XML}<styleSheet xmlns="${MAIN}">
 </styleSheet>`;
 
 /** XML-escaped; control characters XML 1.0 forbids (they would corrupt the file) are dropped. */
-// eslint-disable-next-line no-control-regex
+const allowed = (ch: string) => ch >= ' ' || ch === '\t' || ch === '\n' || ch === '\r';
 const esc = (s: string) =>
-  s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, (c) => ENT[c]!);
+  [...s]
+    .filter(allowed)
+    .join('')
+    .replace(/[&<>"]/g, (c) => ENT[c]!);
 const ENT: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const NUM = /^-?\d+(\.\d+)?$/;
 

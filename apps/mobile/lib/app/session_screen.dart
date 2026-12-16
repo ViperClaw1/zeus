@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
+import 'package:zeus_mobile/app/widgets/session_summary.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/charging/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
@@ -14,7 +15,8 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 /// Charging screen skeleton (Figma «Зарядка идёт», 217:5380): heading with
 /// the station, port and time; the gauge; telemetry; «Завершить сессию».
-/// Final states reuse it with «На главную»; the full summary is Н6.
+/// `completed` shows [SessionSummary]; `failed` keeps this layout with the
+/// reason and «На главную».
 class SessionScreen extends ConsumerWidget {
   const SessionScreen({required this.id, super.key});
 
@@ -68,6 +70,14 @@ class _Body extends ConsumerWidget {
         .where((c) => c.id == s.connectorId)
         .firstOrNull
         ?.ocppConnectorId;
+    if (s.status == SessionStatus.completed) {
+      return SessionSummary(
+        session: s,
+        station: station,
+        // Settlement may land just after the final status: read it again.
+        onHome: () => ref.invalidate(balanceProvider),
+      );
+    }
     const side = EdgeInsets.symmetric(horizontal: 20);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

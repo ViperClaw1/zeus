@@ -518,4 +518,34 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get errorBalanceNotZero =>
       'Балансыңызда ақша бар. Аккаунтты жою үшін қолдау қызметіне хабарласыңыз.';
+
+  @override
+  String get summaryMotto => 'Жолыңыз болсын. Жаңа энергияға дейін!';
+
+  @override
+  String get summaryStopLowBalance => 'Тоқтатылды: сома бойынша лимит таусылды';
+
+  @override
+  String get summaryStopLimit => 'Тоқтатылды: кВт·сағ лимитіне жетті';
+
+  @override
+  String get summaryEnergy => 'Алынған энергия';
+
+  @override
+  String get summaryTime => 'Зарядтау уақыты';
+
+  @override
+  String get summaryPayment => 'Төлем';
+
+  @override
+  String get summaryWallet => 'Әмиян';
+
+  @override
+  String get summaryTotal => 'Барлығы';
+
+  @override
+  String get receiptPdf => 'PDF чекті жүктеу';
+
+  @override
+  String get receiptPending => 'Чек дайындалуда';
 }

@@ -517,4 +517,34 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorBalanceNotZero =>
       'На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку.';
+
+  @override
+  String get summaryMotto => 'Хорошей дороги. До новой энергии!';
+
+  @override
+  String get summaryStopLowBalance => 'Остановлена: исчерпан лимит по сумме';
+
+  @override
+  String get summaryStopLimit => 'Остановлена: достигнут лимит кВт·ч';
+
+  @override
+  String get summaryEnergy => 'Получено энергии';
+
+  @override
+  String get summaryTime => 'Время зарядки';
+
+  @override
+  String get summaryPayment => 'Оплата';
+
+  @override
+  String get summaryWallet => 'Кошелёк';
+
+  @override
+  String get summaryTotal => 'Итого';
+
+  @override
+  String get receiptPdf => 'Скачать чек PDF';
+
+  @override
+  String get receiptPending => 'Чек формируется';
 }

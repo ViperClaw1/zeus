@@ -178,5 +178,15 @@
   "historyEmpty": "Зарядок пока нет",
   "station": "Станция",
   "receipt": "Чек",
-  "errorBalanceNotZero": "На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку."
+  "errorBalanceNotZero": "На балансе есть деньги. Чтобы удалить аккаунт, обратитесь в поддержку.",
+  "summaryMotto": "Хорошей дороги. До новой энергии!",
+  "summaryStopLowBalance": "Остановлена: исчерпан лимит по сумме",
+  "summaryStopLimit": "Остановлена: достигнут лимит кВт·ч",
+  "summaryEnergy": "Получено энергии",
+  "summaryTime": "Время зарядки",
+  "summaryPayment": "Оплата",
+  "summaryWallet": "Кошелёк",
+  "summaryTotal": "Итого",
+  "receiptPdf": "Скачать чек PDF",
+  "receiptPending": "Чек формируется"
 }

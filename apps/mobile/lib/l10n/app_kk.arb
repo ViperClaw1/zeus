@@ -161,5 +161,15 @@
   "historyEmpty": "Әзірге зарядтау жоқ",
   "station": "Станция",
   "receipt": "Чек",
-  "errorBalanceNotZero": "Балансыңызда ақша бар. Аккаунтты жою үшін қолдау қызметіне хабарласыңыз."
+  "errorBalanceNotZero": "Балансыңызда ақша бар. Аккаунтты жою үшін қолдау қызметіне хабарласыңыз.",
+  "summaryMotto": "Жолыңыз болсын. Жаңа энергияға дейін!",
+  "summaryStopLowBalance": "Тоқтатылды: сома бойынша лимит таусылды",
+  "summaryStopLimit": "Тоқтатылды: кВт·сағ лимитіне жетті",
+  "summaryEnergy": "Алынған энергия",
+  "summaryTime": "Зарядтау уақыты",
+  "summaryPayment": "Төлем",
+  "summaryWallet": "Әмиян",
+  "summaryTotal": "Барлығы",
+  "receiptPdf": "PDF чекті жүктеу",
+  "receiptPending": "Чек дайындалуда"
 }

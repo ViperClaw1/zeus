@@ -59,6 +59,7 @@ ChargingSession session({
   int cost = 26664,
   int hold = 100000,
   String? failure,
+  String? stopReason,
   DateTime? startedAt,
   DateTime? endedAt,
   String id = 'sess-1',
@@ -77,4 +78,5 @@ ChargingSession session({
   cost: cost,
   holdAmount: hold,
   failureReason: failure,
+  stopReason: stopReason,
 );

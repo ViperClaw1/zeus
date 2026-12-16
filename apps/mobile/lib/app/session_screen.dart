@@ -113,6 +113,7 @@ class _Body extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(
             children: [
+              HoldWarning(session: s),
               SessionTelemetry(session: s),
               const SizedBox(height: 16),
               _Action(session: s),

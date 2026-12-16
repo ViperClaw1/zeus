@@ -548,4 +548,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get receiptPending => 'Чек дайындалуда';
+
+  @override
+  String holdLow(String amount) {
+    return 'Лимиттен $amount қалды — зарядтау жақында тоқтайды';
+  }
 }

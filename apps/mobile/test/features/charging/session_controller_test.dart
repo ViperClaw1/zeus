@@ -178,6 +178,18 @@ void main() {
     expect(session(hold: 0).progress, 0);
   });
 
+  test('low hold: under 100 ₸ left, only while charging', () {
+    expect(session(cost: 90001).lowHold, isTrue);
+    expect(session(cost: 90001).holdLeft, 9999);
+    expect(session(cost: 90000).lowHold, isFalse, reason: 'exactly 100 ₸');
+    expect(session(cost: 120000).holdLeft, 0, reason: 'never negative');
+    expect(
+      session(cost: 95000, status: SessionStatus.stopping).lowHold,
+      isFalse,
+    );
+    expect(session(hold: 0, cost: 0).lowHold, isFalse);
+  });
+
   test('clock', () {
     expect(formatClock(const Duration(minutes: 18, seconds: 42)), '00:18:42');
     expect(formatClock(const Duration(hours: 1, seconds: 5)), '01:00:05');

@@ -188,5 +188,7 @@
   "summaryWallet": "Кошелёк",
   "summaryTotal": "Итого",
   "receiptPdf": "Скачать чек PDF",
-  "receiptPending": "Чек формируется"
+  "receiptPending": "Чек формируется",
+  "holdLow": "Осталось {amount} из лимита — скоро зарядка остановится",
+  "@holdLow": {"placeholders": {"amount": {"type": "String"}}}
 }

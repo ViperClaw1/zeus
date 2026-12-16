@@ -217,3 +217,39 @@ class SessionTelemetry extends StatelessWidget {
     );
   }
 }
+
+/// «Осталось 64 ₸ из лимита…» while less than 100 ₸ of the hold is left
+/// ([ChargingSession.lowHold]); nothing otherwise.
+class HoldWarning extends StatelessWidget {
+  const HoldWarning({required this.session, super.key});
+
+  final ChargingSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!session.lowHold) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: ZeusColors.textPrimary,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            const ZeusIcon(ZeusIcons.danger, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.holdLow(formatTenge(session.holdLeft)),
+                style: ZeusTextStyles.caption.copyWith(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

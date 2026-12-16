@@ -1063,6 +1063,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Чек формируется'**
   String get receiptPending;
+
+  /// No description provided for @holdLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {amount} из лимита — скоро зарядка остановится'**
+  String holdLow(String amount);
 }
 
 class _AppLocalizationsDelegate

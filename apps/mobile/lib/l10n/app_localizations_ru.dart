@@ -547,4 +547,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get receiptPending => 'Чек формируется';
+
+  @override
+  String holdLow(String amount) {
+    return 'Осталось $amount из лимита — скоро зарядка остановится';
+  }
 }

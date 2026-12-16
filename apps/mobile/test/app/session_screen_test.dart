@@ -172,6 +172,34 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('under 100 ₸ of the hold left → warning, live over WS', (
+    tester,
+  ) async {
+    await pumpSession(tester, session());
+    expect(find.textContaining('Осталось'), findsNothing);
+    channels.single.send({
+      'type': 'session.update',
+      'session': {
+        'id': 'sess-1',
+        'status': 'charging',
+        'stationId': 's1',
+        'connectorId': 'c1',
+        'startedAt': DateTime.now().toUtc().toIso8601String(),
+        'energyWh': 7000,
+        'cost': 93600,
+        'holdAmount': 100000,
+      },
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text('Осталось 64$nb₸ из лимита — скоро зарядка остановится'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull, reason: 'fits the screen');
+    await unmount(tester);
+  });
+
   group('completed: the summary (217:5324)', () {
     final start = DateTime(2026, 11, 20, 14, 32);
     ChargingSession done({String? stop, String? receipt}) => session(

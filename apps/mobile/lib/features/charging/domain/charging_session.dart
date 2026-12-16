@@ -67,6 +67,20 @@ class ChargingSession {
   /// Charging time so far, or in total once ended.
   Duration elapsed(DateTime now) => (endedAt ?? now).difference(startedAt);
 
+  /// What is left of the hold: `holdAmount − cost`, never below 0.
+  int get holdLeft => holdAmount - cost < 0 ? 0 : holdAmount - cost;
+
+  /// Less than 100 ₸ of the hold left while charging: the system stops the
+  /// session when the hold runs out, the screen warns first (spec
+  /// charging-session «Остаток средств»).
+  bool get lowHold =>
+      status == SessionStatus.charging &&
+      holdAmount > 0 &&
+      holdLeft < lowHoldTiyn;
+
+  /// 100 ₸.
+  static const lowHoldTiyn = 10000;
+
   /// The gauge: SoC when the station sends it, else the share of the limit
   /// spent (cost / hold).
   double get progress => socPercent != null

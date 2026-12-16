@@ -50,6 +50,8 @@
 | `AUTH_COOKIE_SECURE` | не задавать (по умолчанию `true`); `false` только в dev по http, с `NODE_ENV=production` API не стартует |
 | `S3_*` | пока не задаём — загрузка фото станций выключена |
 | `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | из JSON-ключа сервисного аккаунта Firebase (`project_id`, `client_email`, `private_key` — с `\n` одной строкой); без них push не отправляются |
+| `SENTRY_DSN` | DSN проекта Sentry для бэкенда (один на API и CSMS, различаются тегом `service`); пусто — ошибки не отправляются |
+| `SENTRY_ENVIRONMENT` | `staging` или `production` (по умолчанию — `NODE_ENV`); `SENTRY_RELEASE` не задавать — подставляется тег образа в `prod.yml` |
 | `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` | MariaDB SteVe |
 | `DB_PASSWORD` | = `MARIADB_PASSWORD` (так его читает SteVe) |
 | `AUTH_USER`, `AUTH_PASSWORD` | вход в UI SteVe |

@@ -8,6 +8,7 @@ import 'package:zeus_mobile/app/profile/about_screen.dart';
 import 'package:zeus_mobile/app/profile/history_screen.dart';
 import 'package:zeus_mobile/app/profile/profile_screen.dart';
 import 'package:zeus_mobile/app/profile/settings_screen.dart';
+import 'package:zeus_mobile/app/profile/wallet_screen.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
@@ -117,6 +118,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'history',
                 builder: (_, _) => const HistoryScreen(),
+              ),
+              GoRoute(
+                path: 'wallet',
+                builder: (_, _) => const WalletScreen(),
               ),
               GoRoute(
                 path: 'about',

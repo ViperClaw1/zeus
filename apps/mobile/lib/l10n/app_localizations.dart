@@ -1075,6 +1075,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Открыть экран зарядки'**
   String get openSession;
+
+  /// No description provided for @wallet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кошелёк'**
+  String get wallet;
+
+  /// No description provided for @walletOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции'**
+  String get walletOperations;
+
+  /// No description provided for @walletEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операций пока нет'**
+  String get walletEmpty;
+
+  /// No description provided for @opTopup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнение'**
+  String get opTopup;
+
+  /// No description provided for @opTopupKaspi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнение · Kaspi'**
+  String get opTopupKaspi;
+
+  /// No description provided for @opTopupCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнение картой'**
+  String get opTopupCard;
+
+  /// No description provided for @opCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка'**
+  String get opCharging;
+
+  /// No description provided for @opRefund.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат'**
+  String get opRefund;
+
+  /// No description provided for @opAdjustment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корректировка'**
+  String get opAdjustment;
 }
 
 class _AppLocalizationsDelegate

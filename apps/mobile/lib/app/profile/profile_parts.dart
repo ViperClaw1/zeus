@@ -153,3 +153,25 @@ Widget valueChevron(String value) => Row(
 /// Localized names for the language picker.
 String languageName(AppLocalizations l10n, String code) =>
     code == 'kk' ? l10n.languageKk : l10n.languageRu;
+
+/// Calls [onShown] once, the first time a lazy list lays it out: put it after
+/// the last row to load the next page.
+class LoadMoreTrigger extends StatefulWidget {
+  const LoadMoreTrigger({required this.onShown, super.key});
+
+  final VoidCallback onShown;
+
+  @override
+  State<LoadMoreTrigger> createState() => _LoadMoreTriggerState();
+}
+
+class _LoadMoreTriggerState extends State<LoadMoreTrigger> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onShown());
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 1);
+}

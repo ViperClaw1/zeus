@@ -556,4 +556,31 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get openSession => 'Зарядтау экранын ашу';
+
+  @override
+  String get wallet => 'Әмиян';
+
+  @override
+  String get walletOperations => 'Операциялар';
+
+  @override
+  String get walletEmpty => 'Әзірге операциялар жоқ';
+
+  @override
+  String get opTopup => 'Толтыру';
+
+  @override
+  String get opTopupKaspi => 'Толтыру · Kaspi';
+
+  @override
+  String get opTopupCard => 'Картамен толтыру';
+
+  @override
+  String get opCharging => 'Зарядтау';
+
+  @override
+  String get opRefund => 'Қайтару';
+
+  @override
+  String get opAdjustment => 'Түзету';
 }

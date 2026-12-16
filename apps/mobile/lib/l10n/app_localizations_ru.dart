@@ -555,4 +555,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openSession => 'Открыть экран зарядки';
+
+  @override
+  String get wallet => 'Кошелёк';
+
+  @override
+  String get walletOperations => 'Операции';
+
+  @override
+  String get walletEmpty => 'Операций пока нет';
+
+  @override
+  String get opTopup => 'Пополнение';
+
+  @override
+  String get opTopupKaspi => 'Пополнение · Kaspi';
+
+  @override
+  String get opTopupCard => 'Пополнение картой';
+
+  @override
+  String get opCharging => 'Зарядка';
+
+  @override
+  String get opRefund => 'Возврат';
+
+  @override
+  String get opAdjustment => 'Корректировка';
 }

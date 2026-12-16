@@ -50,7 +50,7 @@ class HistoryScreen extends ConsumerWidget {
             const Center(child: CircularProgressIndicator())
           else if (data.hasMore)
             // Built lazily by the list: only when scrolled to the end.
-            _OnShown(
+            LoadMoreTrigger(
               key: ValueKey(data.next),
               onShown: ref.read(historyProvider.notifier).loadMore,
             ),
@@ -58,27 +58,6 @@ class HistoryScreen extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// Calls [onShown] once, the first time the list lays it out.
-class _OnShown extends StatefulWidget {
-  const _OnShown({required this.onShown, super.key});
-
-  final VoidCallback onShown;
-
-  @override
-  State<_OnShown> createState() => _OnShownState();
-}
-
-class _OnShownState extends State<_OnShown> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onShown());
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(height: 1);
 }
 
 /// One session (`219:8515`): bolt, station, date · kWh, cost, «Чек».

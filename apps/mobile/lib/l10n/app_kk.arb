@@ -173,5 +173,14 @@
   "receiptPdf": "PDF чекті жүктеу",
   "receiptPending": "Чек дайындалуда",
   "holdLow": "Лимиттен {amount} қалды — зарядтау жақында тоқтайды",
-  "openSession": "Зарядтау экранын ашу"
+  "openSession": "Зарядтау экранын ашу",
+  "wallet": "Әмиян",
+  "walletOperations": "Операциялар",
+  "walletEmpty": "Әзірге операциялар жоқ",
+  "opTopup": "Толтыру",
+  "opTopupKaspi": "Толтыру · Kaspi",
+  "opTopupCard": "Картамен толтыру",
+  "opCharging": "Зарядтау",
+  "opRefund": "Қайтару",
+  "opAdjustment": "Түзету"
 }

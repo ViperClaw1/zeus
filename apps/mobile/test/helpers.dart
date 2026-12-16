@@ -16,6 +16,7 @@ import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
+import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 
 import 'features/charging/fakes.dart';
 
@@ -81,6 +82,19 @@ class FakeFlagsStorage implements FlagsStorage {
   Future<void> saveLanguage(String code) async => language = code;
 }
 
+/// Wallet history pages by cursor (`null` — the first one).
+class FakeWallet implements WalletRepository {
+  final pages = <String?, ({List<WalletTransaction> items, String? next})>{};
+
+  @override
+  Future<int> balance() async => 0;
+
+  @override
+  Future<({List<WalletTransaction> items, String? next})> transactions({
+    String? cursor,
+  }) async => pages[cursor] ?? (items: <WalletTransaction>[], next: null);
+}
+
 /// `GET /me` / `DELETE /me`: [deleteFailure] is what a delete throws.
 class FakeProfile implements ProfileRepository {
   String number = '+77001234567';
@@ -105,6 +119,7 @@ Future<ProviderContainer> pumpZeusApp(
   Role? initialRole,
   FakeFlagsStorage? flags,
   FakeProfile? profile,
+  FakeWallet? wallet,
   FakeSessions? sessions,
   Locale locale = const Locale('ru'),
   int balance = 12443400,
@@ -130,6 +145,7 @@ Future<ProviderContainer> pumpZeusApp(
       locationRepositoryProvider.overrideWithValue(FakeLocation()),
       profileRepositoryProvider.overrideWithValue(profile ?? FakeProfile()),
       sessionsRepositoryProvider.overrideWithValue(sessions ?? FakeSessions()),
+      walletRepositoryProvider.overrideWithValue(wallet ?? FakeWallet()),
     ],
   );
   addTearDown(container.dispose);

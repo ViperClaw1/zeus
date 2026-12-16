@@ -60,7 +60,7 @@
 
 - [x] **F 16 ч** · вход по телефону, код из SMS, повторная отправка, ошибки; токены в secure storage.
 - [x] **F 24 ч** · карта 2ГИС (`dgis_mobile_sdk`): подключение, метки станций, кластеризация.
-- [ ] **B 16 ч** · staging в РК, CI/CD (Actions → GHCR → deploy по SSH), Sentry, бэкапы, Prometheus + Grafana.
+- [ ] **B 16 ч** · staging в РК, CI/CD (Actions → GHCR → deploy по SSH), Sentry, бэкапы, Prometheus + Grafana. Sentry бэкенда (API, CSMS) — 2026-12-16, без персональных данных ([architecture §9](architecture.md#9-наблюдаемость)); осталось: бэкапы, Prometheus + Grafana.
 - [x] **B 16 ч** · auth: SMS-OTP, JWT access/refresh, rate-limit OTP.
 - [x] **B 8 ч** · роли `client | partner | admin`, guards.
 - [ ] **Гейт Д10** · **Демо Д14:** вход по SMS на staging, первая сборка в TestFlight, карта с тестовыми станциями.
@@ -100,7 +100,7 @@
 #### Н6 (Д36–42)
 
 - [x] **F 28 ч** · живая зарядка (обновление ~1 с): мощность, кВт·ч, сумма, SoC; остановка; итоги и чек; упрощённая анимация. Сам чек появится с Webkassa (Н7), push об остатке — Н8.
-- [ ] **F 12 ч** · баланс: экран, история.
+- [x] **F 12 ч** · баланс: экран, история (Профиль → «Кошелёк», [wallet-payments.md](specs/wallet-payments.md)).
 - [x] **B 24 ч** · WebSocket `/ws/sessions/{id}` и `/ws/stations`: телеметрия и статусы (протокол — в charging-session и stations-map).
 - [x] **B 16 ч** · ledger: счета, проводки, инварианты, холды (`backend/api/src/ledger`, ADR-0007 «Реализация»). Подключение к сессиям (холд, 402, списание) — следующим шагом.
 - [ ] **Демо Д42:** зарядка на симуляторе и тестовой станции без оплаты.

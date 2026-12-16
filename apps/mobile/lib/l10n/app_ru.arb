@@ -191,5 +191,14 @@
   "receiptPending": "Чек формируется",
   "holdLow": "Осталось {amount} из лимита — скоро зарядка остановится",
   "@holdLow": {"placeholders": {"amount": {"type": "String"}}},
-  "openSession": "Открыть экран зарядки"
+  "openSession": "Открыть экран зарядки",
+  "wallet": "Кошелёк",
+  "walletOperations": "Операции",
+  "walletEmpty": "Операций пока нет",
+  "opTopup": "Пополнение",
+  "opTopupKaspi": "Пополнение · Kaspi",
+  "opTopupCard": "Пополнение картой",
+  "opCharging": "Зарядка",
+  "opRefund": "Возврат",
+  "opAdjustment": "Корректировка"
 }

@@ -22,13 +22,14 @@ services:
     <<: *app
     image: ghcr.io/${GH_REPO}/api:${TAG}
     # AUTH_COOKIE_PATH: the browser sees the API under Caddy's /api prefix (ADR-0015).
-    environment: { NODE_OPTIONS: --max-old-space-size=256, AUTH_COOKIE_PATH: /api/v1/auth }
+    # SENTRY_RELEASE: errors are tagged with the deployed image; SENTRY_DSN/SENTRY_ENVIRONMENT come from .env.
+    environment: { NODE_OPTIONS: --max-old-space-size=256, AUTH_COOKIE_PATH: /api/v1/auth, SENTRY_RELEASE: '${TAG}' }
     depends_on: [postgres, redis]
     deploy: { resources: { limits: { memory: 320m } } }
   csms:
     <<: *app
     image: ghcr.io/${GH_REPO}/csms:${TAG}
-    environment: { NODE_OPTIONS: --max-old-space-size=160 }
+    environment: { NODE_OPTIONS: --max-old-space-size=160, SENTRY_RELEASE: '${TAG}' }
     depends_on: [redis, steve]
     deploy: { resources: { limits: { memory: 220m } } }
   # SteVe (ADR-0005): pinned upstream image. Stations reach it through Caddy

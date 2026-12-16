@@ -3,6 +3,7 @@ import { CSMS_ALIVE, OcppCommand, STREAMS } from '@zeus/ocpp-contracts';
 import { Redis } from 'ioredis';
 import { execute, refreshStatuses } from './commands.ts';
 import { loadConfig } from './config.ts';
+import { initSentry, report } from './sentry.ts';
 import { apply, diff, type State } from './diff.ts';
 import { SteveClient } from './steve.ts';
 import { applyTransactions, diffTransactions, meterIds, type OpenTx, type TxState } from './transactions.ts';
@@ -17,6 +18,7 @@ const KEY = {
 /** Bounded stream: the API consumes within seconds; ~1 day of events at pilot scale. */
 const STREAM_MAXLEN = 100_000;
 
+initSentry(process.env); // no SENTRY_DSN → off
 const config = loadConfig(process.env);
 const redis = new Redis(config.redisUrl, { maxRetriesPerRequest: 2 });
 const steve = new SteveClient(config);
@@ -81,6 +83,7 @@ async function tick(): Promise<void> {
     await redis.set(CSMS_ALIVE.key, new Date(lastOkAt).toISOString(), 'EX', CSMS_ALIVE.ttlSec);
   } catch (e) {
     log(`poll failed: ${e instanceof Error ? e.message : String(e)}`);
+    report(e);
   }
   setTimeout(() => void tick(), config.pollMs);
 }
@@ -147,6 +150,7 @@ async function consumeCommands(): Promise<void> {
         continue;
       }
       log(`commands failed: ${e instanceof Error ? e.message : String(e)}`);
+      report(e);
       await new Promise((r) => setTimeout(r, 1000));
     }
   }

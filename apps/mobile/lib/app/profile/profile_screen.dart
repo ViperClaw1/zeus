@@ -39,6 +39,11 @@ class ProfileScreen extends ConsumerWidget {
           onTap: () => context.push('/client/profile/history'),
         ),
         ProfileMenuItem(
+          icon: ZeusIcons.metricWallet,
+          title: l10n.wallet,
+          onTap: () => context.push('/client/profile/wallet'),
+        ),
+        ProfileMenuItem(
           icon: ZeusIcons.infoCircle,
           title: l10n.aboutApp,
           onTap: () => context.push('/client/profile/about'),

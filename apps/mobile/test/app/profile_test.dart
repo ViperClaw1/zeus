@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/profile/history_controller.dart';
+import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 import '../features/charging/fakes.dart';
 import '../helpers.dart';
+
+const nb = '\u00A0';
 
 void main() {
   late FakeAuthRepository auth;
@@ -98,6 +101,78 @@ void main() {
     await openProfile(tester);
     await open(tester, 'История зарядок');
     expect(find.text('Зарядок пока нет'), findsOneWidget);
+  });
+
+  group('wallet', () {
+    WalletTransaction op(
+      String id,
+      WalletTransactionType type,
+      int amount, {
+      TopupMethod? method,
+    }) => WalletTransaction(
+      id: id,
+      type: type,
+      amount: amount,
+      createdAt: DateTime(2026, 12, 14, 9, 5),
+      method: method,
+      sessionId: type == WalletTransactionType.charging ? 'sess-1' : null,
+    );
+
+    testWidgets('balance, signed amounts by type, next page at the end', (
+      tester,
+    ) async {
+      final wallet = FakeWallet()
+        ..pages[null] = (
+          items: [
+            op(
+              't0',
+              WalletTransactionType.topup,
+              500000,
+              method: TopupMethod.kaspi,
+            ),
+            op('t1', WalletTransactionType.charging, -26664),
+            op('t2', WalletTransactionType.refund, 10000),
+            op('t3', WalletTransactionType.adjustment, -100),
+            for (var i = 4; i < 20; i++)
+              op('t$i', WalletTransactionType.topup, 100000),
+          ],
+          next: 'c2',
+        )
+        ..pages['c2'] = (
+          items: [op('last', WalletTransactionType.topup, 100)],
+          next: null,
+        );
+      final container = await pumpZeusApp(
+        tester,
+        repo: auth,
+        initialRole: Role.client,
+        wallet: wallet,
+      );
+      await openProfile(tester);
+      await open(tester, 'Кошелёк');
+
+      expect(find.text('124${nb}434$nb₸'), findsWidgets);
+      expect(find.text('Пополнение · Kaspi'), findsOneWidget);
+      expect(find.text('+5${nb}000$nb₸'), findsOneWidget);
+      expect(find.text('Зарядка'), findsOneWidget);
+      expect(find.text('−266$nb₸'), findsOneWidget);
+      expect(find.text('Возврат'), findsOneWidget);
+      expect(find.text('Корректировка'), findsOneWidget);
+      expect(find.text('14 декабря, 09:05'), findsWidgets);
+
+      for (var i = 0; i < 3; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -5000));
+        await tester.pumpAndSettle();
+      }
+      expect(container.read(walletHistoryProvider).value!.items, hasLength(21));
+    });
+
+    testWidgets('no operations → empty text', (tester) async {
+      await pumpZeusApp(tester, repo: auth, initialRole: Role.client);
+      await openProfile(tester);
+      await open(tester, 'Кошелёк');
+      expect(find.text('Операций пока нет'), findsOneWidget);
+    });
   });
 
   testWidgets('settings: language switches at once and is saved', (

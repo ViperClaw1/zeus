@@ -12,6 +12,7 @@ import 'package:dio/dio.dart';
 import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
+import 'package:zeus_api/src/model/network_stats.dart';
 import 'package:zeus_api/src/model/opex_input.dart';
 import 'package:zeus_api/src/model/partner_document.dart';
 import 'package:zeus_api/src/model/partner_payouts.dart';
@@ -21,6 +22,7 @@ import 'package:zeus_api/src/model/payout_input.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/station_input.dart';
 import 'package:zeus_api/src/model/station_month.dart';
+import 'package:zeus_api/src/model/station_stats.dart';
 
 class AdminApi {
 
@@ -923,6 +925,180 @@ _responseData = rawData == null ? null : deserialize<AdminStation, AdminStation>
     }
 
     return Response<AdminStation>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Статистика станции за период — карточка станции
+  /// 
+  ///
+  /// Parameters:
+  /// * [stationId] 
+  /// * [period] - Календарный период по времени Алматы, в который входит `date`: день (столбики по часам), неделя с понедельника и месяц (по дням), год (по месяцам)
+  /// * [date] - День внутри периода, по умолчанию сегодня (Алматы)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [StationStats] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<StationStats>> getAdminStationStats({ 
+    required String stationId,
+    required String period,
+    DateTime? date,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/stations/{stationId}/stats'.replaceAll('{' r'stationId' '}', Uri.encodeComponent(stationId.toString()),);
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'period': period,
+      if (date != null) r'date': date,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    StationStats? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<StationStats, StationStats>(rawData, 'StationStats', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<StationStats>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Статистика всей сети за период — «Финансы и аналитика»
+  /// 
+  ///
+  /// Parameters:
+  /// * [period] - Календарный период по времени Алматы, в который входит `date`: день (столбики по часам), неделя с понедельника и месяц (по дням), год (по месяцам)
+  /// * [date] - День внутри периода, по умолчанию сегодня (Алматы)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [NetworkStats] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<NetworkStats>> getNetworkStats({ 
+    required String period,
+    DateTime? date,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/stats';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'period': period,
+      if (date != null) r'date': date,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    NetworkStats? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<NetworkStats, NetworkStats>(rawData, 'NetworkStats', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<NetworkStats>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

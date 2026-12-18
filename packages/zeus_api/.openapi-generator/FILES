@@ -32,6 +32,8 @@ lib/src/model/create_topup_request.dart
 lib/src/model/device_registration.dart
 lib/src/model/list_wallet_transactions200_response.dart
 lib/src/model/me.dart
+lib/src/model/network_stats.dart
+lib/src/model/network_stats_stations_inner.dart
 lib/src/model/opex_input.dart
 lib/src/model/otp_request.dart
 lib/src/model/otp_verify_request.dart
@@ -53,7 +55,11 @@ lib/src/model/station.dart
 lib/src/model/station_input.dart
 lib/src/model/station_month.dart
 lib/src/model/station_month_opex_inner.dart
+lib/src/model/station_stats.dart
+lib/src/model/station_stats_connectors_inner.dart
 lib/src/model/station_summary.dart
+lib/src/model/stats_bucket.dart
+lib/src/model/stats_totals.dart
 lib/src/model/support_ticket.dart
 lib/src/model/tariff.dart
 lib/src/model/wallet.dart

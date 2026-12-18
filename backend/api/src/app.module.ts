@@ -7,11 +7,12 @@ import { MetricsService } from './health/metrics.service';
 import { InfraModule } from './infra/infra.module';
 import { PartnersModule } from './partners/partners.module';
 import { StationsModule } from './stations/stations.module';
+import { StatsModule } from './stats/stats.module';
 import { UsersModule } from './users/users.module';
 import { WalletModule } from './wallet/wallet.module';
 
 @Module({
-  imports: [InfraModule, AuthModule, UsersModule, StationsModule, WalletModule, PartnersModule],
+  imports: [InfraModule, AuthModule, UsersModule, StationsModule, WalletModule, PartnersModule, StatsModule],
   controllers: [HealthController],
   providers: [HealthService, HealthRepository, MetricsService],
 })

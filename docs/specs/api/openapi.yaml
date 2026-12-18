@@ -426,6 +426,25 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/StationOffline' }
+  /partner/stations/{stationId}/stats:
+    get:
+      tags: [partner]
+      operationId: getPartnerStationStats
+      summary: Статистика своей станции за период
+      description: Чужая станция — 404. Доли за период нет — она считается только при закрытии месяца (`/partner/dashboard`).
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/StatsPeriod'
+        - $ref: '#/components/parameters/StatsDate'
+      responses:
+        '200':
+          description: Статистика
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationStats' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /partner/accruals:
     get:
       tags: [partner]
@@ -678,6 +697,40 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/StationOffline' }
+  /admin/stations/{stationId}/stats:
+    get:
+      tags: [admin]
+      operationId: getAdminStationStats
+      summary: Статистика станции за период — карточка станции
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/StatsPeriod'
+        - $ref: '#/components/parameters/StatsDate'
+      responses:
+        '200':
+          description: Статистика
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationStats' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/stats:
+    get:
+      tags: [admin]
+      operationId: getNetworkStats
+      summary: Статистика всей сети за период — «Финансы и аналитика»
+      parameters:
+        - $ref: '#/components/parameters/StatsPeriod'
+        - $ref: '#/components/parameters/StatsDate'
+      responses:
+        '200':
+          description: Статистика
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NetworkStats' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /admin/stations/{stationId}/months/{month}:
     get:
       tags: [admin]
@@ -982,6 +1035,17 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    StatsPeriod:
+      name: period
+      in: query
+      required: true
+      description: 'Календарный период по времени Алматы, в который входит `date`: день (столбики по часам), неделя с понедельника и месяц (по дням), год (по месяцам)'
+      schema: { type: string, enum: [day, week, month, year] }
+    StatsDate:
+      name: date
+      in: query
+      description: День внутри периода, по умолчанию сегодня (Алматы)
+      schema: { type: string, format: date, examples: ['2026-12-18'] }
     SessionId:
       name: sessionId
       in: path
@@ -1456,6 +1520,76 @@ components:
           description: 'Начислено и ещё не выплачено: баланс partner_payable'
         stationsOnline: { type: integer }
         stationsTotal: { type: integer }
+    StatsTotals:
+      type: object
+      description: 'Зарядки, закончившиеся в периоде (по `endedAt`), — как их считает закрытие месяца'
+      required: [revenue, energyWh, sessions, failedSessions, chargeSeconds]
+      properties:
+        revenue:
+          $ref: '#/components/schemas/Money'
+          description: Выручка — списано с клиентов за эти зарядки (проводки `revenue` в ledger)
+        energyWh: { type: integer, format: int64, description: Отдано энергии }
+        sessions: { type: integer, description: Завершённые зарядки }
+        failedSessions: { type: integer, description: 'Прерванные (`failed`): обрыв связи, отказ станции' }
+        chargeSeconds: { type: integer, format: int64, description: 'Суммарное время зарядок, от старта до конца' }
+    StatsBucket:
+      type: object
+      required: [from, revenue, energyWh, sessions]
+      properties:
+        from: { type: string, format: date-time, description: Начало часа, дня или месяца }
+        revenue: { $ref: '#/components/schemas/Money' }
+        energyWh: { type: integer, format: int64 }
+        sessions: { type: integer, description: Завершённые зарядки }
+    StationStats:
+      type: object
+      required: [from, to, totals, previous, series, connectors]
+      properties:
+        from: { type: string, format: date-time, description: Начало периода }
+        to: { type: string, format: date-time, description: 'Конец периода (не включая)' }
+        totals: { $ref: '#/components/schemas/StatsTotals' }
+        previous:
+          $ref: '#/components/schemas/StatsTotals'
+          description: 'Тот же период до этого: вчера, прошлая неделя, месяц, год — для «+8 % к вчера»'
+        series:
+          type: array
+          description: 'Все часы, дни или месяцы периода по порядку, пустые — с нулями'
+          items: { $ref: '#/components/schemas/StatsBucket' }
+        connectors:
+          type: array
+          description: Все коннекторы станции по `ocppConnectorId`
+          items:
+            type: object
+            required: [connectorId, ocppConnectorId, sessions, energyWh]
+            properties:
+              connectorId: { type: string, format: uuid }
+              ocppConnectorId: { type: integer }
+              sessions: { type: integer, description: Завершённые зарядки }
+              energyWh: { type: integer, format: int64 }
+    NetworkStats:
+      type: object
+      required: [from, to, totals, previous, series, stations]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        totals: { $ref: '#/components/schemas/StatsTotals' }
+        previous: { $ref: '#/components/schemas/StatsTotals' }
+        series:
+          type: array
+          items: { $ref: '#/components/schemas/StatsBucket' }
+        stations:
+          type: array
+          description: 'Все станции, по выручке за период — сверху больше; «Топ-5» — первые пять'
+          items:
+            type: object
+            required: [stationId, number, name, address, revenue, energyWh, sessions]
+            properties:
+              stationId: { type: string, format: uuid }
+              number: { type: integer }
+              name: { type: string }
+              address: { type: [string, 'null'] }
+              revenue: { $ref: '#/components/schemas/Money' }
+              energyWh: { type: integer, format: int64 }
+              sessions: { type: integer, description: Завершённые зарядки }
     SupportTicket:
       type: object
       required: [id, status, createdAt]

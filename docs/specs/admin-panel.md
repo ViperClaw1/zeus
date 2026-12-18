@@ -30,6 +30,8 @@
 | DELETE | `/admin/stations/{id}/photos/{photoId}` | Удалить фото (`photoId` — последний сегмент URL) |
 | POST | `/admin/stations/{id}/reset` | Перезагрузка (Soft Reset), ответ станции |
 | POST | `/admin/stations/{id}/connectors/{connectorId}/unlock` | Разблокировать коннектор (`connectorId` — `Connector.id`), ответ станции |
+| GET | `/admin/stations/{id}/stats?period=&date=` | Карточка станции: плитки, «Количество потребления», «Финансы за день» (выручка) |
+| GET | `/admin/stats?period=&date=` | «Финансы и аналитика»: выручка, кВт·ч, сессии по дням; доход по станциям |
 | POST | `/admin/refunds` | Ручной возврат |
 
 Коды ошибок станций: `station_exists` (409 — номер или `ocppId` заняты), `connector_in_use` (409 — у удаляемого коннектора есть история зарядок, его можно только оставить), `partner_not_found` (400), `partner_rate_mismatch` (400 — `partnerRateBp` обязательна у станции партнёра и запрещена у станции ZEUS), `duplicate_connector` (400), `unsupported_photo` и `too_many_photos` (400), `payload_too_large` (413), `storage_unavailable` (503 — S3 не настроен), `station_offline` (409 — команда не отправлена, станция не на связи).
@@ -50,6 +52,13 @@
 - [x] Аудит: таблица `audit_log` (кто, действие, id сущности, до/после JSON), запись в той же транзакции, что и изменение. Только добавление.
 - [x] Фото станции: объект в S3 (MinIO, ADR-0008) `stations/{id}/{uuid}.{ext}`, публичный URL в `stations.photos`, аудит `station.photo.add/remove`. Бакет и политика публичного чтения `stations/*` создаются при первой загрузке. Без `S3_*` загрузка отвечает 503, в production API без них не стартует.
 - [ ] Просмотр журнала аудита в админке — нет в контракте.
+- [x] Агрегаты (2026-12-18, `backend/api/src/stats`): `GET /admin/stations/{id}/stats`, `GET /admin/stats`, у партнёра — `GET /partner/stations/{id}/stats`. Период — день (по часам), неделя с понедельника и месяц (по дням), год (по месяцам), по времени Алматы; `date` — любой день внутри, по умолчанию сегодня («Выбрать дату»). Правила счёта:
+  - зарядка попадает в период по `endedAt`, как в закрытии месяца; идущие не считаются;
+  - выручка — проводки `revenue` расчёта зарядки (`session:<id>:settle`), то есть ровно то, что видит ledger;
+  - `sessions` — завершённые, `failedSessions` — прерванные («3 прервано»), энергия и время заряда — по тем и другим;
+  - `previous` — те же итоги за прошлый период: «+8 % к вчера» считает клиент;
+  - пиковый час и «самое тихое время» клиент находит по `series`.
+- Агрегатов нет для: комиссии эквайринга (нет эквайринга, Н7), доли партнёра за день — доля считается только при закрытии месяца, после opex (за последний закрытый месяц — в `/partner/dashboard`); LED-рекламы, парковки и штрафов, способов оплаты (нет в объёме или нет платежей); аптайма (история связи не хранится); модели и прошивки станции (нет в контракте).
 - [x] F: приложение `apps/admin` (Flutter Web, одна точка входа `lib/main.dart`, `--dart-define=FLAVOR`/`API_BASE_URL`; по умолчанию dev и `http://localhost:3000/v1`). Локально: `flutter run -d chrome --web-port 5000` в `apps/admin` — origin `http://localhost:5000` должен быть в `CORS_ORIGINS` API, иначе refresh по cookie отвечает 403 `origin_forbidden`. Деплой — job `admin-web` в `deploy.yml`.
 - [x] F: компоненты `zeus_ui` по «Компоненты · Admin Web» (`340:1119`): `ZeusSidebar`, `ZeusTopbar`, `ZeusProfileButton`, `ZeusAdminButton`, `ZeusAdminIconButton`, `ZeusStatusChip`, `ZeusKpiTile`, `ZeusConfirmDialog`. Тумблер (`379:8486`) не нужен, пока нет «Вкл» ([design](../design.md#открытые-вопросы-к-заказчику), вопрос 11).
 - [x] F: оболочка — сайдбар со всеми разделами, топбар, маршрут на каждый раздел.

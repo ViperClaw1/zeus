@@ -8,7 +8,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// Column flex weights; actions take a fixed width on the right.
-const _flex = [24, 20, 12, 10, 14, 10];
+const _flex = [22, 19, 11, 9, 14, 15];
 const _actionsWidth = 216.0;
 const _switchWidth = 70.0;
 
@@ -121,7 +121,12 @@ class StationRow extends StatelessWidget {
           ),
           plain(l.powerKw(s.maxPowerKw)),
           plain(l.tariffPerKwh(formatTenge(s.pricePerKwh, withTiyn: true))),
-          plain(s.partnerId == null ? 'ZEUS' : l.ownerPartner),
+          Text(
+            s.partnerId == null ? 'ZEUS' : s.partnerName ?? l.ownerPartner,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ZeusTextStyles.body,
+          ),
         ],
         EnabledSwitch(station: s),
         dimmed: !s.live.enabled,

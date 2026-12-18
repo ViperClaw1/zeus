@@ -157,6 +157,37 @@ void main() {
       );
     });
 
+    test('partner, idle fee, disabled', () {
+      final a = station(partnerId: 'p1', idleFee: true);
+      final b = station(partnerId: 'p2', enabled: false);
+      expect(const StationFilter(partnerId: 'p1').passes(b), isFalse);
+      expect(const StationFilter(idleFee: true).passes(a), isTrue);
+      expect(const StationFilter(idleFee: true).passes(b), isFalse);
+      expect(const StationFilter().passes(b), isTrue); // shown by default
+      expect(const StationFilter(showDisabled: false).passes(b), isFalse);
+      expect(
+        const StationFilter(
+          partnerId: 'p1',
+          idleFee: true,
+          showDisabled: false,
+        ).count,
+        3,
+      );
+    });
+
+    test('partners: one entry each with its station count, by name', () {
+      final list = StationFilter.partnersOf([
+        station(partnerId: 'p2', partnerName: 'Б'),
+        station(partnerId: 'p1', partnerName: 'А'),
+        station(partnerId: 'p2', partnerName: 'Б'),
+        station(),
+      ]);
+      expect(list, [
+        (id: 'p1', name: 'А', stations: 1),
+        (id: 'p2', name: 'Б', stations: 2),
+      ]);
+    });
+
     test('count: one per chip and switch', () {
       const f = StationFilter(
         owner: StationOwner.partners,

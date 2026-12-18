@@ -53,6 +53,13 @@ class FakeStationsRepository implements StationsRepository {
     return stations;
   }
 
+  /// [fresh] answers `get` when set (a newer server copy), else the listed one.
+  AdminStation? fresh;
+
+  @override
+  Future<AdminStation> get(String id) async =>
+      fresh ?? stations.firstWhere((s) => s.id == id);
+
   @override
   Future<({CommandResult result, String? reason})> reset(String id) async {
     resets.add(id);
@@ -106,7 +113,10 @@ AdminStation station({
   List<ConnectorStatus> connectors = const [ConnectorStatus.available],
   List<AdminConnector>? plugs,
   String? partnerId,
+  String? partnerName,
   bool barrier = false,
+  bool idleFee = false,
+  List<ActiveCharge> charges = const [],
 }) {
   final all = plugs ?? [for (final c in connectors) plug(c)];
   return AdminStation(
@@ -117,7 +127,10 @@ AdminStation station({
     maxPowerKw: 120,
     pricePerKwh: 1950,
     partnerId: partnerId,
+    partnerName: partnerName,
     hasBarrier: barrier,
+    idleFee: idleFee,
+    activeCharges: charges,
     live: StationLive(
       id: id,
       online: online,

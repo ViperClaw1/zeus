@@ -152,15 +152,37 @@
     }
   },
   "resetText": "Станция будет недоступна 1–2 минуты.",
-  "resetCharging": "{count, plural, one{Сейчас идёт {count} зарядка — она будет завершена.} few{Сейчас идут {count} зарядки — они будут завершены.} other{Сейчас идут {count} зарядок — они будут завершены.}}",
+  "resetCharging": "{count, plural, one{Сейчас идёт {count} зарядка ({details}) — она будет завершена, клиент получит чек.} few{Сейчас идут {count} зарядки ({details}) — они будут завершены, клиенты получат чеки.} other{Сейчас идут {count} зарядок ({details}) — они будут завершены, клиенты получат чеки.}}",
   "@resetCharging": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "details": {
+        "type": "String"
       }
     }
   },
   "cancel": "Отмена",
+  "chargeOnConnector": "коннектор {number}, {minutes} мин",
+  "@chargeOnConnector": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "chargeMinutes": "{minutes} мин",
+  "@chargeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "resetAccepted": "{number} перезагружается",
   "@resetAccepted": {
     "placeholders": {
@@ -202,6 +224,20 @@
   "filterMore": "Дополнительно",
   "filterBarrier": "Есть шлагбаум",
   "filterBarrierHint": "Въезд по звонку",
+  "filterIdleFee": "Включена плата за простой",
+  "filterShowDisabled": "Показывать выключенные",
+  "allPartners": "Все партнёры",
+  "partnerStations": "{name} · {count, plural, one{{count} станция} few{{count} станции} other{{count} станций}}",
+  "@partnerStations": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "showStations": "{count, plural, =0{Нет станций} one{Показать {count} станцию} few{Показать {count} станции} other{Показать {count} станций}}",
   "@showStations": {
     "placeholders": {

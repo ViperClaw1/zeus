@@ -281,17 +281,28 @@ class AppLocalizationsKk extends AppLocalizations {
   String get resetText => 'Станция 1–2 минут қолжетімсіз болады.';
 
   @override
-  String resetCharging(int count) {
+  String resetCharging(int count, String details) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Қазір $count зарядтау жүріп жатыр — олар аяқталады.',
+      other:
+          'Қазір $count зарядтау жүріп жатыр ($details) — олар аяқталады, клиенттер чек алады.',
     );
     return '$_temp0';
   }
 
   @override
   String get cancel => 'Болдырмау';
+
+  @override
+  String chargeOnConnector(int number, int minutes) {
+    return '$number-қосқыш, $minutes мин';
+  }
+
+  @override
+  String chargeMinutes(int minutes) {
+    return '$minutes мин';
+  }
 
   @override
   String resetAccepted(String number) {
@@ -350,6 +361,25 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get filterBarrierHint => 'Қоңырау арқылы кіру';
+
+  @override
+  String get filterIdleFee => 'Тұрып қалу ақысы қосулы';
+
+  @override
+  String get filterShowDisabled => 'Өшірулілерді көрсету';
+
+  @override
+  String get allPartners => 'Барлық серіктестер';
+
+  @override
+  String partnerStations(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станция',
+    );
+    return '$name · $_temp0';
+  }
 
   @override
   String showStations(int count) {

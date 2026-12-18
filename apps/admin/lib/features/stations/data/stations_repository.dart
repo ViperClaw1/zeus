@@ -22,7 +22,21 @@ class StationsRepository {
   Future<List<AdminStation>> list() async {
     try {
       final res = await _api.listAdminStations();
-      return [for (final s in res.data ?? const <api.AdminStation>[]) _map(s)];
+      return [
+        for (final s in res.data ?? const <api.AdminStation>[])
+          adminStationFromApi(s),
+      ];
+    } on Object catch (e) {
+      throw AppFailure.from(e);
+    }
+  }
+
+  /// One fresh station: the reset confirm needs today's `activeSessions`.
+  Future<AdminStation> get(String id) async {
+    try {
+      return adminStationFromApi(
+        (await _api.getAdminStation(stationId: id)).data!,
+      );
     } on Object catch (e) {
       throw AppFailure.from(e);
     }
@@ -54,7 +68,7 @@ class StationsRepository {
         stationId: id,
         stationInput: _input(s, enabled: enabled),
       );
-      return _map(res.data!);
+      return adminStationFromApi(res.data!);
     } on Object catch (e) {
       throw AppFailure.from(e);
     }
@@ -91,26 +105,40 @@ class StationsRepository {
             ),
         ],
       );
-
-  static AdminStation _map(api.AdminStation s) => AdminStation(
-    id: s.id,
-    number: s.number,
-    name: s.name,
-    address: s.address,
-    maxPowerKw: s.maxPowerKw.round(),
-    pricePerKwh: s.tariff.pricePerKwh,
-    partnerId: s.partnerId,
-    hasBarrier: s.barrierPhones != null,
-    live: StationLive(
-      id: s.id,
-      online: s.online,
-      enabled: s.enabled,
-      availableConnectors: s.availableConnectors,
-      totalConnectors: s.totalConnectors,
-      connectors: [for (final c in s.connectors) _connector(c)],
-    ),
-  );
 }
+
+/// `AdminStation` → a list row; `activeSessions` get their connector's
+/// `ocppConnectorId` by `connectorId`.
+AdminStation adminStationFromApi(api.AdminStation s) => AdminStation(
+  id: s.id,
+  number: s.number,
+  name: s.name,
+  address: s.address,
+  maxPowerKw: s.maxPowerKw.round(),
+  pricePerKwh: s.tariff.pricePerKwh,
+  partnerId: s.partnerId,
+  partnerName: s.partnerName,
+  hasBarrier: s.barrierPhones != null,
+  idleFee: (s.tariff.idleFeePerMinute ?? 0) > 0,
+  activeCharges: [
+    for (final a in s.activeSessions)
+      ActiveCharge(
+        connector: s.connectors
+            .where((c) => c.id == a.connectorId)
+            .firstOrNull
+            ?.ocppConnectorId,
+        startedAt: a.startedAt,
+      ),
+  ],
+  live: StationLive(
+    id: s.id,
+    online: s.online,
+    enabled: s.enabled,
+    availableConnectors: s.availableConnectors,
+    totalConnectors: s.totalConnectors,
+    connectors: [for (final c in s.connectors) _connector(c)],
+  ),
+);
 
 /// `station.status` payload (a whole `StationSummary`) → live fields.
 StationLive liveFromJson(Object? json) {

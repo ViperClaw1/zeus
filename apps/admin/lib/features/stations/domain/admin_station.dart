@@ -64,6 +64,15 @@ class StationLive {
   final List<AdminConnector> connectors;
 }
 
+/// A charge in progress (`activeSessions`), for the reset confirm.
+class ActiveCharge {
+  const ActiveCharge({required this.connector, required this.startedAt});
+
+  /// `ocppConnectorId` of its connector; null — not reported.
+  final int? connector;
+  final DateTime startedAt;
+}
+
 /// A row of the admin station list (`AdminStation`, fields the list shows).
 class AdminStation {
   const AdminStation({
@@ -76,6 +85,9 @@ class AdminStation {
     required this.partnerId,
     required this.hasBarrier,
     required this.live,
+    this.partnerName,
+    this.idleFee = false,
+    this.activeCharges = const [],
   });
 
   final String id;
@@ -90,9 +102,18 @@ class AdminStation {
   /// Null — a ZEUS station.
   final String? partnerId;
 
+  /// Company name, else the partner's phone; null — a ZEUS station.
+  final String? partnerName;
+
   /// `barrierPhones != null`: entry by a call.
   final bool hasBarrier;
+
+  /// `tariff.idleFeePerMinute > 0`.
+  final bool idleFee;
   final StationLive live;
+
+  /// As of the last `GET`: WS events don't carry them.
+  final List<ActiveCharge> activeCharges;
 
   /// Disabled wins (an admin's choice beats the link); then offline; then any
   /// faulted connector; then any charging one.
@@ -120,8 +141,11 @@ class AdminStation {
     maxPowerKw: maxPowerKw,
     pricePerKwh: pricePerKwh,
     partnerId: partnerId,
+    partnerName: partnerName,
     hasBarrier: hasBarrier,
+    idleFee: idleFee,
     live: live,
+    activeCharges: activeCharges,
   );
 
   /// Case-insensitive substring of number, name or address; «ё» = «е».
@@ -143,12 +167,18 @@ enum StationOwner { zeus, partners }
 class StationFilter {
   const StationFilter({
     this.owner,
+    this.partnerId,
     this.types = const {},
     this.powers = const {},
     this.barrier = false,
+    this.idleFee = false,
+    this.showDisabled = true,
   });
 
   final StationOwner? owner;
+
+  /// One partner; only with [StationOwner.partners].
+  final String? partnerId;
   final Set<ConnectorType> types;
 
   /// Connector power, kW.
@@ -157,17 +187,30 @@ class StationFilter {
   /// Only stations with a barrier.
   final bool barrier;
 
-  /// Chosen chips and switches («Фильтры · 4»); 0 — no filter.
+  /// Only stations with an idle fee.
+  final bool idleFee;
+
+  /// On by default; off hides disabled stations from every tab.
+  final bool showDisabled;
+
+  /// Chosen chips and switches off their default («Фильтры · 4»); 0 — no
+  /// filter.
   int get count =>
       (owner == null ? 0 : 1) +
+      (partnerId == null ? 0 : 1) +
       types.length +
       powers.length +
-      (barrier ? 1 : 0);
+      (barrier ? 1 : 0) +
+      (idleFee ? 1 : 0) +
+      (showDisabled ? 0 : 1);
 
   bool passes(AdminStation s) {
     if (owner == StationOwner.zeus && s.partnerId != null) return false;
     if (owner == StationOwner.partners && s.partnerId == null) return false;
+    if (partnerId != null && s.partnerId != partnerId) return false;
     if (barrier && !s.hasBarrier) return false;
+    if (idleFee && !s.idleFee) return false;
+    if (!showDisabled && !s.live.enabled) return false;
     if (types.isEmpty && powers.isEmpty) return true;
     return s.live.connectors.any(
       (c) =>
@@ -181,6 +224,24 @@ class StationFilter {
     for (final s in all)
       for (final c in s.live.connectors) c.powerKw,
   }.toList()..sort();
+
+  /// Partner picker: id → name and station count, by name.
+  static List<({String id, String name, int stations})> partnersOf(
+    List<AdminStation> all,
+  ) {
+    final byId = <String, ({String id, String name, int stations})>{};
+    for (final s in all) {
+      final id = s.partnerId;
+      if (id == null) continue;
+      final p = byId[id];
+      byId[id] = (
+        id: id,
+        name: s.partnerName ?? '—',
+        stations: (p?.stations ?? 0) + 1,
+      );
+    }
+    return byId.values.toList()..sort((a, b) => a.name.compareTo(b.name));
+  }
 }
 
 /// One page of the list: `search` and `filter` narrow everything, tab [counts] follow

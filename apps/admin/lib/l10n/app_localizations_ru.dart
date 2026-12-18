@@ -290,19 +290,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resetText => 'Станция будет недоступна 1–2 минуты.';
 
   @override
-  String resetCharging(int count) {
+  String resetCharging(int count, String details) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Сейчас идут $count зарядок — они будут завершены.',
-      few: 'Сейчас идут $count зарядки — они будут завершены.',
-      one: 'Сейчас идёт $count зарядка — она будет завершена.',
+      other:
+          'Сейчас идут $count зарядок ($details) — они будут завершены, клиенты получат чеки.',
+      few:
+          'Сейчас идут $count зарядки ($details) — они будут завершены, клиенты получат чеки.',
+      one:
+          'Сейчас идёт $count зарядка ($details) — она будет завершена, клиент получит чек.',
     );
     return '$_temp0';
   }
 
   @override
   String get cancel => 'Отмена';
+
+  @override
+  String chargeOnConnector(int number, int minutes) {
+    return 'коннектор $number, $minutes мин';
+  }
+
+  @override
+  String chargeMinutes(int minutes) {
+    return '$minutes мин';
+  }
 
   @override
   String resetAccepted(String number) {
@@ -360,6 +373,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filterBarrierHint => 'Въезд по звонку';
+
+  @override
+  String get filterIdleFee => 'Включена плата за простой';
+
+  @override
+  String get filterShowDisabled => 'Показывать выключенные';
+
+  @override
+  String get allPartners => 'Все партнёры';
+
+  @override
+  String partnerStations(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станций',
+      few: '$count станции',
+      one: '$count станция',
+    );
+    return '$name · $_temp0';
+  }
 
   @override
   String showStations(int count) {

@@ -575,14 +575,26 @@ abstract class AppLocalizations {
   /// No description provided for @resetCharging.
   ///
   /// In ru, this message translates to:
-  /// **'{count, plural, one{Сейчас идёт {count} зарядка — она будет завершена.} few{Сейчас идут {count} зарядки — они будут завершены.} other{Сейчас идут {count} зарядок — они будут завершены.}}'**
-  String resetCharging(int count);
+  /// **'{count, plural, one{Сейчас идёт {count} зарядка ({details}) — она будет завершена, клиент получит чек.} few{Сейчас идут {count} зарядки ({details}) — они будут завершены, клиенты получат чеки.} other{Сейчас идут {count} зарядок ({details}) — они будут завершены, клиенты получат чеки.}}'**
+  String resetCharging(int count, String details);
 
   /// No description provided for @cancel.
   ///
   /// In ru, this message translates to:
   /// **'Отмена'**
   String get cancel;
+
+  /// No description provided for @chargeOnConnector.
+  ///
+  /// In ru, this message translates to:
+  /// **'коннектор {number}, {minutes} мин'**
+  String chargeOnConnector(int number, int minutes);
+
+  /// No description provided for @chargeMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин'**
+  String chargeMinutes(int minutes);
 
   /// No description provided for @resetAccepted.
   ///
@@ -685,6 +697,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Въезд по звонку'**
   String get filterBarrierHint;
+
+  /// No description provided for @filterIdleFee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включена плата за простой'**
+  String get filterIdleFee;
+
+  /// No description provided for @filterShowDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать выключенные'**
+  String get filterShowDisabled;
+
+  /// No description provided for @allPartners.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все партнёры'**
+  String get allPartners;
+
+  /// No description provided for @partnerStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'{name} · {count, plural, one{{count} станция} few{{count} станции} other{{count} станций}}'**
+  String partnerStations(String name, int count);
 
   /// No description provided for @showStations.
   ///

@@ -84,9 +84,16 @@ void main() {
       ({CommandResult result, String? reason})? outcome,
       AppFailure? failure,
     }) async {
-      final repo = FakeStationsRepository([
-        station(connectors: [ConnectorStatus.charging]),
-      ]);
+      // The list knows no charges; the fresh GET does.
+      final repo = FakeStationsRepository()
+        ..fresh = station(
+          charges: [
+            ActiveCharge(
+              connector: 1,
+              startedAt: DateTime.now().subtract(const Duration(minutes: 24)),
+            ),
+          ],
+        );
       if (outcome != null) repo.outcome = outcome;
       repo.failure = failure;
       await pumpAdmin(tester, signedIn: true, stations: repo);
@@ -94,7 +101,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Перезагрузить ZEUS #24?'), findsOneWidget);
       expect(
-        find.textContaining('Сейчас идёт 1 зарядка — она будет завершена.'),
+        find.textContaining(
+          'Сейчас идёт 1 зарядка (коннектор 1, 24 мин) — она будет '
+          'завершена, клиент получит чек.',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Перезагрузить').last);

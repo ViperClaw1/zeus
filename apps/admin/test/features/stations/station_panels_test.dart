@@ -1,8 +1,15 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 import '../../helpers.dart';
+
+/// The switch in the filter panel row titled [title].
+Finder switchOf(String title) => find.descendant(
+  of: find.widgetWithText(Row, title).first,
+  matching: find.byType(ZeusAdminSwitch),
+);
 
 void main() {
   final network = [
@@ -72,14 +79,65 @@ void main() {
     expect(filterSelected(tester), isFalse);
   });
 
+  testWidgets('partner picker, idle fee, hide disabled', (tester) async {
+    await pumpAdmin(
+      tester,
+      signedIn: true,
+      stations: FakeStationsRepository([
+        station(
+          id: 'a',
+          number: 'ZEUS #01',
+          partnerId: 'p1',
+          partnerName: 'Энерджи Плюс',
+          idleFee: true,
+        ),
+        station(
+          id: 'b',
+          number: 'ZEUS #02',
+          partnerId: 'p1',
+          partnerName: 'Энерджи Плюс',
+        ),
+        station(id: 'c', number: 'ZEUS #03', partnerId: 'p2'),
+        station(id: 'd', number: 'ZEUS #04', enabled: false),
+      ]),
+    );
+    expect(find.text('Энерджи Плюс'), findsNWidgets(2)); // owner column
+    expect(find.text('Партнёр'), findsOneWidget); // no name → fallback
+
+    await tester.tap(find.byTooltip('Фильтры'));
+    await tester.pumpAndSettle();
+    expect(find.text('Все партнёры'), findsNothing); // only under «Партнёры»
+    await tester.tap(find.widgetWithText(ZeusFilterChip, 'Партнёры'));
+    await tester.pumpAndSettle();
+    expect(find.text('Показать 3 станции'), findsOneWidget);
+    await tester.tap(find.text('Все партнёры'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Энерджи Плюс · 2 станции').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Фильтры · 2'), findsOneWidget);
+    expect(find.text('Показать 2 станции'), findsOneWidget);
+
+    await tester.tap(switchOf('Включена плата за простой'));
+    await tester.pumpAndSettle();
+    expect(find.text('Фильтры · 3'), findsOneWidget);
+    expect(find.text('Показать 1 станцию'), findsOneWidget);
+
+    await tester.tap(find.text('Сбросить всё'));
+    await tester.pumpAndSettle();
+    expect(find.text('Показать 4 станции'), findsOneWidget);
+    await tester.tap(switchOf('Показывать выключенные'));
+    await tester.pumpAndSettle();
+    expect(find.text('Фильтры · 1'), findsOneWidget);
+    expect(find.text('Показать 3 станции'), findsOneWidget);
+  });
+
   testWidgets('filter panel: barrier switch; close keeps the old filter', (
     tester,
   ) async {
     await pump(tester);
     await tester.tap(find.byTooltip('Фильтры'));
     await tester.pumpAndSettle();
-    // The panel's switch; the rows have «Вкл» ones too.
-    await tester.tap(find.byType(ZeusAdminSwitch).last);
+    await tester.tap(switchOf('Есть шлагбаум'));
     await tester.pumpAndSettle();
     expect(find.text('Показать 1 станцию'), findsOneWidget);
 

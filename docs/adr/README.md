@@ -20,3 +20,4 @@
 | [0014](0014-sms-gateway.md) | SMS-шлюз для кодов входа | Proposed |
 | [0015](0015-admin-refresh-cookie.md) | Refresh-токен админки в httpOnly cookie | Proposed |
 | [0016](0016-xlsx-reports.md) | Отчёты Excel: свой писатель XLSX на fflate | Proposed |
+| [0017](0017-monitoring.md) | Мониторинг: Prometheus, Grafana, Alertmanager на VPS, алерты в Telegram | Proposed |

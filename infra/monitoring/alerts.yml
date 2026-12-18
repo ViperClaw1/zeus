@@ -1,0 +1,52 @@
+# Alerts → Alertmanager → Telegram. Telegram is outside KZ: summaries carry
+# station numbers, stream names and figures only, never personal data (architecture §9).
+groups:
+  - name: zeus
+    rules:
+      - alert: StationOffline
+        expr: zeus_station_offline_seconds > 300
+        annotations:
+          summary: 'Станция ZEUS #{{ $labels.station }} офлайн {{ $value | humanizeDuration }}'
+      - alert: LedgerImbalance
+        expr: zeus_ledger_imbalance_tiyn != 0
+        for: 1m
+        annotations:
+          summary: 'Сумма проводок ledger ≠ 0: {{ $value }} тиын. Остановить выплаты, разбираться (ADR-0007)'
+      - alert: StreamBacklog
+        expr: zeus_stream_backlog > 100
+        for: 5m
+        annotations:
+          summary: 'Очередь {{ $labels.stream }} ({{ $labels.group }}): {{ $value }} необработанных'
+      - alert: OcppCommandsFailing
+        expr: increase(zeus_ocpp_command_results_total{status="Failed"}[15m]) > 3
+        annotations:
+          summary: 'Команды OCPP {{ $labels.type }} не доходят до станций: {{ $value | humanize }} за 15 мин'
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        annotations:
+          summary: 'Не отвечает {{ $labels.job }}'
+      - alert: CsmsNotPolling
+        expr: time() - zeus_csms_last_poll_ok_seconds > 120
+        for: 1m
+        annotations:
+          summary: 'CSMS не опрашивает SteVe {{ $value | humanizeDuration }}'
+      - alert: BackupMissing
+        expr: time() - zeus_backup_last_success_timestamp_seconds > 26 * 3600
+        annotations:
+          summary: 'Нет бэкапа {{ $value | humanizeDuration }} (runbooks/backup-restore.md)'
+      - alert: BackupNeverRan
+        expr: absent(zeus_backup_last_success_timestamp_seconds)
+        for: 26h
+        annotations:
+          summary: 'Бэкап ни разу не прошёл: проверить cron и BACKUP_* в .env'
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.1
+        for: 10m
+        annotations:
+          summary: 'На диске свободно {{ $value | humanizePercentage }}'
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 10m
+        annotations:
+          summary: 'Свободной памяти {{ $value | humanizePercentage }}'

@@ -54,6 +54,8 @@
 | `SENTRY_ENVIRONMENT` | `staging` или `production` (по умолчанию — `NODE_ENV`); `SENTRY_RELEASE` не задавать — подставляется тег образа в `prod.yml` |
 | `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | S3-бакет для бэкапов у провайдера в РК, отдельный от фото и непубличный; `BACKUP_S3_REGION` — если провайдер требует (по умолчанию `us-east-1`) ([backup-restore.md](backup-restore.md)) |
 | `BACKUP_PASSPHRASE` | пароль шифрования бэкапов, случайная строка ≥ 32 символов; копию хранить вне сервера |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | бот и группа для алертов ([monitoring.md](monitoring.md)); пусто — алерты не отправляются |
+| `GRAFANA_ADMIN_PASSWORD` | пароль `admin` в Grafana; обязателен — без него compose не стартует |
 | `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` | MariaDB SteVe |
 | `DB_PASSWORD` | = `MARIADB_PASSWORD` (так его читает SteVe) |
 | `AUTH_USER`, `AUTH_PASSWORD` | вход в UI SteVe |

@@ -54,6 +54,9 @@ async function publish(prev: State, next: State, nextTx: TxState, events: Return
 let state = await loadState();
 let txState = await loadTxState();
 let lastOkAt = 0;
+/** For /metrics: failures since start, and command results by type and status. */
+const errors = { poll: 0, command: 0 };
+const results = new Map<string, number>();
 
 function describe(e: ReturnType<typeof diff>[number]): string {
   if (e.type === 'ConnectorStatusChanged') return `${e.type} ${e.stationId}#${e.connectorId} ${e.status}`;
@@ -83,6 +86,7 @@ async function tick(): Promise<void> {
     await redis.set(CSMS_ALIVE.key, new Date(lastOkAt).toISOString(), 'EX', CSMS_ALIVE.ttlSec);
   } catch (e) {
     log(`poll failed: ${e instanceof Error ? e.message : String(e)}`);
+    errors.poll++;
     report(e);
   }
   setTimeout(() => void tick(), config.pollMs);
@@ -116,6 +120,8 @@ async function handleCommand(id: string, raw: string): Promise<void> {
   if (parsed?.success) {
     const result = await execute(steve, parsed.data, () => new Date());
     tx.xadd(STREAMS.commandResults, 'MAXLEN', '~', STREAM_MAXLEN, '*', 'result', JSON.stringify(result));
+    const key = `type="${result.type}",status="${result.status}"`;
+    results.set(key, (results.get(key) ?? 0) + 1);
     log(`${result.type} ${result.stationId} → ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
   } else log(`skipped command: ${raw.slice(0, 200)}`); // retrying cannot fix it
   await tx.xack(STREAMS.commands, GROUP, id).exec();
@@ -150,14 +156,17 @@ async function consumeCommands(): Promise<void> {
         continue;
       }
       log(`commands failed: ${e instanceof Error ? e.message : String(e)}`);
+      errors.command++;
       report(e);
       await new Promise((r) => setTimeout(r, 1000));
     }
   }
 }
 
-// Healthy while polls succeed: compose healthcheck and the "CSMS down" alert.
+// /health: compose healthcheck. /metrics: Prometheus (infra/monitoring), inside the compose network only.
 createServer((req, res) => {
+  if (req.url === '/metrics')
+    return void res.writeHead(200, { 'content-type': 'text/plain; version=0.0.4' }).end(metrics());
   const ok = req.url === '/health' && Date.now() - lastOkAt < config.pollMs * 5;
   res
     .writeHead(ok ? 200 : 503, { 'content-type': 'application/json' })
@@ -174,4 +183,21 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     commandsConn.disconnect();
     void Promise.allSettled([redis.quit(), steve.close()]).finally(() => process.exit(0));
   });
+}
+
+function metrics(): string {
+  const counter = (name: string, help: string, lines: string[]) =>
+    `# HELP ${name} ${help}\n# TYPE ${name} counter\n${lines.map((l) => `${name}${l}\n`).join('')}`;
+  return [
+    `# HELP zeus_csms_last_poll_ok_seconds Unix time of the last successful SteVe poll.\n# TYPE zeus_csms_last_poll_ok_seconds gauge\nzeus_csms_last_poll_ok_seconds ${Math.floor(lastOkAt / 1000)}\n`,
+    counter('zeus_csms_errors_total', 'Failed SteVe polls and command reads.', [
+      `{kind="poll"} ${errors.poll}`,
+      `{kind="command"} ${errors.command}`,
+    ]),
+    counter(
+      'zeus_ocpp_command_results_total',
+      'OCPP command results by type and status.',
+      [...results].map(([k, v]) => `{${k}} ${v}`),
+    ),
+  ].join('');
 }

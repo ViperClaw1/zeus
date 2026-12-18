@@ -60,7 +60,7 @@
 
 - [x] **F 16 ч** · вход по телефону, код из SMS, повторная отправка, ошибки; токены в secure storage.
 - [x] **F 24 ч** · карта 2ГИС (`dgis_mobile_sdk`): подключение, метки станций, кластеризация.
-- [ ] **B 16 ч** · staging в РК, CI/CD (Actions → GHCR → deploy по SSH), Sentry, бэкапы, Prometheus + Grafana. Sentry бэкенда (API, CSMS) — 2026-12-16, без персональных данных ([architecture §9](architecture.md#9-наблюдаемость)); бэкапы Postgres и SteVe в S3 — 2026-12-18 ([runbook](runbooks/backup-restore.md)); осталось: Prometheus + Grafana.
+- [x] **B 16 ч** · staging в РК, CI/CD (Actions → GHCR → deploy по SSH), Sentry, бэкапы, Prometheus + Grafana. Sentry бэкенда (API, CSMS) — 2026-12-16, без персональных данных ([architecture §9](architecture.md#9-наблюдаемость)); бэкапы Postgres и SteVe в S3 — 2026-12-18 ([runbook](runbooks/backup-restore.md)); Prometheus + Grafana + алерты в Telegram — 2026-12-18 ([ADR-0017](adr/0017-monitoring.md)).
 - [x] **B 16 ч** · auth: SMS-OTP, JWT access/refresh, rate-limit OTP.
 - [x] **B 8 ч** · роли `client | partner | admin`, guards.
 - [ ] **Гейт Д10** · **Демо Д14:** вход по SMS на staging, первая сборка в TestFlight, карта с тестовыми станциями.

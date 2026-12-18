@@ -1,0 +1,18 @@
+# Rendered by alertmanager.sh: __CHAT_ID__ ← TELEGRAM_CHAT_ID; the bot token goes to
+# a file. Without TELEGRAM_BOT_TOKEN everything after the marker is cut and alerts go nowhere.
+route:
+  receiver: telegram
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+receivers:
+  - name: none
+  # telegram
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /tmp/telegram-token
+        chat_id: __CHAT_ID__
+        parse_mode: ''
+        send_resolved: true
+        message: '{{ range .Alerts }}{{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} {{ .Annotations.summary }}{{ "\n" }}{{ end }}'

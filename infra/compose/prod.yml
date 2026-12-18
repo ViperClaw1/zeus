@@ -1,6 +1,7 @@
 # Production/staging stack on the KZ VPS (ADR-0008). Deployed by .github/workflows/deploy.yml.
 # Images: ghcr.io/${GH_REPO}/<service>:${TAG}. Secrets: /srv/zeus/.env (not in git; list in docs/runbooks/deploy.md).
-# Memory limits fit staging Cloud 1-2-50 (2 GB + 2 GB swap): ≈ 1.6 GB in total.
+# Memory limits fit staging Cloud 1-2-50 (2 GB + 2 GB swap): ≈ 1.9 GB apps + 0.5 GB monitoring;
+# real use is lower (check `docker stats` after a deploy).
 name: zeus
 x-app: &app
   env_file: .env
@@ -98,4 +99,62 @@ services:
     volumes: [redis:/data]
     logging: *logging
     deploy: { resources: { limits: { memory: 128m } } }
-volumes: { pg: {}, redis: {}, caddy: {}, steve-db: {} }
+  # Monitoring (architecture §9, ADR-0017): configs in ./monitoring (infra/monitoring).
+  # Grafana only through an SSH tunnel: ssh -L 3001:localhost:3001 deploy@host.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      [
+        '--config.file=/etc/prometheus/prometheus.yml',
+        '--storage.tsdb.retention.time=30d',
+        '--storage.tsdb.retention.size=1GB',
+      ]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    logging: *logging
+    deploy: { resources: { limits: { memory: 192m } } }
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '/etc/alertmanager/alertmanager.sh']
+    # Only these two from .env (not env_file): the container needs no other secret.
+    environment: { TELEGRAM_BOT_TOKEN: '${TELEGRAM_BOT_TOKEN:-}', TELEGRAM_CHAT_ID: '${TELEGRAM_CHAT_ID:-}' }
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./monitoring/alertmanager.sh:/etc/alertmanager/alertmanager.sh:ro
+    logging: *logging
+    deploy: { resources: { limits: { memory: 48m } } }
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    restart: unless-stopped
+    command: ['--path.rootfs=/host', '--collector.textfile.directory=/textfile']
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+      - ./metrics:/textfile:ro # backup.prom from backup.sh
+    logging: *logging
+    deploy: { resources: { limits: { memory: 48m } } }
+  grafana:
+    image: grafana/grafana:12.3.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: '${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      # Nothing leaves KZ: no usage stats, no update checks, no Gravatar.
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+    ports: ['127.0.0.1:3001:3000']
+    volumes:
+      - ./monitoring/grafana/provisioning.yml:/etc/grafana/provisioning/datasources/zeus.yml:ro
+      - ./monitoring/grafana/provisioning.yml:/etc/grafana/provisioning/dashboards/zeus.yml:ro
+      - ./monitoring/grafana/zeus.json:/etc/grafana/dashboards/zeus.json:ro
+      - grafana:/var/lib/grafana
+    logging: *logging
+    deploy: { resources: { limits: { memory: 192m } } }
+volumes: { pg: {}, redis: {}, caddy: {}, steve-db: {}, prometheus: {}, grafana: {} }

@@ -7,7 +7,7 @@
   Оба файла шифруются `gpg` (AES256, пароль `BACKUP_PASSPHRASE`) и уходят в S3-бакет в РК, вне сервера (ADR-0008): `backups/YYYY-MM-DD/{postgres.dump.gpg,stevedb.sql.gz.gpg}`.
 - Хранение: 14 дней в S3 (`BACKUP_KEEP_DAYS`). На сервере лежит только последняя пара, в `/srv/zeus/backups/`.
 - Перед каждым prod-деплоем делается та же копия в `backups/pre-deploy-<tag>/`, до миграций.
-- После успешной копии обновляется `/srv/zeus/metrics/backup.prom` (`zeus_backup_last_success_timestamp_seconds`). На этой метрике будет алерт «нет бэкапа > 26 ч» (Prometheus, Н2).
+- После успешной копии обновляется `/srv/zeus/metrics/backup.prom` (`zeus_backup_last_success_timestamp_seconds`). По ней срабатывает алерт «нет бэкапа > 26 ч» ([monitoring.md](monitoring.md)).
 - Раз в месяц: восстановить последний бэкап на staging-копию, проверить количество записей ключевых таблиц и сверку ledger.
 - Медиа (фото станций, документы партнёров в S3) этот скрипт не копирует: версионирование или репликацию бакета включаем у S3-провайдера.
 

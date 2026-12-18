@@ -1,0 +1,12 @@
+# Grafana provisioning (prod.yml mounts this file twice: datasources/ and dashboards/).
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+providers:
+  - name: zeus
+    type: file
+    options: { path: /etc/grafana/dashboards }

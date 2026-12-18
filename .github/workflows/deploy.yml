@@ -110,7 +110,7 @@ jobs:
           SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
           rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
           scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh deploy@$HOST:/srv/zeus/
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh infra/backup/backup.sh deploy@$HOST:/srv/zeus/
           # Private GHCR packages: log in with this run's token (expires with the job).
           echo "$GHCR_TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           $SSH "cd /srv/zeus && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker image prune -af"
@@ -140,10 +140,11 @@ jobs:
         run: |
           install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
           SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
-          $SSH "/srv/zeus/bin/backup.sh pre-deploy-$TAG"
           rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
           scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh deploy@$HOST:/srv/zeus/
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh infra/backup/backup.sh deploy@$HOST:/srv/zeus/
+          # Running containers are not touched yet: dump them before migrations.
+          $SSH "bash /srv/zeus/backup.sh pre-deploy-$TAG"
           # Private GHCR packages: log in with this run's token (expires with the job).
           echo "$GHCR_TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           $SSH "cd /srv/zeus && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker image prune -af"

@@ -52,6 +52,8 @@
 | `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | из JSON-ключа сервисного аккаунта Firebase (`project_id`, `client_email`, `private_key` — с `\n` одной строкой); без них push не отправляются |
 | `SENTRY_DSN` | DSN проекта Sentry для бэкенда (один на API и CSMS, различаются тегом `service`); пусто — ошибки не отправляются |
 | `SENTRY_ENVIRONMENT` | `staging` или `production` (по умолчанию — `NODE_ENV`); `SENTRY_RELEASE` не задавать — подставляется тег образа в `prod.yml` |
+| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | S3-бакет для бэкапов у провайдера в РК, отдельный от фото и непубличный; `BACKUP_S3_REGION` — если провайдер требует (по умолчанию `us-east-1`) ([backup-restore.md](backup-restore.md)) |
+| `BACKUP_PASSPHRASE` | пароль шифрования бэкапов, случайная строка ≥ 32 символов; копию хранить вне сервера |
 | `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD` | MariaDB SteVe |
 | `DB_PASSWORD` | = `MARIADB_PASSWORD` (так его читает SteVe) |
 | `AUTH_USER`, `AUTH_PASSWORD` | вход в UI SteVe |

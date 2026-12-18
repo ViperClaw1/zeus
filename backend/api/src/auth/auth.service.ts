@@ -39,22 +39,25 @@ export class AuthService {
 
   /**
    * `client` mode (the mobile app): the role comes from the account — a number the admin bound to a partner
-   * logs in as the partner, any other number as a client (created on first login). `admin`: the admin panel.
+   * logs in as the partner, any other number as a client (created on first login). `admin`: the admin panel,
+   * as an admin or else an accountant. A blocked account never logs in.
    */
   async verify(phone: string, code: string, mode: AuthMode): Promise<AuthTokens> {
     await this.otp.verify(phone, code);
     const user =
       mode === Role.admin
-        ? await this.repo.findUser(phone, Role.admin)
+        ? ((await this.repo.findUser(phone, Role.admin)) ?? (await this.repo.findUser(phone, Role.accountant)))
         : ((await this.repo.findUser(phone, Role.partner)) ?? (await this.repo.upsertClient(phone)));
     if (!user) throw new ProblemException(HttpStatus.FORBIDDEN, 'role_mismatch');
+    if (user.blockedAt) throw new ProblemException(HttpStatus.FORBIDDEN, 'account_blocked');
     return this.issue(user, randomUUID());
   }
 
   /** Rotation; a revoked token used again revokes its whole family. */
   async refresh(refreshToken: string): Promise<AuthTokens> {
     const row = await this.repo.findRefreshToken(sha256(refreshToken));
-    if (!row || row.expiresAt < new Date()) throw refreshInvalid();
+    // Blocking revokes the tokens; the check covers a token issued in the same instant.
+    if (!row || row.expiresAt < new Date() || row.user.blockedAt) throw refreshInvalid();
     if (!(await this.repo.revokeRefreshToken(row.id))) {
       await this.repo.revokeFamily(row.familyId);
       throw refreshInvalid();

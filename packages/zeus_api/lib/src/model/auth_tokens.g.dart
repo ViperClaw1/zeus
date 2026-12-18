@@ -102,4 +102,5 @@ const _$RoleEnumMap = {
   Role.client: 'client',
   Role.partner: 'partner',
   Role.admin: 'admin',
+  Role.accountant: 'accountant',
 };

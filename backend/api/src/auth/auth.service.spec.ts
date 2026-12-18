@@ -8,7 +8,14 @@ import type { OtpService } from './otp.service';
 
 const PHONE = '+77001110000';
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
-const user = (role: Role): User => ({ id: `id-${role}`, phone: PHONE, role, name: null, createdAt: new Date() });
+const user = (role: Role, blockedAt: Date | null = null): User => ({
+  id: `id-${role}`,
+  phone: PHONE,
+  role,
+  name: null,
+  createdAt: new Date(),
+  blockedAt,
+});
 
 describe('AuthService', () => {
   let repo: Record<keyof AuthRepository, jest.Mock>;
@@ -49,6 +56,26 @@ describe('AuthService', () => {
   it('admin verify for a number without the admin role → role_mismatch', async () => {
     expect(await problemCode(auth.verify(PHONE, '000000', Role.admin))).toBe('role_mismatch');
     expect(repo.findUser).toHaveBeenCalledWith(PHONE, Role.admin);
+  });
+
+  it('admin verify: an admin first, else an accountant', async () => {
+    repo.findUser.mockImplementation(async (_: string, role: Role) => (role === Role.accountant ? user(role) : null));
+    expect((await auth.verify(PHONE, '000000', Role.admin)).role).toBe(Role.accountant);
+    repo.findUser.mockImplementation(async (_: string, role: Role) => user(role));
+    expect((await auth.verify(PHONE, '000000', Role.admin)).role).toBe(Role.admin);
+  });
+
+  it('a blocked account never logs in and its refresh tokens do not work', async () => {
+    repo.upsertClient.mockResolvedValue(user(Role.client, new Date()));
+    expect(await problemCode(auth.verify(PHONE, '000000', Role.client))).toBe('account_blocked');
+    expect(jwt.signAsync).not.toHaveBeenCalled();
+    repo.findRefreshToken.mockResolvedValue({
+      id: 't',
+      familyId: 'f',
+      expiresAt: new Date(Date.now() + 60_000),
+      user: user(Role.client, new Date()),
+    });
+    expect(await problemCode(auth.refresh('rt'))).toBe('refresh_invalid');
   });
 
   it('client verify creates the account and issues tokens; only the hash is stored', async () => {

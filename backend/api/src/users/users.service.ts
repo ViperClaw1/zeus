@@ -1,4 +1,6 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ProblemException } from '../common/problem';
+import { AdminUsersService } from '../admin/admin-users.service';
 import { UsersRepository } from './users.repository';
 
 export interface MeView {
@@ -9,7 +11,10 @@ export interface MeView {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly repo: UsersRepository) {}
+  constructor(
+    private readonly repo: UsersRepository,
+    private readonly accounts: AdminUsersService,
+  ) {}
 
   /** Profile header. A valid token for a deleted user → 401: sign in again. */
   async getMe(userId: string): Promise<MeView> {
@@ -20,11 +25,11 @@ export class UsersService {
 
   /**
    * App Store requirement. Hard delete: tokens go by cascade, charging
-   * sessions stay with `user_id = NULL` (station history).
-   * TODO(Н6, ledger): 409 `balance_not_zero` when the wallet is not empty;
-   * once the ledger references users, anonymize instead of delete.
+   * sessions stay with `user_id = NULL` (station history). Money on the wallet or
+   * in a hold → 409 `balance_not_zero`: support refunds it first.
    */
   async deleteMe(userId: string): Promise<void> {
+    if (await this.accounts.hasMoney(userId)) throw new ProblemException(HttpStatus.CONFLICT, 'balance_not_zero');
     await this.repo.delete(userId);
   }
 }

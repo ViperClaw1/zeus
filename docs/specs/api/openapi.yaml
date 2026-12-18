@@ -67,7 +67,7 @@ paths:
           description: '`otp_invalid` — неверный код; `otp_expired` — код истёк (TTL 3 мин) или не запрашивался'
         '403':
           $ref: '#/components/responses/Forbidden'
-          description: '`role_mismatch` — `mode: admin` для номера без роли администратора'
+          description: '`role_mismatch` — `mode: admin` для номера без роли `admin` или `accountant` (если у номера обе — входит `admin`); `account_blocked` — аккаунт заблокирован администратором'
         '429':
           $ref: '#/components/responses/TooManyRequests'
           description: '`otp_locked` — 5 неверных кодов подряд, блокировка 15 мин'
@@ -814,6 +814,129 @@ paths:
         '409':
           description: '`month_closed` — месяц уже закрыт; `month_not_over` — месяц ещё не закончился (время Алматы)'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/users:
+    get:
+      tags: [admin]
+      operationId: listAdminUsers
+      summary: Пользователи — поиск, фильтр по роли, страницы
+      parameters:
+        - name: role
+          in: query
+          schema: { $ref: '#/components/schemas/Role' }
+        - name: q
+          in: query
+          description: Часть телефона (цифры) или имени, регистр не важен
+          schema: { type: string, maxLength: 100 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Страница пользователей, новые сверху
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin]
+      operationId: createAdminUser
+      summary: Добавить пользователя с ролью
+      description: 'Один аккаунт на пару «телефон + роль»: тот же номер может быть клиентом и партнёром. Роль у аккаунта не меняется — для другой роли создаётся новый аккаунт.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminUserInput' }
+      responses:
+        '201':
+          description: Создан
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: '`user_exists` — у номера уже есть аккаунт с этой ролью'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [admin]
+      operationId: getAdminUser
+      summary: Карточка пользователя
+      responses:
+        '200':
+          description: Пользователь
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserCard' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [admin]
+      operationId: updateAdminUser
+      summary: Изменить имя, заблокировать или разблокировать
+      description: 'Блокировка отзывает все refresh-токены: войти и обновить токены нельзя, выданный access-токен доживает до 15 мин. Идущую зарядку блокировка не останавливает.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminUserUpdate' }
+      responses:
+        '200':
+          description: Пользователь
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUser' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`cannot_change_self` — себя заблокировать нельзя'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    delete:
+      tags: [admin]
+      operationId: deleteAdminUser
+      summary: Удалить пользователя
+      responses:
+        '204': { description: Удалён; его зарядки остаются в истории станций без клиента }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            `balance_not_zero` — на кошельке, в холде или «к выплате» партнёру не ноль;
+            `partner_has_history` — у партнёра есть станции, начисления или выплаты;
+            `cannot_change_self` — себя удалить нельзя.
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/users/{userId}/sessions:
+    get:
+      tags: [admin]
+      operationId: listAdminUserSessions
+      summary: История зарядок клиента
+      description: Новые сверху, по 20
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница сессий
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/partners/{partnerId}/payouts:
     parameters:
       - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1130,7 +1253,8 @@ components:
       description: '`+7` (Казахстан) и 10 цифр или `+996` (Кыргызстан) и 9 цифр'
     Role:
       type: string
-      enum: [client, partner, admin]
+      description: '`accountant` — бухгалтер: входит в админку, видит и ведёт только финансы'
+      enum: [client, partner, admin, accountant]
     Me:
       type: object
       required: [id, phone, role]
@@ -1590,6 +1714,69 @@ components:
               revenue: { $ref: '#/components/schemas/Money' }
               energyWh: { type: integer, format: int64 }
               sessions: { type: integer, description: Завершённые зарядки }
+    AdminUser:
+      type: object
+      required: [id, phone, name, role, balance, sessions, createdAt, blocked, charging]
+      properties:
+        id: { type: string, format: uuid }
+        phone: { $ref: '#/components/schemas/Phone' }
+        name: { type: [string, 'null'], description: 'Имя или название компании; null — показывать телефон' }
+        role: { $ref: '#/components/schemas/Role' }
+        balance:
+          $ref: '#/components/schemas/Money'
+          description: 'Клиент — кошелёк (без холда идущей зарядки), партнёр — «к выплате»; у admin и accountant — 0'
+        sessions: { type: integer, description: 'Завершённые зарядки клиента; у других ролей 0' }
+        createdAt: { type: string, format: date-time, description: Регистрация }
+        blocked: { type: boolean }
+        charging: { type: boolean, description: 'Идёт зарядка — статус «Заряжает»' }
+    AdminUserPage:
+      type: object
+      required: [items, total, counts, clientBalances]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminUser' }
+        total: { type: integer, description: 'Всего по фильтру — для «Показано 8 из 130» и страниц' }
+        counts:
+          type: object
+          description: По ролям, без фильтров — для вкладок и плиток
+          required: [client, partner, admin, accountant]
+          properties:
+            client: { type: integer }
+            partner: { type: integer }
+            admin: { type: integer }
+            accountant: { type: integer }
+        clientBalances:
+          $ref: '#/components/schemas/Money'
+          description: Сумма кошельков всех клиентов — плитка «Балансы клиентов»
+    AdminUserCard:
+      allOf:
+        - $ref: '#/components/schemas/AdminUser'
+        - type: object
+          required: [energyWh, spent, activeSession]
+          properties:
+            energyWh: { type: integer, format: int64, description: Потреблено за всё время }
+            spent:
+              $ref: '#/components/schemas/Money'
+              description: Списано за зарядки за всё время
+            activeSession:
+              description: Идущая зарядка — плашка «Заряжается сейчас»
+              oneOf:
+                - $ref: '#/components/schemas/ChargingSession'
+                - type: 'null'
+    AdminUserInput:
+      type: object
+      required: [phone, role]
+      properties:
+        phone: { $ref: '#/components/schemas/Phone' }
+        role: { $ref: '#/components/schemas/Role' }
+        name: { type: [string, 'null'], minLength: 1, maxLength: 200 }
+    AdminUserUpdate:
+      type: object
+      required: [name, blocked]
+      properties:
+        name: { type: [string, 'null'], minLength: 1, maxLength: 200 }
+        blocked: { type: boolean }
     SupportTicket:
       type: object
       required: [id, status, createdAt]

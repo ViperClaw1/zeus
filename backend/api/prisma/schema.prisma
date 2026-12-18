@@ -12,6 +12,8 @@ enum Role {
   client
   partner
   admin
+  /// Admin panel, finances only (spec admin-panel).
+  accountant
 }
 
 /// One account per (phone, role): the same number can be a client and a
@@ -24,6 +26,8 @@ model User {
   /// Partner's company name («ОсОО «Энерджи Плюс»»); null → admin shows the phone.
   name          String?
   createdAt     DateTime          @default(now()) @map("created_at")
+  /// Set by an admin: no login, refresh tokens revoked (spec admin-panel).
+  blockedAt     DateTime?         @map("blocked_at") @db.Timestamptz
   refreshTokens RefreshToken[]
   stations      Station[]
   sessions      ChargingSession[]

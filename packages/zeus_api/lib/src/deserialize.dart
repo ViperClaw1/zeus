@@ -1,5 +1,11 @@
 import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
+import 'package:zeus_api/src/model/admin_user.dart';
+import 'package:zeus_api/src/model/admin_user_card.dart';
+import 'package:zeus_api/src/model/admin_user_input.dart';
+import 'package:zeus_api/src/model/admin_user_page.dart';
+import 'package:zeus_api/src/model/admin_user_page_counts.dart';
+import 'package:zeus_api/src/model/admin_user_update.dart';
 import 'package:zeus_api/src/model/auth_tokens.dart';
 import 'package:zeus_api/src/model/charging_session.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
@@ -65,6 +71,18 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminStation.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminStationAllOfActiveSessions':
           return AdminStationAllOfActiveSessions.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUser':
+          return AdminUser.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUserCard':
+          return AdminUserCard.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUserInput':
+          return AdminUserInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUserPage':
+          return AdminUserPage.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUserPageCounts':
+          return AdminUserPageCounts.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUserUpdate':
+          return AdminUserUpdate.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuthTokens':
           return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChargingSession':

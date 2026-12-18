@@ -18,6 +18,12 @@ lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/admin_station.dart
 lib/src/model/admin_station_all_of_active_sessions.dart
+lib/src/model/admin_user.dart
+lib/src/model/admin_user_card.dart
+lib/src/model/admin_user_input.dart
+lib/src/model/admin_user_page.dart
+lib/src/model/admin_user_page_counts.dart
+lib/src/model/admin_user_update.dart
 lib/src/model/auth_tokens.dart
 lib/src/model/charging_session.dart
 lib/src/model/command_outcome.dart

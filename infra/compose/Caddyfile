@@ -2,6 +2,7 @@
 #   https://$DOMAIN/api/*            → api:3000 with /api stripped (/api/v1/... → /v1/..., /api/health → /health)
 #   wss://$DOMAIN/steve/websocket/*  → SteVe: OCPP 1.6J from stations (ADR-0005)
 #   https://$DOMAIN/steve/*          → 404: SteVe's UI and REST API only via SSH tunnel
+#   https://$DOMAIN/media/webrtc/*   → MediaMTX: WebRTC signalling (WHEP), /media/hls/* → LL-HLS (ADR-0009)
 #   https://$DOMAIN/*                → admin web (Flutter build), SPA fallback to index.html
 {$DOMAIN} {
 	encode zstd gzip
@@ -16,6 +17,19 @@
 
 	handle /steve/* {
 		respond 404
+	}
+
+	# Location in a WHEP answer is absolute: give it back the prefix, or the browser cannot close the session.
+	handle_path /media/webrtc/* {
+		reverse_proxy mediamtx:8889 {
+			header_down Location ^/ /media/webrtc/
+		}
+	}
+
+	handle_path /media/hls/* {
+		reverse_proxy mediamtx:8888 {
+			header_down Location ^/ /media/hls/
+		}
 	}
 
 	handle {

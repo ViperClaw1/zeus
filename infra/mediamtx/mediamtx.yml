@@ -1,0 +1,30 @@
+# Video gateway (ADR-0009): pulls RTSP from the recorders, serves WebRTC and LL-HLS to the admin panel.
+# Reached only through Caddy (/media/*); WebRTC media goes straight to port 8189.
+# Every value can be overridden with an MTX_* variable (dev.yml does).
+
+# Closed by default: each request is allowed only by a 2xx from the API. Until the API has this
+# route (stream tokens, week 11) it answers 404, so nobody can read or publish.
+authMethod: http
+authHTTPAddress: http://api:3000/v1/internal/media-auth
+authHTTPExclude: [{ action: metrics }]
+
+metrics: true # :9998, Prometheus job `mediamtx`; the port is not published
+
+# Servers nobody needs: cameras are pulled (the RTSP client works without the server).
+rtsp: false
+rtmp: false
+srt: false
+moq: false
+
+webrtc: true
+# UDP, and TCP on the same port for networks that block UDP.
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+# The container's own IP is useless to a browser: compose passes the public name (MTX_WEBRTCADDITIONALHOSTS).
+webrtcIPsFromInterfaces: false
+
+# Fallback. Muxed only while someone watches: idle cameras cost no CPU.
+hls: true
+hlsVariant: lowLatency
+
+paths: {} # cameras are added with the recorders (week 11)

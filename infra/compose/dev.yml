@@ -76,8 +76,15 @@ services:
       timeout: 5s
       retries: 10
   mediamtx:
-    image: bluenviron/mediamtx:1
-    ports: ['8554:8554', '8889:8889', '9997:9997']
+    image: bluenviron/mediamtx:1.22.1
+    # The prod config, but open and with RTSP in: publish a test stream to rtsp://localhost:8554/<name>,
+    # watch it at http://localhost:8889/<name> (WebRTC) or :8888/<name> (HLS).
+    environment:
+      MTX_AUTHMETHOD: internal
+      MTX_RTSP: 'yes'
+      MTX_WEBRTCADDITIONALHOSTS: localhost
+      MTX_PATHS_ALL_OTHERS_SOURCE: publisher
+    ports: ['8554:8554', '8888:8888', '8889:8889', '8189:8189/udp', '8189:8189/tcp']
     volumes: [../mediamtx/mediamtx.yml:/mediamtx.yml:ro]
     profiles: [video]
 volumes:

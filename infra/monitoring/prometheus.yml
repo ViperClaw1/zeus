@@ -11,5 +11,7 @@ scrape_configs:
     static_configs: [{ targets: ['api:9464'] }]
   - job_name: csms # backend/csms/src/main.ts, the health port
     static_configs: [{ targets: ['csms:8181'] }]
+  - job_name: mediamtx # video gateway (ADR-0009)
+    static_configs: [{ targets: ['mediamtx:9998'] }]
   - job_name: node # host + /srv/zeus/metrics/*.prom (backup.sh)
     static_configs: [{ targets: ['node-exporter:9100'] }]

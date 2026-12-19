@@ -21,7 +21,7 @@ mkdir -p /srv/zeus/admin-web && chown -R deploy: /srv/zeus
 
 Проверка: `docker --version && docker compose version && swapon --show && ufw status`.
 
-Docker публикует порты в обход ufw, поэтому в `prod.yml` наружу открыты только 80/443, а SteVe привязан к `127.0.0.1:8180`.
+Docker публикует порты в обход ufw, поэтому в `prod.yml` наружу открыты только 80/443 и 8189 (видео WebRTC, UDP и TCP), а SteVe привязан к `127.0.0.1:8180`.
 
 ## 2. SSH-ключи
 

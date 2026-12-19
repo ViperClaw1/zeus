@@ -110,11 +110,11 @@ jobs:
           SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
           rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
           scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh infra/backup/backup.sh deploy@$HOST:/srv/zeus/
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh infra/backup/backup.sh infra/mediamtx/mediamtx.yml deploy@$HOST:/srv/zeus/
           scp -r -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/monitoring deploy@$HOST:/srv/zeus/
           # Private GHCR packages: log in with this run's token (expires with the job).
           echo "$GHCR_TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          $SSH "cd /srv/zeus && mkdir -p metrics && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker compose restart prometheus alertmanager && docker image prune -af"
+          $SSH "cd /srv/zeus && mkdir -p metrics && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker compose restart prometheus alertmanager mediamtx && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile && docker image prune -af"
       - name: Smoke test
         run: curl -fsS --retry 10 --retry-delay 6 https://${{ vars.STAGING_DOMAIN }}/api/health
 
@@ -143,12 +143,12 @@ jobs:
           SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
           rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" admin-web/ deploy@$HOST:/srv/zeus/admin-web/
           scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/prod.yml deploy@$HOST:/srv/zeus/compose.yml
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh infra/backup/backup.sh deploy@$HOST:/srv/zeus/
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose/Caddyfile infra/compose/steve-db-init.sh infra/backup/backup.sh infra/mediamtx/mediamtx.yml deploy@$HOST:/srv/zeus/
           scp -r -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/monitoring deploy@$HOST:/srv/zeus/
           # Running containers are not touched yet: dump them before migrations.
           $SSH "bash /srv/zeus/backup.sh pre-deploy-$TAG"
           # Private GHCR packages: log in with this run's token (expires with the job).
           echo "$GHCR_TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          $SSH "cd /srv/zeus && mkdir -p metrics && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker compose restart prometheus alertmanager && docker image prune -af"
+          $SSH "cd /srv/zeus && mkdir -p metrics && export TAG=$TAG GH_REPO=${GITHUB_REPOSITORY,,} && docker compose pull && docker compose run --rm api pnpm prisma migrate deploy && docker compose up -d --remove-orphans && docker compose restart prometheus alertmanager mediamtx && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile && docker image prune -af"
       - name: Smoke test
         run: curl -fsS --retry 10 --retry-delay 6 https://${{ vars.PROD_DOMAIN }}/api/health

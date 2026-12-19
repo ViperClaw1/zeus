@@ -79,11 +79,16 @@ services:
     image: ghcr.io/${GH_REPO}/workers:${TAG}
     depends_on: [postgres, redis]
     profiles: [later]
+  # Video gateway (ADR-0009, infra/mediamtx). Signalling and HLS through Caddy; 8189 is media itself:
+  # Docker opens it past ufw, and it accepts only peers that signed in over Caddy.
   mediamtx:
-    image: bluenviron/mediamtx:1
+    image: bluenviron/mediamtx:1.22.1
     restart: unless-stopped
+    environment: { MTX_WEBRTCADDITIONALHOSTS: '${DOMAIN}' } # from .env
+    ports: ['8189:8189/udp', '8189:8189/tcp']
     volumes: [./mediamtx.yml:/mediamtx.yml:ro]
-    profiles: [later] # phase 4 (cameras)
+    logging: *logging
+    deploy: { resources: { limits: { memory: 128m } } }
   postgres:
     image: postgres:16
     restart: unless-stopped

@@ -153,6 +153,7 @@ export class VirtualStation {
 
   private startHeartbeat(intervalSec: number): void {
     clearInterval(this.heartbeat);
+    if (this.stopped) return; // shut down while BootNotification was in flight
     this.heartbeat = setInterval(() => {
       if (this.online) this.call('Heartbeat', {}).catch(() => undefined);
     }, intervalSec * 1000);
@@ -207,16 +208,20 @@ export class VirtualStation {
     UnlockConnector: (p) => ({
       status: this.connectors.get(Number(p['connectorId']))?.tx ? 'UnlockFailed' : 'Unlocked',
     }),
-    Reset: () => (setTimeout(() => void this.reset(), 500), { status: 'Accepted' }),
-    TriggerMessage: (p) => (
-      setTimeout(() => void this.trigger(String(p['requestedMessage'])), 100),
-      { status: 'Accepted' }
-    ),
+    Reset: () => (this.later(500, () => this.reset()), { status: 'Accepted' }),
+    TriggerMessage: (p) => (this.later(100, () => this.trigger(String(p['requestedMessage']))), { status: 'Accepted' }),
     GetConfiguration: (p) => ({ configurationKey: [], unknownKey: (p['key'] as string[] | undefined) ?? [] }),
     ChangeConfiguration: () => ({ status: 'Accepted' }),
     ChangeAvailability: () => ({ status: 'Accepted' }),
     ClearCache: () => ({ status: 'Accepted' }),
   };
+
+  /** Act on a command after answering it. A socket lost meanwhile (drop, shutdown) is logged, not an unhandled rejection. */
+  private later(ms: number, act: () => Promise<void>): void {
+    setTimeout(() => {
+      if (!this.stopped) act().catch((e: unknown) => this.opts.log(`!! command: ${String(e)}`));
+    }, ms);
+  }
 
   private handle(action: string, p: Payload): Payload {
     const handler = this.handlers[action];
@@ -227,14 +232,14 @@ export class VirtualStation {
   private remoteStart(connectorId: number, idTag: string): Payload {
     const c = this.connectors.get(connectorId);
     if (!c || c.status !== 'Available') return { status: 'Rejected' };
-    setTimeout(() => void this.startTransaction(connectorId, idTag), 200);
+    this.later(200, () => this.startTransaction(connectorId, idTag));
     return { status: 'Accepted' };
   }
 
   private remoteStop(transactionId: number): Payload {
     const entry = [...this.connectors].find(([, c]) => c.tx?.id === transactionId);
     if (!entry) return { status: 'Rejected' };
-    setTimeout(() => void this.stopTransaction(entry[0], 'Remote'), 200);
+    this.later(200, () => this.stopTransaction(entry[0], 'Remote'));
     return { status: 'Accepted' };
   }
 
@@ -308,8 +313,10 @@ export class VirtualStation {
 
   private async reset(): Promise<void> {
     for (const [id, c] of this.connectors) if (c.tx) await this.stopTransaction(id, 'SoftReset');
-    this.conn?.close();
     this.online = false;
+    const conn = this.conn;
+    delete this.conn; // boot() reconnects; the close handler must not open a second socket
+    conn?.close();
     await this.boot();
   }
 

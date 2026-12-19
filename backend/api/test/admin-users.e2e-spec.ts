@@ -36,14 +36,19 @@ describe('admin users (e2e)', () => {
     const ledger = app.get(LedgerService);
     await prisma.$executeRawUnsafe('TRUNCATE stations, users, audit_log CASCADE');
     await prisma.$executeRawUnsafe('TRUNCATE ledger_entries, ledger_transactions');
-    // Created one by one: the list is newest first.
+    // A minute apart: the list is newest first, and rows of the same millisecond have no order.
+    const start = Date.now() - 3_600_000;
     const user = async (
       key: string,
       phone: string,
       role: 'admin' | 'accountant' | 'partner' | 'client',
       name?: string,
     ) => {
-      ids[key] = (await prisma.user.create({ data: { phone, role, name: name ?? null } })).id;
+      ids[key] = (
+        await prisma.user.create({
+          data: { phone, role, name: name ?? null, createdAt: new Date(start + Object.keys(ids).length * 60_000) },
+        })
+      ).id;
     };
     await user('admin', '+77005590001', 'admin', 'Rin');
     await user('accountant', '+77005590002', 'accountant', 'Гульнара');

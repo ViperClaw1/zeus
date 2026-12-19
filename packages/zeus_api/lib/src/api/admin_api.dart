@@ -15,6 +15,7 @@ import 'package:zeus_api/src/model/admin_user_card.dart';
 import 'package:zeus_api/src/model/admin_user_input.dart';
 import 'package:zeus_api/src/model/admin_user_page.dart';
 import 'package:zeus_api/src/model/admin_user_update.dart';
+import 'package:zeus_api/src/model/audit_page.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/network_stats.dart';
@@ -1823,6 +1824,104 @@ _responseData = rawData == null ? null : deserialize<AdminUserPage, AdminUserPag
     }
 
     return Response<AdminUserPage>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Журнал аудита — кто, что и когда изменил
+  /// Новые сверху, по 50. Записи не меняются и не удаляются.
+  ///
+  /// Parameters:
+  /// * [action] - Действие целиком (`user.create`) или группа (`user`): `station`, `connector`, `opex`, `month`, `payout`, `partner`, `document`, `user`
+  /// * [actorId] - Кто сделал
+  /// * [entityId] - Станция (вместе с командами её коннекторам), коннектор или пользователь
+  /// * [from] - С этого дня включительно (Алматы)
+  /// * [to] - По этот день включительно (Алматы)
+  /// * [cursor] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AuditPage] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AuditPage>> listAuditLog({ 
+    String? action,
+    String? actorId,
+    String? entityId,
+    DateTime? from,
+    DateTime? to,
+    String? cursor,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/audit';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (action != null) r'action': action,
+      if (actorId != null) r'actorId': actorId,
+      if (entityId != null) r'entityId': entityId,
+      if (from != null) r'from': from,
+      if (to != null) r'to': to,
+      if (cursor != null) r'cursor': cursor,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AuditPage? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AuditPage, AuditPage>(rawData, 'AuditPage', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AuditPage>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

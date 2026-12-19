@@ -6,6 +6,9 @@ import 'package:zeus_api/src/model/admin_user_input.dart';
 import 'package:zeus_api/src/model/admin_user_page.dart';
 import 'package:zeus_api/src/model/admin_user_page_counts.dart';
 import 'package:zeus_api/src/model/admin_user_update.dart';
+import 'package:zeus_api/src/model/audit_actor.dart';
+import 'package:zeus_api/src/model/audit_page.dart';
+import 'package:zeus_api/src/model/audit_record.dart';
 import 'package:zeus_api/src/model/auth_tokens.dart';
 import 'package:zeus_api/src/model/charging_session.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
@@ -83,6 +86,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminUserPageCounts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUserUpdate':
           return AdminUserUpdate.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditActor':
+          return AuditActor.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditPage':
+          return AuditPage.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AuditRecord':
+          return AuditRecord.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuthTokens':
           return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChargingSession':

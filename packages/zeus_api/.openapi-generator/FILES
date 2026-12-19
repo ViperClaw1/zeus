@@ -24,6 +24,9 @@ lib/src/model/admin_user_input.dart
 lib/src/model/admin_user_page.dart
 lib/src/model/admin_user_page_counts.dart
 lib/src/model/admin_user_update.dart
+lib/src/model/audit_actor.dart
+lib/src/model/audit_page.dart
+lib/src/model/audit_record.dart
 lib/src/model/auth_tokens.dart
 lib/src/model/charging_session.dart
 lib/src/model/command_outcome.dart

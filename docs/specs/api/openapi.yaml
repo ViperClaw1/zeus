@@ -942,6 +942,42 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /admin/audit:
+    get:
+      tags: [admin]
+      operationId: listAuditLog
+      summary: Журнал аудита — кто, что и когда изменил
+      description: Новые сверху, по 50. Записи не меняются и не удаляются.
+      parameters:
+        - name: action
+          in: query
+          description: 'Действие целиком (`user.create`) или группа (`user`): `station`, `connector`, `opex`, `month`, `payout`, `partner`, `document`, `user`'
+          schema: { type: string, pattern: '^[a-z]+(\.[a-z]+)*$' }
+        - name: actorId
+          in: query
+          description: Кто сделал
+          schema: { type: string, format: uuid }
+        - name: entityId
+          in: query
+          description: Станция (вместе с командами её коннекторам), коннектор или пользователь
+          schema: { type: string, format: uuid }
+        - name: from
+          in: query
+          description: С этого дня включительно (Алматы)
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: По этот день включительно (Алматы)
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница журнала
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /admin/partners/{partnerId}/payouts:
     parameters:
       - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1734,6 +1770,50 @@ components:
         createdAt: { type: string, format: date-time, description: Регистрация }
         blocked: { type: boolean }
         charging: { type: boolean, description: 'Идёт зарядка — статус «Заряжает»' }
+    AuditPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AuditRecord' }
+        nextCursor: { type: [string, 'null'] }
+    AuditRecord:
+      type: object
+      required: [id, createdAt, action, actorId, actor, entityId, entityName, before, after]
+      properties:
+        id: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        action:
+          type: string
+          description: >-
+            Например `station.update`, `station.reset`, `connector.unlock`, `opex.add`, `month.close`, `payout.record`,
+            `partner.profile`, `document.add`, `user.create`. Список пополняется: неизвестное действие показывать как есть
+        actorId: { type: string, format: uuid }
+        actor:
+          description: Кто сделал; null — аккаунт удалён
+          oneOf:
+            - $ref: '#/components/schemas/AuditActor'
+            - type: 'null'
+        entityId: { type: string, description: 'Что изменено: id станции, коннектора или пользователя' }
+        entityName:
+          type: [string, 'null']
+          description: '«ZEUS #24», имя или телефон пользователя — на сегодня; null — объект удалён'
+        before:
+          type: [object, 'null']
+          additionalProperties: { nullable: true } # values may be null: typed as Object? in Dart
+          description: Поля до изменения, набор зависит от действия; деньги в тиынах
+        after:
+          type: [object, 'null']
+          additionalProperties: { nullable: true } # values may be null: typed as Object? in Dart
+          description: Поля после изменения или ответ станции на команду
+    AuditActor:
+      type: object
+      required: [phone, name, role]
+      properties:
+        phone: { $ref: '#/components/schemas/Phone' }
+        name: { type: [string, 'null'] }
+        role: { $ref: '#/components/schemas/Role' }
     AdminUserPage:
       type: object
       required: [items, total, counts, clientBalances]

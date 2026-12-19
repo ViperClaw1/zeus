@@ -62,14 +62,14 @@ Host zeus-staging
 | `NODE_ENV` | `staging` | В образе зашит `production`; с ним API требует S3 и запрещает `OTP_TEST_MODE` |
 | `OTP_TEST_MODE` | `true` | Реального SMS-провайдера нет; с `false` API не стартует (ADR-0014). Код входа — `000000` |
 | `GH_REPO` | `viperclaw1/zeus` | GHCR принимает только нижний регистр |
-| `DOMAIN` | `89-126-201-123.sslip.io` | Пока нет своего домена |
+| `DOMAIN` | `staging.zeus-energy.kz` | До 2026-12-18 — `89-126-201-123.sslip.io`; переезд — раздел 10 |
 | `AUTH_USER`, `AUTH_PASSWORD`, `CSMS_RO_PASSWORD`, `MARIADB_*` | задать **до первого старта** | SteVe и MariaDB записывают их в свою базу один раз, на пустом томе; потом правка `.env` ни на что не влияет |
 | `S3_*` | не задавать | Загрузка фото выключена (`storage_unavailable`) |
 
 ## 4. GitHub
 
 - Settings → Environments → `staging` → секреты: `DEPLOY_SSH_KEY` — **приватный** `zeus-deploy` целиком (`Get-Content "$HOME\.ssh\zeus-deploy" -Raw | Set-Clipboard`, от `-----BEGIN` до `-----END`); `DEPLOY_HOST` = `89.126.201.123`.
-- Settings → Variables: `STAGING_DOMAIN` = `89-126-201-123.sslip.io`.
+- Settings → Variables: `STAGING_DOMAIN` = `staging.zeus-energy.kz` (до раздела 10 — `89-126-201-123.sslip.io`).
 - После этого `zeus-deploy` на ПК больше не нужен — удалить.
 
 ## 5. Первый деплой
@@ -132,13 +132,13 @@ SQL
 
 ```bash
 cd /d/zeus/tools/ocpp-sim
-node src/main.ts --url wss://89-126-201-123.sslip.io/steve/websocket/CentralSystemService --id SIM-1 --quiet
+node src/main.ts --url wss://staging.zeus-energy.kz/steve/websocket/CentralSystemService --id SIM-1 --quiet
 ```
 
 Ждём `station SIM-1 online`. Во втором окне — хелперы [manual-testing](manual-testing.md) против staging:
 
 ```bash
-export API=https://89-126-201-123.sslip.io/api/v1
+export API=https://staging.zeus-energy.kz/api/v1
 export PHONE=+77071234567                      # +7 и ровно 10 цифр
 source /d/zeus/docs/runbooks/manual-testing.sh
 otp                                            # 204
@@ -159,6 +159,41 @@ curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 ```
 
 `otpreset` и `bal` работают только с локальным docker — на staging баланс смотреть через `/wallet`, а 429 на OTP пережидать.
+
+## 10. Свой домен и всё, что добавилось после первого развёртывания
+
+Домен `zeus-energy.kz` куплен на Hoster.kz, DNS — `ns1.hoster.kz`. Staging — `staging.zeus-energy.kz`; корень `zeus-energy.kz` остаётся под будущий prod-сервер. Порядок важен: воркфлоу включать последними, иначе первый же пуш в `main` выкатит staging со старыми настройками.
+
+1. **DNS** (личный кабинет Hoster.kz → домен `zeus-energy.kz` → DNS / ресурсные записи):
+
+   | Имя | Тип | Значение | Зачем |
+   | --- | --- | --- | --- |
+   | `staging` | A | `89.126.201.123` | Staging; TTL 600, после переезда можно 3600 |
+
+   Остальные записи (`@`, `www`, `mail`, MX, SPF) Hoster создал сам, их не трогать. Вторую SPF-запись не добавлять: две SPF на одном имени — ошибка. CAA в панели Hoster нет, она необязательна: без неё Let's Encrypt выдаёт сертификат как обычно. AAAA не добавлять: если IPv6 сервера не настроен, Let's Encrypt проверит по нему и не выдаст сертификат.
+
+   Проверка (**ПК**): `Resolve-DnsName staging.zeus-energy.kz -Server 8.8.8.8` → `89.126.201.123`. Пока не отвечает — дальше не идти.
+2. **Сервер**, `/srv/zeus/.env` (команды ничего не печатают):
+
+   ```bash
+   cd /srv/zeus
+   sed -i 's/^DOMAIN=.*/DOMAIN=staging.zeus-energy.kz/' .env
+   echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> .env
+   echo "BACKUP_PASSPHRASE=$(openssl rand -hex 32)" >> .env
+   grep -c '^DOMAIN=staging.zeus-energy.kz$' .env    # 1
+   ```
+
+   Пароль бэкапов сохранить и вне сервера (менеджер паролей): `grep ^BACKUP_PASSPHRASE .env`. Остальное — когда будет: `TELEGRAM_*` ([monitoring.md](monitoring.md)), `BACKUP_S3_*` ([backup-restore.md](backup-restore.md)), `SENTRY_DSN`, `FCM_*` ([deploy.md](deploy.md#srvzeusenv)).
+3. **GitHub** → Settings → Variables: `STAGING_DOMAIN` = `staging.zeus-energy.kz`, `API_BASE_URL_STAGING` = `https://staging.zeus-energy.kz/api/v1` (сборка админки в `flutter.yml`).
+4. **Мобайл:** адрес API зашит в `apps/mobile/lib/main_staging.dart` (`staging.zeus.kz`) и `main_prod.dart` (`zeus.kz`) — чужие домены. Заменить на `staging.zeus-energy.kz` и `zeus-energy.kz` до следующей сборки, иначе приложение отправит телефон и код входа на чужой сервер.
+5. **Деплой:** включить воркфлоу (`gh workflow enable` по одному: `backend.yml`, `flutter.yml`, `contract.yml`, `ocpp-sim.yml`, последним `deploy.yml`) → Actions → Deploy → Run workflow. Caddy сам получит сертификат на новое имя при старте. Если сертификат не появился — **сервер**: `docker compose -f compose.yml up -d --force-recreate caddy` (с `export TAG=…`, шаг 6) и `logs caddy`.
+6. **Проверка:**
+   - `curl -fsS https://staging.zeus-energy.kz/api/health` → `{"status":"ok"}`;
+   - `https://staging.zeus-energy.kz/` — админка, вход `000000`;
+   - сервер: `docker compose -f compose.yml ps` — все `running`, `docker stats --no-stream` — память;
+   - старое имя `89-126-201-123.sslip.io` больше не отвечает: Caddy обслуживает только `DOMAIN`.
+7. **Станции и симулятор:** `wss://staging.zeus-energy.kz/steve/websocket/CentralSystemService/<chargeBoxId>`; хелперы — `export API=https://staging.zeus-energy.kz/api/v1`.
+8. **Бэкапы и мониторинг:** cron и проверка — [backup-restore.md](backup-restore.md) «Настройка на сервере»; Telegram и Grafana — [monitoring.md](monitoring.md).
 
 ## Проблемы, которые уже встречались
 

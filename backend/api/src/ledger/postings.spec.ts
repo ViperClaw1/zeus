@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import {
   assertBalanced,
   capture,
+  charge,
   hold,
   nonNegative,
   partnerPayout,
@@ -51,6 +52,14 @@ describe('postings', () => {
     expect(() => partnerPayout('p1', 0n)).toThrow(UnbalancedPostingError);
     expect(nonNegative('partner_payable:p1')).toBe(true);
     expect(nonNegative('partner_payouts')).toBe(false);
+  });
+
+  it('charge: wallet → revenue', () => {
+    expect(charge('u', 500n)).toEqual([
+      { account: 'user_wallet:u', amount: -500n },
+      { account: 'revenue', amount: 500n },
+    ]);
+    expect(() => charge('u', 0n)).toThrow(UnbalancedPostingError);
   });
 
   it('hold: wallet → hold; release is its mirror', () => {

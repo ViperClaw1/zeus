@@ -6,6 +6,8 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { PrismaService, REDIS } from '../src/infra/infra.module';
+import { LedgerService } from '../src/ledger/ledger.service';
+import { grant } from '../src/ledger/postings';
 import { FakePushProvider, PushProvider } from '../src/push/providers/push.provider';
 
 /** Spec notifications: device tokens and session pushes through the real BullMQ queue (fake FCM). */
@@ -103,6 +105,10 @@ describe('/me/devices and session pushes (e2e)', () => {
         limitAmount: 500_000n,
       },
     });
+    // Money on the wallet: no stop on a low balance in between.
+    await app
+      .get(LedgerService)
+      .post({ idempotencyKey: `push:${aliceId}`, kind: 'adjustment', entries: grant(aliceId, 500_000n) });
     const start = { type: 'TransactionStarted', connectorId: 1, transactionId: 77, idTag: 'PUSH-TAG', meterStartWh: 0 };
     await publish({ ...start, occurredAt: at(1) });
     await publish({

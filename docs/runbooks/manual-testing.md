@@ -59,13 +59,13 @@ echo $CONN   # UUID; пусто — не задан $STATION
 
 ```bash
 uuid() { node.exe -p 'crypto.randomUUID()'; }   # .exe: в Git Bash `node` идёт через winpty и не работает в $(...)
-# charge <limit> [Idempotency-Key — UUID; по умолчанию новый]
+# charge [Idempotency-Key — UUID; по умолчанию новый]
 charge() { curl -s -XPOST $API/sessions -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-  -H "idempotency-key: ${2:-$(uuid)}" -d "{\"connectorId\":\"$CONN\",\"limit\":$1}"; echo; }
-charge '{"amount":50000}'   # 402 insufficient_funds
+  -H "idempotency-key: ${1:-$(uuid)}" -d "{\"connectorId\":\"$CONN\"}"; echo; }
+charge   # 402 insufficient_funds
 ```
 
-Валидация: ключ не UUID (`charge '{"amount":50000}' k1`) → 400; `{"amount":5000}` → 400 (меньше 100 ₸); `{"amount":50000,"energyWh":2000}` → 400 (не ровно одно поле).
+Валидация: ключ не UUID (`charge k1`) → 400.
 
 ## 4. Тестовый баланс
 
@@ -79,15 +79,15 @@ pnpm --filter api build && pnpm --filter api ledger:grant $PHONE 1000   # ном
 bal() { docker compose -f infra/compose/dev.yml exec -T postgres psql -U zeus zeus -c \
   "SELECT account, sum(amount)/100 AS tenge FROM ledger_entries
    WHERE account LIKE '%' || (SELECT id FROM users WHERE phone='$PHONE' AND role='client') GROUP BY account"; }
-bal   # user_wallet:<id> | 1000; user_hold появится после старта
+bal   # user_wallet:<id> | 1000
 ```
 
 ## 5. Зарядка и ручная остановка
 
 ```bash
 K=$(uuid)
-S=$(charge '{"amount":50000}' $K | tee /dev/stderr | jq -r .id)   # 201, starting, holdAmount 50000
-charge '{"amount":50000}' $K   # тот же id, второго холда нет
+S=$(charge $K | tee /dev/stderr | jq -r .id)   # 201, authorized
+charge $K   # тот же id; без ключа — 409 session_active
 watch sessions/$S   # в отдельном окне: source + login, затем S=<id>; Ctrl+C — выход
 ```
 
@@ -97,17 +97,17 @@ watch sessions/$S   # в отдельном окне: source + login, затем
 curl -s -XPOST $API/sessions/$S/stop -H "authorization: Bearer $TOKEN" -w '%{http_code}\n'   # 202
 ```
 
-Ожидаемо: `stopping` → `completed`; `user_hold` = 0, `user_wallet` уменьшился ровно на `cost`; повторный stop → 409 `session_finished`.
+Ожидаемо: `stopping` → `completed`; `user_wallet` уменьшился ровно на `cost`; повторный stop → 409 `session_finished`.
 
 Доступ: WS с токеном другого номера → закрытие 4403; `GET /sessions/$S` от другого номера → 404; WS без auth → 4401 через 5 с.
 
-## 6. Автостоп по кВт·ч
+## 6. Автостоп при 100% батареи
 
-`charge '{"energyWh":1000}'` — холд 120 ₸, через ~20 с `stopping` со `stopReason: limit_reached` → `completed` (при 160 кВт стоп на 889 Вт·ч: следующее показание перешло бы лимит).
+Станция передаёт `socPercent` = 100 → `stopping` со `stopReason: battery_full` → `completed`.
 
-## 7. Автостоп по исчерпанию холда
+## 7. Автостоп при 100 ₸ на балансе
 
-`charge '{"amount":30000}'` — примерно через минуту `stopping` со `stopReason: low_balance`; `cost` ≤ 300 ₸.
+На кошельке 400 ₸ → `charge` → примерно через минуту `stopping` со `stopReason: low_balance`; после списания остаётся около 100 ₸. Пополнить во время зарядки (раздел 4) — зарядка продлится.
 
 ## 8. Короткий разрыв связи
 
@@ -115,18 +115,18 @@ curl -s -XPOST $API/sessions/$S/stop -H "authorization: Bearer $TOKEN" -w '%{htt
 # терминал C: Ctrl+C, затем
 cd tools/ocpp-sim && node src/main.ts --url ws://localhost:8180/steve/websocket/CentralSystemService --id SIM-1 --quiet --drop-after 20 --drop-for 30
 # рабочее окно:
-charge '{"amount":50000}'
+charge
 ```
 
 Ожидаемо: станция `offline` → `online` в `/ws/stations`; сессия всё время `charging`; после переподключения MeterValues досылаются, `energyWh` догоняет скачком.
 
 ## 9. Обрыв дольше 10 минут
 
-Ctrl+C в симуляторе посреди зарядки (или `--drop-for 660`). Через 10 мин + до 10 с: `failed`, `station_offline`. Деньги закрываются один раз: списание `cost` (если > 0), иначе снятие холда. Дальше — [station-offline.md](station-offline.md).
+Ctrl+C в симуляторе посреди зарядки (или `--drop-for 660`). Через 10 мин + до 10 с: `failed`, `station_offline`. Деньги закрываются один раз: списание `cost` (если > 0), иначе проводок нет. Дальше — [station-offline.md](station-offline.md).
 
 ## 10. Станция недоступна на старте
 
-Симулятор выключен → `charge '{"amount":50000}'` → 409 `station_offline`. Старт на коннекторе с идущей сессией → 409 `connector_busy`.
+Симулятор выключен → `charge` → 409 `station_offline`. Старт на коннекторе с чужой идущей сессией → 409 `connector_busy`.
 
 ## 11. Перезапуски
 

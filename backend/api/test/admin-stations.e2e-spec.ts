@@ -183,15 +183,12 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     expect(await prisma.connector.count({ where: { stationId: id } })).toBe(2);
   });
 
-  it('DB keeps one active session per connector and exactly one limit', async () => {
+  it('DB keeps one active session per connector', async () => {
     const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
     const c1 = await prisma.connector.findFirstOrThrow({ where: { stationId: id, ocppConnectorId: 1 } });
-    const s = { stationId: id, connectorId: c1.id, activeConnectorId: c1.id, idTag: 'T', limitEnergyWh: 5000 };
+    const s = { stationId: id, connectorId: c1.id, activeConnectorId: c1.id, idTag: 'T' };
     await prisma.chargingSession.create({ data: { ...s, idempotencyKey: 'a' } });
     await expect(prisma.chargingSession.create({ data: { ...s, idempotencyKey: 'b' } })).rejects.toThrow();
-    await expect(
-      prisma.chargingSession.create({ data: { ...s, activeConnectorId: null, idempotencyKey: 'c', limitAmount: 1n } }),
-    ).rejects.toThrow(/one_limit/);
   });
 
   it('activeSessions: sessions in progress for the reboot dialog; finished ones are not listed', async () => {

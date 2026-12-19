@@ -25,7 +25,7 @@ export interface Entry {
 }
 
 export interface Posting {
-  /** Provider or business key: `kaspi:<txn_id>`, `session:<id>:hold`. A repeat posts nothing. */
+  /** Provider or business key: `kaspi:<txn_id>`, `session:<id>:settle`. A repeat posts nothing. */
   idempotencyKey: string;
   kind: LedgerKind;
   entries: Entry[];
@@ -58,7 +58,13 @@ export const grant = (userId: string, amount: bigint): Entry[] => [
   { account: account.wallet(userId), amount },
 ];
 
-/** Session start: the limit moves from the wallet to the hold. */
+/** Session over: its cost goes from the wallet to revenue. The partner share is posted per month (spec partner-mode). */
+export const charge = (userId: string, cost: bigint): Entry[] => [
+  { account: account.wallet(userId), amount: -positive(cost) },
+  { account: account.revenue, amount: cost },
+];
+
+/** Sessions before 2026-12-19 only (with `release`, `capture`): the limit moved from the wallet to a hold. */
 export const hold = (userId: string, amount: bigint): Entry[] => [
   { account: account.wallet(userId), amount: -positive(amount) },
   { account: account.hold(userId), amount },
@@ -69,7 +75,7 @@ export const release = (userId: string, amount: bigint): Entry[] => hold(userId,
 
 /**
  * Session completed: the hold is closed, `cost` goes to revenue, the rest back
- * to the wallet. The partner share is posted per month, not per session (spec partner-mode).
+ * to the wallet.
  */
 export function capture(userId: string, held: bigint, cost: bigint): Entry[] {
   positive(held);

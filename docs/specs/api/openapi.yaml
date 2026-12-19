@@ -226,14 +226,14 @@ paths:
               schema: { $ref: '#/components/schemas/ChargingSession' }
         '400':
           $ref: '#/components/responses/BadRequest'
-          description: '`validation_failed` — в т. ч. нет `Idempotency-Key` или в лимите не ровно одно поле'
+          description: '`validation_failed` — в т. ч. нет `Idempotency-Key`'
         '402':
-          description: '`insufficient_funds` — на кошельке меньше 100 ₸ или меньше холда (лимит по сумме, либо кВт·ч × тариф); приложение предлагает пополнение'
+          description: '`insufficient_funds` — на кошельке 100 ₸ или меньше; приложение предлагает пополнение'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: '`connector_busy` — на коннекторе уже идёт сессия; `connector_unavailable` — коннектор заряжает, неисправен или недоступен; `station_offline` — станция не на связи; `station_disabled` — станция выключена в админке'
+          description: '`session_active` — у клиента уже идёт зарядка (один кошелёк — одна зарядка); `connector_busy` — на коннекторе идёт чужая сессия; `connector_unavailable` — коннектор заряжает, неисправен или недоступен; `station_offline` — станция не на связи; `station_disabled` — станция выключена в админке'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     get:
       tags: [sessions]
@@ -1507,14 +1507,12 @@ components:
               items: { $ref: '#/components/schemas/Phone' }
     StartSessionRequest:
       type: object
-      required: [connectorId, limit]
+      required: [connectorId]
       properties:
         connectorId: { type: string, format: uuid }
         limit:
           type: object
-          description: 'Ровно одно поле: сумма или энергия, иначе `validation_failed`. Не `oneOf`: генератор Dart-клиента сливает ветки в один класс с обоими обязательными полями'
-          minProperties: 1
-          maxProperties: 1
+          description: 'Устарело 2026-12-19: лимита нет, сервер принимает поле и не смотрит на него. Удалим, когда обновятся приложения'
           properties:
             amount: { $ref: '#/components/schemas/Money', minimum: 10000, description: 'Не меньше 10 000 тиын (100 ₸)' }
             energyWh: { type: integer, minimum: 1000, maximum: 1000000 }
@@ -1538,7 +1536,7 @@ components:
         holdAmount: { $ref: '#/components/schemas/Money' }
         stopReason:
           type: [string, 'null']
-          description: 'Остановлена системой: `low_balance` — холд исчерпан, `limit_reached` — достигнут лимит кВт·ч. `holdAmount` — холд на эту зарядку; остаток = holdAmount − cost, при остатке < 100 ₸ — предупреждение клиенту'
+          description: 'Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`. `holdAmount` — всегда 0 у сессий с 2026-12-19 (холда нет)'
         receiptUrl: { type: [string, 'null'], format: uri }
         failureReason:
           type: [string, 'null']
@@ -1556,7 +1554,7 @@ components:
       required: [balance, held]
       properties:
         balance: { $ref: '#/components/schemas/Money' }
-        held: { $ref: '#/components/schemas/Money' }
+        held: { $ref: '#/components/schemas/Money', description: 'Холд сессий до 2026-12-19; теперь 0' }
     WalletTransaction:
       type: object
       required: [id, type, amount, createdAt, sessionId, method]

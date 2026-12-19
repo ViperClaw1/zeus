@@ -188,7 +188,7 @@ class ChargingSession {
 
 
 
-      /// Остановлена системой: `low_balance` — холд исчерпан, `limit_reached` — достигнут лимит кВт·ч. `holdAmount` — холд на эту зарядку; остаток = holdAmount − cost, при остатке < 100 ₸ — предупреждение клиенту
+      /// Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`. `holdAmount` — всегда 0 у сессий с 2026-12-19 (холда нет)
   @JsonKey(
     
     name: r'stopReason',

@@ -1,8 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 /** What happened; the app maps it to `push_<kind>_title` / `push_<kind>_body` strings (ru/kk). */
-export type PushKind =
-  'charging_started' | 'charging_completed' | 'charging_limit_reached' | 'charging_low_balance' | 'charging_failed';
+export type PushKind = 'charging_started' | 'charging_completed' | 'charging_low_balance' | 'charging_failed';
 
 /** No personal data: FCM is outside KZ, it may get the token, the kind and ids only (CLAUDE.md rule 5). */
 export interface PushMessage {

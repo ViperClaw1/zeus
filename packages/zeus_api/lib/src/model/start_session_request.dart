@@ -23,7 +23,7 @@ class StartSessionRequest {
 
     required  this.connectorId,
 
-    required  this.limit,
+     this.limit,
   });
 
   @JsonKey(
@@ -41,12 +41,12 @@ class StartSessionRequest {
   @JsonKey(
     
     name: r'limit',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final StartSessionRequestLimit limit;
+  final StartSessionRequestLimit? limit;
 
 
 

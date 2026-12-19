@@ -20,17 +20,18 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
     findByKey: jest.fn(async () => null),
     ...over,
   };
+  const ledger = { balance: jest.fn(async () => 0n) };
   const commands = { send: jest.fn(async () => undefined) };
   const notifications = { notify: jest.fn(async () => undefined) };
   const s = new SessionsService(
     repo as unknown as SessionsRepository,
     commands as unknown as OcppCommands,
-    {} as LedgerService,
+    ledger as unknown as LedgerService,
     { publish: jest.fn(async () => undefined) } as unknown as RealtimeService,
     notifications as unknown as PushService,
     {} as Redis,
   );
-  return { repo, commands, notifications, s };
+  return { repo, commands, ledger, notifications, s };
 }
 
 const event = { stationId: 'S', occurredAt: new Date(), transactionId: 7 };
@@ -79,42 +80,36 @@ describe('SessionsService', () => {
     expect(repo.transition).toHaveBeenCalledTimes(1);
   });
 
-  it('hold used up on a sample → stopping (low_balance) + RemoteStop', async () => {
+  it('about 100 ₸ left after a sample → stopping (low_balance) + RemoteStop', async () => {
     const row = {
       id: ID,
       status: 'charging',
-      holdAmount: 100n,
+      userId: 'u1',
+      holdAmount: 0n,
       cost: 95n,
       prevCost: 90n,
-      energyWh: 1,
-      prevEnergyWh: 0,
+      socPercent: null,
       gapMs: null,
       intervalMs: null,
-      limitEnergyWh: null,
     };
-    const { repo, commands, s } = setup({ meter: jest.fn(async () => row) });
+    const { repo, commands, ledger, s } = setup({ meter: jest.fn(async () => row) });
+    ledger.balance.mockResolvedValue(10_100n);
     await s.onTransactionEvent({ ...event, type: 'MeterValuesReceived', energyWh: 10 });
     expect(repo.transition).toHaveBeenCalledWith(ID, ['charging'], { status: 'stopping', stopReason: 'low_balance' });
     expect(commands.send).toHaveBeenCalledWith(ID, { type: 'RemoteStopTransaction', stationId: 'S', transactionId: 7 });
   });
 
-  it('final transitions settle the hold: stop event, refused start', async () => {
+  it('final transitions settle the session: stop event, refused start', async () => {
     const { repo, s } = setup({ stopped: jest.fn(async () => [ID]) });
     await s.onTransactionEvent({ ...event, type: 'TransactionStopped', meterStopWh: 20 });
     await s.onCommandResult({ correlationId: ID, type: 'RemoteStartTransaction', status: 'Rejected' });
     expect(repo.settle).toHaveBeenCalledTimes(2);
   });
 
-  it('start: no or bad Idempotency-Key, or not exactly one limit → 400 before any lookup', async () => {
+  it('start: no or bad Idempotency-Key → 400 before any lookup', async () => {
     const { repo, s } = setup();
-    const body = (limit: object) => ({ connectorId: ID, limit });
-    for (const [key, limit] of [
-      [undefined, { amount: 100 }],
-      ['not-a-uuid', { amount: 100 }],
-      [ID, {}],
-      [ID, { amount: 100, energyWh: 5000 }],
-    ] as const) {
-      await expect(s.start('u', key, body(limit))).rejects.toMatchObject({ code: 'validation_failed' });
+    for (const key of [undefined, 'not-a-uuid']) {
+      await expect(s.start('u', key, { connectorId: ID })).rejects.toMatchObject({ code: 'validation_failed' });
     }
     expect(repo.findByKey).not.toHaveBeenCalled();
   });
@@ -132,13 +127,13 @@ describe('SessionsService', () => {
     );
   });
 
-  it('push kinds: start, limit stops, end; no push for a start that never happened', () => {
+  it('push kinds: start, low balance, end; no push for a start that never happened', () => {
     const k = (status: string, stopReason: string | null = null, ocppTransactionId: number | null = 7) =>
       pushKind({ status, stopReason, ocppTransactionId } as Parameters<typeof pushKind>[0]);
     expect(k('charging')).toBe('charging_started');
     expect(k('stopping')).toBeNull(); // stopped by the client: the completed push follows
     expect(k('stopping', 'low_balance')).toBe('charging_low_balance');
-    expect(k('stopping', 'limit_reached')).toBe('charging_limit_reached');
+    expect(k('stopping', 'battery_full')).toBeNull(); // the completed push follows
     expect(k('completed')).toBe('charging_completed');
     expect(k('failed', null, 7)).toBe('charging_failed');
     expect(k('failed', null, null)).toBeNull(); // rejected / timed out before the start

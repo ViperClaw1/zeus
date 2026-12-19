@@ -197,7 +197,7 @@ sequenceDiagram
   participant ST as Станция
   participant W as Воркеры
 
-  App->>API: POST /sessions {connectorId, limit}
+  App->>API: POST /sessions {connectorId}
   API->>API: проверка баланса (> 100 ₸)
   API->>RD: ocpp.commands RemoteStart
   RD->>CSMS: RemoteStart

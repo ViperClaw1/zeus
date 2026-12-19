@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { type ChargingSession, Prisma, type SessionStatus } from '@prisma/client';
 import { PrismaService } from '../infra/infra.module';
 import type { TransactionEvent } from './session-events';
+import type { MeterState } from './session-money';
 
 type Of<T extends TransactionEvent['type']> = Extract<TransactionEvent, { type: T }>;
 
@@ -28,26 +29,19 @@ export class SessionsRepository {
     return this.prisma.connector.findUnique({ where: { id }, include: withStation });
   }
 
-  /**
-   * Session and its ledger hold in one transaction: no hold, no session.
-   * Throws P2002 on `active_connector_id` (busy) or `(user_id, idempotency_key)`
-   * (a racing retry), or whatever `hold` throws (insufficient funds).
-   */
-  createWithHold(
-    data: Prisma.ChargingSessionUncheckedCreateInput,
-    hold: (tx: Prisma.TransactionClient, row: ChargingSession) => Promise<unknown>,
-  ): Promise<ChargingSession> {
-    return this.prisma.$transaction(async (tx) => {
-      const row = await tx.chargingSession.create({ data });
-      await hold(tx, row);
-      return row;
-    });
+  /** Throws P2002: the connector is busy, the user is already charging, or a racing retry has the same key. */
+  create(data: Prisma.ChargingSessionUncheckedCreateInput): Promise<ChargingSession> {
+    return this.prisma.chargingSession.create({ data });
+  }
+
+  async hasActive(userId: string): Promise<boolean> {
+    return (await this.prisma.chargingSession.count({ where: { userId, activeConnectorId: { not: null } } })) > 0;
   }
 
   /**
-   * Final sessions whose hold is not settled yet. `settle` marks one and runs
-   * `post` (capture or release) in the same transaction: exactly once, and a
-   * crash in between leaves it for the next sweep.
+   * Final sessions not paid yet. `settle` marks one and runs `post` in the same
+   * transaction: exactly once, and a crash in between leaves it for the next
+   * sweep. `post` returns the sum taken: it becomes the session's final cost.
    */
   async unsettled(): Promise<string[]> {
     const rows = await this.prisma.chargingSession.findMany({
@@ -58,14 +52,16 @@ export class SessionsRepository {
     return rows.map((r) => r.id);
   }
 
-  settle(id: string, post: (tx: Prisma.TransactionClient, row: ChargingSession) => Promise<unknown>): Promise<boolean> {
+  settle(id: string, post: (tx: Prisma.TransactionClient, row: ChargingSession) => Promise<bigint>): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const marked = await tx.chargingSession.updateMany({
         where: { ...settleable, id },
         data: { settledAt: new Date() },
       });
       if (!marked.count) return false;
-      await post(tx, await tx.chargingSession.findUniqueOrThrow({ where: { id } }));
+      const row = await tx.chargingSession.findUniqueOrThrow({ where: { id } });
+      const cost = await post(tx, row);
+      if (cost !== row.cost) await tx.chargingSession.update({ where: { id }, data: { cost } });
       return true;
     });
   }
@@ -183,7 +179,7 @@ export class SessionsRepository {
 
   /**
    * Live values; an older sample than the stored one is ignored. Energy =
-   * register − meterStart; cost = energy × tariff, rounded, capped at the hold.
+   * register − meterStart; cost = energy × tariff, rounded.
    * Returns the updated session with the cost before this sample (the join on
    * `old` sees the pre-update row), or null when nothing matched.
    */
@@ -207,7 +203,7 @@ export class SessionsRepository {
         AND s.status IN ('charging', 'stopping')
         AND (s.last_meter_at IS NULL OR s.last_meter_at < ${e.occurredAt})
       RETURNING s.id, s.status, s.hold_amount AS "holdAmount", s.cost, old.cost AS "prevCost",
-        s.energy_wh AS "energyWh", old.energy_wh AS "prevEnergyWh", s.limit_energy_wh AS "limitEnergyWh",
+        s.user_id AS "userId", s.soc_percent AS "socPercent",
         ${gap} AS "gapMs", s.meter_interval_ms AS "intervalMs"`;
     return rows[0] ?? null;
   }
@@ -236,27 +232,19 @@ export class SessionsRepository {
   }
 }
 
-export interface MeteredRow {
+export interface MeteredRow extends MeterState {
   id: string;
   status: SessionStatus;
-  holdAmount: bigint;
-  cost: bigint;
-  prevCost: bigint;
-  energyWh: number;
-  prevEnergyWh: number;
-  gapMs: number | null;
-  intervalMs: number | null;
-  limitEnergyWh: number | null;
+  userId: string | null;
 }
 
-/** Tiyn: Wh × tiyn/kWh / 1000, half up, never above the hold (a sample past it is not charged). */
+/** Tiyn: Wh × tiyn/kWh / 1000, half up; never above the hold if there is one (LEAST skips NULL). */
 const costOf = (energyWh: Prisma.Sql) =>
-  Prisma.sql`LEAST((${energyWh}::bigint * s.price_per_kwh + 500) / 1000, s.hold_amount)`;
+  Prisma.sql`LEAST((${energyWh}::bigint * s.price_per_kwh + 500) / 1000, NULLIF(s.hold_amount, 0))`;
 
 const settleable = {
   status: { in: ['completed', 'failed'] },
   settledAt: null,
-  holdAmount: { gt: 0 },
   userId: { not: null },
 } satisfies Prisma.ChargingSessionWhereInput;
 

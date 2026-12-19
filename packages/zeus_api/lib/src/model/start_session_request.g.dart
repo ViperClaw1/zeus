@@ -9,7 +9,7 @@ part of 'start_session_request.dart';
 abstract class _$StartSessionRequestCWProxy {
   StartSessionRequest connectorId(String connectorId);
 
-  StartSessionRequest limit(StartSessionRequestLimit limit);
+  StartSessionRequest limit(StartSessionRequestLimit? limit);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `StartSessionRequest(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
@@ -19,7 +19,7 @@ abstract class _$StartSessionRequestCWProxy {
   /// ````
   StartSessionRequest call({
     String connectorId,
-    StartSessionRequestLimit limit,
+    StartSessionRequestLimit? limit,
   });
 }
 
@@ -34,7 +34,7 @@ class _$StartSessionRequestCWProxyImpl implements _$StartSessionRequestCWProxy {
       this(connectorId: connectorId);
 
   @override
-  StartSessionRequest limit(StartSessionRequestLimit limit) =>
+  StartSessionRequest limit(StartSessionRequestLimit? limit) =>
       this(limit: limit);
 
   @override
@@ -56,7 +56,7 @@ class _$StartSessionRequestCWProxyImpl implements _$StartSessionRequestCWProxy {
       limit: limit == const $CopyWithPlaceholder()
           ? _value.limit
           // ignore: cast_nullable_to_non_nullable
-          : limit as StartSessionRequestLimit,
+          : limit as StartSessionRequestLimit?,
     );
   }
 }
@@ -74,12 +74,14 @@ extension $StartSessionRequestCopyWith on StartSessionRequest {
 
 StartSessionRequest _$StartSessionRequestFromJson(Map<String, dynamic> json) =>
     $checkedCreate('StartSessionRequest', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['connectorId', 'limit']);
+      $checkKeys(json, requiredKeys: const ['connectorId']);
       final val = StartSessionRequest(
         connectorId: $checkedConvert('connectorId', (v) => v as String),
         limit: $checkedConvert(
           'limit',
-          (v) => StartSessionRequestLimit.fromJson(v as Map<String, dynamic>),
+          (v) => v == null
+              ? null
+              : StartSessionRequestLimit.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;
@@ -89,5 +91,5 @@ Map<String, dynamic> _$StartSessionRequestToJson(
   StartSessionRequest instance,
 ) => <String, dynamic>{
   'connectorId': instance.connectorId,
-  'limit': instance.limit.toJson(),
+  'limit': ?instance.limit?.toJson(),
 };

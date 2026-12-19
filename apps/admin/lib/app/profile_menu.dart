@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
+import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -14,6 +15,7 @@ class ProfileMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final role = ref.watch(sessionProvider);
     return MenuAnchor(
       alignmentOffset: const Offset(0, 8),
       style: const MenuStyle(
@@ -41,7 +43,7 @@ class ProfileMenu extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.roleAdmin, style: ZeusTextStyles.label),
+                    Text(roleLabel(l, role), style: ZeusTextStyles.label),
                     Text(
                       'ZEUS',
                       style: ZeusTextStyles.caption.copyWith(
@@ -55,13 +57,15 @@ class ProfileMenu extends ConsumerWidget {
           ),
         ),
         const Divider(height: 1, color: ZeusColors.borderDefault),
-        _item(
-          ZeusIcons.settings,
-          l.navSettings,
-          ZeusColors.textPrimary,
-          () => context.go(AdminSection.settings.path),
-        ),
-        const Divider(height: 1, color: ZeusColors.borderDefault),
+        if (AdminSection.of(role).contains(AdminSection.settings)) ...[
+          _item(
+            ZeusIcons.settings,
+            l.navSettings,
+            ZeusColors.textPrimary,
+            () => context.go(AdminSection.settings.path),
+          ),
+          const Divider(height: 1, color: ZeusColors.borderDefault),
+        ],
         _item(
           ZeusIcons.logout,
           l.logout,
@@ -70,7 +74,7 @@ class ProfileMenu extends ConsumerWidget {
         ),
       ],
       builder: (context, controller, _) => ZeusProfileButton(
-        name: l.roleAdmin,
+        name: roleLabel(l, role),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
       ),

@@ -3,7 +3,7 @@ import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { StatsService, type NetworkStats, type StationStats } from './stats.service';
 
 @Controller('admin')
-@Roles('admin')
+@Roles('admin', 'accountant')
 export class AdminStatsController {
   constructor(private readonly stats: StatsService) {}
 

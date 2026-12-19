@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/profile_menu.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
+import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
+import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// Sidebar sections in Figma order (340:1732); [settings] sits at the bottom.
@@ -22,6 +24,11 @@ enum AdminSection {
   final String path;
   final ZeusIcons icon;
 
+  /// What [role] may open; the first one is its home. The accountant only
+  /// keeps the finances (admin-panel.md), the API answers 403 to the rest.
+  static List<AdminSection> of(Role? role) =>
+      role == Role.accountant ? const [finance] : values;
+
   String label(AppLocalizations l) => switch (this) {
     stations => l.navStations,
     users => l.navUsers,
@@ -32,6 +39,9 @@ enum AdminSection {
     settings => l.navSettings,
   };
 }
+
+String roleLabel(AppLocalizations l, Role? role) =>
+    role == Role.accountant ? l.roleAccountant : l.roleAdmin;
 
 /// Desktop layout: sidebar, then topbar and [child] on the app background.
 /// No [section] (404) → nothing selected; [title] and [subtitle] override
@@ -60,9 +70,11 @@ class AdminShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    const main = AdminSection.values;
-    final top = main.where((s) => s != AdminSection.settings).toList();
-    final count = ref.watch(stationsProvider).valueOrNull?.length;
+    final role = ref.watch(sessionProvider);
+    final main = AdminSection.of(role);
+    final count = main.contains(AdminSection.stations)
+        ? ref.watch(stationsProvider).valueOrNull?.length
+        : null;
     final onStations = section == AdminSection.stations;
     return Scaffold(
       backgroundColor: ZeusColors.backgroundApp,
@@ -74,13 +86,17 @@ class AdminShell extends ConsumerWidget {
             subtitle: l.panelSubtitle,
             sectionLabel: l.navSection,
             items: [
-              for (final s in top)
-                _item(l, s, s == AdminSection.stations ? count : null),
+              for (final s in main)
+                if (s != AdminSection.settings)
+                  _item(l, s, s == AdminSection.stations ? count : null),
             ],
-            bottomItems: [_item(l, AdminSection.settings)],
-            selected: section?.index,
+            bottomItems: [
+              if (main.contains(AdminSection.settings))
+                _item(l, AdminSection.settings),
+            ],
+            selected: section == null ? null : main.indexOf(section!),
             onSelect: (i) => context.go(main[i].path),
-            userName: l.roleAdmin,
+            userName: roleLabel(l, role),
             userRole: 'ZEUS',
             onLogout: () => ref.read(authControllerProvider.notifier).logout(),
             logoutTooltip: l.logout,

@@ -23,6 +23,11 @@ tags:
   - name: payments
   - name: partner
   - name: admin
+    description: >-
+      Роль `admin`. Роли `accountant` (бухгалтер) открыты только: `listAdminStations`, `getAdminStation`,
+      `getAdminStationStats`, `getNetworkStats`, `getStationMonth`, `addStationOpex`, `deleteStationOpex`,
+      `closeStationMonth`, `listAdminPartnerPayouts`, `recordPartnerPayout`, `getAdminPartnerProfile`,
+      `listAdminPartnerDocuments`; остальное — 403 `role_mismatch`.
   - name: support
 paths:
   /auth/otp:

@@ -16,13 +16,14 @@ import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { DocumentInputDto } from './dto/document-input.dto';
 import { MAX_DOCUMENT_BYTES, PartnerDocumentsService, type PartnerDocument } from './partner-documents.service';
 
-/** Spec partner-mode «Договор и условия»: the admin uploads and removes the partner's PDFs. */
+/** Spec partner-mode «Договор и условия»: the admin uploads and removes the partner's PDFs; the accountant sees the list. */
 @Controller('admin/partners/:partnerId/documents')
 @Roles('admin')
 export class AdminPartnerDocumentsController {
   constructor(private readonly documents: PartnerDocumentsService) {}
 
   @Get()
+  @Roles('admin', 'accountant')
   list(@Param('partnerId', ParseUUIDPipe) partnerId: string): Promise<PartnerDocument[]> {
     return this.documents.listForAdmin(partnerId);
   }

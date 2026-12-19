@@ -42,6 +42,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get roleAdmin => 'Администратор';
 
   @override
+  String get roleAccountant => 'Бухгалтер';
+
+  @override
   String get stationsSubtitle => 'Мониторинг и управление зарядными станциями';
 
   @override
@@ -138,6 +141,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get toStations => 'К станциям';
+
+  @override
+  String get toFinance => 'К финансам';
 
   @override
   String get notFoundTitle => 'Страница не найдена';

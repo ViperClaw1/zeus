@@ -3,9 +3,9 @@ import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { OpexInputDto } from './dto/opex-input.dto';
 import { PartnerAccrualsService, type StationMonth } from './partner-accruals.service';
 
-/** Spec partner-mode «Расчёт выплат партнёру»: the admin enters opex and closes the month. */
+/** Spec partner-mode «Расчёт выплат партнёру»: the admin or the accountant enters opex and closes the month. */
 @Controller('admin/stations/:stationId/months/:month')
-@Roles('admin')
+@Roles('admin', 'accountant')
 export class AdminStationMonthsController {
   constructor(private readonly accruals: PartnerAccrualsService) {}
 

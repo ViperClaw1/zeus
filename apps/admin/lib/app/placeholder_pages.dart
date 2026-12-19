@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
+import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-ZeusAdminButton _toStations(BuildContext context) => ZeusAdminButton(
-  label: AppLocalizations.of(context).toStations,
-  icon: ZeusIcons.arrowRight,
-  onPressed: () => context.go(AdminSection.stations.path),
-);
+/// «К станциям», for the accountant «К финансам»; nothing when already there.
+class _HomeButton extends ConsumerWidget {
+  const _HomeButton({this.current});
+
+  final AdminSection? current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final home = AdminSection.of(ref.watch(sessionProvider)).first;
+    if (home == current) return const SizedBox.shrink();
+    return ZeusAdminButton(
+      label: home == AdminSection.finance ? l.toFinance : l.toStations,
+      icon: ZeusIcons.arrowRight,
+      onPressed: () => context.go(home.path),
+    );
+  }
+}
 
 /// «Скоро» for a section that is not built yet (28, 421:13052).
 class ComingSoonCard extends StatelessWidget {
@@ -24,7 +39,7 @@ class ComingSoonCard extends StatelessWidget {
         icon: section.icon,
         title: l.comingSoonTitle,
         message: l.comingSoonText,
-        actions: [_toStations(context)],
+        actions: [_HomeButton(current: section)],
       ),
     );
   }
@@ -92,7 +107,7 @@ class NotFoundCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            _toStations(context),
+            const _HomeButton(),
           ],
         ),
       ),

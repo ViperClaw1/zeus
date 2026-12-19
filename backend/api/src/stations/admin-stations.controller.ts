@@ -18,6 +18,7 @@ import { StationInputDto } from './dto/station-input.dto';
 import { StationCommandsService, type CommandOutcome } from './station-commands.service';
 import { MAX_PHOTO_BYTES, StationPhotosService, type Upload } from './station-photos.service';
 
+/** Admins only; the accountant reads stations to pick one for opex and reports. */
 @Controller('admin/stations')
 @Roles('admin')
 export class AdminStationsController {
@@ -28,11 +29,13 @@ export class AdminStationsController {
   ) {}
 
   @Get()
+  @Roles('admin', 'accountant')
   list(): Promise<AdminStation[]> {
     return this.stations.list();
   }
 
   @Get(':stationId')
+  @Roles('admin', 'accountant')
   get(@Param('stationId', ParseUUIDPipe) id: string): Promise<AdminStation> {
     return this.stations.get(id);
   }

@@ -2,7 +2,10 @@
 enum Role {
   client,
   partner,
-  admin;
+  admin,
+
+  /// Admin web only, the finance section.
+  accountant;
 
   static Role? tryParse(String? value) {
     for (final role in values) {

@@ -6,7 +6,8 @@ import 'package:zeus_core/src/auth/role.dart';
 /// cold start without a network call.
 ///
 /// [TokenStorage.memory] (admin web, ADR-0015): the refresh token is an
-/// httpOnly cookie the app never sees, so nothing is persisted.
+/// httpOnly cookie the app never sees, so nothing is persisted and the role
+/// is kept in memory.
 class TokenStorage {
   TokenStorage([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
@@ -19,11 +20,13 @@ class TokenStorage {
   final FlutterSecureStorage? _storage;
 
   String? accessToken;
+  Role? _role;
 
   Future<String?> readRefreshToken() async => _storage?.read(key: _refreshKey);
 
-  Future<Role?> readRole() async =>
-      Role.tryParse(await _storage?.read(key: _roleKey));
+  Future<Role?> readRole() async => _storage == null
+      ? _role
+      : Role.tryParse(await _storage.read(key: _roleKey));
 
   /// [refreshToken] is null only for the cookie session (admin web).
   Future<void> save({
@@ -32,6 +35,7 @@ class TokenStorage {
     required Role role,
   }) async {
     this.accessToken = accessToken;
+    _role = role;
     final storage = _storage;
     if (storage == null || refreshToken == null) return;
     await storage.write(key: _refreshKey, value: refreshToken);
@@ -40,6 +44,7 @@ class TokenStorage {
 
   Future<void> clear() async {
     accessToken = null;
+    _role = null;
     await _storage?.delete(key: _refreshKey);
     await _storage?.delete(key: _roleKey);
   }

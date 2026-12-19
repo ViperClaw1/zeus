@@ -26,16 +26,18 @@ final authInterceptorProvider = Provider<AuthInterceptor>(
   (ref) => AuthInterceptor(
     storage: ref.watch(tokenStorageProvider),
     plainDio: Dio(ref.watch(_dioOptionsProvider)),
-    onSessionExpired: () => ref.read(sessionProvider.notifier).state = false,
+    onSessionExpired: () => ref.read(sessionProvider.notifier).state = null,
     cookieRefresh: true,
     refreshLock: withRefreshLock,
   ),
 );
 
 final dioProvider = Provider<Dio>(
-  (ref) =>
-      Dio(ref.watch(_dioOptionsProvider))
-        ..interceptors.add(ref.watch(authInterceptorProvider)),
+  (ref) => Dio(ref.watch(_dioOptionsProvider))
+    ..interceptors.addAll([
+      const StationCommandTimeout(),
+      ref.watch(authInterceptorProvider),
+    ]),
 );
 
 /// `interceptors: []` — auth is ours ([AuthInterceptor]), not the generator's.

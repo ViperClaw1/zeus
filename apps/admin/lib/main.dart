@@ -29,7 +29,9 @@ Future<void> main() async {
   final token = await container
       .read(authInterceptorProvider)
       .freshAccessToken();
-  container.read(sessionProvider.notifier).state = token != null;
+  container.read(sessionProvider.notifier).state = token == null
+      ? null
+      : await container.read(tokenStorageProvider).readRole();
   runApp(
     UncontrolledProviderScope(
       container: container,

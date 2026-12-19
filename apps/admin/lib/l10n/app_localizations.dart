@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Администратор'**
   String get roleAdmin;
 
+  /// No description provided for @roleAccountant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бухгалтер'**
+  String get roleAccountant;
+
   /// No description provided for @stationsSubtitle.
   ///
   /// In ru, this message translates to:
@@ -337,6 +343,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'К станциям'**
   String get toStations;
+
+  /// No description provided for @toFinance.
+  ///
+  /// In ru, this message translates to:
+  /// **'К финансам'**
+  String get toFinance;
 
   /// No description provided for @notFoundTitle.
   ///

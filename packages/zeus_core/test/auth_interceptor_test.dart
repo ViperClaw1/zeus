@@ -195,6 +195,20 @@ void main() {
       },
     );
 
+    test(
+      'the role comes from the refresh and leaves with the session',
+      () async {
+        setUpCookie({
+          '/auth/refresh': (_) =>
+              (200, {...cookieTokens, 'role': 'accountant'}),
+        });
+        await auth.freshAccessToken();
+        expect(await storage.readRole(), Role.accountant);
+        await storage.clear();
+        expect(await storage.readRole(), isNull);
+      },
+    );
+
     test('no cookie (401) or foreign origin (403) → signed out', () async {
       for (final status in [401, 403]) {
         expired = 0;

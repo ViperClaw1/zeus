@@ -3,9 +3,9 @@ import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { PayoutInputDto } from './dto/payout-input.dto';
 import { PartnerPayoutsService, type PartnerPayouts } from './partner-payouts.service';
 
-/** Spec partner-mode: the admin records transfers accounting made. */
+/** Spec partner-mode: the admin or the accountant records transfers made by the bank. */
 @Controller('admin/partners/:partnerId/payouts')
-@Roles('admin')
+@Roles('admin', 'accountant')
 export class AdminPartnerPayoutsController {
   constructor(private readonly payouts: PartnerPayoutsService) {}
 

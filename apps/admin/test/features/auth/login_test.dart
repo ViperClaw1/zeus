@@ -34,6 +34,15 @@ void main() {
     expect(find.textContaining('Мониторинг и управление'), findsOne);
   });
 
+  testWidgets('accountant signs in on finance', (tester) async {
+    final auth = FakeAuthRepository()..role = Role.accountant;
+    await pumpAdmin(tester, signedIn: false, auth: auth);
+    await enterPhone(tester);
+    await tester.enterText(find.byKey(const Key('code')), '000000');
+    await tester.pumpAndSettle();
+    expect(find.text('Финансы и аналитика'), findsNWidgets(2));
+  });
+
   testWidgets('not an admin (role_mismatch) → stays, says so', (tester) async {
     final auth = FakeAuthRepository()..verifyFailure = const ForbiddenFailure();
     await pumpAdmin(tester, signedIn: false, auth: auth);

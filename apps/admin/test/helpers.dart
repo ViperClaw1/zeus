@@ -14,6 +14,7 @@ import 'package:zeus_core/zeus_core.dart';
 class FakeAuthRepository implements AuthRepository {
   AppFailure? otpFailure;
   AppFailure? verifyFailure;
+  Role role = Role.admin;
   final calls = <String>[];
 
   @override
@@ -23,9 +24,10 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> verify(String phone, String code) async {
+  Future<Role> verify(String phone, String code) async {
     calls.add('verify $phone $code');
     if (verifyFailure case final f?) throw f;
+    return role;
   }
 
   @override
@@ -148,6 +150,7 @@ AdminStation station({
 Future<ProviderContainer> pumpAdmin(
   WidgetTester tester, {
   required bool signedIn,
+  Role role = Role.admin,
   FakeAuthRepository? auth,
   FakeStationsRepository? stations,
 }) async {
@@ -167,7 +170,7 @@ Future<ProviderContainer> pumpAdmin(
     ],
   );
   addTearDown(container.dispose);
-  container.read(sessionProvider.notifier).state = signedIn;
+  container.read(sessionProvider.notifier).state = signedIn ? role : null;
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/router.dart';
+import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 import '../helpers.dart';
@@ -9,16 +10,26 @@ import '../helpers.dart';
 void main() {
   group('adminRedirect', () {
     test('signed out → login only', () {
-      expect(adminRedirect(signedIn: false, location: '/stations'), '/login');
-      expect(adminRedirect(signedIn: false, location: '/'), '/login');
-      expect(adminRedirect(signedIn: false, location: '/login'), isNull);
-      expect(adminRedirect(signedIn: false, location: '/login/code'), isNull);
+      expect(adminRedirect(role: null, location: '/stations'), '/login');
+      expect(adminRedirect(role: null, location: '/'), '/login');
+      expect(adminRedirect(role: null, location: '/login'), isNull);
+      expect(adminRedirect(role: null, location: '/login/code'), isNull);
     });
 
     test('signed in → never login', () {
-      expect(adminRedirect(signedIn: true, location: '/login'), '/stations');
-      expect(adminRedirect(signedIn: true, location: '/'), '/stations');
-      expect(adminRedirect(signedIn: true, location: '/users'), isNull);
+      expect(adminRedirect(role: Role.admin, location: '/login'), '/stations');
+      expect(adminRedirect(role: Role.admin, location: '/'), '/stations');
+      expect(adminRedirect(role: Role.admin, location: '/users'), isNull);
+    });
+
+    test('accountant → finance only; unknown paths still reach the 404', () {
+      String? to(String location) =>
+          adminRedirect(role: Role.accountant, location: location);
+      for (final closed in ['/login', '/', '/stations', '/users/u1']) {
+        expect(to(closed), '/finance');
+      }
+      expect(to('/finance'), isNull);
+      expect(to('/usersx'), isNull);
     });
   });
 
@@ -98,5 +109,39 @@ void main() {
     await tester.tap(find.text('К станциям'));
     await tester.pumpAndSettle();
     expect(find.text('Станции'), findsNWidgets(2));
+  });
+
+  testWidgets('accountant: finance only, stations are not even loaded', (
+    tester,
+  ) async {
+    final stations = FakeStationsRepository();
+    final container = await pumpAdmin(
+      tester,
+      signedIn: true,
+      role: Role.accountant,
+      stations: stations,
+    );
+    // Sidebar item + topbar title.
+    expect(find.text('Финансы и аналитика'), findsNWidgets(2));
+    expect(find.text('Станции'), findsNothing);
+    expect(find.text('Настройки'), findsNothing);
+    expect(find.text('Администратор'), findsNothing);
+    expect(find.text('К станциям'), findsNothing);
+    expect(stations.lists, 0);
+
+    await tester.tap(find.byType(ZeusProfileButton));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(MenuItemButton, 'Настройки'), findsNothing);
+    expect(find.widgetWithText(MenuItemButton, 'Выйти'), findsOneWidget);
+
+    container.read(routerProvider).go('/stations');
+    await tester.pumpAndSettle();
+    expect(find.text('Финансы и аналитика'), findsNWidgets(2));
+
+    container.read(routerProvider).go('/nope');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('К финансам'));
+    await tester.pumpAndSettle();
+    expect(find.text('Финансы и аналитика'), findsNWidgets(2));
   });
 }

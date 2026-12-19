@@ -8,12 +8,18 @@ import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_screen.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
+import 'package:zeus_core/zeus_core.dart';
 
-/// Signed out → `/login*` only; signed in → never `/login*`.
-String? adminRedirect({required bool signedIn, required String location}) {
+/// Signed out → `/login*` only; signed in → never `/login*`, and a section
+/// closed to the role → the role's home. Unknown paths pass on to the 404.
+String? adminRedirect({required Role? role, required String location}) {
   final onLogin = location.startsWith('/login');
-  if (!signedIn) return onLogin ? null : '/login';
-  return onLogin || location == '/' ? AdminSection.stations.path : null;
+  if (role == null) return onLogin ? null : '/login';
+  final open = AdminSection.of(role);
+  final closed = AdminSection.values.any(
+    (s) => !open.contains(s) && '$location/'.startsWith('${s.path}/'),
+  );
+  return onLogin || location == '/' || closed ? open.first.path : null;
 }
 
 /// Sections live in a [ShellRoute]: the sidebar and topbar stay mounted and
@@ -22,9 +28,9 @@ String? adminRedirect({required bool signedIn, required String location}) {
 /// Unbuilt sections show «Скоро»; unknown paths — 404
 /// in the same layout with nothing selected.
 final routerProvider = Provider<GoRouter>((ref) {
-  final session = ValueNotifier<bool>(ref.read(sessionProvider));
+  final session = ValueNotifier<Role?>(ref.read(sessionProvider));
   ref
-    ..listen(sessionProvider, (_, signedIn) => session.value = signedIn)
+    ..listen(sessionProvider, (_, role) => session.value = role)
     ..onDispose(session.dispose);
 
   return GoRouter(
@@ -41,10 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       );
     },
-    redirect: (_, state) => adminRedirect(
-      signedIn: session.value,
-      location: state.matchedLocation,
-    ),
+    redirect: (_, state) =>
+        adminRedirect(role: session.value, location: state.matchedLocation),
     routes: [
       GoRoute(
         path: '/login',

@@ -22,8 +22,9 @@ class AuthRepository {
   Future<void> requestOtp(String phone) =>
       _guard(() => _api.requestOtp(otpRequest: api.OtpRequest(phone: phone)));
 
-  /// `role_mismatch` (not an admin) → [ForbiddenFailure].
-  Future<void> verify(String phone, String code) => _guard(() async {
+  /// The server picks the role: admin or accountant. Neither →
+  /// `role_mismatch` → [ForbiddenFailure].
+  Future<Role> verify(String phone, String code) => _guard(() async {
     final res = await _api.verifyOtp(
       otpVerifyRequest: api.OtpVerifyRequest(
         phone: phone,
@@ -32,11 +33,13 @@ class AuthRepository {
       ),
     );
     final tokens = res.data!;
+    final role = Role.values.byName(tokens.role.value);
     await _storage.save(
       accessToken: tokens.accessToken,
       refreshToken: null,
-      role: Role.admin,
+      role: role,
     );
+    return role;
   });
 
   /// Local sign-out always succeeds; the server revokes the cookie's token

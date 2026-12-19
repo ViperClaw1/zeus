@@ -42,6 +42,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get roleAdmin => 'Әкімші';
 
   @override
+  String get roleAccountant => 'Бухгалтер';
+
+  @override
   String get stationsSubtitle => 'Зарядтау станцияларын бақылау және басқару';
 
   @override
@@ -138,6 +141,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get toStations => 'Станцияларға';
+
+  @override
+  String get toFinance => 'Қаржыға';
 
   @override
   String get notFoundTitle => 'Бет табылмады';

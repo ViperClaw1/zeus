@@ -817,6 +817,138 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Статусы коннекторов могут быть неактуальны.'**
   String get offlineText;
+
+  /// No description provided for @financeSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий доход, потребление и доход по станциям'**
+  String get financeSubtitle;
+
+  /// No description provided for @periodName.
+  ///
+  /// In ru, this message translates to:
+  /// **'{period, select, day{День} week{Неделя} month{Месяц} other{Год}}'**
+  String periodName(String period);
+
+  /// No description provided for @pickDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать дату'**
+  String get pickDate;
+
+  /// No description provided for @trendToPrevious.
+  ///
+  /// In ru, this message translates to:
+  /// **'{percent}% {period, select, day{к предыдущему дню} week{к прошлой неделе} month{к прошлому месяцу} other{к прошлому году}}'**
+  String trendToPrevious(String percent, String period);
+
+  /// No description provided for @kpiRevenue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{period, select, day{Общий доход за день} week{Общий доход за неделю} month{Общий доход за месяц} other{Общий доход за год}}'**
+  String kpiRevenue(String period);
+
+  /// No description provided for @kpiToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход сегодня'**
+  String get kpiToday;
+
+  /// No description provided for @kpiEnergy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продано энергии'**
+  String get kpiEnergy;
+
+  /// No description provided for @kpiSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядок'**
+  String get kpiSessions;
+
+  /// No description provided for @averageCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср. чек {amount}'**
+  String averageCheck(String amount);
+
+  /// No description provided for @energyKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'{value} кВт·ч'**
+  String energyKwh(String value);
+
+  /// No description provided for @revenueTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий доход'**
+  String get revenueTitle;
+
+  /// No description provided for @byUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit, select, hour{По часам} day{По дням} other{По месяцам}}'**
+  String byUnit(String unit);
+
+  /// No description provided for @averageRevenue.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit, select, hour{Среднее в час} day{Среднее в день} other{Среднее в месяц}}'**
+  String averageRevenue(String unit);
+
+  /// No description provided for @bestBucket.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit, select, hour{Лучший час} day{Лучший день} other{Лучший месяц}}'**
+  String bestBucket(String unit);
+
+  /// No description provided for @averageShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср. {value}'**
+  String averageShort(String value);
+
+  /// No description provided for @sessionsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} зарядка} few{{count} зарядки} other{{count} зарядок}}'**
+  String sessionsCount(int count);
+
+  /// No description provided for @noRevenue.
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период дохода нет'**
+  String get noRevenue;
+
+  /// No description provided for @incomeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход по станциям'**
+  String get incomeTitle;
+
+  /// No description provided for @topStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Топ-5'**
+  String get topStations;
+
+  /// No description provided for @colEnergy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Потребление'**
+  String get colEnergy;
+
+  /// No description provided for @colIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get colIncome;
+
+  /// No description provided for @colShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля в доходе'**
+  String get colShare;
 }
 
 class _AppLocalizationsDelegate

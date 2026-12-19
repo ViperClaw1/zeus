@@ -277,5 +277,100 @@
       }
     }
   },
-  "offlineText": "Статусы коннекторов могут быть неактуальны."
+  "offlineText": "Статусы коннекторов могут быть неактуальны.",
+  "financeSubtitle": "Общий доход, потребление и доход по станциям",
+  "periodName": "{period, select, day{День} week{Неделя} month{Месяц} other{Год}}",
+  "@periodName": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "pickDate": "Выбрать дату",
+  "trendToPrevious": "{percent}% {period, select, day{к предыдущему дню} week{к прошлой неделе} month{к прошлому месяцу} other{к прошлому году}}",
+  "@trendToPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiRevenue": "{period, select, day{Общий доход за день} week{Общий доход за неделю} month{Общий доход за месяц} other{Общий доход за год}}",
+  "@kpiRevenue": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiToday": "Доход сегодня",
+  "kpiEnergy": "Продано энергии",
+  "kpiSessions": "Зарядок",
+  "averageCheck": "Ср. чек {amount}",
+  "@averageCheck": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "energyKwh": "{value} кВт·ч",
+  "@energyKwh": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "revenueTitle": "Общий доход",
+  "byUnit": "{unit, select, hour{По часам} day{По дням} other{По месяцам}}",
+  "@byUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "averageRevenue": "{unit, select, hour{Среднее в час} day{Среднее в день} other{Среднее в месяц}}",
+  "@averageRevenue": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "bestBucket": "{unit, select, hour{Лучший час} day{Лучший день} other{Лучший месяц}}",
+  "@bestBucket": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "averageShort": "Ср. {value}",
+  "@averageShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCount": "{count, plural, one{{count} зарядка} few{{count} зарядки} other{{count} зарядок}}",
+  "@sessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRevenue": "За этот период дохода нет",
+  "incomeTitle": "Доход по станциям",
+  "topStations": "Топ-5",
+  "colEnergy": "Потребление",
+  "colIncome": "Доход",
+  "colShare": "Доля в доходе"
 }

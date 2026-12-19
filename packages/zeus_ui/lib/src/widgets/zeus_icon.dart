@@ -49,6 +49,11 @@ enum ZeusIcons {
   eye('eye'),
   filter('filter'),
   closeCircle('close_circle'),
+  calendar('calendar'),
+  walletMoney('wallet_money'),
+  dollarCircle('dollar_circle'),
+  electricity('electricity'),
+  receipt('receipt'),
   // Profile menu (vuesax/bold).
   settingsBold('settings_bold'),
   clock('clock'),

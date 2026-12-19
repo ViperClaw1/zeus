@@ -109,7 +109,9 @@ class AdminShell extends ConsumerWidget {
                   title: title ?? section?.label(l) ?? '',
                   subtitle:
                       subtitle ??
-                      (!onStations
+                      (section == AdminSection.finance
+                          ? l.financeSubtitle
+                          : !onStations
                           ? null
                           : count == null
                           ? l.stationsSubtitle

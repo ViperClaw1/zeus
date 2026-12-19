@@ -6,6 +6,7 @@ import 'package:zeus_admin/app/placeholder_pages.dart';
 import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/finance/presentation/finance_screen.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_screen.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -79,9 +80,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: section.path,
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
-                child: section == AdminSection.stations
-                    ? const StationsScreen()
-                    : ComingSoonCard(section: section),
+                child: switch (section) {
+                  AdminSection.stations => const StationsScreen(),
+                  AdminSection.finance => const FinanceScreen(),
+                  _ => ComingSoonCard(section: section),
+                },
               ),
             ),
         ],

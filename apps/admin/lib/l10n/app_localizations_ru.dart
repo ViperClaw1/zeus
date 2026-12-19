@@ -456,4 +456,148 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get offlineText => 'Статусы коннекторов могут быть неактуальны.';
+
+  @override
+  String get financeSubtitle => 'Общий доход, потребление и доход по станциям';
+
+  @override
+  String periodName(String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'День',
+        'week': 'Неделя',
+        'month': 'Месяц',
+        'other': 'Год',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickDate => 'Выбрать дату';
+
+  @override
+  String trendToPrevious(String percent, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'к предыдущему дню',
+        'week': 'к прошлой неделе',
+        'month': 'к прошлому месяцу',
+        'other': 'к прошлому году',
+      },
+    );
+    return '$percent% $_temp0';
+  }
+
+  @override
+  String kpiRevenue(String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'Общий доход за день',
+        'week': 'Общий доход за неделю',
+        'month': 'Общий доход за месяц',
+        'other': 'Общий доход за год',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kpiToday => 'Доход сегодня';
+
+  @override
+  String get kpiEnergy => 'Продано энергии';
+
+  @override
+  String get kpiSessions => 'Зарядок';
+
+  @override
+  String averageCheck(String amount) {
+    return 'Ср. чек $amount';
+  }
+
+  @override
+  String energyKwh(String value) {
+    return '$value кВт·ч';
+  }
+
+  @override
+  String get revenueTitle => 'Общий доход';
+
+  @override
+  String byUnit(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'По часам',
+        'day': 'По дням',
+        'other': 'По месяцам',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String averageRevenue(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Среднее в час',
+        'day': 'Среднее в день',
+        'other': 'Среднее в месяц',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bestBucket(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Лучший час',
+        'day': 'Лучший день',
+        'other': 'Лучший месяц',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String averageShort(String value) {
+    return 'Ср. $value';
+  }
+
+  @override
+  String sessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count зарядок',
+      few: '$count зарядки',
+      one: '$count зарядка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noRevenue => 'За этот период дохода нет';
+
+  @override
+  String get incomeTitle => 'Доход по станциям';
+
+  @override
+  String get topStations => 'Топ-5';
+
+  @override
+  String get colEnergy => 'Потребление';
+
+  @override
+  String get colIncome => 'Доход';
+
+  @override
+  String get colShare => 'Доля в доходе';
 }

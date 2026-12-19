@@ -90,7 +90,7 @@ void main() {
     await pumpAdmin(tester, signedIn: true);
     expect(find.text('Раздел появится позже'), findsNothing);
 
-    await tester.tap(find.text('Финансы и аналитика'));
+    await tester.tap(find.text('LED-экраны'));
     await tester.pumpAndSettle();
     expect(find.text('Раздел появится позже'), findsOneWidget);
     await tester.tap(find.text('К станциям'));

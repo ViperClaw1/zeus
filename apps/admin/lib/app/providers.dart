@@ -36,6 +36,7 @@ final dioProvider = Provider<Dio>(
   (ref) => Dio(ref.watch(_dioOptionsProvider))
     ..interceptors.addAll([
       const StationCommandTimeout(),
+      const DateQueryInterceptor(),
       ref.watch(authInterceptorProvider),
     ]),
 );

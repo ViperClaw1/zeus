@@ -6,17 +6,14 @@ import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-/// «К станциям», for the accountant «К финансам»; nothing when already there.
+/// «К станциям», for the accountant «К финансам».
 class _HomeButton extends ConsumerWidget {
-  const _HomeButton({this.current});
-
-  final AdminSection? current;
+  const _HomeButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final home = AdminSection.of(ref.watch(sessionProvider)).first;
-    if (home == current) return const SizedBox.shrink();
     return ZeusAdminButton(
       label: home == AdminSection.finance ? l.toFinance : l.toStations,
       icon: ZeusIcons.arrowRight,
@@ -39,7 +36,7 @@ class ComingSoonCard extends StatelessWidget {
         icon: section.icon,
         title: l.comingSoonTitle,
         message: l.comingSoonText,
-        actions: [_HomeButton(current: section)],
+        actions: const [_HomeButton()],
       ),
     );
   }

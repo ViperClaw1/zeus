@@ -6,6 +6,8 @@ import 'package:zeus_admin/app/app_config_provider.dart';
 import 'package:zeus_admin/app/stations_socket.dart';
 import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/finance/data/finance_repository.dart';
+import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -146,6 +148,69 @@ AdminStation station({
   );
 }
 
+/// Scripted stats: [stats] answers by period, [failure] fails; [calls]
+/// records `period date`.
+class FakeFinanceRepository implements FinanceRepository {
+  FakeFinanceRepository({NetworkStats Function(StatsPeriod period)? stats})
+    : stats = stats ?? ((period) => networkStats(period: period));
+
+  final NetworkStats Function(StatsPeriod period) stats;
+  final calls = <String>[];
+  AppFailure? failure;
+
+  @override
+  Future<NetworkStats> network(StatsPeriod period, DateTime? date) async {
+    calls.add('${period.name} $date');
+    if (failure case final f?) throw f;
+    return stats(period);
+  }
+}
+
+/// November 2026. [days] — revenue of each bar in thousands of ₸ (1 each by
+/// default), [previous] — of the period before. Six stations: the first has
+/// half of the revenue, the rest share the other half.
+NetworkStats networkStats({
+  StatsPeriod period = StatsPeriod.month,
+  List<int>? days,
+  int previous = 20,
+}) {
+  final bars = days ?? List.filled(30, 1);
+  final total = bars.fold(0, (a, b) => a + b) * 100000;
+  final from = DateTime.utc(2026, 11);
+  StatsTotals totals(int revenue) => StatsTotals(
+    revenue: revenue,
+    energyWh: revenue ~/ 2,
+    sessions: revenue ~/ 100000,
+  );
+  return NetworkStats(
+    period: period,
+    from: from,
+    to: DateTime.utc(2026, 12),
+    totals: totals(total),
+    previous: totals(previous * 100000),
+    series: [
+      for (final (i, v) in bars.indexed)
+        StatsBucket(
+          from: period == StatsPeriod.day
+              ? from.add(Duration(hours: i))
+              : from.add(Duration(days: i)),
+          revenue: v * 100000,
+          sessions: v,
+        ),
+    ],
+    stations: [
+      for (var n = 1; n <= 6; n++)
+        StationIncome(
+          number: n,
+          address: 'пр. Абая, $n',
+          revenue: n == 1 ? total ~/ 2 : total ~/ 10,
+          energyWh: 46200,
+          sessions: 3,
+        ),
+    ],
+  );
+}
+
 /// The whole admin app at 1440×900 with fake repositories and no socket.
 Future<ProviderContainer> pumpAdmin(
   WidgetTester tester, {
@@ -153,6 +218,7 @@ Future<ProviderContainer> pumpAdmin(
   Role role = Role.admin,
   FakeAuthRepository? auth,
   FakeStationsRepository? stations,
+  FakeFinanceRepository? finance,
 }) async {
   tester.view.physicalSize = const Size(1440, 900);
   tester.view.devicePixelRatio = 1;
@@ -165,6 +231,9 @@ Future<ProviderContainer> pumpAdmin(
       authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
       stationsRepositoryProvider.overrideWithValue(
         stations ?? FakeStationsRepository(),
+      ),
+      financeRepositoryProvider.overrideWithValue(
+        finance ?? FakeFinanceRepository(),
       ),
       stationsSocketProvider.overrideWithValue(null),
     ],

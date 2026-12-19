@@ -1,0 +1,109 @@
+import 'dart:math' as math;
+
+/// Calendar period in Almaty time; [unit] is what one bar of the chart covers.
+enum StatsPeriod {
+  day('hour'),
+  week('day'),
+  month('day'),
+  year('month');
+
+  const StatsPeriod(this.unit);
+
+  final String unit;
+}
+
+/// Charges that ended in a period, as the month close counts them.
+class StatsTotals {
+  const StatsTotals({
+    required this.revenue,
+    required this.energyWh,
+    required this.sessions,
+  });
+
+  /// Tiyn.
+  final int revenue;
+  final int energyWh;
+  final int sessions;
+
+  int? get averageCheck => sessions == 0 ? null : revenue ~/ sessions;
+}
+
+/// An hour, a day or a month; [from] is Almaty wall time.
+class StatsBucket {
+  const StatsBucket({
+    required this.from,
+    required this.revenue,
+    required this.sessions,
+  });
+
+  final DateTime from;
+  final int revenue;
+  final int sessions;
+}
+
+class StationIncome {
+  const StationIncome({
+    required this.number,
+    required this.address,
+    required this.revenue,
+    required this.energyWh,
+    required this.sessions,
+  });
+
+  final int number;
+  final String address;
+  final int revenue;
+  final int energyWh;
+  final int sessions;
+}
+
+/// `GET /admin/stats`. [from] and [to] (exclusive) are Almaty wall time.
+class NetworkStats {
+  const NetworkStats({
+    required this.period,
+    required this.from,
+    required this.to,
+    required this.totals,
+    required this.previous,
+    required this.series,
+    required this.stations,
+  });
+
+  final StatsPeriod period;
+  final DateTime from;
+  final DateTime to;
+  final StatsTotals totals;
+
+  /// The whole period before this one.
+  final StatsTotals previous;
+  final List<StatsBucket> series;
+
+  /// All stations, the highest revenue first.
+  final List<StationIncome> stations;
+
+  /// Index of the bar [now] (Almaty wall time) falls into; null — the period
+  /// is over.
+  int? currentIndex(DateTime now) => now.isBefore(from) || !now.isBefore(to)
+      ? null
+      : series.lastIndexWhere((b) => !b.from.isAfter(now));
+
+  /// Mean revenue of a bar; the ones still ahead don't pull it down.
+  int averageRevenue(DateTime now) {
+    final started = series.where((b) => !b.from.isAfter(now)).length;
+    return totals.revenue ~/ math.max(1, started);
+  }
+
+  /// The first bar with the highest revenue; null when nothing was earned.
+  StatsBucket? get best {
+    StatsBucket? top;
+    for (final b in series) {
+      if (b.revenue > (top?.revenue ?? 0)) top = b;
+    }
+    return top;
+  }
+}
+
+/// Whole percent from [previous] to [current]; null when there is nothing to
+/// compare with.
+int? growthPercent(int current, int previous) =>
+    previous == 0 ? null : ((current - previous) * 100 / previous).round();

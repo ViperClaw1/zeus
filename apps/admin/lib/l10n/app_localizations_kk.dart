@@ -440,4 +440,147 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get offlineText => 'Қосқыштардың күйі өзекті болмауы мүмкін.';
+
+  @override
+  String get financeSubtitle =>
+      'Жалпы табыс, тұтыну және станциялар бойынша табыс';
+
+  @override
+  String periodName(String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'Күн',
+        'week': 'Апта',
+        'month': 'Ай',
+        'other': 'Жыл',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickDate => 'Күнді таңдау';
+
+  @override
+  String trendToPrevious(String percent, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'Алдыңғы күнге',
+        'week': 'Өткен аптаға',
+        'month': 'Өткен айға',
+        'other': 'Өткен жылға',
+      },
+    );
+    return '$_temp0 қарағанда $percent%';
+  }
+
+  @override
+  String kpiRevenue(String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'Бір күндегі жалпы табыс',
+        'week': 'Бір аптадағы жалпы табыс',
+        'month': 'Бір айдағы жалпы табыс',
+        'other': 'Бір жылдағы жалпы табыс',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kpiToday => 'Бүгінгі табыс';
+
+  @override
+  String get kpiEnergy => 'Сатылған энергия';
+
+  @override
+  String get kpiSessions => 'Зарядтау саны';
+
+  @override
+  String averageCheck(String amount) {
+    return 'Орташа чек $amount';
+  }
+
+  @override
+  String energyKwh(String value) {
+    return '$value кВт·сағ';
+  }
+
+  @override
+  String get revenueTitle => 'Жалпы табыс';
+
+  @override
+  String byUnit(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Сағат бойынша',
+        'day': 'Күн бойынша',
+        'other': 'Ай бойынша',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String averageRevenue(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Сағатына орташа',
+        'day': 'Күніне орташа',
+        'other': 'Айына орташа',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bestBucket(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Ең жақсы сағат',
+        'day': 'Ең жақсы күн',
+        'other': 'Ең жақсы ай',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String averageShort(String value) {
+    return 'Орт. $value';
+  }
+
+  @override
+  String sessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count зарядтау',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noRevenue => 'Бұл кезеңде табыс жоқ';
+
+  @override
+  String get incomeTitle => 'Станциялар бойынша табыс';
+
+  @override
+  String get topStations => 'Үздік 5';
+
+  @override
+  String get colEnergy => 'Тұтыну';
+
+  @override
+  String get colIncome => 'Табыс';
+
+  @override
+  String get colShare => 'Табыстағы үлесі';
 }

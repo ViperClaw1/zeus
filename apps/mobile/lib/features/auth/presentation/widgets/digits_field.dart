@@ -7,7 +7,8 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// Digit input of «Вход» (Figma 109, 116–118): typed digits, a blue caret,
 /// then faint «0» placeholders up to [length]. A transparent [TextField]
 /// underneath takes the input; the visible row is drawn on top of it.
-/// Focus is kept while the screen is on top, so the keyboard stays.
+/// While the screen is on top the field keeps focus and the keyboard: hidden
+/// by «Back» or its own button, it comes back (no platform API forbids hiding).
 class DigitsField extends StatefulWidget {
   const DigitsField({
     required this.fieldKey,
@@ -61,26 +62,53 @@ class _DigitsFieldState extends State<DigitsField> with WidgetsBindingObserver {
   Timer? _blinkTimer;
   bool _caretOn = true;
 
+  /// Retries of the keyboard request: 5 s, then give up (a hardware keyboard).
+  static const _retryEvery = Duration(milliseconds: 250);
+  static const _maxRetries = 20;
+  Timer? _retryTimer;
+
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_redraw);
-    _focus.addListener(_keepFocus);
+    _focus.addListener(_keepKeyboard);
     WidgetsBinding.instance.addObserver(this);
     _restartBlink();
-    // utofocus alone misses a cold start: the Android window gets input
-    // focus after the first frame, so the keyboard request is dropped.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focusAndShow());
+    _keepKeyboard();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _focusAndShow();
+    if (state == AppLifecycleState.resumed) _keepKeyboard();
+  }
+
+  /// The keyboard went down: by the user or with the app.
+  @override
+  void didChangeMetrics() {
+    if (!_keyboardShown) _keepKeyboard();
+  }
+
+  bool get _keyboardShown => View.of(context).viewInsets.bottom > 0;
+
+  /// Asks for the keyboard until it is really there. One request is not
+  /// enough: on a cold start Android silently drops it until the window has
+  /// input focus, which comes some time after the first frame.
+  void _keepKeyboard() {
+    _retryTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focusAndShow());
+    _retryTimer = Timer.periodic(_retryEvery, (timer) {
+      if (timer.tick > _maxRetries || (_focus.hasFocus && _keyboardShown)) {
+        timer.cancel();
+      } else {
+        _focusAndShow();
+      }
+    });
   }
 
   void _focusAndShow() {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     if (!_focus.hasFocus) return _focus.requestFocus();
+    if (_keyboardShown) return;
     unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
   }
 
@@ -88,6 +116,7 @@ class _DigitsFieldState extends State<DigitsField> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _blinkTimer?.cancel();
+    _retryTimer?.cancel();
     widget.controller.removeListener(_redraw);
     _focus.dispose();
     super.dispose();
@@ -103,11 +132,6 @@ class _DigitsFieldState extends State<DigitsField> with WidgetsBindingObserver {
       _blink,
       (_) => setState(() => _caretOn = !_caretOn),
     );
-  }
-
-  void _keepFocus() {
-    if (_focus.hasFocus) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focusAndShow());
   }
 
   @override

@@ -70,6 +70,74 @@ void main() {
     expect(focused(), isTrue);
   });
 
+  group('keyboard', () {
+    int shows(WidgetTester tester) => tester.testTextInput.log
+        .where((c) => c.method == 'TextInput.show')
+        .length;
+    void keyboard(WidgetTester tester, double height) =>
+        tester.view.viewInsets = FakeViewPadding(bottom: height);
+
+    testWidgets('cold start: asked again until it is really there', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      await pumpZeusApp(tester, repo: repo);
+      tester.testTextInput.log.clear();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(shows(tester), greaterThanOrEqualTo(2));
+
+      keyboard(tester, 800);
+      await tester.pump(const Duration(milliseconds: 300));
+      tester.testTextInput.log.clear();
+      await tester.pump(const Duration(seconds: 2));
+      expect(shows(tester), 0);
+    });
+
+    testWidgets('never comes (hardware keyboard) → stops asking', (
+      tester,
+    ) async {
+      await pumpZeusApp(tester, repo: repo);
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      tester.testTextInput.log.clear();
+      await tester.pump(const Duration(seconds: 2));
+      expect(shows(tester), 0);
+    });
+
+    testWidgets('hidden by the user → comes back on both screens', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      Future<void> hideAndExpectBack() async {
+        keyboard(tester, 800);
+        await tester.pump(const Duration(seconds: 6));
+        tester.testTextInput.log.clear();
+        keyboard(tester, 0);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(shows(tester), greaterThan(0));
+      }
+
+      await pumpZeusApp(tester, repo: repo);
+      await hideAndExpectBack();
+      await enterPhone(tester);
+      await tester.tap(find.text('Далее'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('code')), findsOneWidget);
+      await hideAndExpectBack();
+    });
+
+    testWidgets('not called up over the terms', (tester) async {
+      await pumpZeusApp(tester, repo: repo);
+      await tester.tap(find.byKey(const Key('termsLink')));
+      await tester.pumpAndSettle();
+      tester.testTextInput.log.clear();
+      await tester.pump(const Duration(seconds: 2));
+      expect(shows(tester), 0);
+    });
+  });
+
   testWidgets('terms link opens placeholder and does not check the box', (
     tester,
   ) async {

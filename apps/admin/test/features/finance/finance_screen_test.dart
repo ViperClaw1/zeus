@@ -21,7 +21,7 @@ void main() {
     final finance = FakeFinanceRepository();
     await open(tester, finance);
 
-    expect(finance.calls, unorderedEquals(['month null', 'day null']));
+    expect(finance.calls, containsAll(['month null', 'day null']));
     expect(find.text('Общий доход за месяц'), findsOneWidget);
     // 30 bars × 1 000 ₸: the month and «today» tiles, over the chart.
     expect(find.text(formatTenge(3000000)), findsNWidgets(3));

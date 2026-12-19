@@ -67,6 +67,22 @@ void main() {
       isA<ValidationFailure>(),
     );
     expect(
+      AppFailure.from(http(409, code: 'month_closed')),
+      isA<MonthClosedFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'month_not_over')),
+      isA<MonthNotOverFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'payout_exceeds_owed')),
+      isA<PayoutExceedsOwedFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'payout_duplicate')),
+      isA<PayoutDuplicateFailure>(),
+    );
+    expect(
       AppFailure.from(http(404, code: 'not_found')),
       isA<NotFoundFailure>(),
     );

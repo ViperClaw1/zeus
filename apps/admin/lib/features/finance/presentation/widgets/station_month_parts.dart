@@ -1,48 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
+import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/opex_form.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 String _money(int tiyn) => formatTenge(tiyn, withTiyn: true);
-
-/// «ZEUS #24», the address and «Закрыть».
-class MonthHeader extends StatelessWidget {
-  const MonthHeader({required this.number, required this.address, super.key});
-
-  final int number;
-  final String address;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 12,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('ZEUS #$number', style: ZeusTextStyles.heading1),
-            Text(
-              address,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ZeusTextStyles.body.copyWith(
-                color: ZeusColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-      ZeusAdminIconButton(
-        icon: ZeusIcons.closeCircle,
-        tooltip: AppLocalizations.of(context).close,
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-    ],
-  );
-}
 
 /// ← Ноябрь 2026 →; months ahead of [current] are closed. [onMonth] null —
 /// busy.
@@ -122,7 +87,7 @@ class MonthBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _Line(l.monthRevenue, _money(m.revenue)),
+        ValueLine(l.monthRevenue, _money(m.revenue)),
         const SizedBox(height: 18),
         Text(l.opexTitle, style: ZeusTextStyles.heading3),
         const SizedBox(height: 8),
@@ -144,13 +109,13 @@ class MonthBody extends StatelessWidget {
           OpexForm(onAdd: onAdd),
         ],
         const SizedBox(height: 12),
-        _Line(l.opexTotal, _money(m.opexTotal)),
+        ValueLine(l.opexTotal, _money(m.opexTotal)),
         const SizedBox(height: 18),
         if (rate != null) ...[
           Text(l.partnerShare, style: ZeusTextStyles.heading3),
-          _Line(l.shareBase, _money(m.shareBase)),
-          _Line(l.partnerRate, l.rate(rate)),
-          _Line(
+          ValueLine(l.shareBase, _money(m.shareBase)),
+          ValueLine(l.partnerRate, l.rate(rate)),
+          ValueLine(
             closedAt == null ? l.shareToAccrue : l.shareAccrued,
             _money(m.share),
             strong: true,
@@ -159,36 +124,6 @@ class MonthBody extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Line extends StatelessWidget {
-  const _Line(this.label, this.value, {this.strong = false});
-
-  final String label;
-  final String value;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: strong
-                ? ZeusTextStyles.label
-                : ZeusTextStyles.body.copyWith(color: ZeusColors.textSecondary),
-          ),
-        ),
-        Text(
-          value,
-          style: strong ? ZeusTextStyles.heading3 : ZeusTextStyles.bodyMedium,
-        ),
-      ],
-    ),
-  );
 }
 
 class _OpexTile extends StatelessWidget {

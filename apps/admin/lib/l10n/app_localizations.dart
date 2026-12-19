@@ -1117,6 +1117,173 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Месяц уже закрыт, расходы не изменить'**
   String get errorMonthClosed;
+
+  /// No description provided for @partnersTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплаты партнёрам'**
+  String get partnersTitle;
+
+  /// No description provided for @partnersHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг на сегодня. Нажмите на партнёра: реквизиты, запись выплаты, история'**
+  String get partnersHint;
+
+  /// No description provided for @partnersEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёрских станций пока нет'**
+  String get partnersEmpty;
+
+  /// No description provided for @stationsOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} станция} few{{count} станции} other{{count} станций}}'**
+  String stationsOf(int count);
+
+  /// No description provided for @lastPayout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя: {date}'**
+  String lastPayout(String date);
+
+  /// No description provided for @owed.
+  ///
+  /// In ru, this message translates to:
+  /// **'К выплате'**
+  String get owed;
+
+  /// No description provided for @owedAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'К выплате {amount}'**
+  String owedAmount(String amount);
+
+  /// No description provided for @nothingOwed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долга нет. Он появится после закрытия месяца станции'**
+  String get nothingOwed;
+
+  /// No description provided for @requisites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты'**
+  String get requisites;
+
+  /// No description provided for @requisitesEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты не заполнены, их вносит администратор'**
+  String get requisitesEmpty;
+
+  /// No description provided for @requisitesFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить реквизиты'**
+  String get requisitesFailed;
+
+  /// No description provided for @reqCompany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Получатель'**
+  String get reqCompany;
+
+  /// No description provided for @reqTaxId.
+  ///
+  /// In ru, this message translates to:
+  /// **'БИН / ИНН'**
+  String get reqTaxId;
+
+  /// No description provided for @reqBank.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк'**
+  String get reqBank;
+
+  /// No description provided for @reqAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get reqAccount;
+
+  /// No description provided for @reqContract.
+  ///
+  /// In ru, this message translates to:
+  /// **'Договор'**
+  String get reqContract;
+
+  /// No description provided for @newPayout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая выплата'**
+  String get newPayout;
+
+  /// No description provided for @payoutReference.
+  ///
+  /// In ru, this message translates to:
+  /// **'№ платёжного поручения'**
+  String get payoutReference;
+
+  /// No description provided for @paidOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переведено {date}'**
+  String paidOn(String date);
+
+  /// No description provided for @recordPayout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать выплату'**
+  String get recordPayout;
+
+  /// No description provided for @recordPayoutTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записать выплату?'**
+  String get recordPayoutTitle;
+
+  /// No description provided for @recordPayoutText.
+  ///
+  /// In ru, this message translates to:
+  /// **'{partner}: {amount}, поручение № {reference} от {date}. Запись нельзя изменить или удалить. Деньги ZEUS не переводит, перевод уже должен быть сделан в банке.'**
+  String recordPayoutText(
+    String partner,
+    String amount,
+    String reference,
+    String date,
+  );
+
+  /// No description provided for @payoutsHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История выплат'**
+  String get payoutsHistory;
+
+  /// No description provided for @payoutsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплат ещё не было'**
+  String get payoutsEmpty;
+
+  /// No description provided for @payoutLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date} · № {reference}'**
+  String payoutLine(String date, String reference);
+
+  /// No description provided for @errorPayoutExceedsOwed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма больше долга перед партнёром'**
+  String get errorPayoutExceedsOwed;
+
+  /// No description provided for @errorPayoutDuplicate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поручение с этим номером уже внесено'**
+  String get errorPayoutDuplicate;
 }
 
 class _AppLocalizationsDelegate

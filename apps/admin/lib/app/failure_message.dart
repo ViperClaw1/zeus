@@ -18,6 +18,8 @@ extension FailureMessage on AppFailure {
     StationOfflineFailure() => l.errorStationOffline,
     MonthClosedFailure() => l.errorMonthClosed,
     MonthNotOverFailure() => l.closeBlockRunning,
+    PayoutExceedsOwedFailure() => l.errorPayoutExceedsOwed,
+    PayoutDuplicateFailure() => l.errorPayoutDuplicate,
     _ => l.errorUnknown,
   };
 }

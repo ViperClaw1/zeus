@@ -313,53 +313,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get cameraUnavailable => 'Камера қолжетімсіз';
 
   @override
-  String get limitTitle => 'Зарядтау лимиті';
-
-  @override
-  String get unitTenge => '₸';
-
-  @override
-  String get unitKwh => 'кВт·сағ';
-
-  @override
-  String kwhValue(int n) {
-    return '$n кВт·сағ';
-  }
-
-  @override
-  String limitApprox(String value, String price) {
-    return '≈ $value, 1 кВт·сағ үшін $price';
-  }
-
-  @override
-  String get limitCustomMoney => 'Өз сомаңыз, ₸';
-
-  @override
-  String get limitCustomEnergy => 'Өз мәніңіз, кВт·сағ';
-
-  @override
-  String get limitMinMoney => 'Кемінде 100 ₸';
-
-  @override
-  String get limitMinEnergy => 'Кемінде 1 кВт·сағ';
-
-  @override
-  String get limitLowBalance =>
-      'Балансда 100 ₸-ден аз. Зарядтауды бастау үшін толтырыңыз.';
-
-  @override
-  String get limitOverBalance =>
-      'Лимит баланстан көп. Лимитті азайтыңыз немесе балансты толтырыңыз.';
-
-  @override
-  String balanceLine(String amount) {
-    return 'Баланс: $amount';
-  }
-
-  @override
-  String get topUpBalance => 'Балансты толтыру';
-
-  @override
   String port(int n) {
     return 'Порт #$n';
   }
@@ -369,7 +322,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get insufficientFundsHint =>
-      'Осы лимитпен зарядтауды бастау үшін балансты толтырыңыз.';
+      'Зарядтауды бастау үшін балансты толтырыңыз.';
 
   @override
   String get errorConnectorBusy => 'Қосқыш бос емес. Басқасын таңдаңыз.';
@@ -382,7 +335,8 @@ class AppLocalizationsKk extends AppLocalizations {
   String get errorStationOffline => 'Станция қолжетімсіз. Кейінірек көріңіз.';
 
   @override
-  String get errorValidation => 'Зарядтау лимитін тексеріңіз';
+  String get errorValidation =>
+      'Орындалмады. Деректерді тексеріп, қайталап көріңіз.';
 
   @override
   String energyKwh(String v) {
@@ -404,7 +358,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get gaugeBattery => 'Батарея';
 
   @override
-  String get gaugeLimit => 'Лимит';
+  String get gaugeSpent => 'Жұмсалды';
 
   @override
   String get toHome => 'Басты бетке';
@@ -522,12 +476,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get summaryMotto => 'Жолыңыз болсын. Жаңа энергияға дейін!';
 
   @override
-  String get summaryStopLowBalance => 'Тоқтатылды: сома бойынша лимит таусылды';
-
-  @override
-  String get summaryStopLimit => 'Тоқтатылды: кВт·сағ лимитіне жетті';
-
-  @override
   String get summaryEnergy => 'Алынған энергия';
 
   @override
@@ -549,9 +497,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get receiptPending => 'Чек дайындалуда';
 
   @override
-  String holdLow(String amount) {
-    return 'Лимиттен $amount қалды — зарядтау жақында тоқтайды';
-  }
+  String get lowBalanceStopped =>
+      'Зарядтау тоқтатылды: баланста шамамен 100 ₸ қалды. Әрі қарай зарядтау үшін толтырыңыз.';
+
+  @override
+  String get continueCharging => 'Зарядтауды жалғастыру';
 
   @override
   String get openSession => 'Зарядтау экранын ашу';

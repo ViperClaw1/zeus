@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/widgets/session_parts.dart';
+import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
@@ -49,11 +51,7 @@ class SessionSummary extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    switch (session.stopReason) {
-                      'low_balance' => l10n.summaryStopLowBalance,
-                      'limit_reached' => l10n.summaryStopLimit,
-                      _ => l10n.summaryMotto,
-                    },
+                    l10n.summaryMotto,
                     textAlign: TextAlign.center,
                     style: ZeusTextStyles.caption.copyWith(
                       color: _grey,
@@ -61,6 +59,7 @@ class SessionSummary extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  if (session.lowBalance) const LowBalanceBanner(),
                   _Receipt(session: session, station: station),
                 ],
               ),
@@ -87,6 +86,14 @@ class SessionSummary extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: 12),
+          if (session.lowBalance) ...[
+            // The same connector: the cable may still be in the car.
+            StartChargeButton(
+              connectorId: session.connectorId,
+              label: l10n.continueCharging,
+            ),
+            const SizedBox(height: 12),
+          ],
           ZeusButton(
             label: l10n.toHome,
             trailing: const ZeusIcon(ZeusIcons.arrowRight),

@@ -27,8 +27,7 @@ class SessionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider(id));
-    // The wallet changes with the session: the hold at the start, the
-    // settlement at the end. `balanceProvider` is cached app-wide.
+    // The wallet changes with the session: the settlement at the end. `balanceProvider` is cached app-wide.
     ref.listen(
       sessionProvider(id).select((s) => s.valueOrNull?.status),
       (_, _) {
@@ -97,7 +96,8 @@ class _Body extends ConsumerWidget {
               const CardBackButton(),
               if (balance != null)
                 ZeusBalancePill(
-                  amount: formatTenge(balance),
+                  // The cost is taken off the balance as it grows.
+                  amount: formatTenge(s.active ? balance - s.cost : balance),
                   actionLabel: l10n.topUp,
                   onAction: () => context.push('/client/topup'),
                 ),
@@ -114,12 +114,14 @@ class _Body extends ConsumerWidget {
             ].join(' • '),
           ),
         ),
-        Expanded(child: SessionVisual(session: s)),
+        Expanded(
+          child: SessionVisual(session: s, money: balance),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(
             children: [
-              HoldWarning(session: s),
+              if (s.lowBalance) const LowBalanceBanner(),
               SessionTelemetry(session: s),
               const SizedBox(height: 16),
               _Action(session: s),

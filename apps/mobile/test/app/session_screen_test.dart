@@ -34,6 +34,7 @@ Future<FakeSessions> pumpSession(
   WidgetTester tester,
   ChargingSession s, {
   List<ChargingSession>? then,
+  int balance = 100000,
 }) async {
   balanceReads = 0;
   channels = [];
@@ -59,7 +60,7 @@ Future<FakeSessions> pumpSession(
         stationsProvider.overrideWith(_Stations.new),
         balanceProvider.overrideWith((_) {
           balanceReads++;
-          return 12443400;
+          return balance;
         }),
       ],
       child: MaterialApp.router(
@@ -97,13 +98,13 @@ Future<void> unmount(WidgetTester tester) =>
 Finder button(String label) => find.widgetWithText(FilledButton, label);
 
 void main() {
-  testWidgets('charging: heading, port, clock, telemetry, limit gauge', (
+  testWidgets('charging: heading, port, clock, telemetry, spent gauge', (
     tester,
   ) async {
     await pumpSession(tester, session());
     expect(find.text('Зарядка идёт'), findsOneWidget);
     expect(find.textContaining('ZEUS #24 • Порт #1 • 00:18:'), findsOneWidget);
-    expect(find.text('124${nb}434$nb₸'), findsOneWidget);
+    expect(find.text('733$nb₸'), findsOneWidget);
     expect(find.text('94 кВт'), findsOneWidget);
     expect(find.text('2.2 кВт·ч'), findsOneWidget);
     expect(find.text('18 мин'), findsOneWidget);
@@ -111,7 +112,7 @@ void main() {
     expect(find.text('0%'), findsOneWidget, reason: 'the gauge counts up');
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('26%'), findsOneWidget);
-    expect(find.text('Лимит'), findsOneWidget);
+    expect(find.text('Потрачено'), findsOneWidget);
     expect(button('Завершить сессию'), findsOneWidget);
     await unmount(tester);
   });
@@ -211,30 +212,28 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('under 100 ₸ of the hold left → warning, live over WS', (
+  testWidgets('stopped on a low balance → «Пополнить», live over WS', (
     tester,
   ) async {
     await pumpSession(tester, session());
-    expect(find.textContaining('Осталось'), findsNothing);
+    expect(find.textContaining('около 100 ₸'), findsNothing);
     channels.single.send({
       'type': 'session.update',
       'session': {
         'id': 'sess-1',
-        'status': 'charging',
+        'status': 'stopping',
+        'stopReason': 'low_balance',
         'stationId': 's1',
         'connectorId': 'c1',
         'startedAt': DateTime.now().toUtc().toIso8601String(),
         'energyWh': 7000,
-        'cost': 93600,
-        'holdAmount': 100000,
+        'cost': 90000,
       },
     });
     await tester.pump();
     await tester.pump();
-    expect(
-      find.text('Осталось 64$nb₸ из лимита — скоро зарядка остановится'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('около 100 ₸'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Пополнить'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'fits the screen');
     await unmount(tester);
   });
@@ -278,15 +277,17 @@ void main() {
       await pumpSession(tester, done(receipt: 'https://zeus.kz/r/1.pdf'));
       final pdf = tester.widget<FilledButton>(button('Скачать чек PDF'));
       expect(pdf.onPressed, isNotNull);
+      expect(button('Продолжить зарядку'), findsNothing);
       await unmount(tester);
     });
 
-    testWidgets('stopped by the system says why', (tester) async {
+    testWidgets('low balance: «Пополнить» and «Продолжить зарядку»', (
+      tester,
+    ) async {
       await pumpSession(tester, done(stop: 'low_balance'));
-      expect(find.text('Остановлена: исчерпан лимит по сумме'), findsOneWidget);
-      await unmount(tester);
-      await pumpSession(tester, done(stop: 'limit_reached'));
-      expect(find.text('Остановлена: достигнут лимит кВт·ч'), findsOneWidget);
+      expect(find.textContaining('около 100 ₸'), findsOneWidget);
+      expect(button('Продолжить зарядку'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'fits the screen');
       await unmount(tester);
     });
   });

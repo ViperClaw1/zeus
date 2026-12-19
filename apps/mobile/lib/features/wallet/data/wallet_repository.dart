@@ -14,11 +14,19 @@ class WalletRepository {
 
   final api.WalletApi _api;
 
-  /// Spendable balance in tiyn (`user_wallet`; holds are not in it).
+  /// What can be spent now, in tiyn: holds are not in it.
+  Future<int> spendable() async => (await _wallet()).balance;
+
+  /// The client's money in tiyn, with the part held for a running session:
+  /// the customer has no notion of a hold, so it must not look spent.
   Future<int> balance() async {
+    final w = await _wallet();
+    return w.balance + w.held;
+  }
+
+  Future<api.Wallet> _wallet() async {
     try {
-      final res = await _api.getWallet();
-      return res.data!.balance;
+      return (await _api.getWallet()).data!;
     } on Object catch (e) {
       throw AppFailure.from(e);
     }

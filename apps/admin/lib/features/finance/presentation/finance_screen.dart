@@ -6,6 +6,7 @@ import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_controller.dart';
 import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/finance_toolbar.dart';
+import 'package:zeus_admin/features/finance/presentation/widgets/partners_card.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/revenue_card.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/stations_income.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
@@ -54,6 +55,8 @@ class FinanceScreen extends ConsumerWidget {
                       RevenueCard(stats: stats),
                       const SizedBox(height: 20),
                       StationsIncomeCard(stats: stats),
+                      const SizedBox(height: 20),
+                      const PartnersCard(),
                     ],
                   ),
                 ),

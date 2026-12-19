@@ -172,22 +172,11 @@ void main() {
     );
   });
 
-  test('gauge: SoC, else the share of the hold spent', () {
-    expect(session(soc: 68).progress, 0.68);
-    expect(session(cost: 25000).progress, 0.25);
-    expect(session(hold: 0).progress, 0);
-  });
-
-  test('low hold: under 100 ₸ left, only while charging', () {
-    expect(session(cost: 90001).lowHold, isTrue);
-    expect(session(cost: 90001).holdLeft, 9999);
-    expect(session(cost: 90000).lowHold, isFalse, reason: 'exactly 100 ₸');
-    expect(session(cost: 120000).holdLeft, 0, reason: 'never negative');
-    expect(
-      session(cost: 95000, status: SessionStatus.stopping).lowHold,
-      isFalse,
-    );
-    expect(session(hold: 0, cost: 0).lowHold, isFalse);
+  test('gauge: SoC, else the share of the balance spent', () {
+    expect(session(soc: 68).progress(null), 0.68);
+    expect(session(cost: 25000).progress(100000), 0.25);
+    expect(session().progress(0), 0);
+    expect(session().progress(null), 0);
   });
 
   test('clock', () {
@@ -208,7 +197,7 @@ void main() {
       }),
     );
     expect(s.status, SessionStatus.stopping);
-    expect(s.energyWh + s.cost + s.holdAmount, 0);
+    expect(s.energyWh + s.cost, 0);
     expect(s.active, isTrue);
   });
 }

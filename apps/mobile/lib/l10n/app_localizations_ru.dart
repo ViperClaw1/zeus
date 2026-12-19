@@ -314,53 +314,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cameraUnavailable => 'Камера недоступна';
 
   @override
-  String get limitTitle => 'Лимит зарядки';
-
-  @override
-  String get unitTenge => '₸';
-
-  @override
-  String get unitKwh => 'кВт·ч';
-
-  @override
-  String kwhValue(int n) {
-    return '$n кВт·ч';
-  }
-
-  @override
-  String limitApprox(String value, String price) {
-    return '≈ $value по $price за 1 кВт·ч';
-  }
-
-  @override
-  String get limitCustomMoney => 'Своя сумма, ₸';
-
-  @override
-  String get limitCustomEnergy => 'Своё значение, кВт·ч';
-
-  @override
-  String get limitMinMoney => 'Минимум 100 ₸';
-
-  @override
-  String get limitMinEnergy => 'Минимум 1 кВт·ч';
-
-  @override
-  String get limitLowBalance =>
-      'На балансе меньше 100 ₸. Пополните его, чтобы начать зарядку.';
-
-  @override
-  String get limitOverBalance =>
-      'Лимит больше баланса. Уменьшите лимит или пополните баланс.';
-
-  @override
-  String balanceLine(String amount) {
-    return 'Баланс: $amount';
-  }
-
-  @override
-  String get topUpBalance => 'Пополнить баланс';
-
-  @override
   String port(int n) {
     return 'Порт #$n';
   }
@@ -369,8 +322,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorInsufficientFunds => 'Недостаточно средств';
 
   @override
-  String get insufficientFundsHint =>
-      'Пополните баланс, чтобы начать зарядку с этим лимитом.';
+  String get insufficientFundsHint => 'Пополните баланс, чтобы начать зарядку.';
 
   @override
   String get errorConnectorBusy => 'Разъём уже занят. Выберите другой.';
@@ -382,7 +334,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorStationOffline => 'Станция недоступна. Попробуйте позже.';
 
   @override
-  String get errorValidation => 'Проверьте лимит зарядки';
+  String get errorValidation =>
+      'Не удалось начать. Проверьте данные и попробуйте снова.';
 
   @override
   String energyKwh(String v) {
@@ -404,7 +357,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gaugeBattery => 'Батарея';
 
   @override
-  String get gaugeLimit => 'Лимит';
+  String get gaugeSpent => 'Потрачено';
 
   @override
   String get toHome => 'На главную';
@@ -522,12 +475,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get summaryMotto => 'Хорошей дороги. До новой энергии!';
 
   @override
-  String get summaryStopLowBalance => 'Остановлена: исчерпан лимит по сумме';
-
-  @override
-  String get summaryStopLimit => 'Остановлена: достигнут лимит кВт·ч';
-
-  @override
   String get summaryEnergy => 'Получено энергии';
 
   @override
@@ -549,9 +496,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get receiptPending => 'Чек формируется';
 
   @override
-  String holdLow(String amount) {
-    return 'Осталось $amount из лимита — скоро зарядка остановится';
-  }
+  String get lowBalanceStopped =>
+      'Зарядка остановлена: на балансе осталось около 100 ₸. Пополните его, чтобы заряжать дальше.';
+
+  @override
+  String get continueCharging => 'Продолжить зарядку';
 
   @override
   String get openSession => 'Открыть экран зарядки';

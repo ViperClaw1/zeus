@@ -424,5 +424,86 @@
   "closeBlockZeus": "Станция ZEUS: доли партнёра нет, закрывать месяц не нужно",
   "closeBlockRunning": "Закрыть можно после окончания месяца",
   "closeBlockNoOpex": "Внесите расходы: без них месяц не закрывается",
-  "errorMonthClosed": "Месяц уже закрыт, расходы не изменить"
+  "errorMonthClosed": "Месяц уже закрыт, расходы не изменить",
+  "partnersTitle": "Выплаты партнёрам",
+  "partnersHint": "Долг на сегодня. Нажмите на партнёра: реквизиты, запись выплаты, история",
+  "partnersEmpty": "Партнёрских станций пока нет",
+  "stationsOf": "{count, plural, one{{count} станция} few{{count} станции} other{{count} станций}}",
+  "@stationsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastPayout": "Последняя: {date}",
+  "@lastPayout": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owed": "К выплате",
+  "owedAmount": "К выплате {amount}",
+  "@owedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingOwed": "Долга нет. Он появится после закрытия месяца станции",
+  "requisites": "Реквизиты",
+  "requisitesEmpty": "Реквизиты не заполнены, их вносит администратор",
+  "requisitesFailed": "Не удалось загрузить реквизиты",
+  "reqCompany": "Получатель",
+  "reqTaxId": "БИН / ИНН",
+  "reqBank": "Банк",
+  "reqAccount": "Счёт",
+  "reqContract": "Договор",
+  "newPayout": "Новая выплата",
+  "payoutReference": "№ платёжного поручения",
+  "paidOn": "Переведено {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recordPayout": "Записать выплату",
+  "recordPayoutTitle": "Записать выплату?",
+  "recordPayoutText": "{partner}: {amount}, поручение № {reference} от {date}. Запись нельзя изменить или удалить. Деньги ZEUS не переводит, перевод уже должен быть сделан в банке.",
+  "@recordPayoutText": {
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutsHistory": "История выплат",
+  "payoutsEmpty": "Выплат ещё не было",
+  "payoutLine": "{date} · № {reference}",
+  "@payoutLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPayoutExceedsOwed": "Сумма больше долга перед партнёром",
+  "errorPayoutDuplicate": "Поручение с этим номером уже внесено"
 }

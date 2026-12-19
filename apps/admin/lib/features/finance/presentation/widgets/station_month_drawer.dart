@@ -6,6 +6,7 @@ import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_controller.dart';
 import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
+import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/station_month_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -125,6 +126,8 @@ class _StationMonthDrawerState extends ConsumerState<StationMonthDrawer> {
     );
     if (!confirmed || !mounted) return;
     await _run((r) => r.closeMonth(_id, monthKey(_month)));
+    // The share joins the debt to the partner.
+    if (mounted) ref.invalidate(partnerPayoutsProvider);
   }
 
   @override
@@ -140,9 +143,9 @@ class _StationMonthDrawerState extends ConsumerState<StationMonthDrawer> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 18,
         children: [
-          MonthHeader(
-            number: widget.station.number,
-            address: widget.station.address,
+          FinanceHeader(
+            title: 'ZEUS #${widget.station.number}',
+            subtitle: widget.station.address,
           ),
           MonthSwitcher(
             month: _month,

@@ -694,4 +694,112 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorMonthClosed => 'Месяц уже закрыт, расходы не изменить';
+
+  @override
+  String get partnersTitle => 'Выплаты партнёрам';
+
+  @override
+  String get partnersHint =>
+      'Долг на сегодня. Нажмите на партнёра: реквизиты, запись выплаты, история';
+
+  @override
+  String get partnersEmpty => 'Партнёрских станций пока нет';
+
+  @override
+  String stationsOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станций',
+      few: '$count станции',
+      one: '$count станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastPayout(String date) {
+    return 'Последняя: $date';
+  }
+
+  @override
+  String get owed => 'К выплате';
+
+  @override
+  String owedAmount(String amount) {
+    return 'К выплате $amount';
+  }
+
+  @override
+  String get nothingOwed =>
+      'Долга нет. Он появится после закрытия месяца станции';
+
+  @override
+  String get requisites => 'Реквизиты';
+
+  @override
+  String get requisitesEmpty =>
+      'Реквизиты не заполнены, их вносит администратор';
+
+  @override
+  String get requisitesFailed => 'Не удалось загрузить реквизиты';
+
+  @override
+  String get reqCompany => 'Получатель';
+
+  @override
+  String get reqTaxId => 'БИН / ИНН';
+
+  @override
+  String get reqBank => 'Банк';
+
+  @override
+  String get reqAccount => 'Счёт';
+
+  @override
+  String get reqContract => 'Договор';
+
+  @override
+  String get newPayout => 'Новая выплата';
+
+  @override
+  String get payoutReference => '№ платёжного поручения';
+
+  @override
+  String paidOn(String date) {
+    return 'Переведено $date';
+  }
+
+  @override
+  String get recordPayout => 'Записать выплату';
+
+  @override
+  String get recordPayoutTitle => 'Записать выплату?';
+
+  @override
+  String recordPayoutText(
+    String partner,
+    String amount,
+    String reference,
+    String date,
+  ) {
+    return '$partner: $amount, поручение № $reference от $date. Запись нельзя изменить или удалить. Деньги ZEUS не переводит, перевод уже должен быть сделан в банке.';
+  }
+
+  @override
+  String get payoutsHistory => 'История выплат';
+
+  @override
+  String get payoutsEmpty => 'Выплат ещё не было';
+
+  @override
+  String payoutLine(String date, String reference) {
+    return '$date · № $reference';
+  }
+
+  @override
+  String get errorPayoutExceedsOwed => 'Сумма больше долга перед партнёром';
+
+  @override
+  String get errorPayoutDuplicate => 'Поручение с этим номером уже внесено';
 }

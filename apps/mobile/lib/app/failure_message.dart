@@ -22,8 +22,10 @@ extension FailureMessage on AppFailure {
     StationOfflineFailure() => l10n.errorStationOffline,
     ValidationFailure() => l10n.errorValidation,
     BalanceNotZeroFailure() => l10n.errorBalanceNotZero,
-    // Months are closed in the admin only.
+    // Months and payouts are the admin's.
     MonthClosedFailure() ||
+    PayoutExceedsOwedFailure() ||
+    PayoutDuplicateFailure() ||
     MonthNotOverFailure() ||
     UnauthorizedFailure() ||
     UnknownFailure() => l10n.errorUnknown,

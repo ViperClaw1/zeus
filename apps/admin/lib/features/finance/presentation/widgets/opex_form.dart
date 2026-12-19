@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -53,7 +54,7 @@ class _OpexFormState extends State<OpexForm> {
           children: [
             Expanded(
               flex: 3,
-              child: _Field(
+              child: FinanceField(
                 key: const Key('opex-item'),
                 controller: _item,
                 hint: l.opexItem,
@@ -64,13 +65,11 @@ class _OpexFormState extends State<OpexForm> {
             ),
             Expanded(
               flex: 2,
-              child: _Field(
+              child: FinanceField(
                 key: const Key('opex-amount'),
                 controller: _amount,
                 hint: l.opexAmount,
-                formatter: FilteringTextInputFormatter.allow(
-                  RegExp(r'[\d\s.,]'),
-                ),
+                formatter: FinanceField.amount,
                 onChanged: () => setState(() {}),
                 onSubmitted: _submit,
               ),
@@ -91,42 +90,4 @@ class _OpexFormState extends State<OpexForm> {
       ],
     );
   }
-}
-
-class _Field extends StatelessWidget {
-  const _Field({
-    required this.controller,
-    required this.hint,
-    required this.formatter,
-    required this.onChanged,
-    required this.onSubmitted,
-    super.key,
-  });
-
-  final TextEditingController controller;
-  final String hint;
-  final TextInputFormatter formatter;
-  final VoidCallback onChanged;
-  final VoidCallback onSubmitted;
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    inputFormatters: [formatter],
-    style: ZeusTextStyles.body,
-    onChanged: (_) => onChanged(),
-    onSubmitted: (_) => onSubmitted(),
-    decoration: InputDecoration(
-      hintText: hint,
-      hintStyle: ZeusTextStyles.body.copyWith(color: ZeusColors.textMuted),
-      filled: true,
-      fillColor: ZeusColors.surfaceInput,
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
-    ),
-  );
 }

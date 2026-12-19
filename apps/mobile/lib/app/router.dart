@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
-import 'package:zeus_mobile/app/charge_limit_screen.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
 import 'package:zeus_mobile/app/profile/about_screen.dart';
 import 'package:zeus_mobile/app/profile/history_screen.dart';
@@ -10,6 +9,7 @@ import 'package:zeus_mobile/app/profile/profile_screen.dart';
 import 'package:zeus_mobile/app/profile/settings_screen.dart';
 import 'package:zeus_mobile/app/profile/wallet_screen.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
+import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
 import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
@@ -80,16 +80,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => StationScreen(
               id: state.pathParameters['id']!,
               connector: int.tryParse(state.uri.queryParameters['c'] ?? ''),
+              startButton: (id) => StartChargeButton(connectorId: id),
             ),
           ),
           GoRoute(path: 'scan', builder: (_, _) => const QrScannerScreen()),
-          GoRoute(
-            path: 'charge',
-            builder: (_, state) => ChargeLimitScreen(
-              stationId: state.uri.queryParameters['station']!,
-              connectorId: state.uri.queryParameters['connector']!,
-            ),
-          ),
           GoRoute(
             path: 'session/:id',
             builder: (_, state) =>

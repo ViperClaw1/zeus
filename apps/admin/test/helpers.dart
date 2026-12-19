@@ -8,6 +8,7 @@ import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
+import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
@@ -215,6 +216,40 @@ class FakeFinanceRepository implements FinanceRepository {
     calls.add('close $stationId $month');
     if (changeFailure case final f?) throw f;
     closedAt = DateTime.utc(2026, 12, 5);
+  }
+
+  /// One partner `p1` with two stations: [owed] goes down with each payout.
+  int owed = 0;
+  String? account;
+  List<Payout> paid = [];
+
+  @override
+  Future<List<PayoutPartner>> partners() async => const [
+    PayoutPartner(id: 'p1', name: 'ТОО Альфа', stations: 2),
+  ];
+
+  @override
+  Future<PartnerPayouts> payouts(String partnerId) async {
+    calls.add('payouts $partnerId');
+    return PartnerPayouts(owed: owed, items: [...paid]);
+  }
+
+  @override
+  Future<PartnerRequisites> requisites(String partnerId) async =>
+      PartnerRequisites(
+        company: 'ТОО Альфа',
+        taxId: '123456789012',
+        bankName: 'Kaspi Bank',
+        bankAccount: account,
+        contractNumber: '7',
+      );
+
+  @override
+  Future<void> recordPayout(String partnerId, Payout p) async {
+    calls.add('pay $partnerId ${p.amount} ${p.reference} ${p.paidOn}');
+    if (changeFailure case final f?) throw f;
+    owed -= p.amount;
+    paid.insert(0, p);
   }
 }
 

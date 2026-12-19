@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
@@ -19,12 +18,21 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// 217:4885): photos, power and tariff, connectors, route, «Начать зарядку».
 /// No barrier sheet (not in the spec: design.md, open questions).
 class StationScreen extends ConsumerStatefulWidget {
-  const StationScreen({required this.id, this.connector, super.key});
+  const StationScreen({
+    required this.id,
+    required this.startButton,
+    this.connector,
+    super.key,
+  });
 
   final String id;
 
   /// `ocppConnectorId` from a QR sticker: picked if it is free.
   final int? connector;
+
+  /// «Начать зарядку» for the picked connector (`null` — none): built in
+  /// `app/`, it combines the wallet and charging features.
+  final Widget Function(String? connectorId) startButton;
 
   @override
   ConsumerState<StationScreen> createState() => _StationScreenState();
@@ -50,6 +58,7 @@ class _StationScreenState extends ConsumerState<StationScreen> {
                     .firstOrNull
                     ?.id,
             onPick: (c) => setState(() => _picked = c.id),
+            startButton: widget.startButton,
           ),
           AsyncError(:final error) => Column(
             children: [
@@ -99,11 +108,13 @@ class _Card extends ConsumerWidget {
     required this.details,
     required this.picked,
     required this.onPick,
+    required this.startButton,
   });
 
   final StationDetails details;
   final String? picked;
   final ValueChanged<StationConnector> onPick;
+  final Widget Function(String? connectorId) startButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -155,18 +166,9 @@ class _Card extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: ZeusButton(
-            label: s.online ? l10n.startCharging : l10n.stationUnavailable,
-            trailing: s.online
-                // «Кнопка · Начать зарядку» (479:4273): a cyan bolt.
-                ? const ZeusIcon(ZeusIcons.bolt, color: ZeusColors.brandCyan)
-                : null,
-            onPressed: selected == null
-                ? null
-                : () => context.push(
-                    '/client/charge?station=${s.id}&connector=${selected.id}',
-                  ),
-          ),
+          child: s.online
+              ? startButton(selected?.id)
+              : ZeusButton(label: l10n.stationUnavailable, onPressed: null),
         ),
       ],
     );

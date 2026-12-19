@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/widgets/energy_pulse.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
@@ -96,11 +97,14 @@ String sessionTitle(ChargingSession s, AppLocalizations l10n) =>
     };
 
 /// The gauge over the car (217:5405): SoC «Батарея» when the station sends
-/// it, else the share of the limit spent.
+/// it, else the share of the money spent.
 class SessionVisual extends StatelessWidget {
-  const SessionVisual({required this.session, super.key});
+  const SessionVisual({required this.session, this.money, super.key});
 
   final ChargingSession session;
+
+  /// The balance at the start, tiyn; `null` until it has loaded.
+  final int? money;
 
   static const List<Color> _fade = [
     ZeusColors.backgroundApp,
@@ -169,7 +173,7 @@ class SessionVisual extends StatelessWidget {
             padding: const EdgeInsets.only(top: 9),
             // Counts up on open and glides between updates (562:1208).
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: s.progress.clamp(0, 1)),
+              tween: Tween(begin: 0, end: s.progress(money).clamp(0, 1)),
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : const Duration(milliseconds: 900),
@@ -177,7 +181,7 @@ class SessionVisual extends StatelessWidget {
               builder: (_, p, _) => ZeusChargeGauge(
                 progress: p,
                 value: '${(p * 100).floor()}%',
-                label: soc != null ? l10n.gaugeBattery : l10n.gaugeLimit,
+                label: soc != null ? l10n.gaugeBattery : l10n.gaugeSpent,
               ),
             ),
           ),
@@ -237,37 +241,41 @@ class SessionTelemetry extends StatelessWidget {
   }
 }
 
-/// «Осталось 64 ₸ из лимита…» while less than 100 ₸ of the hold is left
-/// ([ChargingSession.lowHold]); nothing otherwise.
-class HoldWarning extends StatelessWidget {
-  const HoldWarning({required this.session, super.key});
-
-  final ChargingSession session;
+/// «Зарядка остановлена: на балансе осталось около 100 ₸…» and «Пополнить»:
+/// the system stopped the session ([ChargingSession.lowBalance]).
+class LowBalanceBanner extends StatelessWidget {
+  const LowBalanceBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (!session.lowHold) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: ZeusColors.textPrimary,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            const ZeusIcon(ZeusIcons.danger, size: 22),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                l10n.holdLow(formatTenge(session.holdLeft)),
-                style: ZeusTextStyles.caption.copyWith(color: Colors.white),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: ZeusColors.textPrimary,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const ZeusIcon(ZeusIcons.danger, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              l10n.lowBalanceStopped,
+              style: ZeusTextStyles.caption.copyWith(color: Colors.white),
+            ),
+          ),
+          TextButton(
+            onPressed: () => context.push('/client/topup'),
+            child: Text(
+              l10n.topUp,
+              style: ZeusTextStyles.label.copyWith(
+                color: ZeusColors.brandCyan,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

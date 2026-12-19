@@ -34,6 +34,8 @@ sealed class AppFailure implements Exception {
         const StationOfflineFailure(),
       (_, 'month_closed') => const MonthClosedFailure(),
       (_, 'month_not_over') => const MonthNotOverFailure(),
+      (_, 'payout_exceeds_owed') => const PayoutExceedsOwedFailure(),
+      (_, 'payout_duplicate') => const PayoutDuplicateFailure(),
       (_, 'validation_failed') => const ValidationFailure(),
       (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
       (401, _) => const UnauthorizedFailure(),
@@ -109,6 +111,16 @@ final class MonthClosedFailure extends AppFailure {
 /// 409: the month is still running (Almaty), it can't be closed yet.
 final class MonthNotOverFailure extends AppFailure {
   const MonthNotOverFailure();
+}
+
+/// 409: the payout is larger than the debt to the partner.
+final class PayoutExceedsOwedFailure extends AppFailure {
+  const PayoutExceedsOwedFailure();
+}
+
+/// 409: a payout with this payment order number is already recorded.
+final class PayoutDuplicateFailure extends AppFailure {
+  const PayoutDuplicateFailure();
 }
 
 /// 400 `validation_failed`: the app sent what the API rejects.

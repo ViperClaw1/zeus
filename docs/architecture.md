@@ -198,7 +198,7 @@ sequenceDiagram
   participant W as Воркеры
 
   App->>API: POST /sessions {connectorId, limit}
-  API->>API: проверка баланса, холд на лимит (ledger)
+  API->>API: проверка баланса (> 100 ₸)
   API->>RD: ocpp.commands RemoteStart
   RD->>CSMS: RemoteStart
   CSMS->>ST: RemoteStartTransaction
@@ -217,7 +217,7 @@ sequenceDiagram
   API->>RD: RemoteStop
   ST->>CSMS: StopTransaction
   CSMS->>RD: TransactionStopped
-  RD->>API: финализация: списание по факту, снятие холда
+  RD->>API: финализация: списание с баланса по факту
   API->>W: job fiscal-receipt, partner-accrual, push
   W-->>App: push «Зарядка завершена»
 ```

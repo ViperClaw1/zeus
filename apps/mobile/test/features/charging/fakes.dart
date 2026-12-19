@@ -1,6 +1,5 @@
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
-import 'package:zeus_mobile/features/charging/domain/charge_limit.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 
 /// Scripted sessions API. [results]: what each start returns (an id or an
@@ -13,16 +12,18 @@ class FakeSessions implements SessionsRepository {
   List<Object> snapshots;
   AppFailure? stopFailure;
   final keys = <String>[];
+  final amounts = <int>[];
   int gets = 0;
   int stops = 0;
 
   @override
   Future<String> start({
     required String connectorId,
-    required ChargeLimit limit,
+    required int amount,
     required String idempotencyKey,
   }) async {
     keys.add(idempotencyKey);
+    amounts.add(amount);
     final r = results.removeAt(0);
     if (r is AppFailure) throw r;
     return r as String;
@@ -57,7 +58,6 @@ ChargingSession session({
   int powerW = 94000,
   int? soc,
   int cost = 26664,
-  int hold = 100000,
   String? failure,
   String? stopReason,
   DateTime? startedAt,
@@ -76,7 +76,6 @@ ChargingSession session({
   powerW: powerW,
   socPercent: soc,
   cost: cost,
-  holdAmount: hold,
   failureReason: failure,
   stopReason: stopReason,
 );

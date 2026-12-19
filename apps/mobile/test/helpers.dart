@@ -84,10 +84,14 @@ class FakeFlagsStorage implements FlagsStorage {
 
 /// Wallet history pages by cursor (`null` — the first one).
 class FakeWallet implements WalletRepository {
+  int money = 0;
   final pages = <String?, ({List<WalletTransaction> items, String? next})>{};
 
   @override
-  Future<int> balance() async => 0;
+  Future<int> balance() async => money;
+
+  @override
+  Future<int> spendable() async => money;
 
   @override
   Future<({List<WalletTransaction> items, String? next})> transactions({

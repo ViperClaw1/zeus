@@ -676,4 +676,110 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get errorMonthClosed => 'Ай жабылған, шығындарды өзгертуге болмайды';
+
+  @override
+  String get partnersTitle => 'Серіктестерге төлемдер';
+
+  @override
+  String get partnersHint =>
+      'Бүгінгі қарыз. Серіктесті басыңыз: деректемелер, төлемді жазу, тарих';
+
+  @override
+  String get partnersEmpty => 'Серіктес станциялары әзірге жоқ';
+
+  @override
+  String stationsOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastPayout(String date) {
+    return 'Соңғысы: $date';
+  }
+
+  @override
+  String get owed => 'Төленуге тиіс';
+
+  @override
+  String owedAmount(String amount) {
+    return 'Төленуге тиіс $amount';
+  }
+
+  @override
+  String get nothingOwed =>
+      'Қарыз жоқ. Ол станция айы жабылғаннан кейін пайда болады';
+
+  @override
+  String get requisites => 'Деректемелер';
+
+  @override
+  String get requisitesEmpty =>
+      'Деректемелер толтырылмаған, оларды әкімші енгізеді';
+
+  @override
+  String get requisitesFailed => 'Деректемелерді жүктеу мүмкін болмады';
+
+  @override
+  String get reqCompany => 'Алушы';
+
+  @override
+  String get reqTaxId => 'БСН / СТН';
+
+  @override
+  String get reqBank => 'Банк';
+
+  @override
+  String get reqAccount => 'Шот';
+
+  @override
+  String get reqContract => 'Шарт';
+
+  @override
+  String get newPayout => 'Жаңа төлем';
+
+  @override
+  String get payoutReference => 'Төлем тапсырмасының №';
+
+  @override
+  String paidOn(String date) {
+    return '$date аударылды';
+  }
+
+  @override
+  String get recordPayout => 'Төлемді жазу';
+
+  @override
+  String get recordPayoutTitle => 'Төлемді жазу керек пе?';
+
+  @override
+  String recordPayoutText(
+    String partner,
+    String amount,
+    String reference,
+    String date,
+  ) {
+    return '$partner: $amount, $date күнгі № $reference тапсырма. Жазбаны өзгертуге немесе жоюға болмайды. ZEUS ақша аудармайды, аударым банкте жасалып қойған болуы керек.';
+  }
+
+  @override
+  String get payoutsHistory => 'Төлемдер тарихы';
+
+  @override
+  String get payoutsEmpty => 'Төлемдер әлі болған жоқ';
+
+  @override
+  String payoutLine(String date, String reference) {
+    return '$date · № $reference';
+  }
+
+  @override
+  String get errorPayoutExceedsOwed => 'Сома серіктес алдындағы қарыздан көп';
+
+  @override
+  String get errorPayoutDuplicate => 'Бұл нөмірлі тапсырма енгізіліп қойған';
 }

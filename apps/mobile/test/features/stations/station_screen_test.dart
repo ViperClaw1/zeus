@@ -95,13 +95,13 @@ Future<LiveStations> pumpCard(
                   builder: (_, state) => StationScreen(
                     id: state.pathParameters['id']!,
                     connector: connector,
+                    startButton: (id) => FilledButton(
+                      onPressed: id == null ? null : () {},
+                      child: Text('start $id'),
+                    ),
                   ),
                 ),
               ],
-            ),
-            GoRoute(
-              path: '/client/charge',
-              builder: (_, state) => Text('charge ${state.uri.query}'),
             ),
           ],
         ),
@@ -112,7 +112,10 @@ Future<LiveStations> pumpCard(
   return live;
 }
 
-Finder get start => find.widgetWithText(FilledButton, 'Начать зарядку');
+Finder get start => find.ancestor(
+  of: find.textContaining('start '),
+  matching: find.byType(FilledButton),
+);
 
 bool enabled(WidgetTester tester, Finder button) =>
     tester.widget<FilledButton>(button).onPressed != null;
@@ -130,8 +133,8 @@ void main() {
     expect(find.text('Занят'), findsOneWidget);
   });
 
-  testWidgets('only a free connector can be picked; then start opens the '
-      'limit', (tester) async {
+  testWidgets('only a free connector can be picked; then it goes '
+      'to the start', (tester) async {
     await pumpCard(tester, details(twoFree()));
     expect(enabled(tester, start), isFalse, reason: 'two free: no default');
 
@@ -144,10 +147,7 @@ void main() {
     await tester.pump();
     expect(enabled(tester, start), isTrue);
 
-    await tester.ensureVisible(start);
-    await tester.tap(start);
-    await tester.pumpAndSettle();
-    expect(find.text('charge station=s1&connector=c3'), findsOneWidget);
+    expect(find.text('start c3'), findsOneWidget);
   });
 
   testWidgets('QR connector is picked if free, ignored if busy', (
@@ -155,10 +155,7 @@ void main() {
   ) async {
     await pumpCard(tester, details(twoFree()), connector: 3);
     expect(enabled(tester, start), isTrue);
-    await tester.ensureVisible(start);
-    await tester.tap(start);
-    await tester.pumpAndSettle();
-    expect(find.text('charge station=s1&connector=c3'), findsOneWidget);
+    expect(find.text('start c3'), findsOneWidget);
 
     await pumpCard(tester, details(twoFree()), connector: 2);
     expect(enabled(tester, start), isFalse);

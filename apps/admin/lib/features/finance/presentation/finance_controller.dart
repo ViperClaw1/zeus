@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
+import 'package:zeus_admin/features/finance/domain/station_month.dart';
 
 /// Chosen period and a day inside it; null — today.
 typedef StatsQuery = ({StatsPeriod period, DateTime? date});
@@ -25,3 +26,12 @@ final AutoDisposeFutureProvider<NetworkStats> todayStatsProvider =
       (ref) =>
           ref.watch(financeRepositoryProvider).network(StatsPeriod.day, null),
     );
+
+/// A station and its month, `YYYY-MM`.
+typedef MonthQuery = ({String stationId, String month});
+
+final AutoDisposeFutureProviderFamily<StationMonth, MonthQuery>
+stationMonthProvider = FutureProvider.autoDispose.family(
+  (ref, query) =>
+      ref.watch(financeRepositoryProvider).month(query.stationId, query.month),
+);

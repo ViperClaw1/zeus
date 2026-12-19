@@ -372,5 +372,57 @@
   "topStations": "Топ-5",
   "colEnergy": "Потребление",
   "colIncome": "Доход",
-  "colShare": "Доля в доходе"
+  "colShare": "Доля в доходе",
+  "incomeHint": "Нажмите на станцию: расходы, доля партнёра, закрытие месяца",
+  "prevMonth": "Предыдущий месяц",
+  "nextMonth": "Следующий месяц",
+  "monthOpen": "Предварительно",
+  "monthClosedAt": "Закрыт {date}",
+  "@monthClosedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthRevenue": "Выручка за месяц",
+  "opexTitle": "Расходы на станцию",
+  "opexEmpty": "Расходов за месяц ещё нет",
+  "opexTotal": "Итого расходов",
+  "opexItem": "Статья, например реклама",
+  "opexAmount": "Сумма, ₸",
+  "opexAmountInvalid": "Сумма больше нуля, не больше двух знаков после запятой",
+  "opexAdd": "Добавить",
+  "opexDelete": "Удалить статью",
+  "opexDeleteTitle": "Удалить статью расходов?",
+  "delete": "Удалить",
+  "partnerShare": "Доля партнёра",
+  "shareBase": "Выручка минус расходы",
+  "partnerRate": "Ставка партнёра",
+  "shareToAccrue": "К начислению",
+  "shareAccrued": "Начислено",
+  "closeMonth": "Закрыть месяц",
+  "closeMonthTitle": "Закрыть месяц: {month}?",
+  "@closeMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "closeMonthText": "{station}: партнёру будет начислено {share}. Отменить закрытие нельзя, расходы за этот месяц больше не изменить.",
+  "@closeMonthText": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "closeBlockZeus": "Станция ZEUS: доли партнёра нет, закрывать месяц не нужно",
+  "closeBlockRunning": "Закрыть можно после окончания месяца",
+  "closeBlockNoOpex": "Внесите расходы: без них месяц не закрывается",
+  "errorMonthClosed": "Месяц уже закрыт, расходы не изменить"
 }

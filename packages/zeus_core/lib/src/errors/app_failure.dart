@@ -32,6 +32,8 @@ sealed class AppFailure implements Exception {
       // (docs/design.md, questions 10–11).
       (_, 'station_offline' || 'station_disabled') =>
         const StationOfflineFailure(),
+      (_, 'month_closed') => const MonthClosedFailure(),
+      (_, 'month_not_over') => const MonthNotOverFailure(),
       (_, 'validation_failed') => const ValidationFailure(),
       (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
       (401, _) => const UnauthorizedFailure(),
@@ -97,6 +99,16 @@ final class ConnectorUnavailableFailure extends AppFailure {
 /// the admin (`station_disabled`).
 final class StationOfflineFailure extends AppFailure {
   const StationOfflineFailure();
+}
+
+/// 409: the station's month is closed, its opex can't change any more.
+final class MonthClosedFailure extends AppFailure {
+  const MonthClosedFailure();
+}
+
+/// 409: the month is still running (Almaty), it can't be closed yet.
+final class MonthNotOverFailure extends AppFailure {
+  const MonthNotOverFailure();
 }
 
 /// 400 `validation_failed`: the app sent what the API rejects.

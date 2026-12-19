@@ -949,6 +949,174 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Доля в доходе'**
   String get colShare;
+
+  /// No description provided for @incomeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на станцию: расходы, доля партнёра, закрытие месяца'**
+  String get incomeHint;
+
+  /// No description provided for @prevMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get prevMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get nextMonth;
+
+  /// No description provided for @monthOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предварительно'**
+  String get monthOpen;
+
+  /// No description provided for @monthClosedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыт {date}'**
+  String monthClosedAt(String date);
+
+  /// No description provided for @monthRevenue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка за месяц'**
+  String get monthRevenue;
+
+  /// No description provided for @opexTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы на станцию'**
+  String get opexTitle;
+
+  /// No description provided for @opexEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходов за месяц ещё нет'**
+  String get opexEmpty;
+
+  /// No description provided for @opexTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого расходов'**
+  String get opexTotal;
+
+  /// No description provided for @opexItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статья, например реклама'**
+  String get opexItem;
+
+  /// No description provided for @opexAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, ₸'**
+  String get opexAmount;
+
+  /// No description provided for @opexAmountInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма больше нуля, не больше двух знаков после запятой'**
+  String get opexAmountInvalid;
+
+  /// No description provided for @opexAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get opexAdd;
+
+  /// No description provided for @opexDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить статью'**
+  String get opexDelete;
+
+  /// No description provided for @opexDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить статью расходов?'**
+  String get opexDeleteTitle;
+
+  /// No description provided for @delete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get delete;
+
+  /// No description provided for @partnerShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля партнёра'**
+  String get partnerShare;
+
+  /// No description provided for @shareBase.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка минус расходы'**
+  String get shareBase;
+
+  /// No description provided for @partnerRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка партнёра'**
+  String get partnerRate;
+
+  /// No description provided for @shareToAccrue.
+  ///
+  /// In ru, this message translates to:
+  /// **'К начислению'**
+  String get shareToAccrue;
+
+  /// No description provided for @shareAccrued.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начислено'**
+  String get shareAccrued;
+
+  /// No description provided for @closeMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть месяц'**
+  String get closeMonth;
+
+  /// No description provided for @closeMonthTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть месяц: {month}?'**
+  String closeMonthTitle(String month);
+
+  /// No description provided for @closeMonthText.
+  ///
+  /// In ru, this message translates to:
+  /// **'{station}: партнёру будет начислено {share}. Отменить закрытие нельзя, расходы за этот месяц больше не изменить.'**
+  String closeMonthText(String station, String share);
+
+  /// No description provided for @closeBlockZeus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция ZEUS: доли партнёра нет, закрывать месяц не нужно'**
+  String get closeBlockZeus;
+
+  /// No description provided for @closeBlockRunning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть можно после окончания месяца'**
+  String get closeBlockRunning;
+
+  /// No description provided for @closeBlockNoOpex.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внесите расходы: без них месяц не закрывается'**
+  String get closeBlockNoOpex;
+
+  /// No description provided for @errorMonthClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц уже закрыт, расходы не изменить'**
+  String get errorMonthClosed;
 }
 
 class _AppLocalizationsDelegate

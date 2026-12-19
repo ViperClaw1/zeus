@@ -8,6 +8,7 @@ import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
+import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -164,6 +165,57 @@ class FakeFinanceRepository implements FinanceRepository {
     if (failure case final f?) throw f;
     return stats(period);
   }
+
+  /// Any station's month: 600 000 ₸ of revenue, [opex] and [rateBp];
+  /// [monthFailure] fails reading it, [changeFailure] — the changes.
+  List<OpexItem> opex = [];
+  int? rateBp = 5000;
+  DateTime? closedAt;
+  AppFailure? monthFailure;
+  AppFailure? changeFailure;
+
+  @override
+  Future<StationMonth> month(String stationId, String month) async {
+    calls.add('get $stationId $month');
+    if (monthFailure case final f?) throw f;
+    const revenue = 60000000;
+    final total = opex.fold(0, (sum, o) => sum + o.amount);
+    return StationMonth(
+      revenue: revenue,
+      opex: [...opex],
+      opexTotal: total,
+      shareBase: revenue - total,
+      rateBp: rateBp,
+      share: (revenue - total) * (rateBp ?? 0) ~/ 10000,
+      closedAt: closedAt,
+    );
+  }
+
+  @override
+  Future<void> addOpex(
+    String stationId,
+    String month,
+    String item,
+    int amount,
+  ) async {
+    calls.add('add $stationId $month $item $amount');
+    if (changeFailure case final f?) throw f;
+    opex.add(OpexItem(id: 'new', item: item, amount: amount));
+  }
+
+  @override
+  Future<void> deleteOpex(String stationId, String month, String opexId) async {
+    calls.add('delete $stationId $month $opexId');
+    if (changeFailure case final f?) throw f;
+    opex.removeWhere((o) => o.id == opexId);
+  }
+
+  @override
+  Future<void> closeMonth(String stationId, String month) async {
+    calls.add('close $stationId $month');
+    if (changeFailure case final f?) throw f;
+    closedAt = DateTime.utc(2026, 12, 5);
+  }
 }
 
 /// November 2026. [days] — revenue of each bar in thousands of ₸ (1 each by
@@ -202,6 +254,7 @@ NetworkStats networkStats({
       for (var n = 1; n <= 6; n++)
         StationIncome(
           number: n,
+          id: 's$n',
           address: 'пр. Абая, $n',
           revenue: n == 1 ? total ~/ 2 : total ~/ 10,
           energyWh: 46200,

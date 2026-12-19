@@ -43,6 +43,7 @@ class StatsBucket {
 
 class StationIncome {
   const StationIncome({
+    required this.id,
     required this.number,
     required this.address,
     required this.revenue,
@@ -50,6 +51,7 @@ class StationIncome {
     required this.sessions,
   });
 
+  final String id;
   final int number;
   final String address;
   final int revenue;

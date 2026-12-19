@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
+import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
+import 'package:zeus_admin/features/finance/presentation/widgets/station_month_drawer.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// «Доход по станциям»: the top five; «Все станции» opens the rest in place —
-/// the accountant has no stations section to go to.
+/// the accountant has no stations section to go to. A row opens the station's
+/// month: the last one of the period that has begun.
 class StationsIncomeCard extends StatefulWidget {
   const StationsIncomeCard({required this.stats, super.key});
 
@@ -20,6 +23,12 @@ class StationsIncomeCard extends StatefulWidget {
 class _StationsIncomeCardState extends State<StationsIncomeCard> {
   static const _top = 5;
   bool _all = false;
+
+  DateTime get _month {
+    final now = almatyTime(DateTime.now());
+    final last = widget.stats.to.subtract(const Duration(days: 1));
+    return monthOf(last.isAfter(now) ? now : last);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +48,18 @@ class _StationsIncomeCardState extends State<StationsIncomeCard> {
             Row(
               children: [
                 Expanded(
-                  child: Text(l.incomeTitle, style: ZeusTextStyles.heading3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.incomeTitle, style: ZeusTextStyles.heading3),
+                      Text(
+                        l.incomeHint,
+                        style: ZeusTextStyles.caption.copyWith(
+                          color: ZeusColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (stations.length > _top)
                   TextButton(
@@ -69,7 +89,11 @@ class _StationsIncomeCardState extends State<StationsIncomeCard> {
               ]),
             ),
             for (final s in _all ? stations : stations.take(_top))
-              _Row(station: s, total: widget.stats.totals.revenue),
+              _Row(
+                station: s,
+                total: widget.stats.totals.revenue,
+                onTap: () => StationMonthDrawer.show(context, s, _month),
+              ),
           ],
         ),
       ),
@@ -85,17 +109,22 @@ Widget _cells(List<Widget> cells) => Row(
 );
 
 class _Row extends StatelessWidget {
-  const _Row({required this.station, required this.total});
+  const _Row({
+    required this.station,
+    required this.total,
+    required this.onTap,
+  });
 
   final StationIncome station;
   final int total;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final s = station;
     final share = total == 0 ? 0.0 : s.revenue / total;
-    return Container(
+    final row = Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZeusColors.borderDefault)),
@@ -133,9 +162,18 @@ class _Row extends StatelessWidget {
                 ),
               ),
             ),
+            const ZeusIcon(
+              ZeusIcons.arrowRight,
+              size: 16,
+              color: ZeusColors.textMuted,
+            ),
           ],
         ),
       ]),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(onTap: onTap, child: row),
     );
   }
 }

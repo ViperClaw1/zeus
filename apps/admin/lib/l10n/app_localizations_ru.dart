@@ -600,4 +600,98 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get colShare => 'Доля в доходе';
+
+  @override
+  String get incomeHint =>
+      'Нажмите на станцию: расходы, доля партнёра, закрытие месяца';
+
+  @override
+  String get prevMonth => 'Предыдущий месяц';
+
+  @override
+  String get nextMonth => 'Следующий месяц';
+
+  @override
+  String get monthOpen => 'Предварительно';
+
+  @override
+  String monthClosedAt(String date) {
+    return 'Закрыт $date';
+  }
+
+  @override
+  String get monthRevenue => 'Выручка за месяц';
+
+  @override
+  String get opexTitle => 'Расходы на станцию';
+
+  @override
+  String get opexEmpty => 'Расходов за месяц ещё нет';
+
+  @override
+  String get opexTotal => 'Итого расходов';
+
+  @override
+  String get opexItem => 'Статья, например реклама';
+
+  @override
+  String get opexAmount => 'Сумма, ₸';
+
+  @override
+  String get opexAmountInvalid =>
+      'Сумма больше нуля, не больше двух знаков после запятой';
+
+  @override
+  String get opexAdd => 'Добавить';
+
+  @override
+  String get opexDelete => 'Удалить статью';
+
+  @override
+  String get opexDeleteTitle => 'Удалить статью расходов?';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get partnerShare => 'Доля партнёра';
+
+  @override
+  String get shareBase => 'Выручка минус расходы';
+
+  @override
+  String get partnerRate => 'Ставка партнёра';
+
+  @override
+  String get shareToAccrue => 'К начислению';
+
+  @override
+  String get shareAccrued => 'Начислено';
+
+  @override
+  String get closeMonth => 'Закрыть месяц';
+
+  @override
+  String closeMonthTitle(String month) {
+    return 'Закрыть месяц: $month?';
+  }
+
+  @override
+  String closeMonthText(String station, String share) {
+    return '$station: партнёру будет начислено $share. Отменить закрытие нельзя, расходы за этот месяц больше не изменить.';
+  }
+
+  @override
+  String get closeBlockZeus =>
+      'Станция ZEUS: доли партнёра нет, закрывать месяц не нужно';
+
+  @override
+  String get closeBlockRunning => 'Закрыть можно после окончания месяца';
+
+  @override
+  String get closeBlockNoOpex =>
+      'Внесите расходы: без них месяц не закрывается';
+
+  @override
+  String get errorMonthClosed => 'Месяц уже закрыт, расходы не изменить';
 }

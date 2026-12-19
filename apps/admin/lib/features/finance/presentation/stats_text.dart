@@ -14,6 +14,17 @@ extension StatsText on AppLocalizations {
   String sharePercent(double share) =>
       '${NumberFormat('0.#', localeName).format(share * 100)}%';
 
+  /// Basis points → «50%», «12,25%».
+  String rate(int bp) =>
+      '${NumberFormat('0.##', localeName).format(bp / 100)}%';
+
+  /// «Ноябрь 2026».
+  String monthTitle(DateTime month) => toBeginningOfSentenceCase(
+    DateFormat('LLLL yyyy', localeName).format(month),
+  );
+
+  String dayDate(DateTime day) => DateFormat('dd.MM.yyyy').format(day);
+
   /// «+14% к прошлому месяцу»; null when there is nothing to compare with.
   String? trend(int current, int previous, StatsPeriod period) {
     final p = growthPercent(current, previous);
@@ -28,10 +39,9 @@ extension StatsText on AppLocalizations {
 
   /// «19.12.2026» or «01.12.2026 — 31.12.2026»; [to] is exclusive.
   String periodDates(DateTime from, DateTime to) {
-    final format = DateFormat('dd.MM.yyyy');
     final last = to.subtract(const Duration(days: 1));
-    final first = format.format(from);
-    return last.isAfter(from) ? '$first — ${format.format(last)}' : first;
+    final first = dayDate(from);
+    return last.isAfter(from) ? '$first — ${dayDate(last)}' : first;
   }
 
   /// Axis label of a bar: «14:00», «20 дек.» or «дек.».

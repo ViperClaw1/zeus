@@ -74,6 +74,7 @@ export 'package:zeus_api/src/model/stats_bucket.dart';
 export 'package:zeus_api/src/model/stats_totals.dart';
 export 'package:zeus_api/src/model/support_ticket.dart';
 export 'package:zeus_api/src/model/tariff.dart';
+export 'package:zeus_api/src/model/tariff_change.dart';
 export 'package:zeus_api/src/model/wallet.dart';
 export 'package:zeus_api/src/model/wallet_transaction.dart';
 

@@ -71,6 +71,7 @@ lib/src/model/stats_bucket.dart
 lib/src/model/stats_totals.dart
 lib/src/model/support_ticket.dart
 lib/src/model/tariff.dart
+lib/src/model/tariff_change.dart
 lib/src/model/wallet.dart
 lib/src/model/wallet_transaction.dart
 lib/zeus_api.dart

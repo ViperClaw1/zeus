@@ -103,6 +103,31 @@ export class AdminStationsRepository {
     });
   }
 
+  /** One price for several stations, all or nothing: null when any of them does not exist. */
+  setPrice(ids: string[], price: bigint, actorId: string): Promise<StationRow[] | null> {
+    return this.prisma.$transaction(async (tx) => {
+      // Locked in id order: the logged «before» is what was replaced, and two changes cannot deadlock.
+      const before = await tx.$queryRaw<{ id: string; price: bigint }[]>`
+        SELECT id, price_per_kwh AS price FROM stations WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+      if (before.length !== ids.length) return null;
+      for (const s of before.filter((b) => b.price !== price)) {
+        await tx.station.update({ where: { id: s.id }, data: { pricePerKwh: price } });
+        await recordAudit(tx, {
+          actorId,
+          action: 'station.tariff',
+          entityId: s.id,
+          before: { pricePerKwh: Number(s.price) },
+          after: { pricePerKwh: Number(price) },
+        });
+      }
+      return tx.station.findMany({
+        where: { id: { in: ids } },
+        include: withConnectors,
+        orderBy: { number: 'asc' },
+      });
+    });
+  }
+
   /** Atomic append; null when the station does not exist. */
   addPhoto(id: string, url: string, audit: Audit): Promise<StationRow | null> {
     return this.photos(id, audit, 'station.photo.add', (photos) => [...photos, url]);

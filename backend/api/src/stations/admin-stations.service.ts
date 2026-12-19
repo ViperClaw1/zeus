@@ -55,6 +55,13 @@ export class AdminStationsService {
     return this.one(row);
   }
 
+  /** Sessions in progress keep the price they started with (`charging_sessions.price_per_kwh`). */
+  async setPrice(actorId: string, ids: string[], pricePerKwh: number): Promise<AdminStation[]> {
+    const rows = await this.repo.setPrice(ids, BigInt(pricePerKwh), actorId);
+    if (!rows) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    return this.admin(rows);
+  }
+
   /** Rows → `AdminStation`: live link status plus partner name and sessions in progress. */
   async admin(rows: StationRow[]): Promise<AdminStation[]> {
     const [live, extras] = await Promise.all([this.live.live(rows), this.repo.extras(rows.map((r) => r.id))]);

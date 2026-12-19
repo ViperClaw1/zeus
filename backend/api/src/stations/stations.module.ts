@@ -8,6 +8,7 @@ import { StationPhotosService } from './station-photos.service';
 import { AdminStationsController } from './admin-stations.controller';
 import { AdminStationsRepository } from './admin-stations.repository';
 import { AdminStationsService } from './admin-stations.service';
+import { AdminTariffsController } from './admin-tariffs.controller';
 import { StationEventsConsumer } from './station-events.consumer';
 import { PartnerStationsController, StationsController } from './stations.controller';
 import { StationsRepository } from './stations.repository';
@@ -15,7 +16,7 @@ import { StationsService } from './stations.service';
 
 @Module({
   imports: [SessionsModule, RealtimeModule],
-  controllers: [StationsController, PartnerStationsController, AdminStationsController],
+  controllers: [StationsController, PartnerStationsController, AdminStationsController, AdminTariffsController],
   providers: [
     StationsService,
     StationsRepository,

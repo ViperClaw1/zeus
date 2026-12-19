@@ -49,6 +49,7 @@ import 'package:zeus_api/src/model/stats_bucket.dart';
 import 'package:zeus_api/src/model/stats_totals.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
 import 'package:zeus_api/src/model/tariff.dart';
+import 'package:zeus_api/src/model/tariff_change.dart';
 import 'package:zeus_api/src/model/wallet.dart';
 import 'package:zeus_api/src/model/wallet_transaction.dart';
 
@@ -184,6 +185,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SupportTicket.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Tariff':
           return Tariff.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TariffChange':
+          return TariffChange.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Wallet':
           return Wallet.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WalletTransaction':

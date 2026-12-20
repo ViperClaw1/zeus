@@ -18,7 +18,7 @@ import 'package:zeus_api/src/api/users_api.dart';
 import 'package:zeus_api/src/api/wallet_api.dart';
 
 class ZeusApi {
-  static const String basePath = r'https://zeus.kz/api/v1';
+  static const String basePath = r'https://zeus-energy.kz/api/v1';
 
   final Dio dio;
   ZeusApi({

@@ -10,7 +10,7 @@ class AppConfig {
 
   final Flavor flavor;
 
-  /// Includes the version prefix, e.g. `https://staging.zeus.kz/api/v1`.
+  /// Includes the version prefix, e.g. `https://staging.zeus-energy.kz/api/v1`.
   final String apiBaseUrl;
 
   /// `--dart-define=SENTRY_DSN=...` (Codemagic group zeus_prod). Empty → off.

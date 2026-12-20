@@ -4,6 +4,6 @@ import 'package:zeus_mobile/bootstrap.dart';
 Future<void> main() => bootstrap(
   const AppConfig(
     flavor: Flavor.prod,
-    apiBaseUrl: 'https://zeus.kz/api/v1',
+    apiBaseUrl: 'https://zeus-energy.kz/api/v1',
   ),
 );

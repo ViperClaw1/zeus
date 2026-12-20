@@ -8,10 +8,13 @@ import type { SteveClient } from './steve.ts';
  */
 export const COMMAND_TTL_MS = 60_000;
 
+/** What goes to the station; `ResendState` the adapter handles itself (main.ts). */
+export type StationCommand = Exclude<OcppCommand, { type: 'ResendState' }>;
+
 type Steve = Pick<SteveClient, 'ensureTag' | 'operation'>;
 
 /** One command → its result. Never throws: every failure is a `Failed` result. */
-export async function execute(steve: Steve, cmd: OcppCommand, now: () => Date): Promise<CommandResult> {
+export async function execute(steve: Steve, cmd: StationCommand, now: () => Date): Promise<CommandResult> {
   const result = (status: CommandResult['status'], reason?: string): CommandResult => ({
     correlationId: cmd.correlationId,
     stationId: cmd.stationId,

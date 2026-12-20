@@ -81,6 +81,7 @@ CSMS и API общаются через Redis Streams (ADR-0012):
 
 - `ocpp.events` — CSMS публикует: `StationConnected`, `StationDisconnected`, `ConnectorStatusChanged`, `TransactionStarted`, `MeterValuesReceived`, `TransactionStopped`.
 - `ocpp.commands` — API публикует: `RemoteStart`, `RemoteStop`, `Reset`, `UnlockConnector`; CSMS отвечает в `ocpp.command-results` с `correlationId`.
+- `ResendState` в `ocpp.commands` — не команда станции, а просьба к адаптеру: опубликовать связь и статусы коннекторов станции заново. API шлёт её после создания и правки станции в админке: события станции, которой ещё не было в базе, он отбросил, а адаптер публикует только изменения. Ответа и срока годности у неё нет; просьба хранится в Redis до опроса, который её выполнил.
 
 Команды (Н5): адаптер читает `ocpp.commands` группой `csms` и отвечает в `ocpp.command-results` тем же `correlationId`: `Accepted`/`Rejected` — ответ станции, `Failed` — команда до станции не дошла (SteVe ответил 400, таймаут 30 с, команда старше 60 с — `expired`). Перед `RemoteStartTransaction` адаптер сам регистрирует `idTag` в SteVe (`maxActiveTransactionCount = 1`), API о тегах SteVe не знает. Тег — на сессию: из него API однозначно находит сессию по `TransactionStarted`, и SteVe не даст запустить по нему вторую транзакцию.
 

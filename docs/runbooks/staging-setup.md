@@ -185,7 +185,7 @@ curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 
    Пароль бэкапов сохранить и вне сервера (менеджер паролей): `grep ^BACKUP_PASSPHRASE .env`. Остальное — когда будет: `TELEGRAM_*` ([monitoring.md](monitoring.md)), `BACKUP_S3_*` ([backup-restore.md](backup-restore.md)), `SENTRY_DSN`, `FCM_*` ([deploy.md](deploy.md#srvzeusenv)).
 3. **GitHub** → Settings → Variables: `STAGING_DOMAIN` = `staging.zeus-energy.kz`, `API_BASE_URL_STAGING` = `https://staging.zeus-energy.kz/api/v1` (сборка админки в `flutter.yml`).
-4. **Мобайл:** адрес API зашит в `apps/mobile/lib/main_staging.dart` (`staging.zeus.kz`) и `main_prod.dart` (`zeus.kz`) — чужие домены. Заменить на `staging.zeus-energy.kz` и `zeus-energy.kz` до следующей сборки, иначе приложение отправит телефон и код входа на чужой сервер.
+4. **Мобайл:** адрес API зашит в `apps/mobile/lib/main_staging.dart` (`staging.zeus-energy.kz`) и `main_prod.dart` (`zeus-energy.kz`), исправлено 2026-12-20. Сборки старше этой даты обращаются к чужим доменам `staging.zeus.kz` и `zeus.kz`: не раздавать, переустановить.
 5. **Деплой:** включить воркфлоу (`gh workflow enable` по одному: `backend.yml`, `flutter.yml`, `contract.yml`, `ocpp-sim.yml`, последним `deploy.yml`) → Actions → Deploy → Run workflow. Caddy сам получит сертификат на новое имя при старте. Если сертификат не появился — **сервер**: `docker compose -f compose.yml up -d --force-recreate caddy` (с `export TAG=…`, шаг 6) и `logs caddy`.
 6. **Проверка:**
    - `curl -fsS https://staging.zeus-energy.kz/api/health` → `{"status":"ok"}`;

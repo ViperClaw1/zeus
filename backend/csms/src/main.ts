@@ -4,7 +4,7 @@ import { Redis } from 'ioredis';
 import { execute, refreshStatuses } from './commands.ts';
 import { loadConfig } from './config.ts';
 import { initSentry, report } from './sentry.ts';
-import { apply, diff, type State } from './diff.ts';
+import { apply, diff, forget, type State } from './diff.ts';
 import { SteveClient } from './steve.ts';
 import { applyTransactions, diffTransactions, meterIds, type OpenTx, type TxState } from './transactions.ts';
 
@@ -14,6 +14,8 @@ const KEY = {
   /** transactionId → JSON of TxState.open entry */
   tx: 'csms:state:tx',
   txMaxId: 'csms:state:tx-max-id',
+  /** Stations to publish again (`ResendState`), until the poll that did it. */
+  resend: 'csms:state:resend',
 };
 /** Bounded stream: the API consumes within seconds; ~1 day of events at pilot scale. */
 const STREAM_MAXLEN = 100_000;
@@ -39,8 +41,15 @@ async function loadTxState(): Promise<TxState> {
 }
 
 /** Events and the new state are written in one MULTI: no lost or replayed events on crash. */
-async function publish(prev: State, next: State, nextTx: TxState, events: ReturnType<typeof diff>): Promise<void> {
+async function publish(
+  prev: State,
+  next: State,
+  nextTx: TxState,
+  events: ReturnType<typeof diff>,
+  resent: string[],
+): Promise<void> {
   const tx = redis.multi();
+  if (resent.length) tx.srem(KEY.resend, ...resent);
   for (const e of events) tx.xadd(STREAMS.events, 'MAXLEN', '~', STREAM_MAXLEN, '*', 'event', JSON.stringify(e));
   for (const s of next.connected) if (!prev.connected.has(s)) tx.sadd(KEY.connected, s);
   for (const s of prev.connected) if (!next.connected.has(s)) tx.srem(KEY.connected, s);
@@ -66,17 +75,20 @@ function describe(e: ReturnType<typeof diff>[number]): string {
 
 async function tick(): Promise<void> {
   try {
+    // Read before the snapshot: a request that comes later waits for the next poll.
+    const resend = await redis.smembers(KEY.resend);
     const [snapshot, rows] = await Promise.all([
       steve.snapshot(),
       steve.transactions(txState.maxId, [...txState.open.keys()]),
     ]);
+    const prev = forget(state, resend, snapshot);
     const samples = await steve.meters(meterIds(txState, rows));
     // Transactions first: SteVe stores StartTransaction before the Charging status, so the stream keeps the station's order.
-    const events = [...diffTransactions(txState, rows, samples), ...diff(state, snapshot, new Date())];
-    if (events.length) {
-      const next = apply(state, events);
+    const events = [...diffTransactions(txState, rows, samples), ...diff(prev, snapshot, new Date())];
+    if (events.length || resend.length) {
+      const next = apply(prev, events);
       const nextTx = applyTransactions(txState, events);
-      await publish(state, next, nextTx, events);
+      await publish(state, next, nextTx, events, resend);
       state = next;
       txState = nextTx;
       for (const e of events) log(describe(e));
@@ -117,8 +129,12 @@ async function handleCommand(id: string, raw: string): Promise<void> {
     // not JSON
   }
   const tx = redis.multi();
-  if (parsed?.success) {
-    const result = await execute(steve, parsed.data, () => new Date());
+  const cmd = parsed?.success ? parsed.data : null;
+  if (cmd?.type === 'ResendState') {
+    tx.sadd(KEY.resend, cmd.stationId);
+    log(`${cmd.type} ${cmd.stationId}`);
+  } else if (cmd) {
+    const result = await execute(steve, cmd, () => new Date());
     tx.xadd(STREAMS.commandResults, 'MAXLEN', '~', STREAM_MAXLEN, '*', 'result', JSON.stringify(result));
     const key = `type="${result.type}",status="${result.status}"`;
     results.set(key, (results.get(key) ?? 0) + 1);

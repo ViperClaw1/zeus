@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import type { OcppCommands } from '../sessions/ocpp-commands';
 import type { AdminStationsRepository } from './admin-stations.repository';
 import { AdminStationsService } from './admin-stations.service';
 import type { StationInputDto } from './dto/station-input.dto';
@@ -18,11 +19,12 @@ const input = (over: Partial<StationInputDto> = {}) =>
     ...over,
   }) as StationInputDto;
 
-function service(repo: Partial<AdminStationsRepository>): AdminStationsService {
+function service(repo: Partial<AdminStationsRepository>, commands = {} as OcppCommands): AdminStationsService {
   return new AdminStationsService(
     { isPartner: () => Promise.resolve(true), ...repo } as AdminStationsRepository,
     {} as StationsRepository,
     {} as StationsService,
+    commands,
   );
 }
 
@@ -47,6 +49,16 @@ describe('AdminStationsService', () => {
     for (const bad of [{ partnerId: 'p' }, { partnerId: null, partnerRateBp: 7000 }]) {
       await expect(svc.create('a', input(bad))).rejects.toMatchObject({ code: 'partner_rate_mismatch' });
     }
+  });
+
+  it('Redis down → the station is saved, not an error', async () => {
+    const resendState = jest.fn().mockRejectedValue(new Error('redis down'));
+    const svc = service({ create: () => Promise.resolve({ ocppId: 'S' } as never) }, {
+      resendState,
+    } as unknown as OcppCommands);
+    jest.spyOn(svc as never, 'one').mockResolvedValue({ id: 'id' } as never);
+    await expect(svc.create('a', input())).resolves.toEqual({ id: 'id' });
+    expect(resendState).toHaveBeenCalledWith('S');
   });
 
   it('unique violation → 409 station_exists; unknown id on update → 404', async () => {

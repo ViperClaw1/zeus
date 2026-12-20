@@ -6,7 +6,7 @@
 ## Проверки на PR
 
 > **Версия Flutter закреплена** (`flutter-version` во всех workflow, сейчас 3.41.1 — как у разработчиков). Новый stable может объявить устаревшими используемые API, и `--fatal-infos` уронит анализ без изменений в коде (так было с 3.50: `package:flutter/material.dart` → `material_ui`). Обновлять осознанно: локально `flutter upgrade`, исправить предупреждения, поднять версию во всех workflow одним PR.
-
+>
 > **Временно:** `deploy.yml`, `mobile-release.yml` запускаются только вручную (`workflow_dispatch`); `flutter.yml`, `backend.yml`, `ocpp-sim.yml` и job `client-up-to-date` в `contract.yml` уже включены; в `security.yml` отключён `codeql`; в Dependabot закомментированы `pub` и `docker`. Исходные триггеры оставлены в комментариях — вернуть, когда появится соответствующий код.
 
 | Workflow | Когда | Что проверяет | Блокирует merge |
@@ -38,7 +38,7 @@ Workflows с `paths`-фильтром не запускаются на нере�
 | GitHub secrets | `DEPLOY_SSH_KEY`, `DEPLOY_HOST` | SSH на VPS (environments `staging`, `production` — разные значения) |
 | GitHub secrets | `DGIS_KEY_STAGING`, `DGIS_KEY_PROD` | содержимое файла `dgissdk.key` 2ГИС SDK (привязан к App ID flavor'а); сборка пишет его в `apps/mobile/assets/dgissdk.key`. Файл не в git; локально — демо-ключ для `kz.zeus.app.dev`, кладётся туда же вручную |
 | GitHub secrets | `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PROPERTIES`, `PLAY_SERVICE_ACCOUNT_JSON` | подпись и публикация Android |
-| GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки: `https://staging.zeus.kz/api/v1`, `https://zeus.kz/api/v1` |
+| GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки: `https://staging.zeus-energy.kz/api/v1`, `https://zeus-energy.kz/api/v1` |
 | Codemagic | integration `ZEUS ASC API key`, group `zeus_prod` | App Store Connect, `DGIS_KEY`, `SENTRY_DSN` |
 | Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`); там же `GH_REPO` и `DOMAIN` для `compose.yml` и Caddy. На staging обязательно `NODE_ENV=staging`: в образе зашит `production`, а с ним API не стартует при `OTP_TEST_MODE=true` (ADR-0014). Cookie админки: `AUTH_COOKIE_PATH` зашит в `prod.yml`, `AUTH_COOKIE_SECURE=false` в production запрещён (ADR-0015) |
 | Сервер | `docker login ghcr.io` (PAT `read:packages`) | один раз — иначе `docker compose pull` из приватного GHCR упадёт |

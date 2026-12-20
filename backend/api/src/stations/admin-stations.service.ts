@@ -1,6 +1,7 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ProblemException } from '../common/problem';
+import { OcppCommands } from '../sessions/ocpp-commands';
 import { AdminStationsRepository, type AdminExtras } from './admin-stations.repository';
 import type { StationInputDto } from './dto/station-input.dto';
 import { StationsRepository, type StationRow } from './stations.repository';
@@ -27,10 +28,13 @@ export const snapshot = (row: StationRow): AdminStationData => ({
 
 @Injectable()
 export class AdminStationsService {
+  private readonly logger = new Logger(AdminStationsService.name);
+
   constructor(
     private readonly repo: AdminStationsRepository,
     private readonly stations: StationsRepository,
     private readonly live: StationsService,
+    private readonly commands: OcppCommands,
   ) {}
 
   async list(): Promise<AdminStation[]> {
@@ -45,13 +49,25 @@ export class AdminStationsService {
 
   async create(actorId: string, input: StationInputDto): Promise<AdminStation> {
     await this.check(input);
-    return this.one(await this.unique(() => this.repo.create(input, { actorId, snapshot })));
+    return this.saved(await this.unique(() => this.repo.create(input, { actorId, snapshot })));
   }
 
   async update(actorId: string, id: string, input: StationInputDto): Promise<AdminStation> {
     await this.check(input);
     const row = await this.unique(() => this.repo.update(id, input, { actorId, snapshot }));
     if (!row) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    return this.saved(row);
+  }
+
+  /**
+   * The station may have been connected before it (or a new connector, or ocppId)
+   * was entered here: those events were dropped, so ask the adapter for them again.
+   */
+  private async saved(row: StationRow): Promise<AdminStation> {
+    await this.commands.resendState(row.ocppId).catch((e: unknown) => {
+      // Saved already: an error now would only make the admin repeat it.
+      this.logger.error(`resend state of ${row.ocppId}: ${String(e)}`);
+    });
     return this.one(row);
   }
 

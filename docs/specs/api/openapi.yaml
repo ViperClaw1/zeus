@@ -6,9 +6,9 @@ info:
     Контракт API ZEUS. Единственный источник правды (ADR-0006).
     Деньги — целые тиыны (1 ₸ = 100 тиын), валюта KZT.
 servers:
-  - url: https://zeus.kz/api/v1
+  - url: https://zeus-energy.kz/api/v1
     description: production
-  - url: https://staging.zeus.kz/api/v1
+  - url: https://staging.zeus-energy.kz/api/v1
     description: staging
   - url: http://localhost:3000/v1
     description: local

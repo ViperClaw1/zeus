@@ -79,7 +79,9 @@ export class AdminStationsRepository {
     return this.prisma.$transaction(async (tx) => {
       const before = await tx.station.findUnique({ where: { id }, include: withConnectors });
       if (!before) return null;
-      await tx.station.update({ where: { id }, data: fields(input) });
+      // Another charge box: the link of the old one says nothing about it.
+      const link = before.ocppId === input.ocppId ? {} : { online: false, offlineSince: new Date() };
+      await tx.station.update({ where: { id }, data: { ...fields(input), ...link } });
       const ids = input.connectors.map((c) => c.ocppConnectorId);
       await tx.connector.deleteMany({ where: { stationId: id, ocppConnectorId: { notIn: ids } } });
       for (const c of input.connectors) {

@@ -14,6 +14,9 @@ export type OcppCommand =
   | { type: 'Reset'; stationId: string; resetType: 'Soft' | 'Hard' }
   | { type: 'UnlockConnector'; stationId: string; connectorId: number };
 
+/** For the adapter, not the station: publish its link and connector statuses again. Has no result. */
+type ResendState = { type: 'ResendState'; stationId: string };
+
 export interface CommandResult {
   correlationId: string;
   type: OcppCommand['type'];
@@ -33,9 +36,13 @@ export class OcppCommands {
   constructor(@Inject(REDIS) private readonly redis: Redis) {}
 
   /** Never talks to the station: the CSMS adapter executes it (rule 4, ADR-0012). */
-  async send(correlationId: string, cmd: OcppCommand): Promise<void> {
+  async send(correlationId: string, cmd: OcppCommand | ResendState): Promise<void> {
     const command = { ...cmd, correlationId, issuedAt: new Date().toISOString() };
     await this.redis.xadd('ocpp.commands', 'MAXLEN', '~', STREAM_MAXLEN, '*', 'command', JSON.stringify(command));
+  }
+
+  resendState(stationId: string): Promise<void> {
+    return this.send(randomUUID(), { type: 'ResendState', stationId });
   }
 
   /** Send and wait for the station's answer; no answer in time → `Failed: timeout`. */

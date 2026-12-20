@@ -50,6 +50,18 @@ export function diff(prev: State, next: Snapshot, now: Date): OcppEvent[] {
   return events;
 }
 
+/**
+ * As if `stations` were never published: `diff` with `next` sends their link and statuses again.
+ * A link lost since the last poll is kept, or `diff` would not say «disconnected».
+ */
+export function forget(state: State, stations: string[], next: Snapshot): State {
+  const gone = new Set(stations);
+  return {
+    connected: new Set([...state.connected].filter((s) => !gone.has(s) || !next.connected.has(s))),
+    connectors: new Map([...state.connectors].filter(([key]) => !gone.has(key.slice(0, key.lastIndexOf(':'))))),
+  };
+}
+
 /** State after `events` were published. */
 export function apply(prev: State, events: OcppEvent[]): State {
   const state: State = { connected: new Set(prev.connected), connectors: new Map(prev.connectors) };

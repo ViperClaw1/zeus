@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { OcppCommand } from '@zeus/ocpp-contracts';
-import { execute, refreshStatuses } from './commands.ts';
+import { execute, refreshStatuses, type StationCommand } from './commands.ts';
 import type { OperationOutcome } from './steve.ts';
 
 const NOW = new Date('2026-12-10T12:00:00Z');
 const now = () => NOW;
-const start: OcppCommand = {
+const start: StationCommand = {
   type: 'RemoteStartTransaction',
   correlationId: 'sess-1',
   stationId: 'ST-1',
@@ -46,7 +45,7 @@ describe('execute', () => {
 
   it('RemoteStop sends the transactionId; station Rejected passes through', async () => {
     const steve = fakeSteve({ status: 'Rejected' });
-    const stop: OcppCommand = { ...start, type: 'RemoteStopTransaction', transactionId: 7 };
+    const stop: StationCommand = { ...start, type: 'RemoteStopTransaction', transactionId: 7 };
     assert.equal((await execute(steve, stop, now)).status, 'Rejected');
     assert.deepEqual(steve.calls, [['RemoteStopTransaction', { chargeBoxIdList: ['ST-1'], transactionId: 7 }]]);
   });

@@ -101,6 +101,17 @@ export class Scenario {
     return this.steve(`/transactions?chargeBoxId=${this.stationId}&type=ALL`);
   }
 
+  /** The API saved this station: the adapter must publish its state again. No result comes. */
+  async resendState(): Promise<void> {
+    const command = {
+      type: 'ResendState',
+      stationId: this.stationId,
+      correlationId: crypto.randomUUID(),
+      issuedAt: new Date().toISOString(),
+    };
+    await this.redis.xadd(STREAMS.commands, '*', 'command', JSON.stringify(command));
+  }
+
   /** Publish a command the way the API will, then wait for the adapter's answer. */
   /** `cmd` without stationId/correlationId; the adapter validates the rest (OcppCommand). */
   async command(

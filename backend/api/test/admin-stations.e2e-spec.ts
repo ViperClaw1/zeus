@@ -107,6 +107,28 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     expect(log?.after).toMatchObject({ name: 'Манаса 2' });
   });
 
+  it('a saved station → the adapter is asked for its state; another ocppId is not online by the old one', async () => {
+    const redis = app.get<Redis>(REDIS);
+    const last = async () => {
+      const [entry] = await redis.xrevrange('ocpp.commands', '+', '-', 'COUNT', 1);
+      return JSON.parse(entry![1][1]!) as { type: string; stationId: string };
+    };
+    const body = { stationNo: 41, ocppId: 'LINK-A' };
+    const { id } = (await as(admin).post(input(body)).expect(201)).body;
+    expect(await last()).toMatchObject({ type: 'ResendState', stationId: 'LINK-A' });
+
+    await prisma.station.update({ where: { id }, data: { online: true } });
+    expect((await as(admin).put(id, input(body)).expect(200)).body.online).toBe(true);
+    const moved = (
+      await as(admin)
+        .put(id, input({ ...body, ocppId: 'LINK-B' }))
+        .expect(200)
+    ).body;
+    expect(moved.online).toBe(false);
+    expect(await last()).toMatchObject({ type: 'ResendState', stationId: 'LINK-B' });
+    await prisma.station.delete({ where: { id } });
+  });
+
   it('barrierPhones: null without a barrier, [] number later, list; the client card shows them', async () => {
     const base = { stationNo: 40, ocppId: 'BAR-40' };
     const { id, barrierPhones } = (await as(admin).post(input(base)).expect(201)).body;

@@ -139,11 +139,19 @@ export const UnlockConnector = z.object({
   connectorId: z.number().int().min(1),
 });
 
+/**
+ * Not OCPP, for the adapter itself: publish the link and the connector statuses
+ * of this station again. The API sends it when a station is created or edited:
+ * events of a station it did not know yet were dropped. No result, no expiry.
+ */
+export const ResendState = z.object({ ...command, type: z.literal('ResendState') });
+
 export const OcppCommand = z.discriminatedUnion('type', [
   RemoteStartTransaction,
   RemoteStopTransaction,
   Reset,
   UnlockConnector,
+  ResendState,
 ]);
 export type OcppCommand = z.infer<typeof OcppCommand>;
 

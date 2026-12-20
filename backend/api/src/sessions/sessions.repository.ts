@@ -212,6 +212,7 @@ export class SessionsRepository {
    * charging | stopping → completed, final energy and cost from meterStop;
    * frees the connector. A failed session that adopted a late start keeps
    * `failed` but gets the energy (manual review, runbooks/station-offline).
+   * A settled session keeps its cost: that is what the wallet paid.
    * Returns the session ids to settle.
    */
   async stopped(e: Of<'TransactionStopped'>): Promise<string[]> {
@@ -220,7 +221,7 @@ export class SessionsRepository {
       UPDATE charging_sessions s SET
         status = CASE WHEN s.status = 'failed' THEN s.status ELSE 'completed' END,
         energy_wh = ${energy},
-        cost = ${costOf(energy)},
+        cost = CASE WHEN s.settled_at IS NULL THEN ${costOf(energy)} ELSE s.cost END,
         power_w = 0,
         ended_at = ${e.occurredAt},
         active_connector_id = NULL

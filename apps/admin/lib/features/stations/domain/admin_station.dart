@@ -23,12 +23,15 @@ enum ConnectorType {
 /// A station's connector as the list and the quick view show it.
 class AdminConnector {
   const AdminConnector({
+    required this.id,
     required this.number,
     required this.type,
     required this.powerKw,
     required this.dc,
     required this.status,
   });
+
+  final String id;
 
   /// `ocppConnectorId`; null — not reported.
   final int? number;
@@ -126,6 +129,9 @@ class AdminStation {
     }
     return StationState.online;
   }
+
+  AdminConnector? connector(String id) =>
+      live.connectors.where((c) => c.id == id).firstOrNull;
 
   bool _has(ConnectorStatus status) =>
       live.connectors.any((c) => c.status == status);

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/app/failure_message.dart';
+import 'package:zeus_admin/app/value_text.dart';
+import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_controller.dart';
-import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
-import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/payout_form.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -94,7 +94,7 @@ class _PartnerPayoutsDrawerState extends ConsumerState<PartnerPayoutsDrawer> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 18,
         children: [
-          FinanceHeader(
+          PanelHeader(
             title: widget.partner.name,
             subtitle: l.stationsOf(widget.partner.stations),
           ),

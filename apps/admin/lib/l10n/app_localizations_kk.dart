@@ -782,4 +782,329 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get errorPayoutDuplicate => 'Бұл нөмірлі тапсырма енгізіліп қойған';
+
+  @override
+  String get roleClient => 'Клиент';
+
+  @override
+  String get roleAdminText => 'Толық қолжетімділік';
+
+  @override
+  String get rolePartnerText => 'Өз станциялары мен қаржысы';
+
+  @override
+  String get roleClientText => 'Зарядтау және баланс';
+
+  @override
+  String get roleAccountantText => 'Қаржы және төлемдер';
+
+  @override
+  String get usersSubtitle => 'Әкімшілер, серіктестер және клиенттер';
+
+  @override
+  String get searchUsers => 'Аты немесе телефоны';
+
+  @override
+  String get tabAdmins => 'Әкімшілер';
+
+  @override
+  String get tabAccountants => 'Бухгалтерлер';
+
+  @override
+  String get tabClients => 'Клиенттер';
+
+  @override
+  String get addUser => 'Пайдаланушы қосу';
+
+  @override
+  String get kpiUsers => 'Барлық пайдаланушы';
+
+  @override
+  String get kpiBalances => 'Клиенттер балансы';
+
+  @override
+  String kpiAverage(String amount) {
+    return 'Орт. $amount';
+  }
+
+  @override
+  String get allUsers => 'Барлық пайдаланушылар';
+
+  @override
+  String get colUser => 'Пайдаланушы';
+
+  @override
+  String get colRole => 'Рөлі';
+
+  @override
+  String get colPhone => 'Телефон';
+
+  @override
+  String get colBalance => 'Баланс';
+
+  @override
+  String get colCharges => 'Зарядтау';
+
+  @override
+  String get colRegistered => 'Тіркелген күні';
+
+  @override
+  String get userActive => 'Белсенді';
+
+  @override
+  String get userBlocked => 'Бұғатталған';
+
+  @override
+  String get usersNotFound => 'Пайдаланушылар табылмады';
+
+  @override
+  String get usersNotFoundText => 'Сұрауды немесе қойындыны өзгертіңіз.';
+
+  @override
+  String usersShown(int shown, int total) {
+    return '$total ішінен $shown көрсетілді';
+  }
+
+  @override
+  String get edit => 'Өңдеу';
+
+  @override
+  String get save => 'Сақтау';
+
+  @override
+  String get newUser => 'Жаңа пайдаланушы';
+
+  @override
+  String get newUserHint =>
+      'Рөлді таңдап, деректерді толтырыңыз. Рөлді кейін өзгертуге болмайды';
+
+  @override
+  String get userName => 'Аты-жөні немесе компания';
+
+  @override
+  String get userNameHint => 'Кейін толтыруға болады';
+
+  @override
+  String get userPhone => 'Кіруге арналған телефон';
+
+  @override
+  String get userPhoneInvalid =>
+      'Қазақстан (+7) немесе Қырғызстан (+996) нөмірі толық';
+
+  @override
+  String addRole(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'admin': 'Әкімші қосу',
+        'partner': 'Серіктес қосу',
+        'accountant': 'Бухгалтер қосу',
+        'other': 'Клиент қосу',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editUser => 'Пайдаланушы деректері';
+
+  @override
+  String get userBlockedText =>
+      'Кіруге болмайды, ашық сеанс 15 минут ішінде жабылады. Жүріп жатқан зарядтау тоқтамайды';
+
+  @override
+  String deleteUserTitle(String name) {
+    return 'Жою: $name?';
+  }
+
+  @override
+  String deleteUserText(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'client':
+            'Аккаунт қалпына келтірілмейтіндей жойылады. Зарядтаулары станциялар тарихында қалады.',
+        'other': 'Аккаунт қалпына келтірілмейтіндей жойылады.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorUserExists =>
+      'Бұл нөмірде осындай рөлі бар аккаунт бұрыннан бар';
+
+  @override
+  String get errorBalanceNotZero => 'Жоюға болмайды: шотта ақша бар';
+
+  @override
+  String get errorPartnerHasHistory =>
+      'Жоюға болмайды: серіктестің станциялары, есептеулері немесе төлемдері бар. Оны бұғаттауға болады';
+
+  @override
+  String get errorCannotChangeSelf =>
+      'Өз аккаунтыңызды бұғаттауға немесе жоюға болмайды';
+
+  @override
+  String get backToUsers => 'Пайдаланушыларға';
+
+  @override
+  String get userNotFound => 'Пайдаланушы табылмады. Мүмкін, ол жойылған';
+
+  @override
+  String get block => 'Бұғаттау';
+
+  @override
+  String get unblock => 'Бұғаттан шығару';
+
+  @override
+  String blockUserTitle(String name) {
+    return 'Бұғаттау: $name?';
+  }
+
+  @override
+  String get kpiConsumed => 'Тұтынылды';
+
+  @override
+  String get kpiSpent => 'Жұмсалды';
+
+  @override
+  String get kpiAverageCharge => 'Орташа сессия';
+
+  @override
+  String get chargingNow => 'Қазір зарядталуда';
+
+  @override
+  String connectorNumber(int number) {
+    return 'коннектор $number';
+  }
+
+  @override
+  String chargeSince(String time) {
+    return '$time бастап';
+  }
+
+  @override
+  String batteryPercent(int percent) {
+    return 'батарея $percent%';
+  }
+
+  @override
+  String get chargesTitle => 'Зарядтау тарихы';
+
+  @override
+  String get chargesEmpty => 'Зарядтау әлі болған жоқ';
+
+  @override
+  String get showMore => 'Тағы көрсету';
+
+  @override
+  String get colDate => 'Күні';
+
+  @override
+  String get colConnector => 'Коннектор';
+
+  @override
+  String get colTime => 'Уақыты';
+
+  @override
+  String get colAmount => 'Сомасы';
+
+  @override
+  String get chargeActive => 'Жүріп жатыр';
+
+  @override
+  String get chargeCompleted => 'Аяқталды';
+
+  @override
+  String get chargeInterrupted => 'Үзілді';
+
+  @override
+  String get fill => 'Толтыру';
+
+  @override
+  String get partnerReqEmpty =>
+      'Деректемелер толтырылмаған: бухгалтер төлемді қайда аударарын білмейді, ал серіктес шарт талаптарын көрмейді';
+
+  @override
+  String get partnerReqTitle => 'Серіктестің деректемелері';
+
+  @override
+  String get partnerReqHint =>
+      'Серіктес оларды қолданбада көреді. Өзгеріс аудит журналына жазылады';
+
+  @override
+  String get reqContact => 'Байланыс тұлғасы';
+
+  @override
+  String get reqEmail => 'Email';
+
+  @override
+  String get reqContractNumber => 'Шарт нөмірі';
+
+  @override
+  String get contractFrom => 'Шарттың басталуы';
+
+  @override
+  String get contractTo => 'Шарттың аяқталуы';
+
+  @override
+  String get contractOpenEnded => 'Мерзімсіз';
+
+  @override
+  String get makeOpenEnded => 'Мерзімсіз ету';
+
+  @override
+  String get taxIdInvalid => '12 сан (БСН) немесе 14 сан (ИНН)';
+
+  @override
+  String get emailInvalid => 'Мекенжайды тексеріңіз';
+
+  @override
+  String get accountInvalid => '8-ден 34-ке дейін латын әріптері мен сандар';
+
+  @override
+  String get contractToInvalid => 'Шарттың басталуынан бұрын';
+
+  @override
+  String get documentsTitle => 'Құжаттар';
+
+  @override
+  String get documentsEmpty =>
+      'Құжаттар әлі жоқ. Шартты PDF түрінде жүктеңіз, 10 МБ дейін';
+
+  @override
+  String get uploadPdf => 'PDF жүктеу';
+
+  @override
+  String get newDocument => 'Жаңа құжат';
+
+  @override
+  String get documentName => 'Атауы';
+
+  @override
+  String get upload => 'Жүктеу';
+
+  @override
+  String documentSize(String size) {
+    return '$size МБ';
+  }
+
+  @override
+  String get deleteDocumentTitle => 'Құжатты жою керек пе?';
+
+  @override
+  String deleteDocumentText(String title) {
+    return '«$title» серіктестің қолданбасынан жоғалады. Файлды қалпына келтіру мүмкін емес.';
+  }
+
+  @override
+  String get errorUnsupportedDocument => 'PDF файлы керек';
+
+  @override
+  String get errorPayloadTooLarge => 'Файл 10 МБ-тан үлкен';
+
+  @override
+  String get errorStorageUnavailable =>
+      'Файл қоймасы қолжетімсіз. Кейінірек көріңіз';
 }

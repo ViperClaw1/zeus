@@ -218,4 +218,22 @@ void main() {
       }
     });
   });
+
+  test('a form goes again after the refresh', () async {
+    await storage.save(
+      accessToken: 'old',
+      refreshToken: 'r1',
+      role: Role.admin,
+    );
+    setUpDio({
+      '/docs': (o) =>
+          o.headers['Authorization'] == 'Bearer new' ? (200, {}) : (401, {}),
+      '/auth/refresh': (_) => (200, tokens),
+    });
+    final form = FormData.fromMap({
+      'file': MultipartFile.fromBytes([1, 2], filename: 'a.pdf'),
+    });
+    final res = await dio.post<Object?>('/docs', data: form);
+    expect(res.statusCode, 200);
+  });
 }

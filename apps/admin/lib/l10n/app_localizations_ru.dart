@@ -802,4 +802,328 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorPayoutDuplicate => 'Поручение с этим номером уже внесено';
+
+  @override
+  String get roleClient => 'Клиент';
+
+  @override
+  String get roleAdminText => 'Полный доступ';
+
+  @override
+  String get rolePartnerText => 'Свои станции и финансы';
+
+  @override
+  String get roleClientText => 'Зарядка и баланс';
+
+  @override
+  String get roleAccountantText => 'Финансы и выплаты';
+
+  @override
+  String get usersSubtitle => 'Админы, партнёры и клиенты';
+
+  @override
+  String get searchUsers => 'Имя или телефон';
+
+  @override
+  String get tabAdmins => 'Админы';
+
+  @override
+  String get tabAccountants => 'Бухгалтеры';
+
+  @override
+  String get tabClients => 'Клиенты';
+
+  @override
+  String get addUser => 'Добавить пользователя';
+
+  @override
+  String get kpiUsers => 'Всего пользователей';
+
+  @override
+  String get kpiBalances => 'Балансы клиентов';
+
+  @override
+  String kpiAverage(String amount) {
+    return 'Ср. $amount';
+  }
+
+  @override
+  String get allUsers => 'Все пользователи';
+
+  @override
+  String get colUser => 'Пользователь';
+
+  @override
+  String get colRole => 'Роль';
+
+  @override
+  String get colPhone => 'Телефон';
+
+  @override
+  String get colBalance => 'Баланс';
+
+  @override
+  String get colCharges => 'Зарядок';
+
+  @override
+  String get colRegistered => 'Регистрация';
+
+  @override
+  String get userActive => 'Активен';
+
+  @override
+  String get userBlocked => 'Заблокирован';
+
+  @override
+  String get usersNotFound => 'Пользователи не найдены';
+
+  @override
+  String get usersNotFoundText => 'Измените запрос или вкладку.';
+
+  @override
+  String usersShown(int shown, int total) {
+    return 'Показано $shown из $total';
+  }
+
+  @override
+  String get edit => 'Редактировать';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get newUser => 'Новый пользователь';
+
+  @override
+  String get newUserHint =>
+      'Выберите роль и заполните данные. Роль потом не изменить';
+
+  @override
+  String get userName => 'ФИО или компания';
+
+  @override
+  String get userNameHint => 'Можно заполнить позже';
+
+  @override
+  String get userPhone => 'Телефон для входа';
+
+  @override
+  String get userPhoneInvalid =>
+      'Номер Казахстана (+7) или Кыргызстана (+996) целиком';
+
+  @override
+  String addRole(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'admin': 'Добавить администратора',
+        'partner': 'Добавить партнёра',
+        'accountant': 'Добавить бухгалтера',
+        'other': 'Добавить клиента',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editUser => 'Данные пользователя';
+
+  @override
+  String get userBlockedText =>
+      'Войти нельзя, открытый вход закроется в течение 15 минут. Идущая зарядка не остановится';
+
+  @override
+  String deleteUserTitle(String name) {
+    return 'Удалить: $name?';
+  }
+
+  @override
+  String deleteUserText(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'client':
+            'Аккаунт удалится без возможности восстановления. Его зарядки останутся в истории станций.',
+        'other': 'Аккаунт удалится без возможности восстановления.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorUserExists => 'С этим номером уже есть аккаунт с такой ролью';
+
+  @override
+  String get errorBalanceNotZero => 'Удалить нельзя: на счёте есть деньги';
+
+  @override
+  String get errorPartnerHasHistory =>
+      'Удалить нельзя: у партнёра есть станции, начисления или выплаты. Его можно заблокировать';
+
+  @override
+  String get errorCannotChangeSelf =>
+      'Свой аккаунт нельзя заблокировать или удалить';
+
+  @override
+  String get backToUsers => 'К пользователям';
+
+  @override
+  String get userNotFound => 'Пользователь не найден. Возможно, его удалили';
+
+  @override
+  String get block => 'Заблокировать';
+
+  @override
+  String get unblock => 'Разблокировать';
+
+  @override
+  String blockUserTitle(String name) {
+    return 'Заблокировать: $name?';
+  }
+
+  @override
+  String get kpiConsumed => 'Потреблено';
+
+  @override
+  String get kpiSpent => 'Потрачено';
+
+  @override
+  String get kpiAverageCharge => 'Средняя сессия';
+
+  @override
+  String get chargingNow => 'Заряжается сейчас';
+
+  @override
+  String connectorNumber(int number) {
+    return 'коннектор $number';
+  }
+
+  @override
+  String chargeSince(String time) {
+    return 'С $time';
+  }
+
+  @override
+  String batteryPercent(int percent) {
+    return 'батарея $percent%';
+  }
+
+  @override
+  String get chargesTitle => 'История зарядок';
+
+  @override
+  String get chargesEmpty => 'Зарядок ещё не было';
+
+  @override
+  String get showMore => 'Показать ещё';
+
+  @override
+  String get colDate => 'Дата';
+
+  @override
+  String get colConnector => 'Коннектор';
+
+  @override
+  String get colTime => 'Время';
+
+  @override
+  String get colAmount => 'Сумма';
+
+  @override
+  String get chargeActive => 'Идёт';
+
+  @override
+  String get chargeCompleted => 'Завершена';
+
+  @override
+  String get chargeInterrupted => 'Прервана';
+
+  @override
+  String get fill => 'Заполнить';
+
+  @override
+  String get partnerReqEmpty =>
+      'Реквизиты не заполнены: бухгалтеру некуда перевести выплату, а партнёр не видит условия договора';
+
+  @override
+  String get partnerReqTitle => 'Реквизиты партнёра';
+
+  @override
+  String get partnerReqHint =>
+      'Партнёр увидит их в приложении. Изменение пишется в журнал аудита';
+
+  @override
+  String get reqContact => 'Контактное лицо';
+
+  @override
+  String get reqEmail => 'Email';
+
+  @override
+  String get reqContractNumber => 'Номер договора';
+
+  @override
+  String get contractFrom => 'Начало договора';
+
+  @override
+  String get contractTo => 'Окончание договора';
+
+  @override
+  String get contractOpenEnded => 'Бессрочный';
+
+  @override
+  String get makeOpenEnded => 'Сделать бессрочным';
+
+  @override
+  String get taxIdInvalid => '12 цифр (БИН) или 14 цифр (ИНН)';
+
+  @override
+  String get emailInvalid => 'Проверьте адрес';
+
+  @override
+  String get accountInvalid => 'От 8 до 34 латинских букв и цифр';
+
+  @override
+  String get contractToInvalid => 'Раньше начала договора';
+
+  @override
+  String get documentsTitle => 'Документы';
+
+  @override
+  String get documentsEmpty =>
+      'Документов ещё нет. Загрузите договор в PDF, до 10 МБ';
+
+  @override
+  String get uploadPdf => 'Загрузить PDF';
+
+  @override
+  String get newDocument => 'Новый документ';
+
+  @override
+  String get documentName => 'Название';
+
+  @override
+  String get upload => 'Загрузить';
+
+  @override
+  String documentSize(String size) {
+    return '$size МБ';
+  }
+
+  @override
+  String get deleteDocumentTitle => 'Удалить документ?';
+
+  @override
+  String deleteDocumentText(String title) {
+    return '«$title» пропадёт у партнёра в приложении. Восстановить файл нельзя.';
+  }
+
+  @override
+  String get errorUnsupportedDocument => 'Нужен файл PDF';
+
+  @override
+  String get errorPayloadTooLarge => 'Файл больше 10 МБ';
+
+  @override
+  String get errorStorageUnavailable =>
+      'Хранилище файлов недоступно. Попробуйте позже';
 }

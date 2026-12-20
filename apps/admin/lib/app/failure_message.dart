@@ -20,6 +20,13 @@ extension FailureMessage on AppFailure {
     MonthNotOverFailure() => l.closeBlockRunning,
     PayoutExceedsOwedFailure() => l.errorPayoutExceedsOwed,
     PayoutDuplicateFailure() => l.errorPayoutDuplicate,
+    UserExistsFailure() => l.errorUserExists,
+    BalanceNotZeroFailure() => l.errorBalanceNotZero,
+    PartnerHasHistoryFailure() => l.errorPartnerHasHistory,
+    CannotChangeSelfFailure() => l.errorCannotChangeSelf,
+    UnsupportedDocumentFailure() => l.errorUnsupportedDocument,
+    PayloadTooLargeFailure() => l.errorPayloadTooLarge,
+    StorageUnavailableFailure() => l.errorStorageUnavailable,
     _ => l.errorUnknown,
   };
 }

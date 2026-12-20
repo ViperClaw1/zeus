@@ -154,6 +154,7 @@ StationLive liveFromJson(Object? json) {
 }
 
 AdminConnector _connector(api.Connector c) => AdminConnector(
+  id: c.id,
   number: c.ocppConnectorId,
   type: switch (c.type) {
     api.ConnectorType.CCS2 => ConnectorType.ccs2,

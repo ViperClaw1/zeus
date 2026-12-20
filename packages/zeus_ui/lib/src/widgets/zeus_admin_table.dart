@@ -67,7 +67,8 @@ class ZeusTabChip extends StatelessWidget {
   }
 }
 
-/// Table footer (655:17316): [caption] on the left, ← pages → on the right.
+/// Table footer (655:17316): [caption] on the left, ← pages → on the right;
+/// past 7 pages — the first, the last and the neighbours, «…» between.
 /// [page] is 0-based.
 class ZeusPagination extends StatelessWidget {
   const ZeusPagination({
@@ -86,6 +87,15 @@ class ZeusPagination extends StatelessWidget {
   final ValueChanged<int> onPage;
   final String previousTooltip;
   final String nextTooltip;
+
+  List<int> get _shown => [
+    for (var i = 0; i < pageCount; i++)
+      if (pageCount <= 7 ||
+          i == 0 ||
+          i == pageCount - 1 ||
+          (i - page).abs() <= 1)
+        i,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -106,9 +116,12 @@ class ZeusPagination extends StatelessWidget {
             tooltip: previousTooltip,
             onPressed: page > 0 ? () => onPage(page - 1) : null,
           ),
-          // ponytail: every page number shown — fine for a few dozen
-          // stations; add an ellipsis window when lists reach ~10 pages.
-          for (var i = 0; i < pageCount; i++) ...[
+          for (final i in _shown) ...[
+            if (i > 0 && !_shown.contains(i - 1))
+              const Padding(
+                padding: EdgeInsets.only(left: 8),
+                child: Text('…'),
+              ),
             const SizedBox(width: 8),
             _PageButton(
               number: i + 1,

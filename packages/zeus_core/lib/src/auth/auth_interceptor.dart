@@ -66,6 +66,8 @@ class AuthInterceptor extends QueuedInterceptor {
 
     try {
       request.headers['Authorization'] = 'Bearer ${_storage.accessToken}';
+      // A form can be sent only once.
+      if (request.data case final FormData form) request.data = form.clone();
       handler.resolve(await _plain.fetch<dynamic>(request));
     } on DioException catch (e) {
       handler.next(e);

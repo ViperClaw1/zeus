@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-/// Title, subtitle and «Закрыть» of a finance side panel.
-class FinanceHeader extends StatelessWidget {
-  const FinanceHeader({required this.title, required this.subtitle, super.key});
+/// Title, subtitle and «Закрыть» of a side panel.
+class PanelHeader extends StatelessWidget {
+  const PanelHeader({required this.title, required this.subtitle, super.key});
 
   final String title;
   final String subtitle;
@@ -80,13 +80,13 @@ class ValueLine extends StatelessWidget {
 }
 
 /// Grey one-line input.
-class FinanceField extends StatelessWidget {
-  const FinanceField({
+class AdminField extends StatelessWidget {
+  const AdminField({
     required this.controller,
     required this.hint,
-    required this.formatter,
-    required this.onChanged,
-    required this.onSubmitted,
+    this.formatter,
+    this.onChanged,
+    this.onSubmitted,
     super.key,
   });
 
@@ -95,17 +95,17 @@ class FinanceField extends StatelessWidget {
 
   final TextEditingController controller;
   final String hint;
-  final TextInputFormatter formatter;
-  final VoidCallback onChanged;
-  final VoidCallback onSubmitted;
+  final TextInputFormatter? formatter;
+  final VoidCallback? onChanged;
+  final VoidCallback? onSubmitted;
 
   @override
   Widget build(BuildContext context) => TextField(
     controller: controller,
-    inputFormatters: [formatter],
+    inputFormatters: [?formatter],
     style: ZeusTextStyles.body,
-    onChanged: (_) => onChanged(),
-    onSubmitted: (_) => onSubmitted(),
+    onChanged: (_) => onChanged?.call(),
+    onSubmitted: (_) => onSubmitted?.call(),
     decoration: InputDecoration(
       hintText: hint,
       hintStyle: ZeusTextStyles.body.copyWith(color: ZeusColors.textMuted),

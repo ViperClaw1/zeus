@@ -91,9 +91,6 @@ class FakeWallet implements WalletRepository {
   Future<int> balance() async => money;
 
   @override
-  Future<int> spendable() async => money;
-
-  @override
   Future<({List<WalletTransaction> items, String? next})> transactions({
     String? cursor,
   }) async => pages[cursor] ?? (items: <WalletTransaction>[], next: null);

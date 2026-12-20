@@ -4,21 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/features/charging/presentation/start_session_controller.dart';
-import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-/// «Начать зарядку» on the station card, «Продолжить зарядку» after a stop
-/// on a low balance: starts at once, with no limit to
-/// pick (charging-session.md, 2026-12-19). Combines wallet and charging.
+/// «Начать зарядку» on the station card and after a stop on a low balance or
+/// a lost station: always a new session, at once, with no limit to pick
+/// (charging-session.md, 2026-12-19).
 class StartChargeButton extends ConsumerWidget {
-  const StartChargeButton({required this.connectorId, this.label, super.key});
+  const StartChargeButton({required this.connectorId, super.key});
 
   /// `null` — no connector picked: disabled.
   final String? connectorId;
-
-  /// «Начать зарядку» by default.
-  final String? label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,15 +22,13 @@ class StartChargeButton extends ConsumerWidget {
     ref.listen(startSessionProvider, (_, next) => _onStart(context, next));
     final id = connectorId;
     return ZeusButton(
-      label: label ?? l10n.startCharging,
+      label: l10n.startCharging,
       loading: ref.watch(startSessionProvider).isLoading,
       // «Кнопка · Начать зарядку» (479:4273): a cyan bolt.
       trailing: const ZeusIcon(ZeusIcons.bolt, color: ZeusColors.brandCyan),
       onPressed: id == null
           ? null
-          : () => ref
-                .read(startSessionProvider.notifier)
-                .start(id, ref.read(walletRepositoryProvider).spendable),
+          : () => ref.read(startSessionProvider.notifier).start(id),
     );
   }
 

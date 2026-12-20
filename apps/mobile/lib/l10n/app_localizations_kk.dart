@@ -325,6 +325,10 @@ class AppLocalizationsKk extends AppLocalizations {
       'Зарядтауды бастау үшін балансты толтырыңыз.';
 
   @override
+  String get errorSessionActive =>
+      'Сізде зарядтау жүріп жатыр. Оны басты беттен ашыңыз.';
+
+  @override
   String get errorConnectorBusy => 'Қосқыш бос емес. Басқасын таңдаңыз.';
 
   @override
@@ -359,6 +363,9 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get gaugeSpent => 'Жұмсалды';
+
+  @override
+  String get gaugeWaiting => 'Деректер күтілуде';
 
   @override
   String get toHome => 'Басты бетке';
@@ -499,9 +506,6 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get lowBalanceStopped =>
       'Зарядтау тоқтатылды: баланста шамамен 100 ₸ қалды. Әрі қарай зарядтау үшін толтырыңыз.';
-
-  @override
-  String get continueCharging => 'Зарядтауды жалғастыру';
 
   @override
   String get openSession => 'Зарядтау экранын ашу';

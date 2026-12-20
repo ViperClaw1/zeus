@@ -88,10 +88,7 @@ class SessionSummary extends StatelessWidget {
           const SizedBox(height: 12),
           if (session.lowBalance) ...[
             // The same connector: the cable may still be in the car.
-            StartChargeButton(
-              connectorId: session.connectorId,
-              label: l10n.continueCharging,
-            ),
+            StartChargeButton(connectorId: session.connectorId),
             const SizedBox(height: 12),
           ],
           ZeusButton(

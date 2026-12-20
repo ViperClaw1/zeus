@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zeus_admin/app/value_text.dart';
+import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
-import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
-import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -87,17 +87,17 @@ class _PayoutFormState extends State<PayoutForm> {
           spacing: 8,
           children: [
             Expanded(
-              child: FinanceField(
+              child: AdminField(
                 key: const Key('payout-amount'),
                 controller: _amount,
                 hint: l.opexAmount,
-                formatter: FinanceField.amount,
+                formatter: AdminField.amount,
                 onChanged: () => setState(() {}),
                 onSubmitted: _submit,
               ),
             ),
             Expanded(
-              child: FinanceField(
+              child: AdminField(
                 key: const Key('payout-reference'),
                 controller: _reference,
                 hint: l.payoutReference,

@@ -15,17 +15,17 @@ class SessionsRepository {
   final api.SessionsApi _api;
 
   /// `POST /sessions` → the new session id. The same [idempotencyKey]
-  /// returns the same session: a retry never starts a second one. [amount]
-  /// (tiyn) is the most the session may spend.
+  /// returns the same session: a retry never starts a second one.
   Future<String> start({
     required String connectorId,
-    required int amount,
     required String idempotencyKey,
   }) async {
     try {
       final res = await _api.startSession(
         idempotencyKey: idempotencyKey,
-        startSessionRequest: startRequest(connectorId, amount),
+        startSessionRequest: api.StartSessionRequest(
+          connectorId: connectorId,
+        ),
       );
       return res.data!.id;
     } on Object catch (e) {
@@ -68,14 +68,6 @@ class SessionsRepository {
     }
   }
 }
-
-/// The contract still requires a limit (charging-session.md, 2026-12-19):
-/// goes away once the server watches the balance by itself.
-api.StartSessionRequest startRequest(String connectorId, int amount) =>
-    api.StartSessionRequest(
-      connectorId: connectorId,
-      limit: api.StartSessionRequestLimit(amount: amount),
-    );
 
 /// A `session.update` payload (the same schema as `GET /sessions/{id}`).
 ChargingSession sessionFromJson(Object? json) => sessionFromApi(

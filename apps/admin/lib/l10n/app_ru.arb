@@ -505,5 +505,177 @@
     }
   },
   "errorPayoutExceedsOwed": "Сумма больше долга перед партнёром",
-  "errorPayoutDuplicate": "Поручение с этим номером уже внесено"
+  "errorPayoutDuplicate": "Поручение с этим номером уже внесено",
+  "roleClient": "Клиент",
+  "roleAdminText": "Полный доступ",
+  "rolePartnerText": "Свои станции и финансы",
+  "roleClientText": "Зарядка и баланс",
+  "roleAccountantText": "Финансы и выплаты",
+  "usersSubtitle": "Админы, партнёры и клиенты",
+  "searchUsers": "Имя или телефон",
+  "tabAdmins": "Админы",
+  "tabAccountants": "Бухгалтеры",
+  "tabClients": "Клиенты",
+  "addUser": "Добавить пользователя",
+  "kpiUsers": "Всего пользователей",
+  "kpiBalances": "Балансы клиентов",
+  "kpiAverage": "Ср. {amount}",
+  "@kpiAverage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allUsers": "Все пользователи",
+  "colUser": "Пользователь",
+  "colRole": "Роль",
+  "colPhone": "Телефон",
+  "colBalance": "Баланс",
+  "colCharges": "Зарядок",
+  "colRegistered": "Регистрация",
+  "userActive": "Активен",
+  "userBlocked": "Заблокирован",
+  "usersNotFound": "Пользователи не найдены",
+  "usersNotFoundText": "Измените запрос или вкладку.",
+  "usersShown": "Показано {shown} из {total}",
+  "@usersShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "edit": "Редактировать",
+  "save": "Сохранить",
+  "newUser": "Новый пользователь",
+  "newUserHint": "Выберите роль и заполните данные. Роль потом не изменить",
+  "userName": "ФИО или компания",
+  "userNameHint": "Можно заполнить позже",
+  "userPhone": "Телефон для входа",
+  "userPhoneInvalid": "Номер Казахстана (+7) или Кыргызстана (+996) целиком",
+  "addRole": "{role, select, admin{Добавить администратора} partner{Добавить партнёра} accountant{Добавить бухгалтера} other{Добавить клиента}}",
+  "@addRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "editUser": "Данные пользователя",
+  "userBlockedText": "Войти нельзя, открытый вход закроется в течение 15 минут. Идущая зарядка не остановится",
+  "deleteUserTitle": "Удалить: {name}?",
+  "@deleteUserTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteUserText": "{role, select, client{Аккаунт удалится без возможности восстановления. Его зарядки останутся в истории станций.} other{Аккаунт удалится без возможности восстановления.}}",
+  "@deleteUserText": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUserExists": "С этим номером уже есть аккаунт с такой ролью",
+  "errorBalanceNotZero": "Удалить нельзя: на счёте есть деньги",
+  "errorPartnerHasHistory": "Удалить нельзя: у партнёра есть станции, начисления или выплаты. Его можно заблокировать",
+  "errorCannotChangeSelf": "Свой аккаунт нельзя заблокировать или удалить",
+  "backToUsers": "К пользователям",
+  "userNotFound": "Пользователь не найден. Возможно, его удалили",
+  "block": "Заблокировать",
+  "unblock": "Разблокировать",
+  "blockUserTitle": "Заблокировать: {name}?",
+  "@blockUserTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiConsumed": "Потреблено",
+  "kpiSpent": "Потрачено",
+  "kpiAverageCharge": "Средняя сессия",
+  "chargingNow": "Заряжается сейчас",
+  "connectorNumber": "коннектор {number}",
+  "@connectorNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chargeSince": "С {time}",
+  "@chargeSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryPercent": "батарея {percent}%",
+  "@batteryPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chargesTitle": "История зарядок",
+  "chargesEmpty": "Зарядок ещё не было",
+  "showMore": "Показать ещё",
+  "colDate": "Дата",
+  "colConnector": "Коннектор",
+  "colTime": "Время",
+  "colAmount": "Сумма",
+  "chargeActive": "Идёт",
+  "chargeCompleted": "Завершена",
+  "chargeInterrupted": "Прервана",
+  "fill": "Заполнить",
+  "partnerReqEmpty": "Реквизиты не заполнены: бухгалтеру некуда перевести выплату, а партнёр не видит условия договора",
+  "partnerReqTitle": "Реквизиты партнёра",
+  "partnerReqHint": "Партнёр увидит их в приложении. Изменение пишется в журнал аудита",
+  "reqContact": "Контактное лицо",
+  "reqEmail": "Email",
+  "reqContractNumber": "Номер договора",
+  "contractFrom": "Начало договора",
+  "contractTo": "Окончание договора",
+  "contractOpenEnded": "Бессрочный",
+  "makeOpenEnded": "Сделать бессрочным",
+  "taxIdInvalid": "12 цифр (БИН) или 14 цифр (ИНН)",
+  "emailInvalid": "Проверьте адрес",
+  "accountInvalid": "От 8 до 34 латинских букв и цифр",
+  "contractToInvalid": "Раньше начала договора",
+  "documentsTitle": "Документы",
+  "documentsEmpty": "Документов ещё нет. Загрузите договор в PDF, до 10 МБ",
+  "uploadPdf": "Загрузить PDF",
+  "newDocument": "Новый документ",
+  "documentName": "Название",
+  "upload": "Загрузить",
+  "documentSize": "{size} МБ",
+  "@documentSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDocumentTitle": "Удалить документ?",
+  "deleteDocumentText": "«{title}» пропадёт у партнёра в приложении. Восстановить файл нельзя.",
+  "@deleteDocumentText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnsupportedDocument": "Нужен файл PDF",
+  "errorPayloadTooLarge": "Файл больше 10 МБ",
+  "errorStorageUnavailable": "Хранилище файлов недоступно. Попробуйте позже"
 }

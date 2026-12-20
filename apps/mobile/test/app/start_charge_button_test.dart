@@ -5,25 +5,19 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
-import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 import '../features/charging/fakes.dart';
-import '../helpers.dart';
 
 Future<FakeSessions> pumpButton(
   WidgetTester tester, {
   String? connector = 'c1',
-  int spendable = 500000,
   List<Object> results = const ['sess-1'],
 }) async {
   final repo = FakeSessions([...results]);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        walletRepositoryProvider.overrideWithValue(
-          FakeWallet()..money = spendable,
-        ),
         sessionsRepositoryProvider.overrideWithValue(repo),
       ],
       child: MaterialApp.router(
@@ -67,14 +61,13 @@ Future<void> tapStart(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    'one tap starts; 100 ₸ of the balance are kept; back skips the card',
+    'one tap starts; back skips the card',
     (
       tester,
     ) async {
-      final repo = await pumpButton(tester);
+      await pumpButton(tester);
       await tapStart(tester);
       expect(find.text('session sess-1'), findsOneWidget);
-      expect(repo.amounts, [490000]);
 
       GoRouter.of(tester.element(find.text('session sess-1'))).pop();
       await tester.pumpAndSettle();
@@ -88,14 +81,13 @@ void main() {
   });
 
   testWidgets(
-    'nothing to spend above 100 ₸ → dialog with «Пополнить», no request',
+    '402 → dialog with «Пополнить»',
     (
       tester,
     ) async {
-      final repo = await pumpButton(tester, spendable: 19999);
+      await pumpButton(tester, results: [const InsufficientFundsFailure()]);
       await tapStart(tester);
       expect(find.text('Недостаточно средств'), findsOneWidget);
-      expect(repo.keys, isEmpty);
       await tester.tap(find.text('Пополнить'));
       await tester.pumpAndSettle();
       expect(find.text('topup'), findsOneWidget);
@@ -107,5 +99,14 @@ void main() {
     await tapStart(tester);
     expect(find.text('Разъём уже занят. Выберите другой.'), findsOneWidget);
     expect(start, findsOneWidget);
+  });
+
+  testWidgets('already charging → says where the session is', (tester) async {
+    await pumpButton(tester, results: [const SessionActiveFailure()]);
+    await tapStart(tester);
+    expect(
+      find.text('У вас уже идёт зарядка. Откройте её на главной.'),
+      findsOneWidget,
+    );
   });
 }

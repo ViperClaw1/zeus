@@ -12,18 +12,15 @@ class FakeSessions implements SessionsRepository {
   List<Object> snapshots;
   AppFailure? stopFailure;
   final keys = <String>[];
-  final amounts = <int>[];
   int gets = 0;
   int stops = 0;
 
   @override
   Future<String> start({
     required String connectorId,
-    required int amount,
     required String idempotencyKey,
   }) async {
     keys.add(idempotencyKey);
-    amounts.add(amount);
     final r = results.removeAt(0);
     if (r is AppFailure) throw r;
     return r as String;

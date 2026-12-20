@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
+import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -54,7 +54,7 @@ class _OpexFormState extends State<OpexForm> {
           children: [
             Expanded(
               flex: 3,
-              child: FinanceField(
+              child: AdminField(
                 key: const Key('opex-item'),
                 controller: _item,
                 hint: l.opexItem,
@@ -65,11 +65,11 @@ class _OpexFormState extends State<OpexForm> {
             ),
             Expanded(
               flex: 2,
-              child: FinanceField(
+              child: AdminField(
                 key: const Key('opex-amount'),
                 controller: _amount,
                 hint: l.opexAmount,
-                formatter: FinanceField.amount,
+                formatter: AdminField.amount,
                 onChanged: () => setState(() {}),
                 onSubmitted: _submit,
               ),

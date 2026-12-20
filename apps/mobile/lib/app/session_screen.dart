@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/app/widgets/session_summary.dart';
+import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/charging/presentation/active_session.dart';
 import 'package:zeus_mobile/features/charging/presentation/session_controller.dart';
@@ -96,8 +99,11 @@ class _Body extends ConsumerWidget {
               const CardBackButton(),
               if (balance != null)
                 ZeusBalancePill(
-                  // The cost is taken off the balance as it grows.
-                  amount: formatTenge(s.active ? balance - s.cost : balance),
+                  // The cost is taken off the balance as it grows; like the
+                  // server, never below zero.
+                  amount: formatTenge(
+                    s.active ? max(0, balance - s.cost) : balance,
+                  ),
                   actionLabel: l10n.topUp,
                   onAction: () => context.push('/client/topup'),
                 ),
@@ -134,7 +140,8 @@ class _Body extends ConsumerWidget {
 }
 
 /// «Отменить» before the start, «Завершить сессию» while charging, a spinner
-/// while stopping, «На главную» once it has ended.
+/// while stopping, «На главную» once it has ended — with «Начать зарядку»
+/// above it when the station was lost.
 class _Action extends ConsumerWidget {
   const _Action({required this.session});
 
@@ -144,13 +151,21 @@ class _Action extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     if (!session.active) {
-      return ZeusButton(
-        label: l10n.toHome,
-        onPressed: () {
-          // Settlement may land just after the final status: read it again.
-          ref.invalidate(balanceProvider);
-          context.go('/client');
-        },
+      return Column(
+        spacing: 12,
+        children: [
+          // The same connector: the cable may still be in the car.
+          if (session.interrupted)
+            StartChargeButton(connectorId: session.connectorId),
+          ZeusButton(
+            label: l10n.toHome,
+            onPressed: () {
+              // Settlement may land just after the final status: read it again.
+              ref.invalidate(balanceProvider);
+              context.go('/client');
+            },
+          ),
+        ],
       );
     }
     return ZeusButton(

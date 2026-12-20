@@ -8,6 +8,8 @@ import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_screen.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_screen.dart';
+import 'package:zeus_admin/features/users/presentation/user_screen.dart';
+import 'package:zeus_admin/features/users/presentation/users_screen.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 
@@ -70,8 +72,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => AdminShell(
           section: AdminSection.values.firstWhere(
-            (s) => s.path == state.uri.path,
+            (s) => '${state.uri.path}/'.startsWith('${s.path}/'),
           ),
+          userId: state.pathParameters['userId'],
           child: child,
         ),
         routes: [
@@ -82,10 +85,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 key: state.pageKey,
                 child: switch (section) {
                   AdminSection.stations => const StationsScreen(),
+                  AdminSection.users => const UsersScreen(),
                   AdminSection.finance => const FinanceScreen(),
                   _ => ComingSoonCard(section: section),
                 },
               ),
+              routes: [
+                // Over the list, which keeps its search, tab and page.
+                if (section == AdminSection.users)
+                  GoRoute(
+                    path: ':userId',
+                    pageBuilder: (context, state) => NoTransitionPage(
+                      key: state.pageKey,
+                      child: UserScreen(id: state.pathParameters['userId']!),
+                    ),
+                  ),
+              ],
             ),
         ],
       ),

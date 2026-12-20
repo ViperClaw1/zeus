@@ -5,6 +5,8 @@ import 'package:zeus_admin/app/profile_menu.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
+import 'package:zeus_admin/features/users/presentation/user_controller.dart';
+import 'package:zeus_admin/features/users/presentation/users_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -40,8 +42,12 @@ enum AdminSection {
   };
 }
 
-String roleLabel(AppLocalizations l, Role? role) =>
-    role == Role.accountant ? l.roleAccountant : l.roleAdmin;
+String roleLabel(AppLocalizations l, Role? role) => switch (role) {
+  Role.client => l.roleClient,
+  Role.partner => l.ownerPartner,
+  Role.accountant => l.roleAccountant,
+  Role.admin || null => l.roleAdmin,
+};
 
 /// Desktop layout: sidebar, then topbar and [child] on the app background.
 /// No [section] (404) → nothing selected; [title] and [subtitle] override
@@ -52,9 +58,12 @@ class AdminShell extends ConsumerWidget {
     this.section,
     this.title,
     this.subtitle,
+    this.userId,
     super.key,
   });
 
+  /// The user whose card is open over the users list.
+  final String? userId;
   final AdminSection? section;
   final String? title;
   final String? subtitle;
@@ -70,12 +79,15 @@ class AdminShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final card = switch (userId) {
+      final id? => ref.watch(userCardProvider(id)).valueOrNull?.user.title,
+      null => null,
+    };
     final role = ref.watch(sessionProvider);
     final main = AdminSection.of(role);
     final count = main.contains(AdminSection.stations)
         ? ref.watch(stationsProvider).valueOrNull?.length
         : null;
-    final onStations = section == AdminSection.stations;
     return Scaffold(
       backgroundColor: ZeusColors.backgroundApp,
       body: Row(
@@ -106,19 +118,37 @@ class AdminShell extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ZeusTopbar(
-                  title: title ?? section?.label(l) ?? '',
+                  title: title ?? card ?? section?.label(l) ?? '',
                   subtitle:
                       subtitle ??
-                      (section == AdminSection.finance
-                          ? l.financeSubtitle
-                          : !onStations
-                          ? null
-                          : count == null
-                          ? l.stationsSubtitle
-                          : '${l.stationsSubtitle} · ${l.stationsCount(count)}'),
+                      switch (section) {
+                        AdminSection.finance => l.financeSubtitle,
+                        AdminSection.users when card != null =>
+                          '${l.navUsers} / $card',
+                        AdminSection.users => l.usersSubtitle,
+                        AdminSection.stations when count == null =>
+                          l.stationsSubtitle,
+                        AdminSection.stations =>
+                          '${l.stationsSubtitle} · ${l.stationsCount(count!)}',
+                        _ => null,
+                      },
                   actions: [
-                    if (onStations)
+                    // Keys: the typed text must not pass to another section.
+                    if (section == AdminSection.users)
+                      Visibility(
+                        key: const ValueKey(AdminSection.users),
+                        // Back from a card the list is still filtered by it.
+                        visible: userId == null,
+                        maintainState: true,
+                        child: ZeusAdminSearchField(
+                          hint: l.searchUsers,
+                          onChanged: (q) =>
+                              ref.read(usersFilterProvider.notifier).search(q),
+                        ),
+                      ),
+                    if (section == AdminSection.stations)
                       ZeusAdminSearchField(
+                        key: const ValueKey(AdminSection.stations),
                         hint: l.searchStations,
                         onChanged: (q) {
                           ref.read(stationsSearchProvider.notifier).state = q;

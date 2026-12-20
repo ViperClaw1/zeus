@@ -4,12 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 
-/// Charging stops with 100 ₸ left on the balance (tiyn).
-const reserveTiyn = 10000;
-
-/// The smallest amount the API accepts: 100 ₸.
-const minAmountTiyn = 10000;
-
 final startSessionProvider =
     AutoDisposeAsyncNotifierProvider<StartSessionController, String?>(
       StartSessionController.new,
@@ -25,23 +19,13 @@ class StartSessionController extends AutoDisposeAsyncNotifier<String?> {
   @override
   FutureOr<String?> build() => null;
 
-  /// [spendable] reads the wallet right before the start: all but the
-  /// reserve may be spent.
-  Future<void> start(
-    String connectorId,
-    Future<int> Function() spendable,
-  ) async {
+  /// The server checks the balance (more than 100 ₸) and answers 402.
+  Future<void> start(String connectorId) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
     final repository = ref.read(sessionsRepositoryProvider);
-    state = await AsyncValue.guard(() async {
-      final amount = await spendable() - reserveTiyn;
-      if (amount < minAmountTiyn) throw const InsufficientFundsFailure();
-      return repository.start(
-        connectorId: connectorId,
-        amount: amount,
-        idempotencyKey: key,
-      );
-    });
+    state = await AsyncValue.guard(
+      () => repository.start(connectorId: connectorId, idempotencyKey: key),
+    );
   }
 }

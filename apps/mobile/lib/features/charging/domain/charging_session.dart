@@ -65,6 +65,14 @@ class ChargingSession {
   /// Stopped because about 100 ₸ is left on the balance: offer a top-up.
   bool get lowBalance => stopReason == 'low_balance';
 
+  /// The station was lost while charging (link or power): closed on the last
+  /// reading, charging again is a new session.
+  bool get interrupted =>
+      failureReason == 'station_offline' || failureReason == 'station_reset';
+
+  /// No meter reading yet: the first one takes ten seconds or so.
+  bool get waitingForReading => socPercent == null && energyWh == 0;
+
   /// The gauge: SoC when the station sends it, else the share of [money]
   /// (the balance at the start, tiyn) spent.
   double progress(int? money) => socPercent != null

@@ -31,6 +31,10 @@ enum ZeusIcons {
   // Admin Web, vuesax/bold (340:1119): solid, recolour with `color`.
   flash('flash'),
   users('users'),
+  userTag('user_tag'),
+  people('people'),
+  add('add'),
+  edit('edit'),
   chart('chart'),
   monitor('monitor'),
   camera('camera'),
@@ -54,6 +58,7 @@ enum ZeusIcons {
   dollarCircle('dollar_circle'),
   electricity('electricity'),
   receipt('receipt'),
+  receipt2('receipt_2'),
   // Profile menu (vuesax/bold).
   settingsBold('settings_bold'),
   clock('clock'),

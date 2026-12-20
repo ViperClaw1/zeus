@@ -19,9 +19,7 @@ class _Wallet extends Fake implements api.WalletApi {
 }
 
 void main() {
-  test('held money is shown, but cannot be spent', () async {
-    final repo = WalletRepository(_Wallet());
-    expect(await repo.balance(), 50300);
-    expect(await repo.spendable(), 300);
+  test('the balance is the wallet alone: no hold any more', () async {
+    expect(await WalletRepository(_Wallet()).balance(), 300);
   });
 }

@@ -125,6 +125,15 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('no reading yet → «—», not 0%', (tester) async {
+    await pumpSession(tester, session(energyWh: 0, powerW: 0, cost: 0));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('Ждём данные'), findsOneWidget);
+    expect(find.text('0%'), findsNothing);
+    await unmount(tester);
+  });
+
   test('pulse path: floor → plug, clamped', () {
     expect(EnergyPulse.at(0), EnergyPulse.path.first);
     expect(EnergyPulse.at(1), EnergyPulse.path.last);
@@ -184,7 +193,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('station_reset: why, and «На главную»', (tester) async {
+  testWidgets('station_reset: why, a new start, and «На главную»', (
+    tester,
+  ) async {
     await pumpSession(
       tester,
       session(
@@ -197,6 +208,7 @@ void main() {
       find.text('Станция перезагрузилась, зарядка остановлена'),
       findsOneWidget,
     );
+    expect(button('Начать зарядку'), findsOneWidget);
     await tester.tap(button('На главную'));
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
@@ -209,6 +221,7 @@ void main() {
       session(status: SessionStatus.failed, failure: 'start_timeout'),
     );
     expect(find.text('Станция не начала зарядку'), findsOneWidget);
+    expect(button('Начать зарядку'), findsNothing);
     await unmount(tester);
   });
 
@@ -277,16 +290,16 @@ void main() {
       await pumpSession(tester, done(receipt: 'https://zeus.kz/r/1.pdf'));
       final pdf = tester.widget<FilledButton>(button('Скачать чек PDF'));
       expect(pdf.onPressed, isNotNull);
-      expect(button('Продолжить зарядку'), findsNothing);
+      expect(button('Начать зарядку'), findsNothing);
       await unmount(tester);
     });
 
-    testWidgets('low balance: «Пополнить» and «Продолжить зарядку»', (
+    testWidgets('low balance: «Пополнить» and «Начать зарядку»', (
       tester,
     ) async {
       await pumpSession(tester, done(stop: 'low_balance'));
       expect(find.textContaining('около 100 ₸'), findsOneWidget);
-      expect(button('Продолжить зарядку'), findsOneWidget);
+      expect(button('Начать зарядку'), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'fits the screen');
       await unmount(tester);
     });

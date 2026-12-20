@@ -17,12 +17,19 @@ extension FailureMessage on AppFailure {
     ForbiddenFailure() => l10n.errorForbidden,
     NotFoundFailure() => l10n.errorNotFound,
     InsufficientFundsFailure() => l10n.errorInsufficientFunds,
+    SessionActiveFailure() => l10n.errorSessionActive,
     ConnectorBusyFailure() => l10n.errorConnectorBusy,
     ConnectorUnavailableFailure() => l10n.errorConnectorUnavailable,
     StationOfflineFailure() => l10n.errorStationOffline,
     ValidationFailure() => l10n.errorValidation,
     BalanceNotZeroFailure() => l10n.errorBalanceNotZero,
-    // Months and payouts are the admin's.
+    // Months, payouts, accounts and uploads are the admin's.
+    UnsupportedDocumentFailure() ||
+    PayloadTooLargeFailure() ||
+    StorageUnavailableFailure() ||
+    UserExistsFailure() ||
+    PartnerHasHistoryFailure() ||
+    CannotChangeSelfFailure() ||
     MonthClosedFailure() ||
     PayoutExceedsOwedFailure() ||
     PayoutDuplicateFailure() ||

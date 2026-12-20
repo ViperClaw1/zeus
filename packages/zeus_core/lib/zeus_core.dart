@@ -8,6 +8,7 @@ export 'src/config/app_config.dart';
 export 'src/errors/app_failure.dart';
 export 'src/http/date_query.dart';
 export 'src/http/station_command_timeout.dart';
+export 'src/http/upload_timeout.dart';
 export 'src/ids/uuid.dart';
 export 'src/money/tenge.dart';
 export 'src/phone/phone.dart';

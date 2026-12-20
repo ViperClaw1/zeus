@@ -137,6 +137,25 @@ void main() {
     expect(pages, [2, 1]);
   });
 
+  testWidgets('pagination: many pages → ends and neighbours', (tester) async {
+    await pump(
+      tester,
+      ZeusPagination(
+        caption: '',
+        page: 5,
+        pageCount: 40,
+        onPage: (_) {},
+        previousTooltip: 'Назад',
+        nextTooltip: 'Вперёд',
+      ),
+    );
+    for (final shown in ['1', '5', '6', '7', '40']) {
+      expect(find.text(shown), findsOneWidget, reason: shown);
+    }
+    expect(find.text('…'), findsNWidgets(2));
+    expect(find.text('4'), findsNothing);
+  });
+
   testWidgets('search field reports input', (tester) async {
     final typed = <String>[];
     await pump(

@@ -26,6 +26,7 @@ sealed class AppFailure implements Exception {
       (_, 'role_mismatch') => const ForbiddenFailure(),
       (_, 'insufficient_funds') => const InsufficientFundsFailure(),
       (_, 'balance_not_zero') => const BalanceNotZeroFailure(),
+      (_, 'session_active') => const SessionActiveFailure(),
       (_, 'connector_busy') => const ConnectorBusyFailure(),
       (_, 'connector_unavailable') => const ConnectorUnavailableFailure(),
       // Disabled in the admin: the client shows one «Недоступна» for both
@@ -36,6 +37,13 @@ sealed class AppFailure implements Exception {
       (_, 'month_not_over') => const MonthNotOverFailure(),
       (_, 'payout_exceeds_owed') => const PayoutExceedsOwedFailure(),
       (_, 'payout_duplicate') => const PayoutDuplicateFailure(),
+      (_, 'user_exists') => const UserExistsFailure(),
+      (_, 'partner_has_history') => const PartnerHasHistoryFailure(),
+      (_, 'cannot_change_self') => const CannotChangeSelfFailure(),
+      (_, 'unsupported_document') => const UnsupportedDocumentFailure(),
+      (_, 'storage_unavailable') => const StorageUnavailableFailure(),
+      // The proxy answers without a code.
+      (413, _) => const PayloadTooLargeFailure(),
       (_, 'validation_failed') => const ValidationFailure(),
       (429, _) => RateLimitedFailure(Duration(seconds: retryAfter ?? 60)),
       (401, _) => const UnauthorizedFailure(),
@@ -77,14 +85,20 @@ final class OtpLockedFailure extends AppFailure {
   final Duration retryAfter;
 }
 
-/// 409 on `DELETE /me`: money on the wallet — only support can close it.
+/// 409: money on the account — a client needs support to close it, the admin
+/// can't delete it.
 final class BalanceNotZeroFailure extends AppFailure {
   const BalanceNotZeroFailure();
 }
 
-/// 402: wallet below 100 ₸ or below the hold (spec charging-session).
+/// 402: 100 ₸ or less on the wallet (spec charging-session).
 final class InsufficientFundsFailure extends AppFailure {
   const InsufficientFundsFailure();
+}
+
+/// 409: the client is already charging — one wallet, one session.
+final class SessionActiveFailure extends AppFailure {
+  const SessionActiveFailure();
 }
 
 /// 409: another session already runs on the connector.
@@ -121,6 +135,36 @@ final class PayoutExceedsOwedFailure extends AppFailure {
 /// 409: a payout with this payment order number is already recorded.
 final class PayoutDuplicateFailure extends AppFailure {
   const PayoutDuplicateFailure();
+}
+
+/// 409: the phone already has an account with this role.
+final class UserExistsFailure extends AppFailure {
+  const UserExistsFailure();
+}
+
+/// 409: a partner with stations, accruals or payouts can't be deleted.
+final class PartnerHasHistoryFailure extends AppFailure {
+  const PartnerHasHistoryFailure();
+}
+
+/// 409: an admin can't block or delete their own account.
+final class CannotChangeSelfFailure extends AppFailure {
+  const CannotChangeSelfFailure();
+}
+
+/// 400: the uploaded file is not a PDF.
+final class UnsupportedDocumentFailure extends AppFailure {
+  const UnsupportedDocumentFailure();
+}
+
+/// 413: the uploaded file is over 10 MB.
+final class PayloadTooLargeFailure extends AppFailure {
+  const PayloadTooLargeFailure();
+}
+
+/// 503: the server has no file storage configured.
+final class StorageUnavailableFailure extends AppFailure {
+  const StorageUnavailableFailure();
 }
 
 /// 400 `validation_failed`: the app sent what the API rejects.

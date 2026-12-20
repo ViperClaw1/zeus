@@ -650,6 +650,12 @@ abstract class AppLocalizations {
   /// **'Пополните баланс, чтобы начать зарядку.'**
   String get insufficientFundsHint;
 
+  /// No description provided for @errorSessionActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас уже идёт зарядка. Откройте её на главной.'**
+  String get errorSessionActive;
+
   /// No description provided for @errorConnectorBusy.
   ///
   /// In ru, this message translates to:
@@ -709,6 +715,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Потрачено'**
   String get gaugeSpent;
+
+  /// No description provided for @gaugeWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём данные'**
+  String get gaugeWaiting;
 
   /// No description provided for @toHome.
   ///
@@ -979,12 +991,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Зарядка остановлена: на балансе осталось около 100 ₸. Пополните его, чтобы заряжать дальше.'**
   String get lowBalanceStopped;
-
-  /// No description provided for @continueCharging.
-  ///
-  /// In ru, this message translates to:
-  /// **'Продолжить зарядку'**
-  String get continueCharging;
 
   /// No description provided for @openSession.
   ///

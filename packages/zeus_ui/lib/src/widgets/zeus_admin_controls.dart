@@ -104,13 +104,15 @@ class ZeusAdminButton extends StatelessWidget {
 }
 
 /// «Admin / Icon button» (341:1480): 38×38 grey square for table actions;
-/// [selected] — dark with a white glyph (the filter button with a filter on).
+/// [selected] — dark with a white glyph (the filter button with a filter on);
+/// [danger] — red (deletion).
 class ZeusAdminIconButton extends StatelessWidget {
   const ZeusAdminIconButton({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
     this.selected = false,
+    this.danger = false,
     super.key,
   });
 
@@ -118,6 +120,7 @@ class ZeusAdminIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onPressed;
   final bool selected;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +130,8 @@ class ZeusAdminIconButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: selected
             ? ZeusColors.textPrimary
+            : danger
+            ? const Color(0x1AD64545)
             : ZeusColors.surfaceInput,
         fixedSize: const Size.square(38),
         minimumSize: const Size.square(38),
@@ -136,7 +141,11 @@ class ZeusAdminIconButton extends StatelessWidget {
       ),
       icon: ZeusIcon(
         icon,
-        color: selected ? ZeusColors.surfaceCard : ZeusColors.textPrimary,
+        color: selected
+            ? ZeusColors.surfaceCard
+            : danger
+            ? ZeusColors.statusError
+            : ZeusColors.textPrimary,
       ),
     );
   }

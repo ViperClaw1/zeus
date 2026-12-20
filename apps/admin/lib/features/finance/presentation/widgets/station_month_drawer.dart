@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/app/failure_message.dart';
+import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_controller.dart';
 import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
-import 'package:zeus_admin/features/finance/presentation/widgets/drawer_parts.dart';
 import 'package:zeus_admin/features/finance/presentation/widgets/station_month_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -143,7 +143,7 @@ class _StationMonthDrawerState extends ConsumerState<StationMonthDrawer> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 18,
         children: [
-          FinanceHeader(
+          PanelHeader(
             title: 'ZEUS #${widget.station.number}',
             subtitle: widget.station.address,
           ),

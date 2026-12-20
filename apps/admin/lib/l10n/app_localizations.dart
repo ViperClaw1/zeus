@@ -1284,6 +1284,558 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Поручение с этим номером уже внесено'**
   String get errorPayoutDuplicate;
+
+  /// No description provided for @roleClient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиент'**
+  String get roleClient;
+
+  /// No description provided for @roleAdminText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Полный доступ'**
+  String get roleAdminText;
+
+  /// No description provided for @rolePartnerText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свои станции и финансы'**
+  String get rolePartnerText;
+
+  /// No description provided for @roleClientText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка и баланс'**
+  String get roleClientText;
+
+  /// No description provided for @roleAccountantText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансы и выплаты'**
+  String get roleAccountantText;
+
+  /// No description provided for @usersSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Админы, партнёры и клиенты'**
+  String get usersSubtitle;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя или телефон'**
+  String get searchUsers;
+
+  /// No description provided for @tabAdmins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Админы'**
+  String get tabAdmins;
+
+  /// No description provided for @tabAccountants.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бухгалтеры'**
+  String get tabAccountants;
+
+  /// No description provided for @tabClients.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиенты'**
+  String get tabClients;
+
+  /// No description provided for @addUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить пользователя'**
+  String get addUser;
+
+  /// No description provided for @kpiUsers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего пользователей'**
+  String get kpiUsers;
+
+  /// No description provided for @kpiBalances.
+  ///
+  /// In ru, this message translates to:
+  /// **'Балансы клиентов'**
+  String get kpiBalances;
+
+  /// No description provided for @kpiAverage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср. {amount}'**
+  String kpiAverage(String amount);
+
+  /// No description provided for @allUsers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все пользователи'**
+  String get allUsers;
+
+  /// No description provided for @colUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь'**
+  String get colUser;
+
+  /// No description provided for @colRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get colRole;
+
+  /// No description provided for @colPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон'**
+  String get colPhone;
+
+  /// No description provided for @colBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс'**
+  String get colBalance;
+
+  /// No description provided for @colCharges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядок'**
+  String get colCharges;
+
+  /// No description provided for @colRegistered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация'**
+  String get colRegistered;
+
+  /// No description provided for @userActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активен'**
+  String get userActive;
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокирован'**
+  String get userBlocked;
+
+  /// No description provided for @usersNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователи не найдены'**
+  String get usersNotFound;
+
+  /// No description provided for @usersNotFoundText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените запрос или вкладку.'**
+  String get usersNotFoundText;
+
+  /// No description provided for @usersShown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показано {shown} из {total}'**
+  String usersShown(int shown, int total);
+
+  /// No description provided for @edit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get edit;
+
+  /// No description provided for @save.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get save;
+
+  /// No description provided for @newUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пользователь'**
+  String get newUser;
+
+  /// No description provided for @newUserHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите роль и заполните данные. Роль потом не изменить'**
+  String get newUserHint;
+
+  /// No description provided for @userName.
+  ///
+  /// In ru, this message translates to:
+  /// **'ФИО или компания'**
+  String get userName;
+
+  /// No description provided for @userNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно заполнить позже'**
+  String get userNameHint;
+
+  /// No description provided for @userPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон для входа'**
+  String get userPhone;
+
+  /// No description provided for @userPhoneInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер Казахстана (+7) или Кыргызстана (+996) целиком'**
+  String get userPhoneInvalid;
+
+  /// No description provided for @addRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'{role, select, admin{Добавить администратора} partner{Добавить партнёра} accountant{Добавить бухгалтера} other{Добавить клиента}}'**
+  String addRole(String role);
+
+  /// No description provided for @editUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные пользователя'**
+  String get editUser;
+
+  /// No description provided for @userBlockedText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти нельзя, открытый вход закроется в течение 15 минут. Идущая зарядка не остановится'**
+  String get userBlockedText;
+
+  /// No description provided for @deleteUserTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить: {name}?'**
+  String deleteUserTitle(String name);
+
+  /// No description provided for @deleteUserText.
+  ///
+  /// In ru, this message translates to:
+  /// **'{role, select, client{Аккаунт удалится без возможности восстановления. Его зарядки останутся в истории станций.} other{Аккаунт удалится без возможности восстановления.}}'**
+  String deleteUserText(String role);
+
+  /// No description provided for @errorUserExists.
+  ///
+  /// In ru, this message translates to:
+  /// **'С этим номером уже есть аккаунт с такой ролью'**
+  String get errorUserExists;
+
+  /// No description provided for @errorBalanceNotZero.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить нельзя: на счёте есть деньги'**
+  String get errorBalanceNotZero;
+
+  /// No description provided for @errorPartnerHasHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить нельзя: у партнёра есть станции, начисления или выплаты. Его можно заблокировать'**
+  String get errorPartnerHasHistory;
+
+  /// No description provided for @errorCannotChangeSelf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свой аккаунт нельзя заблокировать или удалить'**
+  String get errorCannotChangeSelf;
+
+  /// No description provided for @backToUsers.
+  ///
+  /// In ru, this message translates to:
+  /// **'К пользователям'**
+  String get backToUsers;
+
+  /// No description provided for @userNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь не найден. Возможно, его удалили'**
+  String get userNotFound;
+
+  /// No description provided for @block.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать'**
+  String get unblock;
+
+  /// No description provided for @blockUserTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заблокировать: {name}?'**
+  String blockUserTitle(String name);
+
+  /// No description provided for @kpiConsumed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Потреблено'**
+  String get kpiConsumed;
+
+  /// No description provided for @kpiSpent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Потрачено'**
+  String get kpiSpent;
+
+  /// No description provided for @kpiAverageCharge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средняя сессия'**
+  String get kpiAverageCharge;
+
+  /// No description provided for @chargingNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряжается сейчас'**
+  String get chargingNow;
+
+  /// No description provided for @connectorNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'коннектор {number}'**
+  String connectorNumber(int number);
+
+  /// No description provided for @chargeSince.
+  ///
+  /// In ru, this message translates to:
+  /// **'С {time}'**
+  String chargeSince(String time);
+
+  /// No description provided for @batteryPercent.
+  ///
+  /// In ru, this message translates to:
+  /// **'батарея {percent}%'**
+  String batteryPercent(int percent);
+
+  /// No description provided for @chargesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'История зарядок'**
+  String get chargesTitle;
+
+  /// No description provided for @chargesEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядок ещё не было'**
+  String get chargesEmpty;
+
+  /// No description provided for @showMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get showMore;
+
+  /// No description provided for @colDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get colDate;
+
+  /// No description provided for @colConnector.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коннектор'**
+  String get colConnector;
+
+  /// No description provided for @colTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get colTime;
+
+  /// No description provided for @colAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get colAmount;
+
+  /// No description provided for @chargeActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идёт'**
+  String get chargeActive;
+
+  /// No description provided for @chargeCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершена'**
+  String get chargeCompleted;
+
+  /// No description provided for @chargeInterrupted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прервана'**
+  String get chargeInterrupted;
+
+  /// No description provided for @fill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполнить'**
+  String get fill;
+
+  /// No description provided for @partnerReqEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты не заполнены: бухгалтеру некуда перевести выплату, а партнёр не видит условия договора'**
+  String get partnerReqEmpty;
+
+  /// No description provided for @partnerReqTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Реквизиты партнёра'**
+  String get partnerReqTitle;
+
+  /// No description provided for @partnerReqHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёр увидит их в приложении. Изменение пишется в журнал аудита'**
+  String get partnerReqHint;
+
+  /// No description provided for @reqContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контактное лицо'**
+  String get reqContact;
+
+  /// No description provided for @reqEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Email'**
+  String get reqEmail;
+
+  /// No description provided for @reqContractNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер договора'**
+  String get reqContractNumber;
+
+  /// No description provided for @contractFrom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало договора'**
+  String get contractFrom;
+
+  /// No description provided for @contractTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание договора'**
+  String get contractTo;
+
+  /// No description provided for @contractOpenEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бессрочный'**
+  String get contractOpenEnded;
+
+  /// No description provided for @makeOpenEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать бессрочным'**
+  String get makeOpenEnded;
+
+  /// No description provided for @taxIdInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'12 цифр (БИН) или 14 цифр (ИНН)'**
+  String get taxIdInvalid;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте адрес'**
+  String get emailInvalid;
+
+  /// No description provided for @accountInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'От 8 до 34 латинских букв и цифр'**
+  String get accountInvalid;
+
+  /// No description provided for @contractToInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раньше начала договора'**
+  String get contractToInvalid;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get documentsTitle;
+
+  /// No description provided for @documentsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документов ещё нет. Загрузите договор в PDF, до 10 МБ'**
+  String get documentsEmpty;
+
+  /// No description provided for @uploadPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить PDF'**
+  String get uploadPdf;
+
+  /// No description provided for @newDocument.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый документ'**
+  String get newDocument;
+
+  /// No description provided for @documentName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get documentName;
+
+  /// No description provided for @upload.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить'**
+  String get upload;
+
+  /// No description provided for @documentSize.
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} МБ'**
+  String documentSize(String size);
+
+  /// No description provided for @deleteDocumentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить документ?'**
+  String get deleteDocumentTitle;
+
+  /// No description provided for @deleteDocumentText.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{title}» пропадёт у партнёра в приложении. Восстановить файл нельзя.'**
+  String deleteDocumentText(String title);
+
+  /// No description provided for @errorUnsupportedDocument.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужен файл PDF'**
+  String get errorUnsupportedDocument;
+
+  /// No description provided for @errorPayloadTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл больше 10 МБ'**
+  String get errorPayloadTooLarge;
+
+  /// No description provided for @errorStorageUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хранилище файлов недоступно. Попробуйте позже'**
+  String get errorStorageUnavailable;
 }
 
 class _AppLocalizationsDelegate

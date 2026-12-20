@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:zeus_admin/app/failure_message.dart';
+import 'package:zeus_admin/l10n/app_localizations.dart';
+import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_ui/zeus_ui.dart';
+
+/// Form dialog (656:16920): title, fields, «Отмена» and [submitLabel].
+/// [onSubmit] null — the form isn't ready. Closes once it is done;
+/// a failure stays inside, so nothing typed is lost.
+class UserDialog extends StatefulWidget {
+  const UserDialog({
+    required this.title,
+    required this.subtitle,
+    required this.submitLabel,
+    required this.onSubmit,
+    required this.child,
+    this.width = 720,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+  final String submitLabel;
+  final Future<void> Function()? onSubmit;
+  final Widget child;
+  final double width;
+
+  @override
+  State<UserDialog> createState() => _UserDialogState();
+}
+
+class _UserDialogState extends State<UserDialog> {
+  bool _busy = false;
+  AppFailure? _failure;
+
+  Future<void> _submit() async {
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      await widget.onSubmit!();
+      if (mounted) Navigator.of(context).pop();
+    } on AppFailure catch (f) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _failure = f;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Dialog(
+      backgroundColor: ZeusColors.surfaceCard,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: SizedBox(
+        width: widget.width,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(widget.title, style: ZeusTextStyles.heading1),
+                    Text(
+                      widget.subtitle,
+                      style: ZeusTextStyles.body.copyWith(
+                        color: ZeusColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    widget.child,
+                    if (_failure case final f?) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        f.message(l),
+                        style: ZeusTextStyles.body.copyWith(
+                          color: ZeusColors.statusError,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              color: ZeusColors.surfaceInput,
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 12,
+                children: [
+                  ZeusAdminButton(
+                    label: l.cancel,
+                    type: ZeusAdminButtonType.secondary,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  Flexible(
+                    child: ZeusAdminButton(
+                      label: widget.submitLabel,
+                      onPressed: _busy || widget.onSubmit == null
+                          ? null
+                          : _submit,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Caption above a field, [error] under it.
+class LabeledField extends StatelessWidget {
+  const LabeledField({
+    required this.label,
+    required this.child,
+    this.error,
+    super.key,
+  });
+
+  final String label;
+  final String? error;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Text(label, style: ZeusTextStyles.label),
+      child,
+      if (error case final text?)
+        Text(
+          text,
+          style: ZeusTextStyles.caption.copyWith(color: ZeusColors.statusError),
+        ),
+    ],
+  );
+}

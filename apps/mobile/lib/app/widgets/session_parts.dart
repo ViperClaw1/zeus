@@ -97,7 +97,7 @@ String sessionTitle(ChargingSession s, AppLocalizations l10n) =>
     };
 
 /// The gauge over the car (217:5405): SoC «Батарея» when the station sends
-/// it, else the share of the money spent.
+/// it, else the share of the money spent; «—» until the first reading.
 class SessionVisual extends StatelessWidget {
   const SessionVisual({required this.session, this.money, super.key});
 
@@ -115,7 +115,6 @@ class SessionVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = session;
-    final soc = s.socPercent;
     // Edge to edge (the screen pads only the other parts); the car sits at
     // the bottom and slides under the gauge on short screens.
     return Stack(
@@ -180,8 +179,12 @@ class SessionVisual extends StatelessWidget {
               curve: Curves.easeOutCubic,
               builder: (_, p, _) => ZeusChargeGauge(
                 progress: p,
-                value: '${(p * 100).floor()}%',
-                label: soc != null ? l10n.gaugeBattery : l10n.gaugeSpent,
+                value: s.waitingForReading ? '—' : '${(p * 100).floor()}%',
+                label: s.waitingForReading
+                    ? l10n.gaugeWaiting
+                    : s.socPercent != null
+                    ? l10n.gaugeBattery
+                    : l10n.gaugeSpent,
               ),
             ),
           ),

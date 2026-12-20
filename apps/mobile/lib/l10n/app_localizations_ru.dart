@@ -325,6 +325,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insufficientFundsHint => 'Пополните баланс, чтобы начать зарядку.';
 
   @override
+  String get errorSessionActive =>
+      'У вас уже идёт зарядка. Откройте её на главной.';
+
+  @override
   String get errorConnectorBusy => 'Разъём уже занят. Выберите другой.';
 
   @override
@@ -358,6 +362,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gaugeSpent => 'Потрачено';
+
+  @override
+  String get gaugeWaiting => 'Ждём данные';
 
   @override
   String get toHome => 'На главную';
@@ -498,9 +505,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get lowBalanceStopped =>
       'Зарядка остановлена: на балансе осталось около 100 ₸. Пополните его, чтобы заряжать дальше.';
-
-  @override
-  String get continueCharging => 'Продолжить зарядку';
 
   @override
   String get openSession => 'Открыть экран зарядки';

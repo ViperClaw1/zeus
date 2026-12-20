@@ -350,9 +350,13 @@ describe('/sessions (e2e, spec charging-session)', () => {
     });
   });
 
-  it('station offline > 10 min while charging → failed station_offline; a late StopTransaction adds the energy', async () => {
+  it('station offline > 10 min while charging → failed station_offline, settled; a late StopTransaction adds the energy, not the cost', async () => {
+    const before = await balance(account.wallet(aliceId));
     const session = await prisma.chargingSession.create({
       data: {
+        userId: aliceId,
+        pricePerKwh: 10_000n,
+        cost: 40_000n,
         stationId,
         connectorId: c1,
         activeConnectorId: c1,
@@ -390,6 +394,8 @@ describe('/sessions (e2e, spec charging-session)', () => {
       energyWh: 4_000, // closed on the last MeterValues
       activeConnectorId: null,
     });
+    await app.get(SessionsService).settlePending();
+    await balanceBecomes(account.wallet(aliceId), before - 40_000n);
 
     await publish('ocpp.events', 'event', {
       eventId: 'x3',
@@ -402,7 +408,10 @@ describe('/sessions (e2e, spec charging-session)', () => {
     });
     for (let i = 0; i < 50; i++) {
       const s = await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } });
-      if (s.energyWh === 5_500) return expect(s.status).toBe('failed');
+      if (s.energyWh === 5_500) {
+        expect(s).toMatchObject({ status: 'failed', cost: 40_000n });
+        return expect(await balance(account.wallet(aliceId))).toBe(before - 40_000n);
+      }
       await new Promise((r) => setTimeout(r, 100));
     }
     throw new Error('late StopTransaction not applied');

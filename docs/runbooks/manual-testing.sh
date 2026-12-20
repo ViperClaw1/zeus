@@ -42,11 +42,11 @@ conn() {
   echo "STATION=$STATION CONN=$CONN"
 }
 
-# charge <limit json> [Idempotency-Key UUID, new by default]. Not `start`: Git Bash has /usr/bin/start.
+# charge [Idempotency-Key UUID, new by default]. Not `start`: Git Bash has /usr/bin/start.
 charge() {
   tok
   curl -s -XPOST $API/sessions -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-    -H "idempotency-key: ${2:-$(uuid)}" -d "{\"connectorId\":\"$CONN\",\"limit\":$1}"; echo
+    -H "idempotency-key: ${1:-$(uuid)}" -d "{\"connectorId\":\"$CONN\"}"; echo
 }
 
 # watch sessions/<id> | watch stations — prints messages until Ctrl+C. wscat needs a TTY that mintty lacks.

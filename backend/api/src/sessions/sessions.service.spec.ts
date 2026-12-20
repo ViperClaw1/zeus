@@ -14,6 +14,7 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
     started: jest.fn(async () => ID as string | null),
     byId: jest.fn(async () => null),
     meter: jest.fn(async () => null),
+    failedByTransaction: jest.fn(async () => null as string | null),
     stopped: jest.fn(async () => [] as { id: string; unpaid: bigint }[]),
     settle: jest.fn(async () => true),
     adoptLateStart: jest.fn(async () => null),
@@ -98,6 +99,19 @@ describe('SessionsService', () => {
     await s.onTransactionEvent({ ...event, type: 'MeterValuesReceived', energyWh: 10 });
     expect(repo.transition).toHaveBeenCalledWith(ID, ['charging'], { status: 'stopping', stopReason: 'low_balance' });
     expect(commands.send).toHaveBeenCalledWith(ID, { type: 'RemoteStopTransaction', stationId: 'S', transactionId: 7 });
+  });
+
+  it('sample of a session that has failed → RemoteStop: the station came back still charging', async () => {
+    const { commands, repo, s } = setup({ failedByTransaction: jest.fn(async () => ID) });
+    await s.onTransactionEvent({ ...event, type: 'MeterValuesReceived', energyWh: 10 });
+    expect(commands.send).toHaveBeenCalledWith(ID, { type: 'RemoteStopTransaction', stationId: 'S', transactionId: 7 });
+    expect(repo.transition).not.toHaveBeenCalled();
+  });
+
+  it('sample that matches nothing → no command', async () => {
+    const { commands, s } = setup();
+    await s.onTransactionEvent({ ...event, type: 'MeterValuesReceived', energyWh: 10 });
+    expect(commands.send).not.toHaveBeenCalled();
   });
 
   it('final transitions settle the session: stop event, refused start', async () => {

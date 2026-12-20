@@ -208,6 +208,15 @@ export class SessionsRepository {
     return rows[0] ?? null;
   }
 
+  /** The failed session of this transaction: the station may come back still charging (offline > 10 min, reset). */
+  async failedByTransaction(e: { stationId: string; transactionId: number }): Promise<string | null> {
+    const row = await this.prisma.chargingSession.findFirst({
+      where: { status: 'failed', ocppTransactionId: e.transactionId, station: { ocppId: e.stationId } },
+      select: { id: true },
+    });
+    return row?.id ?? null;
+  }
+
   /**
    * charging | stopping → completed, final energy and cost from meterStop;
    * frees the connector. A failed session that adopted a late start keeps

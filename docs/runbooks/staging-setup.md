@@ -154,7 +154,7 @@ curl -s $API/stations/$STATION -H "authorization: Bearer $TOKEN" | jq '{online, 
 # сервер: тестовые деньги (только при OTP_TEST_MODE=true; номер должен один раз войти)
 docker compose -f compose.yml exec api node dist/ledger/grant.cli.js +77071234567 1000
 # ПК
-S=$(charge '{"energyWh":5000}' | tee /dev/stderr | jq -r .id); watch sessions/$S
+S=$(charge | tee /dev/stderr | jq -r .id); watch sessions/$S
 curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 ```
 
@@ -235,7 +235,6 @@ curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 | `GET /stations` → 401 | Нужен токен | `login`, `tok`, заголовок `authorization` |
 | `GET /api/v1` → 404 | Это префикс, не эндпоинт | Проверять `/api/health` |
 | `login` → 404 `NOT_FOUND` | Хелпер вызван без аргументов | `login verify '<json>'` (шаг 9) |
-| `charge` → 400 `nested property limit must be either object or array` | Лимит передан числом | JSON: `charge '{"energyWh":5000}'` или `'{"amount":50000}'` |
 | В логах SteVe при старте `Unknown table ... 1051` | Миграция на пустой базе делает `DROP ... IF EXISTS` | Норма |
 
 ### Сброс SteVe и MariaDB

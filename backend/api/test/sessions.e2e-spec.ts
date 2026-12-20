@@ -399,6 +399,22 @@ describe('/sessions (e2e, spec charging-session)', () => {
     await balanceBecomes(account.wallet(aliceId), before - 40_000n);
     const warn = jest.spyOn(Logger.prototype, 'warn');
 
+    // Back online and still charging: the closed session stays as it is, the station is told to stop.
+    await publish('ocpp.events', 'event', {
+      eventId: 'x2b',
+      type: 'MeterValuesReceived',
+      stationId: 'SESS-E2E',
+      occurredAt: new Date().toISOString(),
+      connectorId: 1,
+      transactionId: 777,
+      energyWh: 5_500,
+    });
+    const stops = async () =>
+      (await commands()).filter((c) => c.type === 'RemoteStopTransaction' && c.correlationId === session.id);
+    for (let i = 0; i < 50 && !(await stops()).length; i++) await new Promise((r) => setTimeout(r, 100));
+    expect(await stops()).toEqual([expect.objectContaining({ stationId: 'SESS-E2E', transactionId: 777 })]);
+    expect((await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } })).energyWh).toBe(4_000);
+
     await publish('ocpp.events', 'event', {
       eventId: 'x3',
       type: 'TransactionStopped',

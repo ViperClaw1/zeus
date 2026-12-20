@@ -285,7 +285,17 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
   /** Battery full or about 100 ₸ left → charging → stopping + RemoteStop by the system. */
   private async metered(e: Extract<TransactionEvent, { type: 'MeterValuesReceived' }>): Promise<void> {
     const row = await this.repo.meter(e);
-    if (!row) return;
+    if (!row) {
+      const failed = await this.repo.failedByTransaction(e);
+      if (!failed) return;
+      // Closed while the station was away, yet it still charges: nobody pays. Every sample repeats the stop until it works.
+      this.logger.warn(`session ${failed} is closed, station ${e.stationId} still charges: RemoteStop`);
+      return this.commands.send(failed, {
+        type: 'RemoteStopTransaction',
+        stationId: e.stationId,
+        transactionId: e.transactionId,
+      });
+    }
     if (row.status !== 'charging') return this.push([row.id]);
     const reason = stopReason(row, row.userId === null ? null : await this.ledger.balance(account.wallet(row.userId)));
     const stopping =

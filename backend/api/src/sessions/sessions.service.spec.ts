@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type Redis from 'ioredis';
 import type { LedgerService } from '../ledger/ledger.service';
 import type { PushService } from '../push/push.service';
@@ -13,7 +14,7 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
     started: jest.fn(async () => ID as string | null),
     byId: jest.fn(async () => null),
     meter: jest.fn(async () => null),
-    stopped: jest.fn(async () => [] as string[]),
+    stopped: jest.fn(async () => [] as { id: string; unpaid: bigint }[]),
     settle: jest.fn(async () => true),
     adoptLateStart: jest.fn(async () => null),
     transition: jest.fn(async () => 1),
@@ -100,10 +101,22 @@ describe('SessionsService', () => {
   });
 
   it('final transitions settle the session: stop event, refused start', async () => {
-    const { repo, s } = setup({ stopped: jest.fn(async () => [ID]) });
+    const { repo, s } = setup({ stopped: jest.fn(async () => [{ id: ID, unpaid: 0n }]) });
     await s.onTransactionEvent({ ...event, type: 'TransactionStopped', meterStopWh: 20 });
     await s.onCommandResult({ correlationId: ID, type: 'RemoteStartTransaction', status: 'Rejected' });
     expect(repo.settle).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    [15_000n, 1],
+    [0n, 0],
+  ])('late stop with %s tiyn unpaid → %s warning(s)', async (unpaid, warnings) => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    const { s } = setup({ stopped: jest.fn(async () => [{ id: ID, unpaid }]) });
+    await s.onTransactionEvent({ ...event, type: 'TransactionStopped', meterStopWh: 20 });
+    expect(warn).toHaveBeenCalledTimes(warnings);
+    if (warnings) expect(warn).toHaveBeenCalledWith(expect.stringContaining(`${ID}: 15000 tiyn`));
+    warn.mockRestore();
   });
 
   it('start: no or bad Idempotency-Key → 400 before any lookup', async () => {

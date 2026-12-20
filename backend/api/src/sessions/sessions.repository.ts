@@ -213,11 +213,11 @@ export class SessionsRepository {
    * frees the connector. A failed session that adopted a late start keeps
    * `failed` but gets the energy (manual review, runbooks/station-offline).
    * A settled session keeps its cost: that is what the wallet paid.
-   * Returns the session ids to settle.
+   * Returns the sessions to settle; `unpaid` — tiyn of energy that came after the settlement.
    */
-  async stopped(e: Of<'TransactionStopped'>): Promise<string[]> {
+  async stopped(e: Of<'TransactionStopped'>): Promise<{ id: string; unpaid: bigint }[]> {
     const energy = Prisma.sql`GREATEST(${e.meterStopWh}::int - COALESCE(s.meter_start_wh, ${e.meterStopWh}::int), 0)`;
-    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+    return this.prisma.$queryRaw<{ id: string; unpaid: bigint }[]>`
       UPDATE charging_sessions s SET
         status = CASE WHEN s.status = 'failed' THEN s.status ELSE 'completed' END,
         energy_wh = ${energy},
@@ -228,8 +228,7 @@ export class SessionsRepository {
       FROM stations st
       WHERE st.id = s.station_id AND st.ocpp_id = ${e.stationId} AND s.ocpp_transaction_id = ${e.transactionId}
         AND s.status IN ('charging', 'stopping', 'failed')
-      RETURNING s.id`;
-    return rows.map((r) => r.id);
+      RETURNING s.id, ${costOf(Prisma.sql`s.energy_wh`)} - s.cost AS unpaid`;
   }
 }
 

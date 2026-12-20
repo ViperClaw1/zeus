@@ -234,9 +234,13 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
   async onTransactionEvent(e: TransactionEvent): Promise<void> {
     if (e.type === 'MeterValuesReceived') return this.metered(e);
     if (e.type === 'TransactionStopped') {
-      const ids = await this.repo.stopped(e);
-      for (const id of ids) await this.settle(id);
-      return this.push(ids);
+      const rows = await this.repo.stopped(e);
+      for (const { id, unpaid } of rows) {
+        if (unpaid > 0n)
+          this.logger.warn(`session ${id}: ${unpaid} tiyn of energy reported after settlement, not charged`);
+        await this.settle(id);
+      }
+      return this.push(rows.map((r) => r.id));
     }
     const started = await this.repo.started(e);
     if (started) return this.push([started]);

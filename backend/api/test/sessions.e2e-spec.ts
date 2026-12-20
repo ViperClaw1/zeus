@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -396,6 +397,7 @@ describe('/sessions (e2e, spec charging-session)', () => {
     });
     await app.get(SessionsService).settlePending();
     await balanceBecomes(account.wallet(aliceId), before - 40_000n);
+    const warn = jest.spyOn(Logger.prototype, 'warn');
 
     await publish('ocpp.events', 'event', {
       eventId: 'x3',
@@ -410,6 +412,9 @@ describe('/sessions (e2e, spec charging-session)', () => {
       const s = await prisma.chargingSession.findUniqueOrThrow({ where: { id: session.id } });
       if (s.energyWh === 5_500) {
         expect(s).toMatchObject({ status: 'failed', cost: 40_000n });
+        await new Promise((r) => setTimeout(r, 100)); // the log line follows the UPDATE
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining(`${session.id}: 15000 tiyn`)); // 1.5 kWh
+        warn.mockRestore();
         return expect(await balance(account.wallet(aliceId))).toBe(before - 40_000n);
       }
       await new Promise((r) => setTimeout(r, 100));

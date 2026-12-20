@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -139,5 +141,28 @@ void main() {
     expect(AppFailure.from(noResponse), isA<NetworkFailure>());
     expect(AppFailure.from(StateError('x')), isA<UnknownFailure>());
     expect(AppFailure.from(http(500)), isA<UnknownFailure>());
+  });
+
+  test('a file request gets its Problem as bytes', () {
+    AppFailure file(List<int> body) {
+      final options = RequestOptions(path: '/partner/documents/1');
+      return AppFailure.from(
+        DioException.badResponse(
+          statusCode: 503,
+          requestOptions: options,
+          response: Response(
+            requestOptions: options,
+            statusCode: 503,
+            data: body,
+          ),
+        ),
+      );
+    }
+
+    expect(
+      file(utf8.encode('{"code":"storage_unavailable"}')),
+      isA<StorageUnavailableFailure>(),
+    );
+    expect(file(utf8.encode('<html>')), isA<UnknownFailure>());
   });
 }

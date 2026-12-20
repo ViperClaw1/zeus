@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
-import 'package:zeus_mobile/app/language_controller.dart';
+import 'package:zeus_mobile/app/profile/language_row.dart';
 import 'package:zeus_mobile/app/profile/profile_parts.dart';
 import 'package:zeus_mobile/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_mobile/features/profile/data/profile_repository.dart';
@@ -18,7 +18,6 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final code = Localizations.localeOf(context).languageCode;
     return ProfilePage(
       title: l10n.appSettings,
       children: [
@@ -26,12 +25,7 @@ class SettingsScreen extends ConsumerWidget {
           radius: 16,
           child: Column(
             children: [
-              SettingsRow(
-                key: const Key('language'),
-                title: l10n.appLanguage,
-                trailing: valueChevron(languageName(l10n, code)),
-                onTap: () => _pickLanguage(context, ref, code),
-              ),
+              const LanguageRow(),
               settingsDivider,
               SettingsRow(
                 title: l10n.logout,
@@ -52,36 +46,6 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _pickLanguage(
-    BuildContext context,
-    WidgetRef ref,
-    String current,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final c in LanguageController.supported)
-              ListTile(
-                title: Text(languageName(l10n, c)),
-                trailing: c == current
-                    ? const ZeusIcon(
-                        ZeusIcons.check,
-                        color: ZeusColors.actionLink,
-                      )
-                    : null,
-                onTap: () => Navigator.of(sheet).pop(c),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (picked != null) await ref.read(languageProvider.notifier).set(picked);
   }
 
   /// Confirm → `DELETE /me` → local sign-out. 409 (money on the wallet)

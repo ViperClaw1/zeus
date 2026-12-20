@@ -1,69 +1,6 @@
 import 'dart:math' as math;
 
-/// Calendar period in Almaty time; [unit] is what one bar of the chart covers.
-enum StatsPeriod {
-  day('hour'),
-  week('day'),
-  month('day'),
-  year('month');
-
-  const StatsPeriod(this.unit);
-
-  final String unit;
-}
-
-/// Chosen period and a day inside it; null — today.
-typedef StatsQuery = ({StatsPeriod period, DateTime? date});
-
-/// Charges that ended in a period, as the month close counts them.
-class StatsTotals {
-  const StatsTotals({
-    required this.revenue,
-    required this.energyWh,
-    required this.sessions,
-    this.failedSessions = 0,
-    this.chargeSeconds = 0,
-  });
-
-  /// Tiyn.
-  final int revenue;
-
-  /// Of the interrupted ones too, like [chargeSeconds].
-  final int energyWh;
-
-  /// Completed ones.
-  final int sessions;
-  final int failedSessions;
-  final int chargeSeconds;
-
-  int? get averageCheck => sessions == 0 ? null : revenue ~/ sessions;
-}
-
-/// An hour, a day or a month; [from] is Almaty wall time.
-class StatsBucket {
-  const StatsBucket({
-    required this.from,
-    required this.revenue,
-    required this.sessions,
-    this.energyWh = 0,
-  });
-
-  final DateTime from;
-  final int revenue;
-  final int sessions;
-  final int energyWh;
-}
-
-/// Index of the bar [now] (Almaty wall time) falls into; null — not inside
-/// [from]…[to].
-int? barAt(
-  DateTime now,
-  List<StatsBucket> series, {
-  required DateTime from,
-  required DateTime to,
-}) => now.isBefore(from) || !now.isBefore(to)
-    ? null
-    : series.lastIndexWhere((b) => !b.from.isAfter(now));
+import 'package:zeus_core/zeus_core.dart';
 
 class StationIncome {
   const StationIncome({
@@ -124,8 +61,3 @@ class NetworkStats {
     return top;
   }
 }
-
-/// Whole percent from [previous] to [current]; null when there is nothing to
-/// compare with.
-int? growthPercent(int current, int previous) =>
-    previous == 0 ? null : ((current - previous) * 100 / previous).round();

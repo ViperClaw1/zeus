@@ -6,7 +6,6 @@ import 'package:zeus_admin/app/stats_text.dart';
 import 'package:zeus_admin/app/value_text.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/app/widgets/stats_parts.dart';
-import 'package:zeus_admin/features/stations/domain/station_stats.dart';
 import 'package:zeus_admin/features/stations/presentation/station_controller.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';

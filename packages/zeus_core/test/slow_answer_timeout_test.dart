@@ -6,7 +6,7 @@ void main() {
   Future<Duration?> timeoutOf(String path) async {
     final dio = Dio(BaseOptions(receiveTimeout: const Duration(seconds: 15)))
       ..interceptors.addAll([
-        const StationCommandTimeout(),
+        const SlowAnswerTimeout(),
         InterceptorsWrapper(
           onRequest: (o, h) => h.resolve(Response(requestOptions: o)),
         ),
@@ -14,11 +14,15 @@ void main() {
     return (await dio.post<void>(path)).requestOptions.receiveTimeout;
   }
 
-  test('commands outwait the station (40 s), the rest keep 15 s', () async {
+  test('commands and the report get 45 s, the rest keep 15 s', () async {
     const s = '/admin/stations/s1';
     expect(await timeoutOf('$s/reset'), const Duration(seconds: 45));
     expect(
       await timeoutOf('$s/connectors/c1/unlock'),
+      const Duration(seconds: 45),
+    );
+    expect(
+      await timeoutOf('/partner/reports.xlsx'),
       const Duration(seconds: 45),
     );
     expect(await timeoutOf('$s/photos'), const Duration(seconds: 15));

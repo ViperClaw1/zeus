@@ -1,32 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
-
-/// «Кнопка / Назад» (466:2642): white 36×36, radius 12.
-class CardBackButton extends StatelessWidget {
-  const CardBackButton({super.key});
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: ZeusColors.surfaceCard,
-    borderRadius: BorderRadius.circular(12),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => context.pop(),
-      child: Semantics(
-        button: true,
-        label: AppLocalizations.of(context).back,
-        child: const SizedBox.square(
-          dimension: 36,
-          child: Center(child: ZeusIcon(ZeusIcons.arrowLeft)),
-        ),
-      ),
-    ),
-  );
-}
 
 /// «Станция доступна» (217:4902): dot in the pin colour and the status.
 class StationStatusPill extends StatelessWidget {
@@ -73,8 +49,8 @@ class StationStatusPill extends StatelessWidget {
 }
 
 /// «120 кВт · Мощность» and «19 ₸ · за 1 кВт·ч» side by side.
-class StationStats extends StatelessWidget {
-  const StationStats({
+class StationFacts extends StatelessWidget {
+  const StationFacts({
     required this.maxPowerKw,
     required this.pricePerKwh,
     super.key,
@@ -173,57 +149,4 @@ class StationStatTile extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Photos 188 px, radius 24; swipe with dots when there are several, a grey
-/// box with a bolt when there are none.
-class StationPhotos extends StatefulWidget {
-  const StationPhotos({required this.urls, super.key});
-
-  final List<String> urls;
-
-  @override
-  State<StationPhotos> createState() => _StationPhotosState();
-}
-
-class _StationPhotosState extends State<StationPhotos> {
-  var _page = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final urls = widget.urls;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        height: 188,
-        color: ZeusColors.borderDefault,
-        child: urls.isEmpty
-            ? const Center(child: ZeusIcon(ZeusIcons.bolt, size: 48))
-            : Stack(
-                children: [
-                  PageView(
-                    onPageChanged: (i) => setState(() => _page = i),
-                    children: [
-                      for (final url in urls)
-                        Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                    ],
-                  ),
-                  if (urls.length > 1)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 12,
-                      child: Center(
-                        child: ZeusPageDots(count: urls.length, index: _page),
-                      ),
-                    ),
-                ],
-              ),
-      ),
-    );
-  }
 }

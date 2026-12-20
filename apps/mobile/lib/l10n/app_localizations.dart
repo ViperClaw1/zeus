@@ -368,12 +368,6 @@ abstract class AppLocalizations {
   /// **'Нет доступа'**
   String get errorForbidden;
 
-  /// No description provided for @partnerHome.
-  ///
-  /// In ru, this message translates to:
-  /// **'Кабинет партнёра появится здесь'**
-  String get partnerHome;
-
   /// No description provided for @profile.
   ///
   /// In ru, this message translates to:
@@ -1051,6 +1045,750 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Корректировка'**
   String get opAdjustment;
+
+  /// No description provided for @errorStorageUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы временно недоступны. Попробуйте позже.'**
+  String get errorStorageUnavailable;
+
+  /// No description provided for @partnerTabHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get partnerTabHome;
+
+  /// No description provided for @partnerTabStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станции'**
+  String get partnerTabStations;
+
+  /// No description provided for @partnerTabFinance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансы'**
+  String get partnerTabFinance;
+
+  /// No description provided for @partnerRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёр'**
+  String get partnerRole;
+
+  /// No description provided for @partnerGreeting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добрый день, {name}'**
+  String partnerGreeting(String name);
+
+  /// No description provided for @partnerStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{{n} станция} few{{n} станции} other{{n} станций}}'**
+  String partnerStations(int n);
+
+  /// No description provided for @partnerShareFor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша доля за {month}'**
+  String partnerShareFor(String month);
+
+  /// No description provided for @partnerShareLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля появится после закрытия первого месяца'**
+  String get partnerShareLater;
+
+  /// No description provided for @partnerDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее'**
+  String get partnerDetails;
+
+  /// No description provided for @partnerOwed.
+  ///
+  /// In ru, this message translates to:
+  /// **'К выплате'**
+  String get partnerOwed;
+
+  /// No description provided for @partnerIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get partnerIncome;
+
+  /// No description provided for @partnerPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'{p, select, day{День} week{Неделя} month{Месяц} year{Год} other{}}'**
+  String partnerPeriod(String p);
+
+  /// No description provided for @partnerKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'кВт·ч'**
+  String get partnerKwh;
+
+  /// No description provided for @partnerSessionsLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессии'**
+  String get partnerSessionsLabel;
+
+  /// No description provided for @partnerRevenue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка'**
+  String get partnerRevenue;
+
+  /// No description provided for @partnerAttention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуют внимания'**
+  String get partnerAttention;
+
+  /// No description provided for @partnerStationLost.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} не на связи'**
+  String partnerStationLost(String number);
+
+  /// No description provided for @partnerMyStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои станции'**
+  String get partnerMyStations;
+
+  /// No description provided for @partnerAllCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все {n}'**
+  String partnerAllCount(int n);
+
+  /// No description provided for @partnerAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get partnerAll;
+
+  /// No description provided for @partnerNoStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станций пока нет'**
+  String get partnerNoStations;
+
+  /// No description provided for @partnerNothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не нашлось'**
+  String get partnerNothingFound;
+
+  /// No description provided for @partnerSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер или адрес'**
+  String get partnerSearchHint;
+
+  /// No description provided for @partnerAllStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего'**
+  String get partnerAllStations;
+
+  /// No description provided for @partnerOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Онлайн'**
+  String get partnerOnline;
+
+  /// No description provided for @partnerOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Офлайн'**
+  String get partnerOffline;
+
+  /// No description provided for @partnerDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключена'**
+  String get partnerDisabled;
+
+  /// No description provided for @partnerStationCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряжает'**
+  String get partnerStationCharging;
+
+  /// No description provided for @partnerFaulted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get partnerFaulted;
+
+  /// No description provided for @partnerToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get partnerToday;
+
+  /// No description provided for @partnerYesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вчера'**
+  String get partnerYesterday;
+
+  /// No description provided for @partnerConnectors.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коннекторы'**
+  String get partnerConnectors;
+
+  /// No description provided for @partnerNoLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет связи'**
+  String get partnerNoLink;
+
+  /// No description provided for @partnerNoLinkHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать новую зарядку нельзя, пока связь не восстановится'**
+  String get partnerNoLinkHint;
+
+  /// No description provided for @partnerFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} свободно'**
+  String partnerFree(int n);
+
+  /// No description provided for @partnerCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{{n} заряжает} other{{n} заряжают}}'**
+  String partnerCharging(int n);
+
+  /// No description provided for @partnerChargeTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заряд'**
+  String get partnerChargeTime;
+
+  /// No description provided for @partnerHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} ч'**
+  String partnerHours(int n);
+
+  /// No description provided for @partnerAverageSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средняя сессия'**
+  String get partnerAverageSession;
+
+  /// No description provided for @partnerTariff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф'**
+  String get partnerTariff;
+
+  /// No description provided for @partnerPricePerKwh.
+  ///
+  /// In ru, this message translates to:
+  /// **'{price} / кВт·ч'**
+  String partnerPricePerKwh(String price);
+
+  /// No description provided for @partnerRecentSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние сессии'**
+  String get partnerRecentSessions;
+
+  /// No description provided for @partnerNoSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядок пока нет'**
+  String get partnerNoSessions;
+
+  /// No description provided for @partnerSessionActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'идёт'**
+  String get partnerSessionActive;
+
+  /// No description provided for @partnerSessionEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'без зарядки'**
+  String get partnerSessionEmpty;
+
+  /// No description provided for @partnerPort.
+  ///
+  /// In ru, this message translates to:
+  /// **'порт {n}'**
+  String partnerPort(int n);
+
+  /// No description provided for @partnerStationStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика станции'**
+  String get partnerStationStats;
+
+  /// No description provided for @partnerReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезагрузить станцию'**
+  String get partnerReset;
+
+  /// No description provided for @partnerWriteSupport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Написать в поддержку'**
+  String get partnerWriteSupport;
+
+  /// No description provided for @partnerResetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезагрузить {number}?'**
+  String partnerResetTitle(String number);
+
+  /// No description provided for @partnerResetText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция будет недоступна 1–2 минуты.'**
+  String get partnerResetText;
+
+  /// No description provided for @partnerResetCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{Сейчас идёт {n} зарядка — она завершится, клиент получит чек.} few{Сейчас идут {n} зарядки — они завершатся, клиенты получат чеки.} other{Сейчас идут {n} зарядок — они завершатся, клиенты получат чеки.}}'**
+  String partnerResetCharging(int n);
+
+  /// No description provided for @partnerResetYes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да, перезагрузить'**
+  String get partnerResetYes;
+
+  /// No description provided for @partnerResetSureTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точно перезагрузить?'**
+  String get partnerResetSureTitle;
+
+  /// No description provided for @partnerResetSureText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить команду для {number} будет нельзя.'**
+  String partnerResetSureText(String number);
+
+  /// No description provided for @partnerResetSureCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{Зарядка {n} клиента прервётся. Отменить команду будет нельзя.} other{Зарядка {n} клиентов прервётся. Отменить команду будет нельзя.}}'**
+  String partnerResetSureCharging(int n);
+
+  /// No description provided for @partnerResetNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезагрузить сейчас'**
+  String get partnerResetNow;
+
+  /// No description provided for @partnerResetRunning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправляем команду…'**
+  String get partnerResetRunning;
+
+  /// No description provided for @partnerResetWait.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ждём ответа станции, обычно это до 30 секунд.'**
+  String get partnerResetWait;
+
+  /// No description provided for @partnerResetDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция перезагружается'**
+  String get partnerResetDone;
+
+  /// No description provided for @partnerResetDoneText.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} приняла команду и вернётся на связь через 1–2 минуты.'**
+  String partnerResetDoneText(String number);
+
+  /// No description provided for @partnerResetNotDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось перезагрузить'**
+  String get partnerResetNotDone;
+
+  /// No description provided for @partnerResetRejected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция отказалась выполнить команду. Попробуйте позже или напишите в поддержку.'**
+  String get partnerResetRejected;
+
+  /// No description provided for @partnerResetFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция не ответила. Попробуйте позже.'**
+  String get partnerResetFailed;
+
+  /// No description provided for @partnerBackToStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуться к станции'**
+  String get partnerBackToStation;
+
+  /// No description provided for @partnerStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get partnerStats;
+
+  /// No description provided for @partnerConsumption.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit, select, hour{Потребление по часам} day{Потребление по дням} month{Потребление по месяцам} other{}}'**
+  String partnerConsumption(String unit);
+
+  /// No description provided for @partnerTrend.
+  ///
+  /// In ru, this message translates to:
+  /// **'{p, select, day{{percent}% к вчера} week{{percent}% к прошлой неделе} month{{percent}% к прошлому месяцу} year{{percent}% к прошлому году} other{}}'**
+  String partnerTrend(String percent, String p);
+
+  /// No description provided for @partnerByConnector.
+  ///
+  /// In ru, this message translates to:
+  /// **'По коннекторам'**
+  String get partnerByConnector;
+
+  /// No description provided for @partnerSessionsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n, plural, one{{n} сессия} few{{n} сессии} other{{n} сессий}}'**
+  String partnerSessionsCount(int n);
+
+  /// No description provided for @partnerLoad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загруженность'**
+  String get partnerLoad;
+
+  /// No description provided for @partnerPeak.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit, select, hour{Пиковый час} day{Пиковый день} month{Пиковый месяц} other{}}'**
+  String partnerPeak(String unit);
+
+  /// No description provided for @partnerQuiet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Самое тихое время'**
+  String get partnerQuiet;
+
+  /// No description provided for @partnerCurrentMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'За {month}, предварительно'**
+  String partnerCurrentMonth(String month);
+
+  /// No description provided for @partnerAccruals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начисления'**
+  String get partnerAccruals;
+
+  /// No description provided for @partnerMonthHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выручка {revenue} · расходы {opex}'**
+  String partnerMonthHint(String revenue, String opex);
+
+  /// No description provided for @partnerShareBase.
+  ///
+  /// In ru, this message translates to:
+  /// **'База для доли'**
+  String get partnerShareBase;
+
+  /// No description provided for @partnerShareRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'доля {rate}'**
+  String partnerShareRate(String rate);
+
+  /// No description provided for @partnerPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплачено'**
+  String get partnerPaid;
+
+  /// No description provided for @partnerPaidTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплачено {amount}'**
+  String partnerPaidTotal(String amount);
+
+  /// No description provided for @partnerAccruedTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начислено {amount}'**
+  String partnerAccruedTotal(String amount);
+
+  /// No description provided for @partnerPayouts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплаты'**
+  String get partnerPayouts;
+
+  /// No description provided for @partnerNoPayouts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выплат пока нет'**
+  String get partnerNoPayouts;
+
+  /// No description provided for @partnerPaymentOrder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёжное поручение № {number}'**
+  String partnerPaymentOrder(String number);
+
+  /// No description provided for @partnerDocuments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get partnerDocuments;
+
+  /// No description provided for @partnerReport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёт Excel'**
+  String get partnerReport;
+
+  /// No description provided for @partnerReportHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессии, расходы и доля за любой период'**
+  String get partnerReportHint;
+
+  /// No description provided for @partnerReportAllStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все станции'**
+  String get partnerReportAllStations;
+
+  /// No description provided for @partnerReportPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get partnerReportPeriod;
+
+  /// No description provided for @partnerReportTooLong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите период не длиннее 366 дней'**
+  String get partnerReportTooLong;
+
+  /// No description provided for @partnerReportContents.
+  ///
+  /// In ru, this message translates to:
+  /// **'В файле все сессии периода, расходы и доля за закрытые месяцы.'**
+  String get partnerReportContents;
+
+  /// No description provided for @partnerReportBuild.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сформировать отчёт'**
+  String get partnerReportBuild;
+
+  /// No description provided for @partnerCompany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компания и реквизиты'**
+  String get partnerCompany;
+
+  /// No description provided for @partnerCompanyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'БИН, счёт для выплат'**
+  String get partnerCompanyHint;
+
+  /// No description provided for @partnerContract.
+  ///
+  /// In ru, this message translates to:
+  /// **'Договор и условия'**
+  String get partnerContract;
+
+  /// No description provided for @partnerContractHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёрский договор'**
+  String get partnerContractHint;
+
+  /// No description provided for @partnerContractNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёрский договор № {number}'**
+  String partnerContractNumber(String number);
+
+  /// No description provided for @partnerSupportHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чат с ZEUS'**
+  String get partnerSupportHint;
+
+  /// No description provided for @partnerLogoutTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get partnerLogoutTitle;
+
+  /// No description provided for @partnerLogoutText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы войти снова, понадобится SMS-код.'**
+  String get partnerLogoutText;
+
+  /// No description provided for @partnerLogoutPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чтобы войти снова, понадобится SMS-код на номер {phone}'**
+  String partnerLogoutPhone(String phone);
+
+  /// No description provided for @partnerCompanyCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Компания'**
+  String get partnerCompanyCard;
+
+  /// No description provided for @partnerCompanyName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get partnerCompanyName;
+
+  /// No description provided for @partnerTaxId.
+  ///
+  /// In ru, this message translates to:
+  /// **'БИН / ИНН'**
+  String get partnerTaxId;
+
+  /// No description provided for @partnerContact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контактное лицо'**
+  String get partnerContact;
+
+  /// No description provided for @partnerLoginPhone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон для входа'**
+  String get partnerLoginPhone;
+
+  /// No description provided for @partnerBank.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк'**
+  String get partnerBank;
+
+  /// No description provided for @partnerAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get partnerAccount;
+
+  /// No description provided for @partnerSchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'График'**
+  String get partnerSchedule;
+
+  /// No description provided for @partnerMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежемесячно'**
+  String get partnerMonthly;
+
+  /// No description provided for @partnerShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля партнёра'**
+  String get partnerShare;
+
+  /// No description provided for @partnerRequisitesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как изменить реквизиты'**
+  String get partnerRequisitesTitle;
+
+  /// No description provided for @partnerRequisitesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Через поддержку ZEUS — так мы защищаем ваши выплаты'**
+  String get partnerRequisitesHint;
+
+  /// No description provided for @partnerContractCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёрский договор'**
+  String get partnerContractCard;
+
+  /// No description provided for @partnerContractActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действует'**
+  String get partnerContractActive;
+
+  /// No description provided for @partnerContractOver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Истёк'**
+  String get partnerContractOver;
+
+  /// No description provided for @partnerContractDates.
+  ///
+  /// In ru, this message translates to:
+  /// **'с {from} до {to}'**
+  String partnerContractDates(String from, String to);
+
+  /// No description provided for @partnerContractOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'с {from}, бессрочный'**
+  String partnerContractOpen(String from);
+
+  /// No description provided for @partnerTerms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Условия'**
+  String get partnerTerms;
+
+  /// No description provided for @partnerMaintenance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обслуживание станций'**
+  String get partnerMaintenance;
+
+  /// No description provided for @partnerNoDocuments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документов пока нет'**
+  String get partnerNoDocuments;
+
+  /// No description provided for @partnerKb.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} КБ'**
+  String partnerKb(int n);
+
+  /// No description provided for @partnerMb.
+  ///
+  /// In ru, this message translates to:
+  /// **'{n} МБ'**
+  String partnerMb(String n);
 }
 
 class _AppLocalizationsDelegate

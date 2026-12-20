@@ -23,13 +23,13 @@ extension FailureMessage on AppFailure {
     StationOfflineFailure() => l10n.errorStationOffline,
     ValidationFailure() => l10n.errorValidation,
     BalanceNotZeroFailure() => l10n.errorBalanceNotZero,
+    StorageUnavailableFailure() => l10n.errorStorageUnavailable,
     // Months, payouts, accounts and uploads are the admin's.
     UnsupportedDocumentFailure() ||
     StationExistsFailure() ||
     ConnectorInUseFailure() ||
     UnsupportedPhotoFailure() ||
     PayloadTooLargeFailure() ||
-    StorageUnavailableFailure() ||
     UserExistsFailure() ||
     PartnerHasHistoryFailure() ||
     CannotChangeSelfFailure() ||

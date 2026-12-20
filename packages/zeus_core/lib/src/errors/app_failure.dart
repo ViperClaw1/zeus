@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 /// Every error the UI can show. Built from RFC 9457 `Problem.code`
@@ -11,7 +13,7 @@ sealed class AppFailure implements Exception {
     final response = error.response;
     if (response == null) return const NetworkFailure();
 
-    final data = response.data;
+    final data = _problem(response.data);
     final code = data is Map<String, dynamic> ? data['code'] as String? : null;
     final retryAfter = int.tryParse(
       response.headers.value('retry-after') ?? '',
@@ -54,6 +56,16 @@ sealed class AppFailure implements Exception {
       (404, _) => const NotFoundFailure(),
       _ => UnknownFailure(error),
     };
+  }
+}
+
+/// A file download (`ResponseType.bytes`) gets its `Problem` as bytes too.
+Object? _problem(Object? data) {
+  if (data is! List<int>) return data;
+  try {
+    return jsonDecode(utf8.decode(data));
+  } on FormatException {
+    return null;
   }
 }
 

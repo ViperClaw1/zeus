@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:zeus_admin/app/value_text.dart';
-import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
+import 'package:zeus_core/zeus_core.dart';
 
 /// Numbers and dates of the finance section in the interface language.
 extension StatsText on AppLocalizations {

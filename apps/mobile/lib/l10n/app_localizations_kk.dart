@@ -161,9 +161,6 @@ class AppLocalizationsKk extends AppLocalizations {
   String get errorForbidden => 'Қолжетімділік жоқ';
 
   @override
-  String get partnerHome => 'Серіктес кабинеті осында болады';
-
-  @override
   String get profile => 'Профиль';
 
   @override
@@ -536,4 +533,486 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get opAdjustment => 'Түзету';
+
+  @override
+  String get errorStorageUnavailable =>
+      'Файлдар уақытша қолжетімсіз. Кейінірек қайталаңыз.';
+
+  @override
+  String get partnerTabHome => 'Басты бет';
+
+  @override
+  String get partnerTabStations => 'Станциялар';
+
+  @override
+  String get partnerTabFinance => 'Қаржы';
+
+  @override
+  String get partnerRole => 'Серіктес';
+
+  @override
+  String partnerGreeting(String name) {
+    return 'Қайырлы күн, $name';
+  }
+
+  @override
+  String partnerStations(int n) {
+    return '$n станция';
+  }
+
+  @override
+  String partnerShareFor(String month) {
+    return '$month айындағы үлесіңіз';
+  }
+
+  @override
+  String get partnerShareLater => 'Үлес алғашқы ай жабылғаннан кейін көрінеді';
+
+  @override
+  String get partnerDetails => 'Толығырақ';
+
+  @override
+  String get partnerOwed => 'Төленуге тиіс';
+
+  @override
+  String get partnerIncome => 'Табыс';
+
+  @override
+  String partnerPeriod(String p) {
+    String _temp0 = intl.Intl.selectLogic(
+      p,
+      {
+        'day': 'Күн',
+        'week': 'Апта',
+        'month': 'Ай',
+        'year': 'Жыл',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerKwh => 'кВт·сағ';
+
+  @override
+  String get partnerSessionsLabel => 'Сессиялар';
+
+  @override
+  String get partnerRevenue => 'Түсім';
+
+  @override
+  String get partnerAttention => 'Назар аударыңыз';
+
+  @override
+  String partnerStationLost(String number) {
+    return '$number байланыста емес';
+  }
+
+  @override
+  String get partnerMyStations => 'Менің станцияларым';
+
+  @override
+  String partnerAllCount(int n) {
+    return 'Барлығы $n';
+  }
+
+  @override
+  String get partnerAll => 'Барлығы';
+
+  @override
+  String get partnerNoStations => 'Әзірге станция жоқ';
+
+  @override
+  String get partnerNothingFound => 'Ештеңе табылмады';
+
+  @override
+  String get partnerSearchHint => 'Нөмірі немесе мекенжайы';
+
+  @override
+  String get partnerAllStations => 'Барлығы';
+
+  @override
+  String get partnerOnline => 'Онлайн';
+
+  @override
+  String get partnerOffline => 'Офлайн';
+
+  @override
+  String get partnerDisabled => 'Өшірілген';
+
+  @override
+  String get partnerStationCharging => 'Зарядтап жатыр';
+
+  @override
+  String get partnerFaulted => 'Қате';
+
+  @override
+  String get partnerToday => 'Бүгін';
+
+  @override
+  String get partnerYesterday => 'Кеше';
+
+  @override
+  String get partnerConnectors => 'Коннекторлар';
+
+  @override
+  String get partnerNoLink => 'Байланыс жоқ';
+
+  @override
+  String get partnerNoLinkHint =>
+      'Байланыс қалпына келгенше жаңа зарядтауды бастау мүмкін емес';
+
+  @override
+  String partnerFree(int n) {
+    return '$n бос';
+  }
+
+  @override
+  String partnerCharging(int n) {
+    return '$n зарядтап жатыр';
+  }
+
+  @override
+  String get partnerChargeTime => 'Зарядтау';
+
+  @override
+  String partnerHours(int n) {
+    return '$n сағ';
+  }
+
+  @override
+  String get partnerAverageSession => 'Орташа сессия';
+
+  @override
+  String get partnerTariff => 'Тариф';
+
+  @override
+  String partnerPricePerKwh(String price) {
+    return '$price / кВт·сағ';
+  }
+
+  @override
+  String get partnerRecentSessions => 'Соңғы сессиялар';
+
+  @override
+  String get partnerNoSessions => 'Әзірге зарядтау жоқ';
+
+  @override
+  String get partnerSessionActive => 'жүріп жатыр';
+
+  @override
+  String get partnerSessionEmpty => 'зарядтаусыз';
+
+  @override
+  String partnerPort(int n) {
+    return 'порт $n';
+  }
+
+  @override
+  String get partnerStationStats => 'Станция статистикасы';
+
+  @override
+  String get partnerReset => 'Станцияны қайта жүктеу';
+
+  @override
+  String get partnerWriteSupport => 'Қолдау қызметіне жазу';
+
+  @override
+  String partnerResetTitle(String number) {
+    return '$number қайта жүктелсін бе?';
+  }
+
+  @override
+  String get partnerResetText => 'Станция 1–2 минут қолжетімсіз болады.';
+
+  @override
+  String partnerResetCharging(int n) {
+    return 'Қазір $n зарядтау жүріп жатыр — олар аяқталады, клиенттер чек алады.';
+  }
+
+  @override
+  String get partnerResetYes => 'Иә, қайта жүктеу';
+
+  @override
+  String get partnerResetSureTitle => 'Шынымен қайта жүктелсін бе?';
+
+  @override
+  String partnerResetSureText(String number) {
+    return '$number үшін пәрменді қайтару мүмкін емес.';
+  }
+
+  @override
+  String partnerResetSureCharging(int n) {
+    return '$n клиенттің зарядтауы үзіледі. Пәрменді қайтару мүмкін емес.';
+  }
+
+  @override
+  String get partnerResetNow => 'Қазір қайта жүктеу';
+
+  @override
+  String get partnerResetRunning => 'Пәрмен жіберілуде…';
+
+  @override
+  String get partnerResetWait =>
+      'Станцияның жауабын күтудеміз, әдетте 30 секундқа дейін.';
+
+  @override
+  String get partnerResetDone => 'Станция қайта жүктелуде';
+
+  @override
+  String partnerResetDoneText(String number) {
+    return '$number пәрменді қабылдады, 1–2 минуттан кейін байланысқа шығады.';
+  }
+
+  @override
+  String get partnerResetNotDone => 'Қайта жүктеу мүмкін болмады';
+
+  @override
+  String get partnerResetRejected =>
+      'Станция пәрменді орындаудан бас тартты. Кейінірек қайталаңыз немесе қолдау қызметіне жазыңыз.';
+
+  @override
+  String get partnerResetFailed =>
+      'Станция жауап бермеді. Кейінірек қайталаңыз.';
+
+  @override
+  String get partnerBackToStation => 'Станцияға оралу';
+
+  @override
+  String get partnerStats => 'Статистика';
+
+  @override
+  String partnerConsumption(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Сағат бойынша тұтыну',
+        'day': 'Күн бойынша тұтыну',
+        'month': 'Ай бойынша тұтыну',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partnerTrend(String percent, String p) {
+    String _temp0 = intl.Intl.selectLogic(
+      p,
+      {
+        'day': 'Кешеге қарағанда $percent%',
+        'week': 'Өткен аптаға қарағанда $percent%',
+        'month': 'Өткен айға қарағанда $percent%',
+        'year': 'Өткен жылға қарағанда $percent%',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerByConnector => 'Коннекторлар бойынша';
+
+  @override
+  String partnerSessionsCount(int n) {
+    return '$n сессия';
+  }
+
+  @override
+  String get partnerLoad => 'Жүктеме';
+
+  @override
+  String partnerPeak(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Ең жүктелген сағат',
+        'day': 'Ең жүктелген күн',
+        'month': 'Ең жүктелген ай',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerQuiet => 'Ең тыныш уақыт';
+
+  @override
+  String partnerCurrentMonth(String month) {
+    return '$month, алдын ала';
+  }
+
+  @override
+  String get partnerAccruals => 'Есептелген үлес';
+
+  @override
+  String partnerMonthHint(String revenue, String opex) {
+    return 'Түсім $revenue · шығын $opex';
+  }
+
+  @override
+  String get partnerShareBase => 'Үлес базасы';
+
+  @override
+  String partnerShareRate(String rate) {
+    return 'үлес $rate';
+  }
+
+  @override
+  String get partnerPaid => 'Төленді';
+
+  @override
+  String partnerPaidTotal(String amount) {
+    return 'Төленді $amount';
+  }
+
+  @override
+  String partnerAccruedTotal(String amount) {
+    return 'Есептелді $amount';
+  }
+
+  @override
+  String get partnerPayouts => 'Төлемдер';
+
+  @override
+  String get partnerNoPayouts => 'Әзірге төлемдер жоқ';
+
+  @override
+  String partnerPaymentOrder(String number) {
+    return '№ $number төлем тапсырмасы';
+  }
+
+  @override
+  String get partnerDocuments => 'Құжаттар';
+
+  @override
+  String get partnerReport => 'Excel есебі';
+
+  @override
+  String get partnerReportHint =>
+      'Кез келген кезеңдегі сессиялар, шығындар және үлес';
+
+  @override
+  String get partnerReportAllStations => 'Барлық станциялар';
+
+  @override
+  String get partnerReportPeriod => 'Кезең';
+
+  @override
+  String get partnerReportTooLong => '366 күннен аспайтын кезеңді таңдаңыз';
+
+  @override
+  String get partnerReportContents =>
+      'Файлда кезеңдегі барлық сессиялар, жабылған айлардың шығындары мен үлесі бар.';
+
+  @override
+  String get partnerReportBuild => 'Есепті құру';
+
+  @override
+  String get partnerCompany => 'Компания және деректемелер';
+
+  @override
+  String get partnerCompanyHint => 'БСН, төлем шоты';
+
+  @override
+  String get partnerContract => 'Шарт және талаптар';
+
+  @override
+  String get partnerContractHint => 'Серіктестік шарт';
+
+  @override
+  String partnerContractNumber(String number) {
+    return '№ $number серіктестік шарт';
+  }
+
+  @override
+  String get partnerSupportHint => 'ZEUS-пен чат';
+
+  @override
+  String get partnerLogoutTitle => 'Аккаунттан шығасыз ба?';
+
+  @override
+  String get partnerLogoutText => 'Қайта кіру үшін SMS-код қажет болады.';
+
+  @override
+  String partnerLogoutPhone(String phone) {
+    return 'Қайта кіру үшін $phone нөміріне SMS-код қажет болады';
+  }
+
+  @override
+  String get partnerCompanyCard => 'Компания';
+
+  @override
+  String get partnerCompanyName => 'Атауы';
+
+  @override
+  String get partnerTaxId => 'БСН / ЖСН';
+
+  @override
+  String get partnerContact => 'Байланыс тұлғасы';
+
+  @override
+  String get partnerLoginPhone => 'Кіру телефоны';
+
+  @override
+  String get partnerBank => 'Банк';
+
+  @override
+  String get partnerAccount => 'Шот';
+
+  @override
+  String get partnerSchedule => 'Кесте';
+
+  @override
+  String get partnerMonthly => 'Ай сайын';
+
+  @override
+  String get partnerShare => 'Серіктес үлесі';
+
+  @override
+  String get partnerRequisitesTitle => 'Деректемелерді қалай өзгертуге болады';
+
+  @override
+  String get partnerRequisitesHint =>
+      'ZEUS қолдау қызметі арқылы — төлемдеріңізді осылай қорғаймыз';
+
+  @override
+  String get partnerContractCard => 'Серіктестік шарт';
+
+  @override
+  String get partnerContractActive => 'Қолданыста';
+
+  @override
+  String get partnerContractOver => 'Мерзімі өтті';
+
+  @override
+  String partnerContractDates(String from, String to) {
+    return '$from — $to';
+  }
+
+  @override
+  String partnerContractOpen(String from) {
+    return '$from бастап, мерзімсіз';
+  }
+
+  @override
+  String get partnerTerms => 'Талаптар';
+
+  @override
+  String get partnerMaintenance => 'Станцияларға қызмет көрсету';
+
+  @override
+  String get partnerNoDocuments => 'Әзірге құжаттар жоқ';
+
+  @override
+  String partnerKb(int n) {
+    return '$n КБ';
+  }
+
+  @override
+  String partnerMb(String n) {
+    return '$n МБ';
+  }
 }

@@ -161,9 +161,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorForbidden => 'Нет доступа';
 
   @override
-  String get partnerHome => 'Кабинет партнёра появится здесь';
-
-  @override
   String get profile => 'Профиль';
 
   @override
@@ -535,4 +532,517 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get opAdjustment => 'Корректировка';
+
+  @override
+  String get errorStorageUnavailable =>
+      'Файлы временно недоступны. Попробуйте позже.';
+
+  @override
+  String get partnerTabHome => 'Главная';
+
+  @override
+  String get partnerTabStations => 'Станции';
+
+  @override
+  String get partnerTabFinance => 'Финансы';
+
+  @override
+  String get partnerRole => 'Партнёр';
+
+  @override
+  String partnerGreeting(String name) {
+    return 'Добрый день, $name';
+  }
+
+  @override
+  String partnerStations(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n станций',
+      few: '$n станции',
+      one: '$n станция',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partnerShareFor(String month) {
+    return 'Ваша доля за $month';
+  }
+
+  @override
+  String get partnerShareLater => 'Доля появится после закрытия первого месяца';
+
+  @override
+  String get partnerDetails => 'Подробнее';
+
+  @override
+  String get partnerOwed => 'К выплате';
+
+  @override
+  String get partnerIncome => 'Доход';
+
+  @override
+  String partnerPeriod(String p) {
+    String _temp0 = intl.Intl.selectLogic(
+      p,
+      {
+        'day': 'День',
+        'week': 'Неделя',
+        'month': 'Месяц',
+        'year': 'Год',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerKwh => 'кВт·ч';
+
+  @override
+  String get partnerSessionsLabel => 'Сессии';
+
+  @override
+  String get partnerRevenue => 'Выручка';
+
+  @override
+  String get partnerAttention => 'Требуют внимания';
+
+  @override
+  String partnerStationLost(String number) {
+    return '$number не на связи';
+  }
+
+  @override
+  String get partnerMyStations => 'Мои станции';
+
+  @override
+  String partnerAllCount(int n) {
+    return 'Все $n';
+  }
+
+  @override
+  String get partnerAll => 'Все';
+
+  @override
+  String get partnerNoStations => 'Станций пока нет';
+
+  @override
+  String get partnerNothingFound => 'Ничего не нашлось';
+
+  @override
+  String get partnerSearchHint => 'Номер или адрес';
+
+  @override
+  String get partnerAllStations => 'Всего';
+
+  @override
+  String get partnerOnline => 'Онлайн';
+
+  @override
+  String get partnerOffline => 'Офлайн';
+
+  @override
+  String get partnerDisabled => 'Отключена';
+
+  @override
+  String get partnerStationCharging => 'Заряжает';
+
+  @override
+  String get partnerFaulted => 'Ошибка';
+
+  @override
+  String get partnerToday => 'Сегодня';
+
+  @override
+  String get partnerYesterday => 'Вчера';
+
+  @override
+  String get partnerConnectors => 'Коннекторы';
+
+  @override
+  String get partnerNoLink => 'Нет связи';
+
+  @override
+  String get partnerNoLinkHint =>
+      'Начать новую зарядку нельзя, пока связь не восстановится';
+
+  @override
+  String partnerFree(int n) {
+    return '$n свободно';
+  }
+
+  @override
+  String partnerCharging(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n заряжают',
+      one: '$n заряжает',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerChargeTime => 'Заряд';
+
+  @override
+  String partnerHours(int n) {
+    return '$n ч';
+  }
+
+  @override
+  String get partnerAverageSession => 'Средняя сессия';
+
+  @override
+  String get partnerTariff => 'Тариф';
+
+  @override
+  String partnerPricePerKwh(String price) {
+    return '$price / кВт·ч';
+  }
+
+  @override
+  String get partnerRecentSessions => 'Последние сессии';
+
+  @override
+  String get partnerNoSessions => 'Зарядок пока нет';
+
+  @override
+  String get partnerSessionActive => 'идёт';
+
+  @override
+  String get partnerSessionEmpty => 'без зарядки';
+
+  @override
+  String partnerPort(int n) {
+    return 'порт $n';
+  }
+
+  @override
+  String get partnerStationStats => 'Статистика станции';
+
+  @override
+  String get partnerReset => 'Перезагрузить станцию';
+
+  @override
+  String get partnerWriteSupport => 'Написать в поддержку';
+
+  @override
+  String partnerResetTitle(String number) {
+    return 'Перезагрузить $number?';
+  }
+
+  @override
+  String get partnerResetText => 'Станция будет недоступна 1–2 минуты.';
+
+  @override
+  String partnerResetCharging(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Сейчас идут $n зарядок — они завершатся, клиенты получат чеки.',
+      few: 'Сейчас идут $n зарядки — они завершатся, клиенты получат чеки.',
+      one: 'Сейчас идёт $n зарядка — она завершится, клиент получит чек.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerResetYes => 'Да, перезагрузить';
+
+  @override
+  String get partnerResetSureTitle => 'Точно перезагрузить?';
+
+  @override
+  String partnerResetSureText(String number) {
+    return 'Отменить команду для $number будет нельзя.';
+  }
+
+  @override
+  String partnerResetSureCharging(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Зарядка $n клиентов прервётся. Отменить команду будет нельзя.',
+      one: 'Зарядка $n клиента прервётся. Отменить команду будет нельзя.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerResetNow => 'Перезагрузить сейчас';
+
+  @override
+  String get partnerResetRunning => 'Отправляем команду…';
+
+  @override
+  String get partnerResetWait =>
+      'Ждём ответа станции, обычно это до 30 секунд.';
+
+  @override
+  String get partnerResetDone => 'Станция перезагружается';
+
+  @override
+  String partnerResetDoneText(String number) {
+    return '$number приняла команду и вернётся на связь через 1–2 минуты.';
+  }
+
+  @override
+  String get partnerResetNotDone => 'Не удалось перезагрузить';
+
+  @override
+  String get partnerResetRejected =>
+      'Станция отказалась выполнить команду. Попробуйте позже или напишите в поддержку.';
+
+  @override
+  String get partnerResetFailed => 'Станция не ответила. Попробуйте позже.';
+
+  @override
+  String get partnerBackToStation => 'Вернуться к станции';
+
+  @override
+  String get partnerStats => 'Статистика';
+
+  @override
+  String partnerConsumption(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Потребление по часам',
+        'day': 'Потребление по дням',
+        'month': 'Потребление по месяцам',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partnerTrend(String percent, String p) {
+    String _temp0 = intl.Intl.selectLogic(
+      p,
+      {
+        'day': '$percent% к вчера',
+        'week': '$percent% к прошлой неделе',
+        'month': '$percent% к прошлому месяцу',
+        'year': '$percent% к прошлому году',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerByConnector => 'По коннекторам';
+
+  @override
+  String partnerSessionsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n сессий',
+      few: '$n сессии',
+      one: '$n сессия',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerLoad => 'Загруженность';
+
+  @override
+  String partnerPeak(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Пиковый час',
+        'day': 'Пиковый день',
+        'month': 'Пиковый месяц',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partnerQuiet => 'Самое тихое время';
+
+  @override
+  String partnerCurrentMonth(String month) {
+    return 'За $month, предварительно';
+  }
+
+  @override
+  String get partnerAccruals => 'Начисления';
+
+  @override
+  String partnerMonthHint(String revenue, String opex) {
+    return 'Выручка $revenue · расходы $opex';
+  }
+
+  @override
+  String get partnerShareBase => 'База для доли';
+
+  @override
+  String partnerShareRate(String rate) {
+    return 'доля $rate';
+  }
+
+  @override
+  String get partnerPaid => 'Выплачено';
+
+  @override
+  String partnerPaidTotal(String amount) {
+    return 'Выплачено $amount';
+  }
+
+  @override
+  String partnerAccruedTotal(String amount) {
+    return 'Начислено $amount';
+  }
+
+  @override
+  String get partnerPayouts => 'Выплаты';
+
+  @override
+  String get partnerNoPayouts => 'Выплат пока нет';
+
+  @override
+  String partnerPaymentOrder(String number) {
+    return 'Платёжное поручение № $number';
+  }
+
+  @override
+  String get partnerDocuments => 'Документы';
+
+  @override
+  String get partnerReport => 'Отчёт Excel';
+
+  @override
+  String get partnerReportHint => 'Сессии, расходы и доля за любой период';
+
+  @override
+  String get partnerReportAllStations => 'Все станции';
+
+  @override
+  String get partnerReportPeriod => 'Период';
+
+  @override
+  String get partnerReportTooLong => 'Выберите период не длиннее 366 дней';
+
+  @override
+  String get partnerReportContents =>
+      'В файле все сессии периода, расходы и доля за закрытые месяцы.';
+
+  @override
+  String get partnerReportBuild => 'Сформировать отчёт';
+
+  @override
+  String get partnerCompany => 'Компания и реквизиты';
+
+  @override
+  String get partnerCompanyHint => 'БИН, счёт для выплат';
+
+  @override
+  String get partnerContract => 'Договор и условия';
+
+  @override
+  String get partnerContractHint => 'Партнёрский договор';
+
+  @override
+  String partnerContractNumber(String number) {
+    return 'Партнёрский договор № $number';
+  }
+
+  @override
+  String get partnerSupportHint => 'Чат с ZEUS';
+
+  @override
+  String get partnerLogoutTitle => 'Выйти из аккаунта?';
+
+  @override
+  String get partnerLogoutText => 'Чтобы войти снова, понадобится SMS-код.';
+
+  @override
+  String partnerLogoutPhone(String phone) {
+    return 'Чтобы войти снова, понадобится SMS-код на номер $phone';
+  }
+
+  @override
+  String get partnerCompanyCard => 'Компания';
+
+  @override
+  String get partnerCompanyName => 'Название';
+
+  @override
+  String get partnerTaxId => 'БИН / ИНН';
+
+  @override
+  String get partnerContact => 'Контактное лицо';
+
+  @override
+  String get partnerLoginPhone => 'Телефон для входа';
+
+  @override
+  String get partnerBank => 'Банк';
+
+  @override
+  String get partnerAccount => 'Счёт';
+
+  @override
+  String get partnerSchedule => 'График';
+
+  @override
+  String get partnerMonthly => 'Ежемесячно';
+
+  @override
+  String get partnerShare => 'Доля партнёра';
+
+  @override
+  String get partnerRequisitesTitle => 'Как изменить реквизиты';
+
+  @override
+  String get partnerRequisitesHint =>
+      'Через поддержку ZEUS — так мы защищаем ваши выплаты';
+
+  @override
+  String get partnerContractCard => 'Партнёрский договор';
+
+  @override
+  String get partnerContractActive => 'Действует';
+
+  @override
+  String get partnerContractOver => 'Истёк';
+
+  @override
+  String partnerContractDates(String from, String to) {
+    return 'с $from до $to';
+  }
+
+  @override
+  String partnerContractOpen(String from) {
+    return 'с $from, бессрочный';
+  }
+
+  @override
+  String get partnerTerms => 'Условия';
+
+  @override
+  String get partnerMaintenance => 'Обслуживание станций';
+
+  @override
+  String get partnerNoDocuments => 'Документов пока нет';
+
+  @override
+  String partnerKb(int n) {
+    return '$n КБ';
+  }
+
+  @override
+  String partnerMb(String n) {
+    return '$n МБ';
+  }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zeus_mobile/features/stations/presentation/widgets/station_card_parts.dart';
+import 'package:zeus_mobile/app/widgets/card_back_button.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 

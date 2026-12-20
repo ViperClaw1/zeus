@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:zeus_mobile/app/widgets/card_back_button.dart';
 import 'package:zeus_mobile/features/stations/domain/station_qr.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/scanner_parts.dart';
-import 'package:zeus_mobile/features/stations/presentation/widgets/station_card_parts.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 

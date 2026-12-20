@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/client_home_screen.dart';
+import 'package:zeus_mobile/app/partner_routes.dart';
 import 'package:zeus_mobile/app/profile/about_screen.dart';
 import 'package:zeus_mobile/app/profile/history_screen.dart';
 import 'package:zeus_mobile/app/profile/profile_screen.dart';
@@ -131,18 +132,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(
-        path: '/partner',
-        builder: (context, _) => _placeholder(context, (l) => l.partnerHome),
-      ),
+      ...partnerRoutes,
     ],
   );
 });
-
-HomePlaceholder _placeholder(
-  BuildContext context,
-  String Function(AppLocalizations) text,
-) {
-  final l10n = AppLocalizations.of(context);
-  return HomePlaceholder(text: text(l10n), logoutLabel: l10n.logout);
-}

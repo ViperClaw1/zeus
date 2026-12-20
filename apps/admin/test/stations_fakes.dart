@@ -1,9 +1,7 @@
 import 'package:zeus_admin/app/picked_file.dart';
-import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/domain/station_draft.dart';
-import 'package:zeus_admin/features/stations/domain/station_stats.dart';
 import 'package:zeus_core/zeus_core.dart';
 
 /// Scripted stations: [stations] for `list`, [outcome] or [failure] for

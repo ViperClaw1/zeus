@@ -26,9 +26,12 @@ final authInterceptorProvider = Provider<AuthInterceptor>(
 );
 
 final dioProvider = Provider<Dio>(
-  (ref) =>
-      Dio(ref.watch(_dioOptionsProvider))
-        ..interceptors.add(ref.watch(authInterceptorProvider)),
+  (ref) => Dio(ref.watch(_dioOptionsProvider))
+    ..interceptors.addAll([
+      const SlowAnswerTimeout(),
+      const DateQueryInterceptor(),
+      ref.watch(authInterceptorProvider),
+    ]),
 );
 
 /// `interceptors: []` — auth is ours ([AuthInterceptor]), not the generator's.

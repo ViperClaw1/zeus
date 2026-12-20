@@ -10,6 +10,8 @@ import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:zeus_mobile/features/partner/data/file_sharer.dart';
+import 'package:zeus_mobile/features/partner/data/partner_repository.dart';
 import 'package:zeus_mobile/features/profile/data/profile_repository.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
@@ -19,6 +21,7 @@ import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 
 import 'features/charging/fakes.dart';
+import 'features/partner/fakes.dart';
 
 /// Scripted repository: set the next failure / role, read what was called.
 class FakeAuthRepository implements AuthRepository {
@@ -122,6 +125,8 @@ Future<ProviderContainer> pumpZeusApp(
   FakeProfile? profile,
   FakeWallet? wallet,
   FakeSessions? sessions,
+  FakePartner? partner,
+  FileSharer? sharer,
   Locale locale = const Locale('ru'),
   int balance = 12443400,
 }) async {
@@ -147,6 +152,8 @@ Future<ProviderContainer> pumpZeusApp(
       profileRepositoryProvider.overrideWithValue(profile ?? FakeProfile()),
       sessionsRepositoryProvider.overrideWithValue(sessions ?? FakeSessions()),
       walletRepositoryProvider.overrideWithValue(wallet ?? FakeWallet()),
+      partnerRepositoryProvider.overrideWithValue(partner ?? FakePartner()),
+      if (sharer != null) fileSharerProvider.overrideWithValue(sharer),
     ],
   );
   addTearDown(container.dispose);

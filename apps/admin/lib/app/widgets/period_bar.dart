@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zeus_admin/app/stats_text.dart';
-import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';

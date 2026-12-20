@@ -168,7 +168,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('code')), '000000');
     await tester.pumpAndSettle();
     expect(container.read(sessionProvider), Role.partner);
-    expect(find.text('Кабинет партнёра появится здесь'), findsOneWidget);
+    expect(find.text('Мои станции'), findsOneWidget);
   });
 
   testWidgets('+996: 9 digits, masked on the code screen', (
@@ -235,9 +235,14 @@ void main() {
     tester,
   ) async {
     await pumpZeusApp(tester, repo: repo, initialRole: Role.partner);
-    expect(find.text('Кабинет партнёра появится здесь'), findsOneWidget);
+    expect(find.text('Мои станции'), findsOneWidget);
 
+    await tester.tap(find.text('Профиль'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Выйти'));
+    await tester.pumpAndSettle();
+    expect(find.text('Выйти из аккаунта?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ZeusButton, 'Выйти'));
     await tester.pumpAndSettle();
     expect(find.text('Введите номер телефона'), findsOneWidget);
   });

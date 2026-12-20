@@ -66,7 +66,12 @@ enum ZeusIcons {
   download('download'),
   // Profile cards (217:6689, 217:6697): «Лист · 28» and «Чат · 25».
   leaf('leaf'),
-  chat('chat');
+  chat('chat'),
+  // Partner cabinet (496:23113), vuesax/bold.
+  home('home'),
+  moneySend('money_send'),
+  documentText('document_text'),
+  documentDownload('document_download');
 
   const ZeusIcons(this._file);
 

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/widgets/card_back_button.dart';
+import 'package:zeus_mobile/app/widgets/station_photos.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
@@ -141,7 +143,7 @@ class _Card extends ConsumerWidget {
                 barrierPhones: details.barrierPhones,
               ),
               const SizedBox(height: 16),
-              StationStats(
+              StationFacts(
                 maxPowerKw: s.maxPowerKw,
                 pricePerKwh: details.pricePerKwh,
               ),

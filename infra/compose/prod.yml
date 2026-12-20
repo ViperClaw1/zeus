@@ -1,6 +1,6 @@
 # Production/staging stack on the KZ VPS (ADR-0008). Deployed by .github/workflows/deploy.yml.
 # Images: ghcr.io/${GH_REPO}/<service>:${TAG}. Secrets: /srv/zeus/.env (not in git; list in docs/runbooks/deploy.md).
-# Memory limits fit staging Cloud 1-2-50 (2 GB + 2 GB swap): ≈ 1.9 GB apps + 0.5 GB monitoring;
+# Memory limits fit staging Cloud 1-2-50 (2 GB + 2 GB swap): ≈ 2.1 GB apps + 0.5 GB monitoring;
 # real use is lower (check `docker stats` after a deploy).
 name: zeus
 x-app: &app
@@ -24,7 +24,14 @@ services:
     image: ghcr.io/${GH_REPO}/api:${TAG}
     # AUTH_COOKIE_PATH: the browser sees the API under Caddy's /api prefix (ADR-0015).
     # SENTRY_RELEASE: errors are tagged with the deployed image; SENTRY_DSN/SENTRY_ENVIRONMENT come from .env.
-    environment: { NODE_OPTIONS: --max-old-space-size=256, AUTH_COOKIE_PATH: /api/v1/auth, SENTRY_RELEASE: '${TAG}' }
+    # S3_*: uploads go to MinIO inside the network, photos open through Caddy; the keys come from .env.
+    environment:
+      NODE_OPTIONS: --max-old-space-size=256
+      AUTH_COOKIE_PATH: /api/v1/auth
+      SENTRY_RELEASE: '${TAG}'
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: zeus-media # also in the Caddyfile
+      S3_PUBLIC_URL: 'https://${DOMAIN}/media'
     depends_on: [postgres, redis]
     deploy: { resources: { limits: { memory: 320m } } }
   csms:
@@ -104,6 +111,20 @@ services:
     volumes: [redis:/data]
     logging: *logging
     deploy: { resources: { limits: { memory: 128m } } }
+  # Station photos and partner contracts (ADR-0008). No ports: only the API writes,
+  # outside Caddy serves stations/ alone. The API creates the bucket on the first upload.
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: '${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}'
+      MINIO_ROOT_PASSWORD: '${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}'
+      MINIO_BROWSER: 'off'
+      GOMEMLIMIT: 160MiB
+    volumes: [minio:/data]
+    logging: *logging
+    deploy: { resources: { limits: { memory: 224m } } }
   # Monitoring (architecture §9, ADR-0017): configs in ./monitoring (infra/monitoring).
   # Grafana only through an SSH tunnel: ssh -L 3001:localhost:3001 deploy@host.
   prometheus:
@@ -162,4 +183,4 @@ services:
       - grafana:/var/lib/grafana
     logging: *logging
     deploy: { resources: { limits: { memory: 192m } } }
-volumes: { pg: {}, redis: {}, caddy: {}, steve-db: {}, prometheus: {}, grafana: {} }
+volumes: { pg: {}, redis: {}, minio: {}, caddy: {}, steve-db: {}, prometheus: {}, grafana: {} }

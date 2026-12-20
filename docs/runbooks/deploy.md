@@ -3,7 +3,7 @@
 **staging** — автоматически при merge в `main` (workflow `deploy.yml`, job `staging`).
 **prod** — тег `vX.Y.Z` → job `production` ждёт подтверждения в GitHub Environment `production`.
 
-Стек — `infra/compose/prod.yml` (ADR-0008): caddy, api, csms, SteVe + MariaDB, Postgres, Redis. Образы `api` и `csms` собирает CI и кладёт в GHCR; на сервере ничего не собирается.
+Стек — `infra/compose/prod.yml` (ADR-0008): caddy, api, csms, SteVe + MariaDB, Postgres, Redis, MinIO. Образы `api` и `csms` собирает CI и кладёт в GHCR; на сервере ничего не собирается.
 
 ## Первичная настройка сервера (один раз)
 
@@ -48,7 +48,7 @@
 | `CORS_ORIGINS` | пусто: админка и API на одном домене |
 | `AUTH_COOKIE_PATH` | не задавать: `/api/v1/auth` зашит в `prod.yml` под префикс Caddy (ADR-0015) |
 | `AUTH_COOKIE_SECURE` | не задавать (по умолчанию `true`); `false` только в dev по http, с `NODE_ENV=production` API не стартует |
-| `S3_*` | пока не задаём — загрузка фото станций выключена |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | логин и пароль MinIO на этом же сервере, произвольные (`openssl rand -hex 12` и `-hex 24`); обязательны — без них compose не стартует. `S3_ENDPOINT`, `S3_BUCKET`, `S3_PUBLIC_URL` не задавать: они в `prod.yml` ([staging-setup.md](staging-setup.md), раздел 11) |
 | `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` | из JSON-ключа сервисного аккаунта Firebase (`project_id`, `client_email`, `private_key` — с `\n` одной строкой); без них push не отправляются |
 | `SENTRY_DSN` | DSN проекта Sentry для бэкенда (один на API и CSMS, различаются тегом `service`); пусто — ошибки не отправляются |
 | `SENTRY_ENVIRONMENT` | `staging` или `production` (по умолчанию — `NODE_ENV`); `SENTRY_RELEASE` не задавать — подставляется тег образа в `prod.yml` |

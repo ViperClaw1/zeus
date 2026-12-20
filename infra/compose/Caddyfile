@@ -3,6 +3,7 @@
 #   wss://$DOMAIN/steve/websocket/*  → SteVe: OCPP 1.6J from stations (ADR-0005)
 #   https://$DOMAIN/steve/*          → 404: SteVe's UI and REST API only via SSH tunnel
 #   https://$DOMAIN/media/webrtc/*   → MediaMTX: WebRTC signalling (WHEP), /media/hls/* → LL-HLS (ADR-0009)
+#   https://$DOMAIN/media/stations/* → MinIO: station photos; the rest of the bucket (contracts) is not routed
 #   https://$DOMAIN/*                → admin web (Flutter build), SPA fallback to index.html
 {$DOMAIN} {
 	encode zstd gzip
@@ -30,6 +31,15 @@
 		reverse_proxy mediamtx:8888 {
 			header_down Location ^/ /media/hls/
 		}
+	}
+
+	handle_path /media/stations/* {
+		rewrite * /zeus-media/stations{uri}
+		reverse_proxy minio:9000
+	}
+
+	handle /media/* {
+		respond 404
 	}
 
 	handle {

@@ -42,7 +42,11 @@ export class S3PhotoStorage implements PhotoStorage {
   }
 
   async put(key: string, body: Buffer, contentType: string): Promise<string> {
-    await (this.ready ??= this.ensureBucket());
+    // A failure is not remembered: the next upload tries again (MinIO may still be starting).
+    await (this.ready ??= this.ensureBucket().catch((e: unknown) => {
+      this.ready = undefined;
+      throw e;
+    }));
     await this.s3.send(
       new PutObjectCommand({ Bucket: this.env.bucket, Key: key, Body: body, ContentType: contentType }),
     );

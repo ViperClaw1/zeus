@@ -64,7 +64,7 @@ Host zeus-staging
 | `GH_REPO` | `viperclaw1/zeus` | GHCR принимает только нижний регистр |
 | `DOMAIN` | `staging.zeus-energy.kz` | До 2026-12-18 — `89-126-201-123.sslip.io`; переезд — раздел 10 |
 | `AUTH_USER`, `AUTH_PASSWORD`, `CSMS_RO_PASSWORD`, `MARIADB_*` | задать **до первого старта** | SteVe и MariaDB записывают их в свою базу один раз, на пустом томе; потом правка `.env` ни на что не влияет |
-| `S3_*` | не задавать | Загрузка фото выключена (`storage_unavailable`) |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | случайные, раздел 11 | Без них compose не стартует, деплой падает |
 
 ## 4. GitHub
 
@@ -195,6 +195,25 @@ curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 7. **Станции и симулятор:** `wss://staging.zeus-energy.kz/steve/websocket/CentralSystemService/<chargeBoxId>`; хелперы — `export API=https://staging.zeus-energy.kz/api/v1`.
 8. **Бэкапы и мониторинг:** cron и проверка — [backup-restore.md](backup-restore.md) «Настройка на сервере»; Telegram и Grafana — [monitoring.md](monitoring.md).
 
+## 11. Хранилище файлов (MinIO)
+
+Фото станций и договоры партнёров лежат в MinIO на этом же сервере (ADR-0008), том `zeus_minio`. Наружу Caddy отдаёт только фото: `https://<домен>/media/stations/…`. Договоры читает только API.
+
+1. **Сервер**, до деплоя: место и память — `df -h / && free -m`.
+2. **Сервер**, ключи (команды ничего не печатают; запускать один раз):
+
+   ```bash
+   cd /srv/zeus
+   grep -c '^S3_' .env                                   # 0; иначе сначала убрать старые S3_*
+   echo "S3_ACCESS_KEY=$(openssl rand -hex 12)" >> .env
+   echo "S3_SECRET_KEY=$(openssl rand -hex 24)" >> .env
+   ```
+
+3. **Деплой** — merge в `main` или Actions → Deploy. Бакет `zeus-media` и доступ к фото API создаёт сам при первой загрузке.
+4. **Проверка** на сервере (с `export TAG=…`, раздел 6): `docker compose ps minio` — `running`, `docker stats --no-stream` — память. Затем в админке загрузить тестовый PDF в карточке партнёра и скачать его. Без загрузок `https://<домен>/media/stations/x` отвечает 404 или 403.
+
+Ключи можно сменить: поправить `.env` и выполнить `docker compose up -d minio api`. `docker compose down -v` не запускать: удалит файлы вместе с базами. Копии файлов вне сервера пока нет ([backup-restore.md](backup-restore.md)).
+
 ## Проблемы, которые уже встречались
 
 | Симптом | Причина | Решение |
@@ -205,6 +224,7 @@ curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 | Smoke: 502 от Caddy | API не поднялся | `logs api` (шаг 6) |
 | `OTP_TEST_MODE=true is forbidden in production` | `NODE_ENV=production` в `.env` | `NODE_ENV=staging`, `OTP_TEST_MODE=true` |
 | `S3_ENDPOINT, ... are required in production` | То же | То же |
+| `set S3_ACCESS_KEY in .env` при деплое | Нет ключей MinIO | Раздел 11, п. 2 |
 | `Real SMS provider is not implemented yet` | `OTP_TEST_MODE=false` | `OTP_TEST_MODE=true` |
 | `TAG variable is not set` / `invalid reference format` | Ручной `docker compose` без `TAG` | `export TAG=<sha>` (шаг 6) |
 | `syntax error near unexpected token newline` | Скопирован плейсхолдер `<...>` буквально | Подставить реальное значение |

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
+import 'package:zeus_admin/app/widgets/form_dialog.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/features/users/data/users_repository.dart';
 import 'package:zeus_admin/features/users/domain/admin_user.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/user_dialog.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -39,7 +39,7 @@ class _UserEditDialogState extends ConsumerState<UserEditDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final u = widget.user;
-    return UserDialog(
+    return FormDialog(
       width: 520,
       title: l.editUser,
       subtitle: '${roleLabel(l, u.role)} · ${formatPhone(u.phone)}',

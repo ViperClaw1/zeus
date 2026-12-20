@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/providers.dart';
 import 'package:zeus_admin/features/users/domain/partner_profile.dart';
 import 'package:zeus_api/zeus_api.dart' as api;

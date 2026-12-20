@@ -676,6 +676,157 @@
     }
   },
   "errorUnsupportedDocument": "Нужен файл PDF",
-  "errorPayloadTooLarge": "Файл больше 10 МБ",
-  "errorStorageUnavailable": "Хранилище файлов недоступно. Попробуйте позже"
+  "errorPayloadTooLarge": "Файл слишком большой",
+  "errorStorageUnavailable": "Хранилище файлов недоступно. Попробуйте позже",
+  "backToStations": "К станциям",
+  "openStation": "Открыть станцию",
+  "addStation": "Добавить станцию",
+  "stationNotFound": "Станция не найдена. Возможно, её удалили",
+  "stationOn": "Станция включена",
+  "stationOff": "Станция выключена",
+  "kpiPower": "Мощность",
+  "kpiChargeTime": "Время заряда",
+  "kpiAverageSession": "Ср. сессия {minutes} мин",
+  "@kpiAverageSession": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} ч {minutes} мин",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiCompleted": "Завершено зарядок",
+  "kpiInterrupted": "{count} прервано",
+  "@kpiInterrupted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "consumptionTitle": "Количество потребления",
+  "peakBucket": "{unit, select, hour{Пиковый час} day{Пиковый день} other{Пиковый месяц}}",
+  "@peakBucket": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "noEnergy": "За этот период зарядок не было",
+  "unlockConnector": "Разблокировать",
+  "unlockTitle": "Разблокировать коннектор {number}?",
+  "@unlockTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockText": "{number} отпустит кабель. Используйте, если клиент не может его вынуть.",
+  "@unlockText": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockCharging": "Сейчас на нём идёт зарядка — она остановится.",
+  "unlockAccepted": "{number}: коннектор разблокирован",
+  "@unlockAccepted": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "stationInfoTitle": "Информация о станции",
+  "stationNo": "Номер станции",
+  "stationName": "Название",
+  "stationAddress": "Адрес",
+  "stationOcppId": "OCPP ID",
+  "stationBarrier": "Шлагбаум",
+  "barrierNone": "Нет",
+  "barrierNoNumber": "Есть, номера пока нет",
+  "stationIdleFee": "Плата за простой",
+  "perMinute": "{price}/мин",
+  "@perMinute": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "photosTitle": "Фото",
+  "photosEmpty": "Фото ещё нет. JPEG, PNG или WebP до 5 МБ, не больше 10",
+  "photoFailed": "Не удалось загрузить фото",
+  "deletePhotoTitle": "Удалить фото?",
+  "deletePhotoText": "Клиенты перестанут видеть его в карточке станции. Восстановить файл нельзя.",
+  "newStation": "Новая станция",
+  "stationStep": "Шаг {step} из 3 · {title}",
+  "@stationStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stepBasic": "Основное",
+  "stepConnection": "Подключение",
+  "nextStep": "Далее · {title}",
+  "@nextStep": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "createStation": "Создать станцию",
+  "stationNoInvalid": "Целое число от 1",
+  "stationNameHint": "Например, Манаса",
+  "stationAddressHint": "Город, улица, дом",
+  "stationPoint": "Координаты",
+  "stationPointInvalid": "Широта и долгота через запятую: 43.2380, 76.9450",
+  "rateInvalid": "От 0 до 100, не больше двух знаков после запятой",
+  "partnersFailed": "Не удалось загрузить партнёров",
+  "stationActiveText": "Выключенная остаётся на карте, но новые зарядки не принимает",
+  "addConnector": "Добавить коннектор",
+  "connectorNo": "№ {number}",
+  "@connectorNo": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "connectorType": "Тип",
+  "connectorCurrent": "Ток",
+  "connectorPower": "Мощность, кВт",
+  "powerInvalid": "Больше 0, до 1000",
+  "connectorsHint": "Номер — это номер разъёма внутри станции (OCPP connectorId)",
+  "pricePerKwhLabel": "Тариф, ₸ за кВт·ч",
+  "idleFeeLabel": "Простой, ₸ в минуту",
+  "idleFeeHint": "Пока только сохраняется: за простой деньги не списываются",
+  "optional": "Необязательно",
+  "ocppIdHint": "Должен совпадать с chargeBoxId в настройках станции",
+  "ocppIdInvalid": "До 48 знаков: латиница, цифры, точка, дефис, подчёркивание",
+  "barrierPhonesLabel": "Телефоны шлагбаума",
+  "barrierPhonesInvalid": "До 5 номеров +7 через запятую",
+  "barrierPhonesHint": "Через запятую. Номер можно добавить позже",
+  "errorStationExists": "Станция с таким номером или OCPP ID уже есть",
+  "errorConnectorInUse": "Коннектор нельзя убрать: на нём уже были зарядки",
+  "errorUnsupportedPhoto": "Нужно фото JPEG, PNG или WebP"
 }

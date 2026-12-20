@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
+import 'package:zeus_admin/app/stats_text.dart';
+import 'package:zeus_admin/app/widgets/stats_parts.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
-import 'package:zeus_admin/features/finance/presentation/stats_text.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -85,19 +86,19 @@ class _Summary extends StatelessWidget {
           children: [
             Text(formatTenge(totals.revenue), style: ZeusTextStyles.heading1),
             if (trend != null)
-              _Trend(text: trend, down: totals.revenue < previous.revenue),
+              TrendPill(text: trend, down: totals.revenue < previous.revenue),
           ],
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 20,
           children: [
-            _Fact(
+            StatFact(
               label: l.averageRevenue(period.unit),
               value: formatTenge(stats.averageRevenue(now)),
             ),
             if (best != null)
-              _Fact(
+              StatFact(
                 label: l.bestBucket(period.unit),
                 value:
                     '${l.bucketShort(best.from, period)} · '
@@ -140,49 +141,4 @@ class _Chart extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Trend extends StatelessWidget {
-  const _Trend({required this.text, required this.down});
-
-  final String text;
-  final bool down;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = down ? ZeusColors.statusError : ZeusColors.statusSuccessText;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: ZeusTextStyles.caption.copyWith(
-          fontWeight: FontWeight.w500,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      Text(
-        label,
-        style: ZeusTextStyles.caption.copyWith(color: ZeusColors.textMuted),
-      ),
-      Text(value, style: ZeusTextStyles.label),
-    ],
-  );
 }

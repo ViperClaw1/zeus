@@ -7,6 +7,7 @@ import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_screen.dart';
+import 'package:zeus_admin/features/stations/presentation/station_screen.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_screen.dart';
 import 'package:zeus_admin/features/users/presentation/user_screen.dart';
 import 'package:zeus_admin/features/users/presentation/users_screen.dart';
@@ -75,6 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             (s) => '${state.uri.path}/'.startsWith('${s.path}/'),
           ),
           userId: state.pathParameters['userId'],
+          stationId: state.pathParameters['stationId'],
           child: child,
         ),
         routes: [
@@ -92,6 +94,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               routes: [
                 // Over the list, which keeps its search, tab and page.
+                if (section == AdminSection.stations)
+                  GoRoute(
+                    path: ':stationId',
+                    pageBuilder: (context, state) => NoTransitionPage(
+                      key: state.pageKey,
+                      child: StationScreen(
+                        id: state.pathParameters['stationId']!,
+                      ),
+                    ),
+                  ),
                 if (section == AdminSection.users)
                   GoRoute(
                     path: ':userId',

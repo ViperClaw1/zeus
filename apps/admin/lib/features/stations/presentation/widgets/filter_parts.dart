@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -18,30 +19,14 @@ class FilterPartnerPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: ZeusColors.surfaceInput,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: DropdownButton<String?>(
-        value: value,
-        isExpanded: true,
-        underline: const SizedBox.shrink(),
-        style: ZeusTextStyles.body.copyWith(color: ZeusColors.textPrimary),
-        items: [
-          DropdownMenuItem(child: Text(l.allPartners)),
-          for (final p in partners)
-            DropdownMenuItem(
-              value: p.id,
-              child: Text(
-                l.partnerStations(p.name, p.stations),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-        onChanged: onChanged,
-      ),
+    return AdminDropdown<String?>(
+      value: value,
+      items: [
+        (value: null, label: l.allPartners),
+        for (final p in partners)
+          (value: p.id, label: l.partnerStations(p.name, p.stations)),
+      ],
+      onChanged: onChanged,
     );
   }
 }

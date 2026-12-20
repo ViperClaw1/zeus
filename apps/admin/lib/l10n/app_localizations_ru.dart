@@ -1121,9 +1121,253 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorUnsupportedDocument => 'Нужен файл PDF';
 
   @override
-  String get errorPayloadTooLarge => 'Файл больше 10 МБ';
+  String get errorPayloadTooLarge => 'Файл слишком большой';
 
   @override
   String get errorStorageUnavailable =>
       'Хранилище файлов недоступно. Попробуйте позже';
+
+  @override
+  String get backToStations => 'К станциям';
+
+  @override
+  String get openStation => 'Открыть станцию';
+
+  @override
+  String get addStation => 'Добавить станцию';
+
+  @override
+  String get stationNotFound => 'Станция не найдена. Возможно, её удалили';
+
+  @override
+  String get stationOn => 'Станция включена';
+
+  @override
+  String get stationOff => 'Станция выключена';
+
+  @override
+  String get kpiPower => 'Мощность';
+
+  @override
+  String get kpiChargeTime => 'Время заряда';
+
+  @override
+  String kpiAverageSession(int minutes) {
+    return 'Ср. сессия $minutes мин';
+  }
+
+  @override
+  String hoursMinutes(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String get kpiCompleted => 'Завершено зарядок';
+
+  @override
+  String kpiInterrupted(int count) {
+    return '$count прервано';
+  }
+
+  @override
+  String get consumptionTitle => 'Количество потребления';
+
+  @override
+  String peakBucket(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Пиковый час',
+        'day': 'Пиковый день',
+        'other': 'Пиковый месяц',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noEnergy => 'За этот период зарядок не было';
+
+  @override
+  String get unlockConnector => 'Разблокировать';
+
+  @override
+  String unlockTitle(int number) {
+    return 'Разблокировать коннектор $number?';
+  }
+
+  @override
+  String unlockText(String number) {
+    return '$number отпустит кабель. Используйте, если клиент не может его вынуть.';
+  }
+
+  @override
+  String get unlockCharging => 'Сейчас на нём идёт зарядка — она остановится.';
+
+  @override
+  String unlockAccepted(String number) {
+    return '$number: коннектор разблокирован';
+  }
+
+  @override
+  String get stationInfoTitle => 'Информация о станции';
+
+  @override
+  String get stationNo => 'Номер станции';
+
+  @override
+  String get stationName => 'Название';
+
+  @override
+  String get stationAddress => 'Адрес';
+
+  @override
+  String get stationOcppId => 'OCPP ID';
+
+  @override
+  String get stationBarrier => 'Шлагбаум';
+
+  @override
+  String get barrierNone => 'Нет';
+
+  @override
+  String get barrierNoNumber => 'Есть, номера пока нет';
+
+  @override
+  String get stationIdleFee => 'Плата за простой';
+
+  @override
+  String perMinute(String price) {
+    return '$price/мин';
+  }
+
+  @override
+  String get photosTitle => 'Фото';
+
+  @override
+  String get photosEmpty =>
+      'Фото ещё нет. JPEG, PNG или WebP до 5 МБ, не больше 10';
+
+  @override
+  String get photoFailed => 'Не удалось загрузить фото';
+
+  @override
+  String get deletePhotoTitle => 'Удалить фото?';
+
+  @override
+  String get deletePhotoText =>
+      'Клиенты перестанут видеть его в карточке станции. Восстановить файл нельзя.';
+
+  @override
+  String get newStation => 'Новая станция';
+
+  @override
+  String stationStep(int step, String title) {
+    return 'Шаг $step из 3 · $title';
+  }
+
+  @override
+  String get stepBasic => 'Основное';
+
+  @override
+  String get stepConnection => 'Подключение';
+
+  @override
+  String nextStep(String title) {
+    return 'Далее · $title';
+  }
+
+  @override
+  String get createStation => 'Создать станцию';
+
+  @override
+  String get stationNoInvalid => 'Целое число от 1';
+
+  @override
+  String get stationNameHint => 'Например, Манаса';
+
+  @override
+  String get stationAddressHint => 'Город, улица, дом';
+
+  @override
+  String get stationPoint => 'Координаты';
+
+  @override
+  String get stationPointInvalid =>
+      'Широта и долгота через запятую: 43.2380, 76.9450';
+
+  @override
+  String get rateInvalid => 'От 0 до 100, не больше двух знаков после запятой';
+
+  @override
+  String get partnersFailed => 'Не удалось загрузить партнёров';
+
+  @override
+  String get stationActiveText =>
+      'Выключенная остаётся на карте, но новые зарядки не принимает';
+
+  @override
+  String get addConnector => 'Добавить коннектор';
+
+  @override
+  String connectorNo(int number) {
+    return '№ $number';
+  }
+
+  @override
+  String get connectorType => 'Тип';
+
+  @override
+  String get connectorCurrent => 'Ток';
+
+  @override
+  String get connectorPower => 'Мощность, кВт';
+
+  @override
+  String get powerInvalid => 'Больше 0, до 1000';
+
+  @override
+  String get connectorsHint =>
+      'Номер — это номер разъёма внутри станции (OCPP connectorId)';
+
+  @override
+  String get pricePerKwhLabel => 'Тариф, ₸ за кВт·ч';
+
+  @override
+  String get idleFeeLabel => 'Простой, ₸ в минуту';
+
+  @override
+  String get idleFeeHint =>
+      'Пока только сохраняется: за простой деньги не списываются';
+
+  @override
+  String get optional => 'Необязательно';
+
+  @override
+  String get ocppIdHint =>
+      'Должен совпадать с chargeBoxId в настройках станции';
+
+  @override
+  String get ocppIdInvalid =>
+      'До 48 знаков: латиница, цифры, точка, дефис, подчёркивание';
+
+  @override
+  String get barrierPhonesLabel => 'Телефоны шлагбаума';
+
+  @override
+  String get barrierPhonesInvalid => 'До 5 номеров +7 через запятую';
+
+  @override
+  String get barrierPhonesHint => 'Через запятую. Номер можно добавить позже';
+
+  @override
+  String get errorStationExists =>
+      'Станция с таким номером или OCPP ID уже есть';
+
+  @override
+  String get errorConnectorInUse =>
+      'Коннектор нельзя убрать: на нём уже были зарядки';
+
+  @override
+  String get errorUnsupportedPhoto => 'Нужно фото JPEG, PNG или WebP';
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/app/value_text.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
@@ -11,41 +10,6 @@ import 'package:zeus_admin/features/users/presentation/widgets/partner_form_dial
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
-
-/// White card of the partner: a title, one action, the content.
-class PartnerCard extends StatelessWidget {
-  const PartnerCard({
-    required this.title,
-    required this.action,
-    required this.child,
-    super.key,
-  });
-
-  final String title;
-  final Widget? action;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AdminCard(
-    radius: 20,
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(title, style: ZeusTextStyles.heading3)),
-              ?action,
-            ],
-          ),
-          child,
-        ],
-      ),
-    ),
-  );
-}
 
 /// Company, bank account and contract: only the admin changes them.
 class PartnerRequisitesCard extends ConsumerWidget {
@@ -77,7 +41,7 @@ class PartnerRequisitesCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final async = ref.watch(partnerProfileProvider(partnerId));
     final profile = async.valueOrNull;
-    return PartnerCard(
+    return TitledCard(
       title: l.requisites,
       action: profile == null
           ? null

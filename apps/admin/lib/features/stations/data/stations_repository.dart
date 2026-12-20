@@ -1,6 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/providers.dart';
+import 'package:zeus_admin/app/stats_from_api.dart';
+import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
+import 'package:zeus_admin/features/stations/domain/station_draft.dart';
+import 'package:zeus_admin/features/stations/domain/station_stats.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
 import 'package:zeus_core/zeus_core.dart';
 
@@ -11,6 +17,8 @@ final stationsRepositoryProvider = Provider<StationsRepository>(
 /// Station's answer to a remote command (`CommandOutcome`).
 enum CommandResult { accepted, rejected, failed }
 
+typedef StationOutcome = ({CommandResult result, String? reason});
+
 /// Wraps the generated AdminApi; every error leaves as [AppFailure].
 class StationsRepository {
   StationsRepository(this._api);
@@ -19,93 +27,203 @@ class StationsRepository {
 
   // ponytail: the whole network in one call — one city, a few dozen
   // stations; server paging when it reaches hundreds.
-  Future<List<AdminStation>> list() async {
-    try {
-      final res = await _api.listAdminStations();
-      return [
-        for (final s in res.data ?? const <api.AdminStation>[])
-          adminStationFromApi(s),
-      ];
-    } on Object catch (e) {
-      throw AppFailure.from(e);
-    }
-  }
+  Future<List<AdminStation>> list() => _guard(
+    () async => [
+      for (final s
+          in (await _api.listAdminStations()).data ??
+              const <api.AdminStation>[])
+        adminStationFromApi(s),
+    ],
+  );
 
   /// One fresh station: the reset confirm needs today's `activeSessions`.
-  Future<AdminStation> get(String id) async {
-    try {
-      return adminStationFromApi(
-        (await _api.getAdminStation(stationId: id)).data!,
-      );
-    } on Object catch (e) {
-      throw AppFailure.from(e);
-    }
-  }
+  Future<AdminStation> get(String id) =>
+      _guard(() async => adminStationFromApi(await _fetch(id)));
 
   /// Soft Reset; the server waits up to 40 s for the station.
-  Future<({CommandResult result, String? reason})> reset(String id) async {
-    try {
-      final o = (await _api.resetStation(stationId: id)).data!;
-      return (
-        result: switch (o.status) {
-          api.CommandOutcomeStatusEnum.accepted => CommandResult.accepted,
-          api.CommandOutcomeStatusEnum.rejected => CommandResult.rejected,
-          api.CommandOutcomeStatusEnum.failed => CommandResult.failed,
-        },
-        reason: o.reason,
-      );
-    } on Object catch (e) {
-      throw AppFailure.from(e);
-    }
-  }
+  Future<StationOutcome> reset(String id) =>
+      _guard(() async => _outcome(await _api.resetStation(stationId: id)));
+
+  /// Frees the cable; stops the charge when one is running on it.
+  Future<StationOutcome> unlock(String id, String connectorId) => _guard(
+    () async => _outcome(
+      await _api.unlockConnector(stationId: id, connectorId: connectorId),
+    ),
+  );
 
   /// «Вкл»: the contract has no PATCH, so the fresh station is read and
   /// `PUT` back whole with another `enabled` (admin-panel.md).
-  Future<AdminStation> setEnabled(String id, {required bool enabled}) async {
-    try {
-      final s = (await _api.getAdminStation(stationId: id)).data!;
-      final res = await _api.updateStation(
+  Future<AdminStation> setEnabled(String id, {required bool enabled}) async =>
+      save(id, (await draft(id)).withEnabled(enabled: enabled));
+
+  /// The fresh station as the form edits it.
+  Future<StationDraft> draft(String id) =>
+      _guard(() async => stationDraftFromApi(await _fetch(id)));
+
+  /// [id] null — a new station.
+  Future<AdminStation> save(String? id, StationDraft draft) => _guard(() async {
+    final input = stationInputOf(draft);
+    final res = id == null
+        ? await _api.createStation(stationInput: input)
+        : await _api.updateStation(stationId: id, stationInput: input);
+    return adminStationFromApi(res.data!);
+  });
+
+  Future<StationStats> stats(String id, StatsQuery query) => _guard(() async {
+    final s = (await _api.getAdminStationStats(
+      stationId: id,
+      period: query.period.name,
+      date: query.date,
+    )).data!;
+    return StationStats(
+      period: query.period,
+      from: almatyTime(s.from),
+      to: almatyTime(s.to),
+      totals: statsTotalsFromApi(s.totals),
+      previous: statsTotalsFromApi(s.previous),
+      series: statsSeriesFromApi(s.series),
+      connectors: {
+        for (final c in s.connectors)
+          c.connectorId: (sessions: c.sessions, energyWh: c.energyWh),
+      },
+    );
+  });
+
+  Future<AdminStation> addPhoto(String id, PickedFile file) => _guard(
+    () async => adminStationFromApi(
+      (await _api.addStationPhoto(
         stationId: id,
-        stationInput: _input(s, enabled: enabled),
-      );
-      return adminStationFromApi(res.data!);
+        // The server goes by the type of the part, not by the name.
+        file: MultipartFile.fromBytes(
+          file.bytes,
+          filename: file.name,
+          contentType: photoType(file.name),
+        ),
+      )).data!,
+    ),
+  );
+
+  /// A photo's id is the last segment of its [url].
+  Future<void> deletePhoto(String id, String url) => _guard(
+    () => _api.deleteStationPhoto(
+      stationId: id,
+      photoId: Uri.parse(url).pathSegments.last,
+    ),
+  );
+
+  /// Everyone a station can belong to, by name.
+  Future<List<StationPartner>> partners() => _guard(() async {
+    const limit = 100;
+    final found = <StationPartner>[];
+    while (true) {
+      final page = (await _api.listAdminUsers(
+        role: api.Role.partner,
+        offset: found.length,
+        limit: limit,
+      )).data!;
+      found.addAll([
+        for (final u in page.items)
+          (id: u.id, name: u.name ?? formatPhone(u.phone)),
+      ]);
+      if (page.items.length < limit) {
+        return found..sort((a, b) => a.name.compareTo(b.name));
+      }
+    }
+  });
+
+  Future<api.AdminStation> _fetch(String id) async =>
+      (await _api.getAdminStation(stationId: id)).data!;
+
+  static StationOutcome _outcome(Response<api.CommandOutcome> res) => (
+    result: switch (res.data!.status) {
+      api.CommandOutcomeStatusEnum.accepted => CommandResult.accepted,
+      api.CommandOutcomeStatusEnum.rejected => CommandResult.rejected,
+      api.CommandOutcomeStatusEnum.failed => CommandResult.failed,
+    },
+    reason: res.data!.reason,
+  );
+
+  static Future<T> _guard<T>(Future<T> Function() call) async {
+    try {
+      return await call();
     } on Object catch (e) {
       throw AppFailure.from(e);
     }
   }
-
-  static api.StationInput _input(api.AdminStation s, {required bool enabled}) =>
-      api.StationInput(
-        enabled: enabled,
-        stationNo: s.stationNo,
-        name: s.name,
-        address: s.address,
-        lat: s.lat,
-        lon: s.lon,
-        ocppId: s.ocppId,
-        partnerId: s.partnerId,
-        partnerRateBp: s.partnerRateBp,
-        tariff: s.tariff,
-        barrierPhones: s.barrierPhones,
-        connectors: [
-          for (final c in s.connectors)
-            api.ConnectorInput(
-              // An input needs both; a station without them can't be re-sent.
-              ocppConnectorId:
-                  c.ocppConnectorId ?? (throw const ValidationFailure()),
-              type: c.type,
-              currentType: switch (c.currentType) {
-                api.ConnectorCurrentTypeEnum.AC =>
-                  api.ConnectorInputCurrentTypeEnum.AC,
-                api.ConnectorCurrentTypeEnum.DC =>
-                  api.ConnectorInputCurrentTypeEnum.DC,
-                null => throw const ValidationFailure(),
-              },
-              powerKw: c.powerKw,
-            ),
-        ],
-      );
 }
+
+/// By the extension; anything else the server rejects as
+/// `unsupported_photo`.
+DioMediaType photoType(String name) => DioMediaType(
+  'image',
+  switch (name.split('.').last.toLowerCase()) {
+    'jpg' || 'jpeg' => 'jpeg',
+    final ext => ext,
+  },
+);
+
+/// An input needs the number and the current of every connector: a station
+/// without them can't be re-sent → [ValidationFailure].
+StationDraft stationDraftFromApi(api.AdminStation s) => StationDraft(
+  enabled: s.enabled,
+  stationNo: s.stationNo,
+  name: s.name,
+  address: s.address,
+  lat: s.lat,
+  lon: s.lon,
+  ocppId: s.ocppId,
+  partnerId: s.partnerId,
+  partnerRateBp: s.partnerRateBp,
+  pricePerKwh: s.tariff.pricePerKwh,
+  idleFeePerMinute: s.tariff.idleFeePerMinute,
+  barrierPhones: s.barrierPhones,
+  connectors: [
+    for (final c in s.connectors)
+      ConnectorDraft(
+        number: c.ocppConnectorId ?? (throw const ValidationFailure()),
+        type: _type(c.type),
+        dc: switch (c.currentType) {
+          api.ConnectorCurrentTypeEnum.AC => false,
+          api.ConnectorCurrentTypeEnum.DC => true,
+          null => throw const ValidationFailure(),
+        },
+        powerKw: c.powerKw,
+      ),
+  ],
+);
+
+api.StationInput stationInputOf(StationDraft d) => api.StationInput(
+  enabled: d.enabled,
+  stationNo: d.stationNo,
+  name: d.name,
+  address: d.address,
+  lat: d.lat,
+  lon: d.lon,
+  ocppId: d.ocppId,
+  partnerId: d.partnerId,
+  partnerRateBp: d.partnerRateBp,
+  tariff: api.Tariff(
+    pricePerKwh: d.pricePerKwh,
+    idleFeePerMinute: d.idleFeePerMinute,
+  ),
+  barrierPhones: d.barrierPhones,
+  connectors: [
+    for (final c in d.connectors)
+      api.ConnectorInput(
+        ocppConnectorId: c.number,
+        type: switch (c.type) {
+          ConnectorType.ccs2 => api.ConnectorType.CCS2,
+          ConnectorType.type2 => api.ConnectorType.TYPE2,
+          ConnectorType.gbt => api.ConnectorType.GBT,
+          ConnectorType.chademo => api.ConnectorType.CHADEMO,
+        },
+        currentType: c.dc
+            ? api.ConnectorInputCurrentTypeEnum.DC
+            : api.ConnectorInputCurrentTypeEnum.AC,
+        powerKw: c.powerKw,
+      ),
+  ],
+);
 
 /// `AdminStation` → a list row; `activeSessions` get their connector's
 /// `ocppConnectorId` by `connectorId`.
@@ -118,8 +236,11 @@ AdminStation adminStationFromApi(api.AdminStation s) => AdminStation(
   pricePerKwh: s.tariff.pricePerKwh,
   partnerId: s.partnerId,
   partnerName: s.partnerName,
-  hasBarrier: s.barrierPhones != null,
-  idleFee: (s.tariff.idleFeePerMinute ?? 0) > 0,
+  partnerRateBp: s.partnerRateBp,
+  barrierPhones: s.barrierPhones,
+  idleFeePerMinute: s.tariff.idleFeePerMinute ?? 0,
+  ocppId: s.ocppId,
+  photos: s.photos ?? const [],
   activeCharges: [
     for (final a in s.activeSessions)
       ActiveCharge(
@@ -156,12 +277,7 @@ StationLive liveFromJson(Object? json) {
 AdminConnector _connector(api.Connector c) => AdminConnector(
   id: c.id,
   number: c.ocppConnectorId,
-  type: switch (c.type) {
-    api.ConnectorType.CCS2 => ConnectorType.ccs2,
-    api.ConnectorType.TYPE2 => ConnectorType.type2,
-    api.ConnectorType.GBT => ConnectorType.gbt,
-    api.ConnectorType.CHADEMO => ConnectorType.chademo,
-  },
+  type: _type(c.type),
   powerKw: c.powerKw.round(),
   dc: c.currentType == null
       ? null
@@ -176,4 +292,11 @@ ConnectorStatus _status(api.ConnectorStatus s) => switch (s) {
   api.ConnectorStatus.faulted => ConnectorStatus.faulted,
   api.ConnectorStatus.unavailable => ConnectorStatus.unavailable,
   api.ConnectorStatus.offline => ConnectorStatus.offline,
+};
+
+ConnectorType _type(api.ConnectorType t) => switch (t) {
+  api.ConnectorType.CCS2 => ConnectorType.ccs2,
+  api.ConnectorType.TYPE2 => ConnectorType.type2,
+  api.ConnectorType.GBT => ConnectorType.gbt,
+  api.ConnectorType.CHADEMO => ConnectorType.chademo,
 };

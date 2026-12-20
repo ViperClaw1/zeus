@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 /// What the admin keeps about a partner.
 class PartnerProfile {
   const PartnerProfile({
@@ -77,6 +75,3 @@ class PartnerDocument {
   /// Almaty time.
   final DateTime createdAt;
 }
-
-/// A file chosen on the admin's computer.
-typedef PickedFile = ({String name, Uint8List bytes});

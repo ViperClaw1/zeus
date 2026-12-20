@@ -1828,7 +1828,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorPayloadTooLarge.
   ///
   /// In ru, this message translates to:
-  /// **'Файл больше 10 МБ'**
+  /// **'Файл слишком большой'**
   String get errorPayloadTooLarge;
 
   /// No description provided for @errorStorageUnavailable.
@@ -1836,6 +1836,414 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Хранилище файлов недоступно. Попробуйте позже'**
   String get errorStorageUnavailable;
+
+  /// No description provided for @backToStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'К станциям'**
+  String get backToStations;
+
+  /// No description provided for @openStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть станцию'**
+  String get openStation;
+
+  /// No description provided for @addStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить станцию'**
+  String get addStation;
+
+  /// No description provided for @stationNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция не найдена. Возможно, её удалили'**
+  String get stationNotFound;
+
+  /// No description provided for @stationOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция включена'**
+  String get stationOn;
+
+  /// No description provided for @stationOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция выключена'**
+  String get stationOff;
+
+  /// No description provided for @kpiPower.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мощность'**
+  String get kpiPower;
+
+  /// No description provided for @kpiChargeTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время заряда'**
+  String get kpiChargeTime;
+
+  /// No description provided for @kpiAverageSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср. сессия {minutes} мин'**
+  String kpiAverageSession(int minutes);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{hours} ч {minutes} мин'**
+  String hoursMinutes(int hours, int minutes);
+
+  /// No description provided for @kpiCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершено зарядок'**
+  String get kpiCompleted;
+
+  /// No description provided for @kpiInterrupted.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} прервано'**
+  String kpiInterrupted(int count);
+
+  /// No description provided for @consumptionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество потребления'**
+  String get consumptionTitle;
+
+  /// No description provided for @peakBucket.
+  ///
+  /// In ru, this message translates to:
+  /// **'{unit, select, hour{Пиковый час} day{Пиковый день} other{Пиковый месяц}}'**
+  String peakBucket(String unit);
+
+  /// No description provided for @noEnergy.
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период зарядок не было'**
+  String get noEnergy;
+
+  /// No description provided for @unlockConnector.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать'**
+  String get unlockConnector;
+
+  /// No description provided for @unlockTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать коннектор {number}?'**
+  String unlockTitle(int number);
+
+  /// No description provided for @unlockText.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} отпустит кабель. Используйте, если клиент не может его вынуть.'**
+  String unlockText(String number);
+
+  /// No description provided for @unlockCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сейчас на нём идёт зарядка — она остановится.'**
+  String get unlockCharging;
+
+  /// No description provided for @unlockAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number}: коннектор разблокирован'**
+  String unlockAccepted(String number);
+
+  /// No description provided for @stationInfoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Информация о станции'**
+  String get stationInfoTitle;
+
+  /// No description provided for @stationNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер станции'**
+  String get stationNo;
+
+  /// No description provided for @stationName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get stationName;
+
+  /// No description provided for @stationAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес'**
+  String get stationAddress;
+
+  /// No description provided for @stationOcppId.
+  ///
+  /// In ru, this message translates to:
+  /// **'OCPP ID'**
+  String get stationOcppId;
+
+  /// No description provided for @stationBarrier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шлагбаум'**
+  String get stationBarrier;
+
+  /// No description provided for @barrierNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get barrierNone;
+
+  /// No description provided for @barrierNoNumber.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть, номера пока нет'**
+  String get barrierNoNumber;
+
+  /// No description provided for @stationIdleFee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плата за простой'**
+  String get stationIdleFee;
+
+  /// No description provided for @perMinute.
+  ///
+  /// In ru, this message translates to:
+  /// **'{price}/мин'**
+  String perMinute(String price);
+
+  /// No description provided for @photosTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото'**
+  String get photosTitle;
+
+  /// No description provided for @photosEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото ещё нет. JPEG, PNG или WebP до 5 МБ, не больше 10'**
+  String get photosEmpty;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить фото'**
+  String get photoFailed;
+
+  /// No description provided for @deletePhotoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фото?'**
+  String get deletePhotoTitle;
+
+  /// No description provided for @deletePhotoText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиенты перестанут видеть его в карточке станции. Восстановить файл нельзя.'**
+  String get deletePhotoText;
+
+  /// No description provided for @newStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая станция'**
+  String get newStation;
+
+  /// No description provided for @stationStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаг {step} из 3 · {title}'**
+  String stationStep(int step, String title);
+
+  /// No description provided for @stepBasic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Основное'**
+  String get stepBasic;
+
+  /// No description provided for @stepConnection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключение'**
+  String get stepConnection;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее · {title}'**
+  String nextStep(String title);
+
+  /// No description provided for @createStation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать станцию'**
+  String get createStation;
+
+  /// No description provided for @stationNoInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Целое число от 1'**
+  String get stationNoInvalid;
+
+  /// No description provided for @stationNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Манаса'**
+  String get stationNameHint;
+
+  /// No description provided for @stationAddressHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Город, улица, дом'**
+  String get stationAddressHint;
+
+  /// No description provided for @stationPoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Координаты'**
+  String get stationPoint;
+
+  /// No description provided for @stationPointInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Широта и долгота через запятую: 43.2380, 76.9450'**
+  String get stationPointInvalid;
+
+  /// No description provided for @rateInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'От 0 до 100, не больше двух знаков после запятой'**
+  String get rateInvalid;
+
+  /// No description provided for @partnersFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить партнёров'**
+  String get partnersFailed;
+
+  /// No description provided for @stationActiveText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключенная остаётся на карте, но новые зарядки не принимает'**
+  String get stationActiveText;
+
+  /// No description provided for @addConnector.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить коннектор'**
+  String get addConnector;
+
+  /// No description provided for @connectorNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'№ {number}'**
+  String connectorNo(int number);
+
+  /// No description provided for @connectorType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип'**
+  String get connectorType;
+
+  /// No description provided for @connectorCurrent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ток'**
+  String get connectorCurrent;
+
+  /// No description provided for @connectorPower.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мощность, кВт'**
+  String get connectorPower;
+
+  /// No description provided for @powerInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Больше 0, до 1000'**
+  String get powerInvalid;
+
+  /// No description provided for @connectorsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Номер — это номер разъёма внутри станции (OCPP connectorId)'**
+  String get connectorsHint;
+
+  /// No description provided for @pricePerKwhLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тариф, ₸ за кВт·ч'**
+  String get pricePerKwhLabel;
+
+  /// No description provided for @idleFeeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Простой, ₸ в минуту'**
+  String get idleFeeLabel;
+
+  /// No description provided for @idleFeeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока только сохраняется: за простой деньги не списываются'**
+  String get idleFeeHint;
+
+  /// No description provided for @optional.
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get optional;
+
+  /// No description provided for @ocppIdHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Должен совпадать с chargeBoxId в настройках станции'**
+  String get ocppIdHint;
+
+  /// No description provided for @ocppIdInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'До 48 знаков: латиница, цифры, точка, дефис, подчёркивание'**
+  String get ocppIdInvalid;
+
+  /// No description provided for @barrierPhonesLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефоны шлагбаума'**
+  String get barrierPhonesLabel;
+
+  /// No description provided for @barrierPhonesInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'До 5 номеров +7 через запятую'**
+  String get barrierPhonesInvalid;
+
+  /// No description provided for @barrierPhonesHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Через запятую. Номер можно добавить позже'**
+  String get barrierPhonesHint;
+
+  /// No description provided for @errorStationExists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станция с таким номером или OCPP ID уже есть'**
+  String get errorStationExists;
+
+  /// No description provided for @errorConnectorInUse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коннектор нельзя убрать: на нём уже были зарядки'**
+  String get errorConnectorInUse;
+
+  /// No description provided for @errorUnsupportedPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно фото JPEG, PNG или WebP'**
+  String get errorUnsupportedPhoto;
 }
 
 class _AppLocalizationsDelegate

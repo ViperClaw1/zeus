@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/stations_socket.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
+import 'package:zeus_admin/features/stations/domain/station_draft.dart';
 import 'package:zeus_core/zeus_core.dart';
 
 final stationsProvider =
@@ -48,14 +50,39 @@ class StationsController extends AsyncNotifier<List<AdminStation>> {
   }
 
   /// «Вкл»: the row takes the server's answer; a failure is the caller's.
-  Future<void> setEnabled(String id, {required bool enabled}) async {
-    final s = await ref
-        .read(stationsRepositoryProvider)
-        .setEnabled(id, enabled: enabled);
+  Future<void> setEnabled(String id, {required bool enabled}) async => _put(
+    await ref.read(stationsRepositoryProvider).setEnabled(id, enabled: enabled),
+  );
+
+  /// The form; [id] null — a new station. Answers its id.
+  Future<String> save(String? id, StationDraft draft) async {
+    try {
+      final s = await ref.read(stationsRepositoryProvider).save(id, draft);
+      _put(s);
+      // The server knows the place of a new row.
+      if (id == null) unawaited(_reload());
+      return s.id;
+    } on AppFailure {
+      // A cut request could have been saved.
+      unawaited(_reload());
+      rethrow;
+    }
+  }
+
+  Future<void> addPhoto(String id, PickedFile file) async =>
+      _put(await ref.read(stationsRepositoryProvider).addPhoto(id, file));
+
+  Future<void> deletePhoto(String id, String url) async {
+    final repository = ref.read(stationsRepositoryProvider);
+    await repository.deletePhoto(id, url);
+    _put(await repository.get(id));
+  }
+
+  void _put(AdminStation s) {
     final list = state.valueOrNull;
-    final i = list?.indexWhere((e) => e.id == id) ?? -1;
-    if (i < 0) return;
-    state = AsyncData([...list!]..[i] = s);
+    if (list == null) return;
+    final i = list.indexWhere((e) => e.id == s.id);
+    state = AsyncData(i < 0 ? [...list, s] : ([...list]..[i] = s));
   }
 
   Future<void> _reload() async {

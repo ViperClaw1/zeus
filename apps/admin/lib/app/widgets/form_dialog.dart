@@ -7,13 +7,17 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// Form dialog (656:16920): title, fields, «Отмена» and [submitLabel].
 /// [onSubmit] null — the form isn't ready. Closes once it is done;
 /// a failure stays inside, so nothing typed is lost.
-class UserDialog extends StatefulWidget {
-  const UserDialog({
+/// A step of a longer form: [onNext] instead of [onSubmit], [onBack] instead
+/// of «Отмена».
+class FormDialog extends StatefulWidget {
+  const FormDialog({
     required this.title,
     required this.subtitle,
     required this.submitLabel,
     required this.onSubmit,
     required this.child,
+    this.onNext,
+    this.onBack,
     this.width = 720,
     super.key,
   });
@@ -22,14 +26,16 @@ class UserDialog extends StatefulWidget {
   final String subtitle;
   final String submitLabel;
   final Future<void> Function()? onSubmit;
+  final VoidCallback? onNext;
+  final VoidCallback? onBack;
   final Widget child;
   final double width;
 
   @override
-  State<UserDialog> createState() => _UserDialogState();
+  State<FormDialog> createState() => _FormDialogState();
 }
 
-class _UserDialogState extends State<UserDialog> {
+class _FormDialogState extends State<FormDialog> {
   bool _busy = false;
   AppFailure? _failure;
 
@@ -99,16 +105,17 @@ class _UserDialogState extends State<UserDialog> {
                 spacing: 12,
                 children: [
                   ZeusAdminButton(
-                    label: l.cancel,
+                    label: widget.onBack == null ? l.cancel : l.back,
                     type: ZeusAdminButtonType.secondary,
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed:
+                        widget.onBack ?? () => Navigator.of(context).pop(),
                   ),
                   Flexible(
                     child: ZeusAdminButton(
                       label: widget.submitLabel,
-                      onPressed: _busy || widget.onSubmit == null
-                          ? null
-                          : _submit,
+                      onPressed:
+                          widget.onNext ??
+                          (_busy || widget.onSubmit == null ? null : _submit),
                     ),
                   ),
                 ],

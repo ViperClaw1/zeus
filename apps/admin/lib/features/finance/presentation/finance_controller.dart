@@ -4,9 +4,6 @@ import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 
-/// Chosen period and a day inside it; null — today.
-typedef StatsQuery = ({StatsPeriod period, DateTime? date});
-
 final AutoDisposeStateProvider<StatsQuery> statsQueryProvider =
     StateProvider.autoDispose(
       (ref) => (period: StatsPeriod.month, date: null),

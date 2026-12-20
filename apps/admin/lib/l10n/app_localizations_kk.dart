@@ -1102,9 +1102,254 @@ class AppLocalizationsKk extends AppLocalizations {
   String get errorUnsupportedDocument => 'PDF файлы керек';
 
   @override
-  String get errorPayloadTooLarge => 'Файл 10 МБ-тан үлкен';
+  String get errorPayloadTooLarge => 'Файл тым үлкен';
 
   @override
   String get errorStorageUnavailable =>
       'Файл қоймасы қолжетімсіз. Кейінірек көріңіз';
+
+  @override
+  String get backToStations => 'Станцияларға';
+
+  @override
+  String get openStation => 'Станцияны ашу';
+
+  @override
+  String get addStation => 'Станция қосу';
+
+  @override
+  String get stationNotFound => 'Станция табылмады. Ол жойылған болуы мүмкін';
+
+  @override
+  String get stationOn => 'Станция қосулы';
+
+  @override
+  String get stationOff => 'Станция өшірулі';
+
+  @override
+  String get kpiPower => 'Қуаты';
+
+  @override
+  String get kpiChargeTime => 'Зарядтау уақыты';
+
+  @override
+  String kpiAverageSession(int minutes) {
+    return 'Орташа сессия $minutes мин';
+  }
+
+  @override
+  String hoursMinutes(int hours, int minutes) {
+    return '$hours сағ $minutes мин';
+  }
+
+  @override
+  String get kpiCompleted => 'Аяқталған зарядтау';
+
+  @override
+  String kpiInterrupted(int count) {
+    return '$count үзілді';
+  }
+
+  @override
+  String get consumptionTitle => 'Тұтыну мөлшері';
+
+  @override
+  String peakBucket(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'hour': 'Ең жүктелген сағат',
+        'day': 'Ең жүктелген күн',
+        'other': 'Ең жүктелген ай',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noEnergy => 'Бұл кезеңде зарядтау болмады';
+
+  @override
+  String get unlockConnector => 'Бұғаттан шығару';
+
+  @override
+  String unlockTitle(int number) {
+    return '$number-қосқышты бұғаттан шығару керек пе?';
+  }
+
+  @override
+  String unlockText(String number) {
+    return '$number кабельді босатады. Клиент оны суыра алмаса қолданыңыз.';
+  }
+
+  @override
+  String get unlockCharging => 'Қазір онда зарядтау жүріп жатыр — ол тоқтайды.';
+
+  @override
+  String unlockAccepted(String number) {
+    return '$number: қосқыш бұғаттан шығарылды';
+  }
+
+  @override
+  String get stationInfoTitle => 'Станция туралы ақпарат';
+
+  @override
+  String get stationNo => 'Станция нөмірі';
+
+  @override
+  String get stationName => 'Атауы';
+
+  @override
+  String get stationAddress => 'Мекенжайы';
+
+  @override
+  String get stationOcppId => 'OCPP ID';
+
+  @override
+  String get stationBarrier => 'Шлагбаум';
+
+  @override
+  String get barrierNone => 'Жоқ';
+
+  @override
+  String get barrierNoNumber => 'Бар, нөмірі әзірге жоқ';
+
+  @override
+  String get stationIdleFee => 'Тұрып қалу ақысы';
+
+  @override
+  String perMinute(String price) {
+    return '$price/мин';
+  }
+
+  @override
+  String get photosTitle => 'Фото';
+
+  @override
+  String get photosEmpty =>
+      'Фото әлі жоқ. JPEG, PNG немесе WebP, 5 МБ дейін, 10-нан аспайды';
+
+  @override
+  String get photoFailed => 'Фотоны жүктеу мүмкін болмады';
+
+  @override
+  String get deletePhotoTitle => 'Фотоны жою керек пе?';
+
+  @override
+  String get deletePhotoText =>
+      'Клиенттер оны станция картасынан көрмейді. Файлды қалпына келтіру мүмкін емес.';
+
+  @override
+  String get newStation => 'Жаңа станция';
+
+  @override
+  String stationStep(int step, String title) {
+    return '3 қадамның $step-і · $title';
+  }
+
+  @override
+  String get stepBasic => 'Негізгі';
+
+  @override
+  String get stepConnection => 'Қосылу';
+
+  @override
+  String nextStep(String title) {
+    return 'Әрі қарай · $title';
+  }
+
+  @override
+  String get createStation => 'Станция құру';
+
+  @override
+  String get stationNoInvalid => '1-ден басталатын бүтін сан';
+
+  @override
+  String get stationNameHint => 'Мысалы, Манас';
+
+  @override
+  String get stationAddressHint => 'Қала, көше, үй';
+
+  @override
+  String get stationPoint => 'Координаттар';
+
+  @override
+  String get stationPointInvalid =>
+      'Ендік пен бойлық үтір арқылы: 43.2380, 76.9450';
+
+  @override
+  String get rateInvalid =>
+      '0-ден 100-ге дейін, үтірден кейін екі таңбадан аспайды';
+
+  @override
+  String get partnersFailed => 'Серіктестерді жүктеу мүмкін болмады';
+
+  @override
+  String get stationActiveText =>
+      'Өшірілгені картада қалады, бірақ жаңа зарядтауды қабылдамайды';
+
+  @override
+  String get addConnector => 'Қосқыш қосу';
+
+  @override
+  String connectorNo(int number) {
+    return '№ $number';
+  }
+
+  @override
+  String get connectorType => 'Түрі';
+
+  @override
+  String get connectorCurrent => 'Ток';
+
+  @override
+  String get connectorPower => 'Қуаты, кВт';
+
+  @override
+  String get powerInvalid => '0-ден көп, 1000-ға дейін';
+
+  @override
+  String get connectorsHint =>
+      'Нөмір — станция ішіндегі қосқыш нөмірі (OCPP connectorId)';
+
+  @override
+  String get pricePerKwhLabel => 'Тариф, кВт·ч үшін ₸';
+
+  @override
+  String get idleFeeLabel => 'Тұрып қалу, минутына ₸';
+
+  @override
+  String get idleFeeHint =>
+      'Әзірге тек сақталады: тұрып қалғаны үшін ақша алынбайды';
+
+  @override
+  String get optional => 'Міндетті емес';
+
+  @override
+  String get ocppIdHint =>
+      'Станция баптауындағы chargeBoxId-мен сәйкес келуі керек';
+
+  @override
+  String get ocppIdInvalid =>
+      '48 таңбаға дейін: латын әріптері, сандар, нүкте, дефис, астын сызу';
+
+  @override
+  String get barrierPhonesLabel => 'Шлагбаум телефондары';
+
+  @override
+  String get barrierPhonesInvalid => 'Үтір арқылы +7 нөмірлері, 5-ке дейін';
+
+  @override
+  String get barrierPhonesHint => 'Үтір арқылы. Нөмірді кейін қосуға болады';
+
+  @override
+  String get errorStationExists =>
+      'Мұндай нөмірлі немесе OCPP ID-лі станция бар';
+
+  @override
+  String get errorConnectorInUse =>
+      'Қосқышты алып тастау мүмкін емес: онда зарядтау болған';
+
+  @override
+  String get errorUnsupportedPhoto => 'JPEG, PNG немесе WebP фотосы керек';
 }

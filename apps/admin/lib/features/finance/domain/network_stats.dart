@@ -12,18 +12,29 @@ enum StatsPeriod {
   final String unit;
 }
 
+/// Chosen period and a day inside it; null — today.
+typedef StatsQuery = ({StatsPeriod period, DateTime? date});
+
 /// Charges that ended in a period, as the month close counts them.
 class StatsTotals {
   const StatsTotals({
     required this.revenue,
     required this.energyWh,
     required this.sessions,
+    this.failedSessions = 0,
+    this.chargeSeconds = 0,
   });
 
   /// Tiyn.
   final int revenue;
+
+  /// Of the interrupted ones too, like [chargeSeconds].
   final int energyWh;
+
+  /// Completed ones.
   final int sessions;
+  final int failedSessions;
+  final int chargeSeconds;
 
   int? get averageCheck => sessions == 0 ? null : revenue ~/ sessions;
 }
@@ -34,12 +45,25 @@ class StatsBucket {
     required this.from,
     required this.revenue,
     required this.sessions,
+    this.energyWh = 0,
   });
 
   final DateTime from;
   final int revenue;
   final int sessions;
+  final int energyWh;
 }
+
+/// Index of the bar [now] (Almaty wall time) falls into; null — not inside
+/// [from]…[to].
+int? barAt(
+  DateTime now,
+  List<StatsBucket> series, {
+  required DateTime from,
+  required DateTime to,
+}) => now.isBefore(from) || !now.isBefore(to)
+    ? null
+    : series.lastIndexWhere((b) => !b.from.isAfter(now));
 
 class StationIncome {
   const StationIncome({
@@ -83,11 +107,7 @@ class NetworkStats {
   /// All stations, the highest revenue first.
   final List<StationIncome> stations;
 
-  /// Index of the bar [now] (Almaty wall time) falls into; null — the period
-  /// is over.
-  int? currentIndex(DateTime now) => now.isBefore(from) || !now.isBefore(to)
-      ? null
-      : series.lastIndexWhere((b) => !b.from.isAfter(now));
+  int? currentIndex(DateTime now) => barAt(now, series, from: from, to: to);
 
   /// Mean revenue of a bar; the ones still ahead don't pull it down.
   int averageRevenue(DateTime now) {

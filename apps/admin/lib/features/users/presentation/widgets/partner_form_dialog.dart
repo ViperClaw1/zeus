@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/app/value_text.dart';
+import 'package:zeus_admin/app/widgets/form_dialog.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/features/users/data/partners_repository.dart';
 import 'package:zeus_admin/features/users/domain/partner_profile.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/user_dialog.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -182,7 +182,7 @@ class _PartnerFormDialogState extends ConsumerState<PartnerFormDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final details = _details;
-    return UserDialog(
+    return FormDialog(
       title: l.partnerReqTitle,
       subtitle: l.partnerReqHint,
       submitLabel: l.save,

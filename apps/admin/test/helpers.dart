@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/app/app.dart';
 import 'package:zeus_admin/app/app_config_provider.dart';
-import 'package:zeus_admin/app/pdf_picker.dart';
+import 'package:zeus_admin/app/file_picker.dart';
+import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/stations_socket.dart';
 import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
@@ -12,13 +13,16 @@ import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
-import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/users/data/partners_repository.dart';
 import 'package:zeus_admin/features/users/data/users_repository.dart';
 import 'package:zeus_admin/features/users/domain/admin_user.dart';
 import 'package:zeus_admin/features/users/domain/partner_profile.dart';
 import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_core/zeus_core.dart';
+
+import 'stations_fakes.dart';
+
+export 'stations_fakes.dart';
 
 /// Scripted repository: set the next failure, read what was called.
 class FakeAuthRepository implements AuthRepository {
@@ -42,119 +46,6 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async => calls.add('logout');
-}
-
-/// Scripted stations: [stations] for `list`, [outcome] or [failure] for
-/// `reset`; [resets] records ids.
-class FakeStationsRepository implements StationsRepository {
-  FakeStationsRepository([List<AdminStation>? stations])
-    : stations = stations ?? [station()];
-
-  List<AdminStation> stations;
-  int lists = 0;
-  final resets = <String>[];
-  ({CommandResult result, String? reason}) outcome = (
-    result: CommandResult.accepted,
-    reason: null,
-  );
-  AppFailure? failure;
-
-  @override
-  Future<List<AdminStation>> list() async {
-    lists++;
-    return stations;
-  }
-
-  /// [fresh] answers `get` when set (a newer server copy), else the listed one.
-  AdminStation? fresh;
-
-  @override
-  Future<AdminStation> get(String id) async =>
-      fresh ?? stations.firstWhere((s) => s.id == id);
-
-  @override
-  Future<({CommandResult result, String? reason})> reset(String id) async {
-    resets.add(id);
-    if (failure case final f?) throw f;
-    return outcome;
-  }
-
-  /// [toggles] records `id enabled`; answers the listed station switched.
-  final toggles = <String>[];
-
-  @override
-  Future<AdminStation> setEnabled(String id, {required bool enabled}) async {
-    toggles.add('$id $enabled');
-    if (failure case final f?) throw f;
-    final s = stations.firstWhere((s) => s.id == id);
-    final l = s.live;
-    return s.withLive(
-      StationLive(
-        id: id,
-        online: l.online,
-        enabled: enabled,
-        availableConnectors: l.availableConnectors,
-        totalConnectors: l.totalConnectors,
-        connectors: l.connectors,
-      ),
-    );
-  }
-}
-
-/// A connector: CCS2 120 kW DC unless told otherwise.
-AdminConnector plug(
-  ConnectorStatus status, {
-  ConnectorType type = ConnectorType.ccs2,
-  int powerKw = 120,
-}) => AdminConnector(
-  id: 'c1',
-  number: null,
-  type: type,
-  powerKw: powerKw,
-  dc: true,
-  status: status,
-);
-
-/// A station row; `connectors` (statuses of default plugs) default to one
-/// free, `plugs` replace them.
-AdminStation station({
-  String id = 's1',
-  String number = 'ZEUS #24',
-  String address = 'пр. Манаса, 101',
-  bool online = true,
-  bool enabled = true,
-  List<ConnectorStatus> connectors = const [ConnectorStatus.available],
-  List<AdminConnector>? plugs,
-  String? partnerId,
-  String? partnerName,
-  bool barrier = false,
-  bool idleFee = false,
-  List<ActiveCharge> charges = const [],
-}) {
-  final all = plugs ?? [for (final c in connectors) plug(c)];
-  return AdminStation(
-    id: id,
-    number: number,
-    name: 'Манаса',
-    address: address,
-    maxPowerKw: 120,
-    pricePerKwh: 1950,
-    partnerId: partnerId,
-    partnerName: partnerName,
-    hasBarrier: barrier,
-    idleFee: idleFee,
-    activeCharges: charges,
-    live: StationLive(
-      id: id,
-      online: online,
-      enabled: enabled,
-      availableConnectors: all
-          .where((c) => c.status == ConnectorStatus.available)
-          .length,
-      totalConnectors: all.length,
-      connectors: all,
-    ),
-  );
 }
 
 /// Scripted stats: [stats] answers by period, [failure] fails; [calls]
@@ -535,6 +426,7 @@ Future<ProviderContainer> pumpAdmin(
         partners ?? FakePartnersRepository(),
       ),
       pdfPickerProvider.overrideWithValue(() async => picked),
+      photoPickerProvider.overrideWithValue(() async => picked),
       stationsSocketProvider.overrideWithValue(null),
     ],
   );

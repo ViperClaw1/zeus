@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/profile_menu.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/stations/presentation/station_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_admin/features/users/presentation/user_controller.dart';
 import 'package:zeus_admin/features/users/presentation/users_controller.dart';
@@ -59,11 +60,15 @@ class AdminShell extends ConsumerWidget {
     this.title,
     this.subtitle,
     this.userId,
+    this.stationId,
     super.key,
   });
 
   /// The user whose card is open over the users list.
   final String? userId;
+
+  /// The station whose page is open over the stations list.
+  final String? stationId;
   final AdminSection? section;
   final String? title;
   final String? subtitle;
@@ -81,6 +86,10 @@ class AdminShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final card = switch (userId) {
       final id? => ref.watch(userCardProvider(id)).valueOrNull?.user.title,
+      null => null,
+    };
+    final station = switch (stationId) {
+      final id? => ref.watch(stationProvider(id)).valueOrNull,
       null => null,
     };
     final role = ref.watch(sessionProvider);
@@ -118,7 +127,12 @@ class AdminShell extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ZeusTopbar(
-                  title: title ?? card ?? section?.label(l) ?? '',
+                  title:
+                      title ??
+                      station?.number ??
+                      card ??
+                      section?.label(l) ??
+                      '',
                   subtitle:
                       subtitle ??
                       switch (section) {
@@ -126,6 +140,9 @@ class AdminShell extends ConsumerWidget {
                         AdminSection.users when card != null =>
                           '${l.navUsers} / $card',
                         AdminSection.users => l.usersSubtitle,
+                        AdminSection.stations when station != null =>
+                          '${l.navStations} / ${station.number} · '
+                              '${station.address ?? station.name}',
                         AdminSection.stations when count == null =>
                           l.stationsSubtitle,
                         AdminSection.stations =>
@@ -147,14 +164,18 @@ class AdminShell extends ConsumerWidget {
                         ),
                       ),
                     if (section == AdminSection.stations)
-                      ZeusAdminSearchField(
+                      Visibility(
                         key: const ValueKey(AdminSection.stations),
-                        hint: l.searchStations,
-                        onChanged: (q) {
-                          ref.read(stationsSearchProvider.notifier).state = q;
-                          ref.read(stationsPageIndexProvider.notifier).state =
-                              0;
-                        },
+                        visible: stationId == null,
+                        maintainState: true,
+                        child: ZeusAdminSearchField(
+                          hint: l.searchStations,
+                          onChanged: (q) {
+                            ref.read(stationsSearchProvider.notifier).state = q;
+                            ref.read(stationsPageIndexProvider.notifier).state =
+                                0;
+                          },
+                        ),
                       ),
                     const ProfileMenu(),
                   ],

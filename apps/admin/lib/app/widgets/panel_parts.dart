@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -117,6 +118,80 @@ class AdminField extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
       ),
+    ),
+  );
+}
+
+/// White card: a title, one action, the content.
+class TitledCard extends StatelessWidget {
+  const TitledCard({
+    required this.title,
+    required this.child,
+    this.action,
+    super.key,
+  });
+
+  final String title;
+  final Widget? action;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AdminCard(
+    radius: 20,
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(title, style: ZeusTextStyles.heading3)),
+              ?action,
+            ],
+          ),
+          child,
+        ],
+      ),
+    ),
+  );
+}
+
+/// Grey one-line select, the pair of [AdminField].
+class AdminDropdown<T> extends StatelessWidget {
+  const AdminDropdown({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    super.key,
+  });
+
+  final T value;
+  final List<({T value, String label})> items;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    decoration: BoxDecoration(
+      color: ZeusColors.surfaceInput,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: DropdownButton<T>(
+      value: value,
+      isExpanded: true,
+      underline: const SizedBox.shrink(),
+      icon: const ZeusIcon(ZeusIcons.arrowDown, size: 16),
+      style: ZeusTextStyles.body.copyWith(color: ZeusColors.textPrimary),
+      items: [
+        for (final i in items)
+          DropdownMenuItem(
+            value: i.value,
+            child: Text(i.label, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      // Null is a value too: «ZEUS», «Все партнёры».
+      onChanged: (v) => onChanged(v as T),
     ),
   );
 }

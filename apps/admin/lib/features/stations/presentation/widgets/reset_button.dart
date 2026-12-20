@@ -4,6 +4,7 @@ import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/station_parts.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -82,14 +83,12 @@ class ResetButton extends ConsumerWidget {
     String text;
     try {
       final o = await ref.read(stationsRepositoryProvider).reset(station.id);
-      text = switch (o.result) {
-        CommandResult.accepted => l.resetAccepted(station.number),
-        CommandResult.rejected => l.resetRejected(
-          station.number,
-          o.reason ?? '—',
-        ),
-        CommandResult.failed => l.resetFailed(station.number),
-      };
+      text = outcomeText(
+        l,
+        station.number,
+        o,
+        accepted: l.resetAccepted(station.number),
+      );
     } on AppFailure catch (f) {
       text = f.message(l);
     } finally {

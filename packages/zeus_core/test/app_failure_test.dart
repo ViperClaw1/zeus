@@ -76,6 +76,18 @@ void main() {
     );
     expect(AppFailure.from(http(413)), isA<PayloadTooLargeFailure>());
     expect(
+      AppFailure.from(http(409, code: 'station_exists')),
+      isA<StationExistsFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'connector_in_use')),
+      isA<ConnectorInUseFailure>(),
+    );
+    expect(
+      AppFailure.from(http(400, code: 'unsupported_photo')),
+      isA<UnsupportedPhotoFailure>(),
+    );
+    expect(
       AppFailure.from(http(503, code: 'storage_unavailable')),
       isA<StorageUnavailableFailure>(),
     );

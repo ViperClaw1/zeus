@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/reset_button.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/station_parts.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/stations_table.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -10,8 +13,7 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 /// «14 Быстрый просмотр» (365:6662), live from the list by [id]; an offline
 /// station gets the «не на связи» banner (29, 415:25864). No today KPIs,
-/// model, firmware or last session (no contract fields); «Открыть станцию»
-/// comes with the station page (Н9).
+/// model, firmware or last session (no contract fields).
 class StationQuickView extends ConsumerWidget {
   const StationQuickView({required this.id, super.key});
 
@@ -41,7 +43,7 @@ class StationQuickView extends ConsumerWidget {
         spacing: 18,
         children: [
           _Header(station: s),
-          if (state == StationState.offline) _OfflineBanner(number: s.number),
+          if (state == StationState.offline) OfflineBanner(number: s.number),
           Wrap(
             spacing: 8,
             children: [
@@ -85,7 +87,22 @@ class StationQuickView extends ConsumerWidget {
               ],
             ),
           ),
-          ResetButton(station: s, compact: false),
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(child: ResetButton(station: s, compact: false)),
+              Expanded(
+                child: ZeusAdminButton(
+                  label: l.openStation,
+                  onPressed: () {
+                    final router = GoRouter.of(context);
+                    Navigator.of(context).pop();
+                    router.go('${AdminSection.stations.path}/${s.id}');
+                  },
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -154,26 +171,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-extension on ConnectorStatus {
-  String label(AppLocalizations l) => switch (this) {
-    ConnectorStatus.available => l.connAvailable,
-    ConnectorStatus.occupied => l.connOccupied,
-    ConnectorStatus.charging => l.connCharging,
-    ConnectorStatus.faulted => l.connFaulted,
-    ConnectorStatus.unavailable => l.connUnavailable,
-    ConnectorStatus.offline => l.connOffline,
-  };
-
-  ZeusStatusTone get tone => switch (this) {
-    ConnectorStatus.available => ZeusStatusTone.online,
-    ConnectorStatus.charging => ZeusStatusTone.charging,
-    ConnectorStatus.faulted => ZeusStatusTone.error,
-    ConnectorStatus.occupied ||
-    ConnectorStatus.unavailable ||
-    ConnectorStatus.offline => ZeusStatusTone.offline,
-  };
-}
-
 /// «1 · CCS2 · 120 кВт» and its status (365:6701).
 class _ConnectorTile extends StatelessWidget {
   const _ConnectorTile({required this.number, required this.connector});
@@ -201,58 +198,6 @@ class _ConnectorTile extends StatelessWidget {
             ),
           ),
           ZeusStatusChip(label: c.status.label(l), tone: c.status.tone),
-        ],
-      ),
-    );
-  }
-}
-
-/// «ZEUS #24 не на связи» (415:25864) without «Проверить связь» (no such
-/// command) and the last-data time (not in the contract).
-class _OfflineBanner extends StatelessWidget {
-  const _OfflineBanner({required this.number});
-
-  final String number;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        border: Border.all(color: ZeusColors.statusError, width: 1.5),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        spacing: 16,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x1FD64545),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const ZeusIcon(
-              ZeusIcons.danger,
-              size: 26,
-              color: ZeusColors.statusError,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(l.offlineTitle(number), style: ZeusTextStyles.heading3),
-                Text(
-                  l.offlineText,
-                  style: ZeusTextStyles.body.copyWith(
-                    color: ZeusColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

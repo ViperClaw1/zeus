@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/filter_sheet.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/station_create_dialog.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/stations_table.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -110,17 +112,34 @@ class _Table extends ConsumerWidget {
           child: Row(
             spacing: 12,
             children: [
-              Text(l.allStations, style: ZeusTextStyles.heading3),
-              Expanded(child: _Tabs(page: page)),
+              Expanded(
+                child: Text(l.allStations, style: ZeusTextStyles.heading3),
+              ),
               ZeusAdminIconButton(
                 icon: ZeusIcons.filter,
                 tooltip: l.filters,
                 selected: filters > 0,
                 onPressed: () => FilterSheet.show(context),
               ),
+              ZeusAdminButton(
+                label: l.addStation,
+                icon: ZeusIcons.add,
+                compact: true,
+                onPressed: () async {
+                  final id = await StationCreateDialog.show(context);
+                  if (id != null && context.mounted) {
+                    context.go('${AdminSection.stations.path}/$id');
+                  }
+                },
+              ),
             ],
           ),
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _Tabs(page: page),
+        ),
+        const SizedBox(height: 12),
         const StationsHeadRow(),
         Expanded(
           child: page.rows.isEmpty
@@ -154,7 +173,7 @@ class _Table extends ConsumerWidget {
   }
 }
 
-/// Status tabs with counters, right-aligned; scroll sideways when a narrow
+/// Status tabs with counters; scroll sideways when a narrow
 /// window can't fit all six.
 class _Tabs extends ConsumerWidget {
   const _Tabs({required this.page});
@@ -177,7 +196,6 @@ class _Tabs extends ConsumerWidget {
         );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      reverse: true,
       child: Row(
         spacing: 12,
         children: [

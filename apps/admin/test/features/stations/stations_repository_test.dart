@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
+import 'package:zeus_core/zeus_core.dart';
 
 void main() {
   Map<String, dynamic> json({int? idleFee, String? partnerName}) => {
@@ -56,5 +57,56 @@ void main() {
       adminStationFromApi(api.AdminStation.fromJson(json())).idleFee,
       false,
     );
+  });
+
+  test('a draft goes back as the same station, power not rounded', () {
+    final j = json(idleFee: 2000, partnerName: 'Вольт')
+      ..['partnerRateBp'] = 4000
+      ..['barrierPhones'] = ['+77001234567']
+      ..['connectors'] = [
+        {
+          'id': 'c1',
+          'ocppConnectorId': 1,
+          'type': 'TYPE2',
+          'currentType': 'AC',
+          'powerKw': 7.4,
+          'status': 'available',
+        },
+      ];
+    final draft = stationDraftFromApi(api.AdminStation.fromJson(j));
+    final input = stationInputOf(draft.withEnabled(enabled: false)).toJson();
+    expect(input, {
+      'enabled': false,
+      'stationNo': 24,
+      'name': 'Манаса',
+      'lat': 43.23,
+      'lon': 76.9,
+      'ocppId': 'SIM-1',
+      'partnerId': 'p1',
+      'partnerRateBp': 4000,
+      'tariff': {'pricePerKwh': 1950, 'idleFeePerMinute': 2000},
+      'barrierPhones': ['+77001234567'],
+      'connectors': [
+        {
+          'ocppConnectorId': 1,
+          'type': 'TYPE2',
+          'currentType': 'AC',
+          'powerKw': 7.4,
+        },
+      ],
+    });
+  });
+
+  test('a connector without a number or a current is not re-sent', () {
+    expect(
+      () => stationDraftFromApi(api.AdminStation.fromJson(json())),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
+
+  test('photo type by the extension', () {
+    expect(photoType('a.JPG').mimeType, 'image/jpeg');
+    expect(photoType('b.png').mimeType, 'image/png');
+    expect(photoType('c.webp').mimeType, 'image/webp');
   });
 }

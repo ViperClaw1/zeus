@@ -5,14 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:zeus_admin/app/failure_message.dart';
-import 'package:zeus_admin/app/pdf_picker.dart';
+import 'package:zeus_admin/app/file_picker.dart';
+import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/value_text.dart';
+import 'package:zeus_admin/app/widgets/form_dialog.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
 import 'package:zeus_admin/features/users/data/partners_repository.dart';
 import 'package:zeus_admin/features/users/domain/partner_profile.dart';
 import 'package:zeus_admin/features/users/presentation/user_controller.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/partner_requisites.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/user_dialog.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -77,7 +77,7 @@ class PartnerDocumentsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return PartnerCard(
+    return TitledCard(
       title: l.documentsTitle,
       action: ZeusAdminButton(
         label: l.uploadPdf,
@@ -190,7 +190,7 @@ class _UploadDialogState extends ConsumerState<_UploadDialog> {
     final l = AppLocalizations.of(context);
     final title = _title.text.trim();
     final file = widget.file;
-    return UserDialog(
+    return FormDialog(
       width: 520,
       title: l.newDocument,
       subtitle: '${file.name} · ${_size(l, file.bytes.length)}',

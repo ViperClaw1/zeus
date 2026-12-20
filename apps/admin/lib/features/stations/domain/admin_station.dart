@@ -86,10 +86,13 @@ class AdminStation {
     required this.maxPowerKw,
     required this.pricePerKwh,
     required this.partnerId,
-    required this.hasBarrier,
     required this.live,
     this.partnerName,
-    this.idleFee = false,
+    this.partnerRateBp,
+    this.barrierPhones,
+    this.idleFeePerMinute = 0,
+    this.ocppId = '',
+    this.photos = const [],
     this.activeCharges = const [],
   });
 
@@ -108,15 +111,29 @@ class AdminStation {
   /// Company name, else the partner's phone; null — a ZEUS station.
   final String? partnerName;
 
-  /// `barrierPhones != null`: entry by a call.
-  final bool hasBarrier;
+  /// Null — a ZEUS station.
+  final int? partnerRateBp;
 
-  /// `tariff.idleFeePerMinute > 0`.
-  final bool idleFee;
+  /// Null — no barrier; empty — there is one, the number comes later.
+  final List<String>? barrierPhones;
+
+  /// Tiyn; 0 — none.
+  final int idleFeePerMinute;
+
+  /// `chargeBoxId` in the CSMS.
+  final String ocppId;
+
+  /// URLs, the oldest first.
+  final List<String> photos;
   final StationLive live;
 
   /// As of the last `GET`: WS events don't carry them.
   final List<ActiveCharge> activeCharges;
+
+  /// Entry by a call.
+  bool get hasBarrier => barrierPhones != null;
+
+  bool get idleFee => idleFeePerMinute > 0;
 
   /// Disabled wins (an admin's choice beats the link); then offline; then any
   /// faulted connector; then any charging one.
@@ -148,8 +165,11 @@ class AdminStation {
     pricePerKwh: pricePerKwh,
     partnerId: partnerId,
     partnerName: partnerName,
-    hasBarrier: hasBarrier,
-    idleFee: idleFee,
+    partnerRateBp: partnerRateBp,
+    barrierPhones: barrierPhones,
+    idleFeePerMinute: idleFeePerMinute,
+    ocppId: ocppId,
+    photos: photos,
     live: live,
     activeCharges: activeCharges,
   );

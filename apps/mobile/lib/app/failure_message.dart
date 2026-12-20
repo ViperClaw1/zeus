@@ -25,6 +25,9 @@ extension FailureMessage on AppFailure {
     BalanceNotZeroFailure() => l10n.errorBalanceNotZero,
     // Months, payouts, accounts and uploads are the admin's.
     UnsupportedDocumentFailure() ||
+    StationExistsFailure() ||
+    ConnectorInUseFailure() ||
+    UnsupportedPhotoFailure() ||
     PayloadTooLargeFailure() ||
     StorageUnavailableFailure() ||
     UserExistsFailure() ||

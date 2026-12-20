@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/features/users/domain/partner_profile.dart';
 import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_core/zeus_core.dart';

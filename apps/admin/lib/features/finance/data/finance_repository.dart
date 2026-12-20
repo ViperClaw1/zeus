@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/app/providers.dart';
+import 'package:zeus_admin/app/stats_from_api.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
@@ -137,16 +138,9 @@ NetworkStats networkStatsFromApi(StatsPeriod period, api.NetworkStats s) =>
       period: period,
       from: almatyTime(s.from),
       to: almatyTime(s.to),
-      totals: _totals(s.totals),
-      previous: _totals(s.previous),
-      series: [
-        for (final b in s.series)
-          StatsBucket(
-            from: almatyTime(b.from),
-            revenue: b.revenue,
-            sessions: b.sessions,
-          ),
-      ],
+      totals: statsTotalsFromApi(s.totals),
+      previous: statsTotalsFromApi(s.previous),
+      series: statsSeriesFromApi(s.series),
       stations: [
         for (final i in s.stations)
           StationIncome(
@@ -173,10 +167,4 @@ StationMonth stationMonthFromApi(api.StationMonth m) => StationMonth(
     final at? => almatyTime(at),
     null => null,
   },
-);
-
-StatsTotals _totals(api.StatsTotals t) => StatsTotals(
-  revenue: t.revenue,
-  energyWh: t.energyWh,
-  sessions: t.sessions,
 );

@@ -41,6 +41,9 @@ sealed class AppFailure implements Exception {
       (_, 'partner_has_history') => const PartnerHasHistoryFailure(),
       (_, 'cannot_change_self') => const CannotChangeSelfFailure(),
       (_, 'unsupported_document') => const UnsupportedDocumentFailure(),
+      (_, 'station_exists') => const StationExistsFailure(),
+      (_, 'connector_in_use') => const ConnectorInUseFailure(),
+      (_, 'unsupported_photo') => const UnsupportedPhotoFailure(),
       (_, 'storage_unavailable') => const StorageUnavailableFailure(),
       // The proxy answers without a code.
       (413, _) => const PayloadTooLargeFailure(),
@@ -157,7 +160,22 @@ final class UnsupportedDocumentFailure extends AppFailure {
   const UnsupportedDocumentFailure();
 }
 
-/// 413: the uploaded file is over 10 MB.
+/// 409: the station number or its OCPP id is taken.
+final class StationExistsFailure extends AppFailure {
+  const StationExistsFailure();
+}
+
+/// 409: a connector with charges in the history can't be removed.
+final class ConnectorInUseFailure extends AppFailure {
+  const ConnectorInUseFailure();
+}
+
+/// 400: the uploaded file is not a JPEG, PNG or WebP.
+final class UnsupportedPhotoFailure extends AppFailure {
+  const UnsupportedPhotoFailure();
+}
+
+/// 413: the uploaded file is over the limit.
 final class PayloadTooLargeFailure extends AppFailure {
   const PayloadTooLargeFailure();
 }

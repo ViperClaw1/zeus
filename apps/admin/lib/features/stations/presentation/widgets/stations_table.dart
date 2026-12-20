@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/enabled_switch.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/reset_button.dart';
@@ -95,7 +97,8 @@ class StationsHeadRow extends StatelessWidget {
 }
 
 /// A station row (655:17132): number and address, status, free/total
-/// connectors, power, tariff, owner, «Перезагрузить» and the quick view.
+/// connectors, power, tariff, owner, «Перезагрузить» and the quick view; a tap opens
+/// the station.
 class StationRow extends StatelessWidget {
   const StationRow({required this.station, super.key});
 
@@ -106,7 +109,7 @@ class StationRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final s = station;
     Text plain(String text) => Text(text, style: ZeusTextStyles.body);
-    return Container(
+    final row = Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZeusColors.borderDefault)),
@@ -141,6 +144,13 @@ class StationRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => context.go('${AdminSection.stations.path}/${s.id}'),
+        child: row,
       ),
     );
   }

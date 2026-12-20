@@ -10,6 +10,7 @@ import 'package:zeus_api/src/model/audit_actor.dart';
 import 'package:zeus_api/src/model/audit_page.dart';
 import 'package:zeus_api/src/model/audit_record.dart';
 import 'package:zeus_api/src/model/auth_tokens.dart';
+import 'package:zeus_api/src/model/camera.dart';
 import 'package:zeus_api/src/model/charging_session.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/connector.dart';
@@ -47,6 +48,7 @@ import 'package:zeus_api/src/model/station_stats_connectors_inner.dart';
 import 'package:zeus_api/src/model/station_summary.dart';
 import 'package:zeus_api/src/model/stats_bucket.dart';
 import 'package:zeus_api/src/model/stats_totals.dart';
+import 'package:zeus_api/src/model/stream_token.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
 import 'package:zeus_api/src/model/tariff.dart';
 import 'package:zeus_api/src/model/tariff_change.dart';
@@ -95,6 +97,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AuditRecord.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AuthTokens':
           return AuthTokens.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Camera':
+          return Camera.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChargingSession':
           return ChargingSession.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CommandOutcome':
@@ -181,6 +185,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StatsBucket.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StatsTotals':
           return StatsTotals.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'StreamToken':
+          return StreamToken.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SupportTicket':
           return SupportTicket.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Tariff':

@@ -8,6 +8,11 @@
 {$DOMAIN} {
 	encode zstd gzip
 
+	# Service routes (MediaMTX asks the API for permission): compose network only.
+	handle /api/v1/internal/* {
+		respond 404
+	}
+
 	handle_path /api/* {
 		reverse_proxy api:3000
 	}

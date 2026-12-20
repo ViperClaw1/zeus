@@ -2,8 +2,8 @@
 # Reached only through Caddy (/media/*); WebRTC media goes straight to port 8189.
 # Every value can be overridden with an MTX_* variable (dev.yml does).
 
-# Closed by default: each request is allowed only by a 2xx from the API. Until the API has this
-# route (stream tokens, week 11) it answers 404, so nobody can read or publish.
+# Closed by default: a viewer joins only on a 2xx from the API (stream token, spec cameras).
+# Asked when a viewer joins, not per segment. Publishing is always refused.
 authMethod: http
 authHTTPAddress: http://api:3000/v1/internal/media-auth
 authHTTPExclude: [{ action: metrics }]
@@ -27,4 +27,4 @@ webrtcIPsFromInterfaces: false
 hls: true
 hlsVariant: lowLatency
 
-paths: {} # cameras are added with the recorders (week 11)
+paths: {} # path = cameras.id; sources are added with the recorders

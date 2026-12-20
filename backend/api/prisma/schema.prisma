@@ -115,6 +115,7 @@ model Station {
   partner          User?             @relation(fields: [partnerId], references: [id], onDelete: SetNull)
   connectors       Connector[]
   sessions         ChargingSession[]
+  cameras          Camera[]
   opex             StationOpex[]
   accruals         PartnerAccrual[]
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
@@ -139,6 +140,18 @@ model Connector {
 
   @@unique([stationId, ocppConnectorId])
   @@map("connectors")
+}
+
+/// CCTV camera (spec cameras). `id` is also the stream's path in MediaMTX.
+model Camera {
+  id        String   @id @default(uuid()) @db.Uuid
+  stationId String   @map("station_id") @db.Uuid
+  station   Station  @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([stationId])
+  @@map("cameras")
 }
 
 /// Every admin mutation (spec admin-panel: who, what, when, before/after).

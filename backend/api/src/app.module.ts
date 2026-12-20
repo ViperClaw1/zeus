@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
+import { CamerasModule } from './cameras/cameras.module';
 import { HealthController } from './health/health.controller';
 import { HealthRepository } from './health/health.repository';
 import { HealthService } from './health/health.service';
@@ -12,7 +13,16 @@ import { UsersModule } from './users/users.module';
 import { WalletModule } from './wallet/wallet.module';
 
 @Module({
-  imports: [InfraModule, AuthModule, UsersModule, StationsModule, WalletModule, PartnersModule, StatsModule],
+  imports: [
+    InfraModule,
+    AuthModule,
+    UsersModule,
+    StationsModule,
+    WalletModule,
+    PartnersModule,
+    StatsModule,
+    CamerasModule,
+  ],
   controllers: [HealthController],
   providers: [HealthService, HealthRepository, MetricsService],
 })

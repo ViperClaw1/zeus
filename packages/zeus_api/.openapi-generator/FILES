@@ -28,6 +28,7 @@ lib/src/model/audit_actor.dart
 lib/src/model/audit_page.dart
 lib/src/model/audit_record.dart
 lib/src/model/auth_tokens.dart
+lib/src/model/camera.dart
 lib/src/model/charging_session.dart
 lib/src/model/command_outcome.dart
 lib/src/model/connector.dart
@@ -69,6 +70,7 @@ lib/src/model/station_stats_connectors_inner.dart
 lib/src/model/station_summary.dart
 lib/src/model/stats_bucket.dart
 lib/src/model/stats_totals.dart
+lib/src/model/stream_token.dart
 lib/src/model/support_ticket.dart
 lib/src/model/tariff.dart
 lib/src/model/tariff_change.dart

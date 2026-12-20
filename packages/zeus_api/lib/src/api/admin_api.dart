@@ -16,6 +16,7 @@ import 'package:zeus_api/src/model/admin_user_input.dart';
 import 'package:zeus_api/src/model/admin_user_page.dart';
 import 'package:zeus_api/src/model/admin_user_update.dart';
 import 'package:zeus_api/src/model/audit_page.dart';
+import 'package:zeus_api/src/model/camera.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/network_stats.dart';
@@ -31,6 +32,7 @@ import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/station_input.dart';
 import 'package:zeus_api/src/model/station_month.dart';
 import 'package:zeus_api/src/model/station_stats.dart';
+import 'package:zeus_api/src/model/stream_token.dart';
 import 'package:zeus_api/src/model/tariff_change.dart';
 
 class AdminApi {
@@ -780,6 +782,84 @@ _responseData = rawData == null ? null : deserialize<AdminStation, AdminStation>
     }
 
     return Response<AdminStation>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Токен для подключения к видео одной камеры
+  /// Живёт 60 с и нужен только для подключения: начатый просмотр после этого не прерывается, для переподключения берут новый. WebRTC — &#x60;POST /media/webrtc/{cameraId}/whep&#x60;, HLS — &#x60;/media/hls/{cameraId}/index.m3u8&#x60;; токен — в &#x60;Authorization: Bearer&#x60; или &#x60;?token&#x3D;&#x60;.
+  ///
+  /// Parameters:
+  /// * [cameraId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [StreamToken] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<StreamToken>> createStreamToken({ 
+    required String cameraId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/cameras/{cameraId}/stream-token'.replaceAll('{' r'cameraId' '}', Uri.encodeComponent(cameraId.toString()),);
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    StreamToken? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<StreamToken, StreamToken>(rawData, 'StreamToken', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<StreamToken>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -2020,6 +2100,82 @@ _responseData = rawData == null ? null : deserialize<AuditPage, AuditPage>(rawDa
     }
 
     return Response<AuditPage>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Камеры всех станций
+  /// По номеру станции, затем по названию. Адресов и паролей регистраторов здесь нет.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<Camera>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<Camera>>> listCameras({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/cameras';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<Camera>? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<Camera>, Camera>(rawData, 'List<Camera>', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<Camera>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

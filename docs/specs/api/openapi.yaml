@@ -967,6 +967,41 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /admin/cameras:
+    get:
+      tags: [admin]
+      operationId: listCameras
+      summary: Камеры всех станций
+      description: По номеру станции, затем по названию. Адресов и паролей регистраторов здесь нет.
+      responses:
+        '200':
+          description: Камеры
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Camera' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/cameras/{cameraId}/stream-token:
+    post:
+      tags: [admin]
+      operationId: createStreamToken
+      summary: Токен для подключения к видео одной камеры
+      description: >-
+        Живёт 60 с и нужен только для подключения: начатый просмотр после этого не прерывается,
+        для переподключения берут новый. WebRTC — `POST /media/webrtc/{cameraId}/whep`, HLS —
+        `/media/hls/{cameraId}/index.m3u8`; токен — в `Authorization: Bearer` или `?token=`.
+      parameters:
+        - name: cameraId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Токен
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StreamToken' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/audit:
     get:
       tags: [admin]
@@ -1806,6 +1841,19 @@ components:
         createdAt: { type: string, format: date-time, description: Регистрация }
         blocked: { type: boolean }
         charging: { type: boolean, description: 'Идёт зарядка — статус «Заряжает»' }
+    Camera:
+      type: object
+      required: [id, stationId, name]
+      properties:
+        id: { type: string, format: uuid }
+        stationId: { type: string, format: uuid }
+        name: { type: string }
+    StreamToken:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
     AuditPage:
       type: object
       required: [items, nextCursor]

@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Начать зарядку'**
   String get startCharging;
 
+  /// No description provided for @pickConnector.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите коннектор'**
+  String get pickConnector;
+
   /// No description provided for @stationUnavailable.
   ///
   /// In ru, this message translates to:

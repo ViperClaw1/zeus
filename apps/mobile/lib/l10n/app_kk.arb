@@ -79,6 +79,7 @@
   "perKwh": "1 кВт·сағ үшін",
   "buildRoute": "Маршрут құру",
   "startCharging": "Зарядтауды бастау",
+  "pickConnector": "Коннекторды таңдаңыз",
   "stationUnavailable": "Станция уақытша қолжетімсіз",
   "errorNotFound": "Станция табылмады",
   "barrierOpen": "Шлагбаумды ашу",

@@ -87,6 +87,7 @@
   "perKwh": "за 1 кВт·ч",
   "buildRoute": "Построить маршрут",
   "startCharging": "Начать зарядку",
+  "pickConnector": "Выберите коннектор",
   "stationUnavailable": "Станция временно недоступна",
   "errorNotFound": "Станция не найдена",
   "barrierOpen": "Открыть шлагбаум",

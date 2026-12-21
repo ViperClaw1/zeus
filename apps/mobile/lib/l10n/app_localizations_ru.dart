@@ -249,6 +249,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get startCharging => 'Начать зарядку';
 
   @override
+  String get pickConnector => 'Выберите коннектор';
+
+  @override
   String get stationUnavailable => 'Станция временно недоступна';
 
   @override

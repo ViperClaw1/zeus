@@ -52,7 +52,14 @@ class AuthLayout extends StatelessWidget {
                         ],
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                        // The card runs under the navigation bar; the
+                        // button stays above it (0 once the keyboard is up).
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          16,
+                          20,
+                          16 + MediaQuery.paddingOf(context).bottom,
+                        ),
                         child: Column(
                           children: [
                             Expanded(child: Center(child: field)),

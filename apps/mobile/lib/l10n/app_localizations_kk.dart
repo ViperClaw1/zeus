@@ -247,6 +247,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get startCharging => 'Зарядтауды бастау';
 
   @override
+  String get pickConnector => 'Коннекторды таңдаңыз';
+
+  @override
   String get stationUnavailable => 'Станция уақытша қолжетімсіз';
 
   @override

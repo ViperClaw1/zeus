@@ -28,10 +28,13 @@ class StartChargeButton extends ConsumerWidget {
     });
     final id = connectorId;
     return ZeusButton(
-      label: l10n.startCharging,
+      // No connector yet: say what to do instead of a silent grey button.
+      label: id == null ? l10n.pickConnector : l10n.startCharging,
       loading: ref.watch(startSessionProvider).isLoading,
       // «Кнопка · Начать зарядку» (479:4273): a cyan bolt.
-      trailing: const ZeusIcon(ZeusIcons.bolt, color: ZeusColors.brandCyan),
+      trailing: id == null
+          ? null
+          : const ZeusIcon(ZeusIcons.bolt, color: ZeusColors.brandCyan),
       onPressed: id == null
           ? null
           : () => ref.read(startSessionProvider.notifier).start(id),

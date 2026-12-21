@@ -75,9 +75,13 @@ void main() {
     },
   );
 
-  testWidgets('no connector picked → disabled', (tester) async {
+  testWidgets('no connector picked → disabled, asks to pick one', (
+    tester,
+  ) async {
     await pumpButton(tester, connector: null);
-    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    final pick = find.widgetWithText(FilledButton, 'Выберите коннектор');
+    expect(tester.widget<FilledButton>(pick).onPressed, isNull);
+    expect(start, findsNothing);
   });
 
   testWidgets(

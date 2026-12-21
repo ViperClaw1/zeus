@@ -82,6 +82,12 @@ jobs:
         env:
           DGIS_KEY: ${{ secrets.DGIS_KEY_STAGING }}
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      # For a phone check (push, map): Actions → run → Artifacts.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-staging-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-staging-debug.apk
+          retention-days: 7
 
   build-admin-web:
     name: Build admin (web)

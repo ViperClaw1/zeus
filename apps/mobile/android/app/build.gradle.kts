@@ -71,6 +71,11 @@ android {
     }
 }
 
+// Push (FCM). The file is not in git: without it the app builds and runs, only with no pushes.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 flutter {
     source = "../.."
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_mobile/app/language_controller.dart';
+import 'package:zeus_mobile/app/push/push_controller.dart';
 import 'package:zeus_mobile/app/router.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -11,6 +12,7 @@ class ZeusApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(pushControllerProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,

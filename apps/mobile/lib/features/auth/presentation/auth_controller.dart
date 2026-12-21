@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/push/push_controller.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 
@@ -25,6 +26,7 @@ class AuthController extends AsyncNotifier<void> {
   });
 
   Future<void> logout() async {
+    await ref.read(pushControllerProvider).unregister();
     await _repo.logout();
     ref.read(sessionProvider.notifier).state = null;
   }

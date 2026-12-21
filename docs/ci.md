@@ -37,6 +37,7 @@ Workflows с `paths`-фильтром не запускаются на нере�
 |---|---|---|
 | GitHub secrets | `DEPLOY_SSH_KEY`, `DEPLOY_HOST` | SSH на VPS (environments `staging`, `production` — разные значения) |
 | GitHub secrets | `DGIS_KEY_STAGING`, `DGIS_KEY_PROD` | содержимое файла `dgissdk.key` 2ГИС SDK (привязан к App ID flavor'а); сборка пишет его в `apps/mobile/assets/dgissdk.key`. Файл не в git; локально — демо-ключ для `kz.zeus.app.dev`, кладётся туда же вручную |
+| GitHub secrets | `GOOGLE_SERVICES_JSON` | содержимое `google-services.json` из Firebase с приложениями `kz.zeus.app.dev`, `.staging` и `kz.zeus.app`; сборка пишет его в `apps/mobile/android/app/`. Файл не в git; без него сборка проходит, но push в ней нет (релиз без него не собирается) |
 | GitHub secrets | `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PROPERTIES`, `PLAY_SERVICE_ACCOUNT_JSON` | подпись и публикация Android |
 | GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки: `https://staging.zeus-energy.kz/api/v1`, `https://zeus-energy.kz/api/v1` |
 | Codemagic | integration `ZEUS ASC API key`, group `zeus_prod` | App Store Connect, `DGIS_KEY`, `SENTRY_DSN` |

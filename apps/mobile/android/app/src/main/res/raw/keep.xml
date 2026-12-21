@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FCM finds these strings by name (title_loc_key): the release shrinker sees no use of them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/push_*,@string/fcm_fallback_notification_channel_label" />

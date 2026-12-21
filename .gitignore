@@ -140,3 +140,6 @@ tmp/
 
 # station docs
 EVMS*
+
+# firebase
+google-services.json

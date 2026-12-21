@@ -76,9 +76,12 @@ jobs:
         # 2GIS key file (not in git): an empty secret still builds, the map just won't load.
         run: |
           printf %s "$DGIS_KEY" > assets/dgissdk.key
+          # Firebase config (not in git): without it the APK builds with no pushes.
+          [ -z "$GOOGLE_SERVICES" ] || printf %s "$GOOGLE_SERVICES" > android/app/google-services.json
           flutter build apk --debug --flavor staging -t lib/main_staging.dart
         env:
           DGIS_KEY: ${{ secrets.DGIS_KEY_STAGING }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
 
   build-admin-web:
     name: Build admin (web)

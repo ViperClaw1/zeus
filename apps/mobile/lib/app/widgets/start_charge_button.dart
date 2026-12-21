@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/push/push_controller.dart';
 import 'package:zeus_mobile/features/charging/presentation/start_session_controller.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -19,7 +20,12 @@ class StartChargeButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    ref.listen(startSessionProvider, (_, next) => _onStart(context, next));
+    ref.listen(startSessionProvider, (_, next) {
+      if (next.valueOrNull != null) {
+        ref.read(pushControllerProvider).askPermission();
+      }
+      _onStart(context, next);
+    });
     final id = connectorId;
     return ZeusButton(
       label: l10n.startCharging,

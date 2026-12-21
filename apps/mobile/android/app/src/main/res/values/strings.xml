@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Push texts: the server sends only the keys push_<type>_title / _body (spec notifications). -->
+<resources>
+    <string name="fcm_fallback_notification_channel_label">Зарядка</string>
+    <string name="push_charging_started_title">Зарядка началась</string>
+    <string name="push_charging_started_body">Следите за ходом в приложении</string>
+    <string name="push_charging_low_balance_title">Баланс заканчивается</string>
+    <string name="push_charging_low_balance_body">Зарядка остановлена: на балансе осталось около 100 ₸</string>
+    <string name="push_charging_completed_title">Зарядка завершена</string>
+    <string name="push_charging_completed_body">Посмотрите итоги: энергия, время и сумма</string>
+    <string name="push_charging_failed_title">Зарядка прервана</string>
+    <string name="push_charging_failed_body">Станция потеряла связь. Откройте подробности</string>
+</resources>

@@ -214,6 +214,17 @@ curl -s $API/wallet -H "authorization: Bearer $TOKEN" | jq
 
 Ключи можно сменить: поправить `.env` и выполнить `docker compose up -d minio api`. `docker compose down -v` не запускать: удалит файлы вместе с базами. Копии файлов вне сервера пока нет ([backup-restore.md](backup-restore.md)).
 
+## 12. Постоянная тестовая станция (только staging)
+
+Чтобы «ГЕЙТ 24» (ocppId `GATE-D70`) всегда была онлайн для показа и проверки push с телефона, на сервере работает симулятор `tools/ocpp-sim` вне compose. Исходники скопированы в `/srv/zeus/sim/src`:
+
+```bash
+docker run -d --name zeus-sim-gate24 --restart unless-stopped -v /srv/zeus/sim:/app -w /app node:24-alpine \
+  sh -c "[ -d node_modules/ws ] || npm i --no-save ws@8; exec node src/main.ts --url wss://<домен>/steve/websocket/CentralSystemService --id GATE-D70 --power 160 --meter-interval 5 --quiet"
+```
+
+Лог — `docker logs zeus-sim-gate24`. Обновить после правок симулятора: `scp tools/ocpp-sim/src/*.ts` в `/srv/zeus/sim/src/`, затем `docker restart zeus-sim-gate24`. Убрать: `docker rm -f zeus-sim-gate24`. Не запускать второй симулятор с тем же `--id`: две «станции» вытесняют друг друга. На prod не ставить.
+
 ## Проблемы, которые уже встречались
 
 | Симптом | Причина | Решение |

@@ -1370,4 +1370,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorUnsupportedPhoto => 'Нужно фото JPEG, PNG или WebP';
+
+  @override
+  String get menu => 'Меню';
 }

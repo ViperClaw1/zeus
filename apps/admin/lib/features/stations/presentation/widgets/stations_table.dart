@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
+import 'package:zeus_admin/app/widgets/row_card.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/enabled_switch.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/reset_button.dart';
@@ -11,6 +12,9 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 /// Column flex weights; actions take a fixed width on the right.
 const _flex = [22, 19, 11, 9, 14, 15];
+
+/// Narrower than this the rows become [StationCard]s.
+const stationsTableMinWidth = 900.0;
 const _actionsWidth = 216.0;
 const _switchWidth = 70.0;
 
@@ -152,6 +156,55 @@ class StationRow extends StatelessWidget {
         onTap: () => context.go('${AdminSection.stations.path}/${s.id}'),
         child: row,
       ),
+    );
+  }
+}
+
+/// A station row as a card, for a narrow window: the same data and actions.
+class StationCard extends StatelessWidget {
+  const StationCard({required this.station, super.key});
+
+  final AdminStation station;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = station;
+    Text plain(String text) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: ZeusTextStyles.body,
+    );
+    return RowCard(
+      title: _Title(number: s.number, address: s.address ?? s.name),
+      badge: ZeusStatusChip(label: s.state.label(l), tone: s.state.tone),
+      dimmed: !s.live.enabled,
+      onTap: () => context.go('${AdminSection.stations.path}/${s.id}'),
+      lines: [
+        (
+          l.colConnectors,
+          plain('${s.live.availableConnectors} / ${s.live.totalConnectors}'),
+        ),
+        (l.colPower, plain(l.powerKw(s.maxPowerKw))),
+        (
+          l.colTariff,
+          plain(l.tariffPerKwh(formatTenge(s.pricePerKwh, withTiyn: true))),
+        ),
+        (
+          l.colOwner,
+          plain(s.partnerId == null ? 'ZEUS' : s.partnerName ?? l.ownerPartner),
+        ),
+        (l.colEnabled, EnabledSwitch(station: s)),
+      ],
+      actions: [
+        ResetButton(station: s),
+        ZeusAdminIconButton(
+          icon: ZeusIcons.eye,
+          tooltip: l.quickView,
+          onPressed: () => StationQuickView.show(context, s.id),
+        ),
+      ],
     );
   }
 }

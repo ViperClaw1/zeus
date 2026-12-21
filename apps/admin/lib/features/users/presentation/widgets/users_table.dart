@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:zeus_admin/app/widgets/row_card.dart';
 import 'package:zeus_admin/features/users/domain/admin_user.dart';
 import 'package:zeus_admin/features/users/presentation/widgets/user_badges.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
@@ -8,6 +9,9 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 /// Column flex weights; actions take a fixed width on the right.
 const _flex = [25, 16, 17, 12, 9, 12, 14];
+
+/// Narrower than this the rows become cards.
+const usersTableMinWidth = 900.0;
 
 Widget _cells(List<Widget> cells, Widget actions) => Row(
   children: [
@@ -68,9 +72,12 @@ class UserRow extends StatelessWidget {
     required this.onOpen,
     required this.onEdit,
     required this.onDelete,
+    this.asCard = false,
     super.key,
   });
 
+  /// A narrow window: a [RowCard] with the same data.
+  final bool asCard;
   final AdminUser user;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
@@ -86,6 +93,37 @@ class UserRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: ZeusTextStyles.body,
     );
+    final actions = [
+      ZeusAdminIconButton(
+        icon: ZeusIcons.edit,
+        tooltip: l.edit,
+        onPressed: onEdit,
+      ),
+      ZeusAdminIconButton(
+        icon: ZeusIcons.trash,
+        tooltip: l.delete,
+        danger: true,
+        onPressed: onDelete,
+      ),
+    ];
+    if (asCard) {
+      return RowCard(
+        title: _Person(user: u),
+        badge: UserStatusChip(user: u),
+        onTap: onOpen,
+        lines: [
+          (l.colRole, RoleChip(role: u.role)),
+          (l.colPhone, plain(formatPhone(u.phone))),
+          if (u.hasMoney) (l.colBalance, plain(formatTenge(u.balance))),
+          if (u.role == Role.client) (l.colCharges, plain('${u.sessions}')),
+          (
+            l.colRegistered,
+            plain(DateFormat('dd.MM.yyyy').format(u.createdAt)),
+          ),
+        ],
+        actions: actions,
+      );
+    }
     final row = Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
@@ -104,23 +142,7 @@ class UserRow extends StatelessWidget {
             child: UserStatusChip(user: u),
           ),
         ],
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            ZeusAdminIconButton(
-              icon: ZeusIcons.edit,
-              tooltip: l.edit,
-              onPressed: onEdit,
-            ),
-            ZeusAdminIconButton(
-              icon: ZeusIcons.trash,
-              tooltip: l.delete,
-              danger: true,
-              onPressed: onDelete,
-            ),
-          ],
-        ),
+        Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: actions),
       ),
     );
     return Material(

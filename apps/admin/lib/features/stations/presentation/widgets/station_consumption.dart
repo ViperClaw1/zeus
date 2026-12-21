@@ -73,18 +73,19 @@ class _Summary extends StatelessWidget {
       spacing: 20,
       runSpacing: 8,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l.energy(totals.energyWh), style: ZeusTextStyles.heading1),
             if (trend != null)
               TrendPill(text: trend, down: totals.energyWh < previous.energyWh),
           ],
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           spacing: 20,
+          runSpacing: 8,
           children: [
             if (peak != null)
               StatFact(

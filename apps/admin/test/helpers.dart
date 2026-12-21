@@ -394,7 +394,8 @@ NetworkStats networkStats({
   );
 }
 
-/// The whole admin app at 1440×900 with fake repositories and no socket.
+/// The whole admin app, 1440×900 unless [size], with fake repositories and
+/// no socket.
 Future<ProviderContainer> pumpAdmin(
   WidgetTester tester, {
   required bool signedIn,
@@ -405,8 +406,9 @@ Future<ProviderContainer> pumpAdmin(
   FakeUsersRepository? users,
   FakePartnersRepository? partners,
   PickedFile? picked,
+  Size size = const Size(1440, 900),
 }) async {
-  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(

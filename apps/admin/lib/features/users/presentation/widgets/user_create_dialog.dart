@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/widgets/form_dialog.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
@@ -115,26 +116,22 @@ class _RoleCards extends StatelessWidget {
   final ValueChanged<Role> onSelect;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        for (final role in const [
-          Role.admin,
-          Role.partner,
-          Role.client,
-          Role.accountant,
-        ])
-          Expanded(
-            child: _RoleCard(
-              role: role,
-              selected: role == selected,
-              onTap: () => onSelect(role),
-            ),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => TileGrid(
+    gap: 12,
+    minTileWidth: 140,
+    tiles: [
+      for (final role in const [
+        Role.admin,
+        Role.partner,
+        Role.client,
+        Role.accountant,
+      ])
+        _RoleCard(
+          role: role,
+          selected: role == selected,
+          onTap: () => onSelect(role),
+        ),
+    ],
   );
 }
 

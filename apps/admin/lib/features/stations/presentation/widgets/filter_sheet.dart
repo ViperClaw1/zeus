@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/filter_parts.dart';
@@ -84,6 +85,34 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
     ],
   );
 
+  Widget _ownerSection(AppLocalizations l, List<AdminStation> all) {
+    ZeusFilterChip owner(StationOwner? value, String label) => ZeusFilterChip(
+      label: label,
+      selected: _owner == value,
+      onTap: () => setState(() => _owner = value),
+    );
+    return _Section(
+      l.filterOwner,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          _chips([
+            owner(null, l.tabAll),
+            owner(StationOwner.zeus, 'ZEUS'),
+            owner(StationOwner.partners, l.ownerPartners),
+          ]),
+          if (_owner == StationOwner.partners)
+            FilterPartnerPicker(
+              partners: StationFilter.partnersOf(all),
+              value: _partnerId,
+              onChanged: (id) => setState(() => _partnerId = id),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -96,62 +125,50 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
       filter: draft,
       page: 0,
     ).found;
-    ZeusFilterChip owner(StationOwner? value, String label) => ZeusFilterChip(
-      label: label,
-      selected: _owner == value,
-      onTap: () => setState(() => _owner = value),
-    );
     return Padding(
-      padding: const EdgeInsets.all(28),
+      padding: EdgeInsets.all(Adaptive.isPhone(context) ? 20 : 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 20,
         children: [
           _Header(count: draft.count, onClear: _clear),
-          _Section(
-            l.filterOwner,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                _chips([
-                  owner(null, l.tabAll),
-                  owner(StationOwner.zeus, 'ZEUS'),
-                  owner(StationOwner.partners, l.ownerPartners),
-                ]),
-                if (_owner == StationOwner.partners)
-                  FilterPartnerPicker(
-                    partners: StationFilter.partnersOf(all),
-                    value: _partnerId,
-                    onChanged: (id) => setState(() => _partnerId = id),
+          // A short window: the sections scroll, the footer stays.
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 20,
+                children: [
+                  _ownerSection(l, all),
+                  _Section(
+                    l.filterType,
+                    _chips([
+                      for (final t in ConnectorType.values)
+                        ZeusFilterChip(
+                          label: t.label,
+                          selected: _types.contains(t),
+                          onTap: () =>
+                              setState(() => _types = _toggle(_types, t)),
+                        ),
+                    ]),
                   ),
-              ],
+                  _Section(
+                    l.colPower,
+                    _chips([
+                      for (final kw in StationFilter.powersOf(all))
+                        ZeusFilterChip(
+                          label: l.powerKw(kw),
+                          selected: _powers.contains(kw),
+                          onTap: () =>
+                              setState(() => _powers = _toggle(_powers, kw)),
+                        ),
+                    ]),
+                  ),
+                  _Section(l.filterMore, _more(l)),
+                ],
+              ),
             ),
           ),
-          _Section(
-            l.filterType,
-            _chips([
-              for (final t in ConnectorType.values)
-                ZeusFilterChip(
-                  label: t.label,
-                  selected: _types.contains(t),
-                  onTap: () => setState(() => _types = _toggle(_types, t)),
-                ),
-            ]),
-          ),
-          _Section(
-            l.colPower,
-            _chips([
-              for (final kw in StationFilter.powersOf(all))
-                ZeusFilterChip(
-                  label: l.powerKw(kw),
-                  selected: _powers.contains(kw),
-                  onTap: () => setState(() => _powers = _toggle(_powers, kw)),
-                ),
-            ]),
-          ),
-          _Section(l.filterMore, _more(l)),
-          const Spacer(),
           FilterFooter(shown: shown, onClear: _clear, onApply: _apply),
         ],
       ),

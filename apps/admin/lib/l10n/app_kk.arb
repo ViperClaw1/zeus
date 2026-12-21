@@ -356,5 +356,6 @@
   "barrierPhonesHint": "Үтір арқылы. Нөмірді кейін қосуға болады",
   "errorStationExists": "Мұндай нөмірлі немесе OCPP ID-лі станция бар",
   "errorConnectorInUse": "Қосқышты алып тастау мүмкін емес: онда зарядтау болған",
-  "errorUnsupportedPhoto": "JPEG, PNG немесе WebP фотосы керек"
+  "errorUnsupportedPhoto": "JPEG, PNG немесе WebP фотосы керек",
+  "menu": "Мәзір"
 }

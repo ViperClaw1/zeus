@@ -98,19 +98,54 @@ class ZeusPagination extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final text = Text(
+        caption,
+        style: ZeusTextStyles.caption.copyWith(color: ZeusColors.textSecondary),
+      );
+      // A phone: «‹ 3 / 12 ›» under the caption, no page buttons.
+      if (box.maxWidth < 480) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              text,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 12,
+                children: [
+                  ZeusAdminIconButton(
+                    icon: ZeusIcons.arrowLeft,
+                    tooltip: previousTooltip,
+                    onPressed: page > 0 ? () => onPage(page - 1) : null,
+                  ),
+                  Text('${page + 1} / $pageCount', style: ZeusTextStyles.label),
+                  ZeusAdminIconButton(
+                    icon: ZeusIcons.arrowRight,
+                    tooltip: nextTooltip,
+                    onPressed: page < pageCount - 1
+                        ? () => onPage(page + 1)
+                        : null,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      }
+      return _wide(text);
+    },
+  );
+
+  Widget _wide(Widget text) {
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 4),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              caption,
-              style: ZeusTextStyles.caption.copyWith(
-                color: ZeusColors.textSecondary,
-              ),
-            ),
-          ),
+          Expanded(child: text),
           ZeusAdminIconButton(
             icon: ZeusIcons.arrowLeft,
             tooltip: previousTooltip,

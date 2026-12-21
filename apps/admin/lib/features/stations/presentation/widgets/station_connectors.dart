@@ -116,11 +116,17 @@ class _ConnectorRow extends ConsumerWidget {
         color: ZeusColors.surfaceInput,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
+      // Narrow: the status and «Разблокировать» go under the name.
+      child: Wrap(
         spacing: 12,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 200),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
@@ -139,13 +145,20 @@ class _ConnectorRow extends ConsumerWidget {
               ],
             ),
           ),
-          ZeusStatusChip(label: c.status.label(l), tone: c.status.tone),
-          ZeusAdminButton(
-            key: ValueKey('unlock-$number'),
-            label: l.unlockConnector,
-            type: ZeusAdminButtonType.secondary,
-            compact: true,
-            onPressed: busy ? null : () => _unlock(context, ref),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ZeusStatusChip(label: c.status.label(l), tone: c.status.tone),
+              ZeusAdminButton(
+                key: ValueKey('unlock-$number'),
+                label: l.unlockConnector,
+                type: ZeusAdminButtonType.secondary,
+                compact: true,
+                onPressed: busy ? null : () => _unlock(context, ref),
+              ),
+            ],
           ),
         ],
       ),

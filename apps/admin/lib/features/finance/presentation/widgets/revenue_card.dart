@@ -80,18 +80,19 @@ class _Summary extends StatelessWidget {
       spacing: 20,
       runSpacing: 8,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(formatTenge(totals.revenue), style: ZeusTextStyles.heading1),
             if (trend != null)
               TrendPill(text: trend, down: totals.revenue < previous.revenue),
           ],
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           spacing: 20,
+          runSpacing: 8,
           children: [
             StatFact(
               label: l.averageRevenue(period.unit),

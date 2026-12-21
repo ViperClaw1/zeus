@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/app/stats_text.dart';
@@ -77,31 +78,15 @@ class _Body extends ConsumerWidget {
                       ref.read(stationStatsQueryProvider.notifier).state = q,
                 ),
                 _Kpi(station: s, stats: stats),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 20,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 20,
-                        children: [
-                          StationConsumption(stationId: s.id),
-                          StationConnectors(station: s, stats: stats),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      width: 380,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 20,
-                        children: [
-                          StationInfo(station: s),
-                          StationPhotos(station: s),
-                        ],
-                      ),
-                    ),
+                SideColumn(
+                  width: 380,
+                  main: [
+                    StationConsumption(stationId: s.id),
+                    StationConnectors(station: s, stats: stats),
+                  ],
+                  side: [
+                    StationInfo(station: s),
+                    StationPhotos(station: s),
                   ],
                 ),
               ],
@@ -127,57 +112,50 @@ class _Kpi extends StatelessWidget {
     String value(String Function(StationStats) of) => s == null ? '—' : of(s);
     final average = s?.averageMinutes;
     final failed = s?.totals.failedSessions ?? 0;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 20,
-        children: [
-          for (final tile in [
-            ZeusKpiTile(
-              value: l.powerKw(station.maxPowerKw),
-              label: l.kpiPower,
-              icon: ZeusIcons.flash,
-              trend: l.tariffPerKwh(
-                formatTenge(station.pricePerKwh, withTiyn: true),
-              ),
-            ),
-            ZeusKpiTile(
-              value: value((s) => l.energy(s.totals.energyWh)),
-              label: l.kpiConsumed,
-              icon: ZeusIcons.electricity,
-              trend: s == null
-                  ? null
-                  : l.trend(s.totals.energyWh, s.previous.energyWh, s.period),
-            ),
-            ZeusKpiTile(
-              value: value((s) {
-                final m = s.totals.chargeSeconds ~/ 60;
-                return m < 60
-                    ? l.chargeMinutes(m)
-                    : l.hoursMinutes(m ~/ 60, m % 60);
-              }),
-              label: l.kpiChargeTime,
-              icon: ZeusIcons.clock,
-              trend: average == null ? null : l.kpiAverageSession(average),
-            ),
-            ZeusKpiTile(
-              value: value((s) => l.count(s.totals.sessions)),
-              label: l.kpiCompleted,
-              icon: ZeusIcons.check,
-              trend: failed == 0 ? null : l.kpiInterrupted(failed),
-            ),
-            ZeusKpiTile(
-              value: value((s) => formatTenge(s.totals.revenue)),
-              label: l.colIncome,
-              icon: ZeusIcons.walletMoney,
-              trend: s == null
-                  ? null
-                  : l.trend(s.totals.revenue, s.previous.revenue, s.period),
-            ),
-          ])
-            Expanded(child: tile),
-        ],
-      ),
+    return TileGrid(
+      tiles: [
+        ZeusKpiTile(
+          value: l.powerKw(station.maxPowerKw),
+          label: l.kpiPower,
+          icon: ZeusIcons.flash,
+          trend: l.tariffPerKwh(
+            formatTenge(station.pricePerKwh, withTiyn: true),
+          ),
+        ),
+        ZeusKpiTile(
+          value: value((s) => l.energy(s.totals.energyWh)),
+          label: l.kpiConsumed,
+          icon: ZeusIcons.electricity,
+          trend: s == null
+              ? null
+              : l.trend(s.totals.energyWh, s.previous.energyWh, s.period),
+        ),
+        ZeusKpiTile(
+          value: value((s) {
+            final m = s.totals.chargeSeconds ~/ 60;
+            return m < 60
+                ? l.chargeMinutes(m)
+                : l.hoursMinutes(m ~/ 60, m % 60);
+          }),
+          label: l.kpiChargeTime,
+          icon: ZeusIcons.clock,
+          trend: average == null ? null : l.kpiAverageSession(average),
+        ),
+        ZeusKpiTile(
+          value: value((s) => l.count(s.totals.sessions)),
+          label: l.kpiCompleted,
+          icon: ZeusIcons.check,
+          trend: failed == 0 ? null : l.kpiInterrupted(failed),
+        ),
+        ZeusKpiTile(
+          value: value((s) => formatTenge(s.totals.revenue)),
+          label: l.colIncome,
+          icon: ZeusIcons.walletMoney,
+          trend: s == null
+              ? null
+              : l.trend(s.totals.revenue, s.previous.revenue, s.period),
+        ),
+      ],
     );
   }
 }

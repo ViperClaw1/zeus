@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -59,7 +60,12 @@ class _FormDialogState extends State<FormDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final pad = Adaptive.isPhone(context) ? 20.0 : 28.0;
     return Dialog(
+      // A phone: almost the whole width.
+      insetPadding: Adaptive.isPhone(context)
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 24)
+          : null,
       backgroundColor: ZeusColors.surfaceCard,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -71,7 +77,7 @@ class _FormDialogState extends State<FormDialog> {
           children: [
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
+                padding: EdgeInsets.fromLTRB(pad, 24, pad, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -99,7 +105,7 @@ class _FormDialogState extends State<FormDialog> {
             ),
             Container(
               color: ZeusColors.surfaceInput,
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: pad, vertical: 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: 12,

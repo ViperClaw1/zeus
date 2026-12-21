@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
@@ -75,6 +76,7 @@ class ProfileMenu extends ConsumerWidget {
       ],
       builder: (context, controller, _) => ZeusProfileButton(
         name: roleLabel(l, role),
+        compact: Adaptive.isPhone(context),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
       ),

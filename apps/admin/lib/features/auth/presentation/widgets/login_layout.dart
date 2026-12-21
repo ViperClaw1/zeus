@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -9,7 +10,7 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// Not built from the mockup: the carousel dots (one slide), the demo pins
 /// and «24 станции онлайн» card over the photo (made-up numbers), the
 /// language picker (browser locale), the support phone and the help link
-/// (no contacts yet).
+/// (no contacts yet). Narrower than [Adaptive.desktop] — the card alone.
 class LoginLayout extends StatelessWidget {
   const LoginLayout({required this.form, this.top, super.key});
 
@@ -19,16 +20,20 @@ class LoginLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final desktop = Adaptive.isDesktop(context);
+    final phone = Adaptive.isPhone(context);
     return Scaffold(
       backgroundColor: const Color(0xFFE5E5E5),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Expanded(flex: 1100, child: _Hero()),
+          if (desktop) const Expanded(flex: 1100, child: _Hero()),
           Expanded(
             flex: 820,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 40, 40, 40),
+              padding: desktop
+                  ? const EdgeInsets.fromLTRB(0, 40, 40, 40)
+                  : EdgeInsets.all(phone ? 12 : 40),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: ZeusColors.surfaceCard,
@@ -42,9 +47,9 @@ class LoginLayout extends StatelessWidget {
                   ],
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 72,
-                    vertical: 56,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: phone ? 20 : 72,
+                    vertical: phone ? 24 : 56,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -108,84 +108,102 @@ class _ConnectorRow extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback? onRemove;
 
+  /// Type, current and power.
+  (Widget, Widget, Widget) _fields(AppLocalizations l) {
+    final c = connector;
+    return (
+      LabeledField(
+        label: l.connectorType,
+        child: AdminDropdown<ConnectorType>(
+          key: ValueKey('connector-type-${c.number}'),
+          value: c.type,
+          items: [
+            for (final t in ConnectorType.values) (value: t, label: t.label),
+          ],
+          onChanged: (t) {
+            c.choose(t);
+            onChanged();
+          },
+        ),
+      ),
+      LabeledField(
+        label: l.connectorCurrent,
+        child: AdminDropdown<bool>(
+          value: c.dc,
+          items: const [
+            (value: true, label: 'DC'),
+            (value: false, label: 'AC'),
+          ],
+          onChanged: (dc) {
+            c.dc = dc;
+            onChanged();
+          },
+        ),
+      ),
+      LabeledField(
+        label: l.connectorPower,
+        error: errorOf(
+          c.power,
+          l.powerInvalid,
+          ok: parsePower(c.power.text) != null,
+        ),
+        child: AdminField(
+          key: ValueKey('connector-power-${c.number}'),
+          controller: c.power,
+          hint: '120',
+          formatter: AdminField.amount,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = connector;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 12,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 38),
-          child: SizedBox(
-            width: 40,
-            child: Text(l.connectorNo(c.number), style: ZeusTextStyles.label),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: LabeledField(
-            label: l.connectorType,
-            child: AdminDropdown<ConnectorType>(
-              key: ValueKey('connector-type-${c.number}'),
-              value: c.type,
-              items: [
-                for (final t in ConnectorType.values)
-                  (value: t, label: t.label),
+    final (type, current, power) = _fields(l);
+    final number = Text(
+      l.connectorNo(connector.number),
+      style: ZeusTextStyles.label,
+    );
+    final remove = ZeusAdminIconButton(
+      icon: ZeusIcons.trash,
+      tooltip: l.delete,
+      danger: true,
+      onPressed: onRemove,
+    );
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth < 520
+          // A phone: the number and ✕ above, the fields one under another.
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: number),
+                    remove,
+                  ],
+                ),
+                type,
+                current,
+                power,
               ],
-              onChanged: (t) {
-                c.choose(t);
-                onChanged();
-              },
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 2,
-          child: LabeledField(
-            label: l.connectorCurrent,
-            child: AdminDropdown<bool>(
-              value: c.dc,
-              items: const [
-                (value: true, label: 'DC'),
-                (value: false, label: 'AC'),
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 38),
+                  child: SizedBox(width: 40, child: number),
+                ),
+                Expanded(flex: 3, child: type),
+                Expanded(flex: 2, child: current),
+                Expanded(flex: 3, child: power),
+                Padding(padding: const EdgeInsets.only(top: 28), child: remove),
               ],
-              onChanged: (dc) {
-                c.dc = dc;
-                onChanged();
-              },
             ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: LabeledField(
-            label: l.connectorPower,
-            error: errorOf(
-              c.power,
-              l.powerInvalid,
-              ok: parsePower(c.power.text) != null,
-            ),
-            child: AdminField(
-              key: ValueKey('connector-power-${c.number}'),
-              controller: c.power,
-              hint: '120',
-              formatter: AdminField.amount,
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 28),
-          child: ZeusAdminIconButton(
-            icon: ZeusIcons.trash,
-            tooltip: l.delete,
-            danger: true,
-            onPressed: onRemove,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
@@ -24,20 +25,19 @@ class StationsScreen extends ConsumerWidget {
     final all = ref.watch(stationsProvider);
     final page = ref.watch(stationsPageProvider);
     return switch (all) {
-      AsyncData(value: final stations) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      AsyncData(value: final stations) => AdminPage(
+        header: [
           _Kpi(stations: stations),
           const SizedBox(height: 24),
-          Expanded(
-            child: AdminCard(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
-                child: _Table(page: page.requireValue),
-              ),
-            ),
-          ),
         ],
+        body: AdminCard(
+          child: Padding(
+            padding: Adaptive.isPhone(context)
+                ? const EdgeInsets.fromLTRB(16, 16, 16, 16)
+                : const EdgeInsets.fromLTRB(24, 16, 24, 20),
+            child: _Table(page: page.requireValue),
+          ),
+        ),
       ),
       AsyncError(:final error) => AdminCard(
         child: ErrorView(
@@ -80,18 +80,7 @@ class _Kpi extends StatelessWidget {
         trend: l.kpiAttention,
       ),
     ];
-    // Equal heights: «Станций всего» has no trend line (no data before Н9).
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, tile) in tiles.indexed) ...[
-            if (i > 0) const SizedBox(width: 20),
-            Expanded(child: tile),
-          ],
-        ],
-      ),
-    );
+    return TileGrid(tiles: tiles);
   }
 }
 
@@ -103,18 +92,86 @@ class _Table extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final desktop = Adaptive.isDesktop(context);
+    Widget fill(Widget child) => desktop ? Expanded(child: child) : child;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cards = box.maxWidth < stationsTableMinWidth;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _Head(),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _Tabs(page: page),
+            ),
+            const SizedBox(height: 12),
+            if (!cards) const StationsHeadRow(),
+            fill(
+              page.rows.isEmpty
+                  ? ZeusEmptyState(
+                      icon: ZeusIcons.search,
+                      title: l.nothingFound,
+                      message: l.nothingFoundText,
+                    )
+                  : ListView(
+                      shrinkWrap: !desktop,
+                      physics: desktop
+                          ? null
+                          : const NeverScrollableScrollPhysics(),
+                      children: [
+                        for (final s in page.rows)
+                          cards
+                              ? StationCard(station: s)
+                              : StationRow(station: s),
+                      ],
+                    ),
+            ),
+            ZeusPagination(
+              caption: l.shownOf(page.rows.length, page.total),
+              page: page.page,
+              pageCount: page.pageCount,
+              onPage: (i) =>
+                  ref.read(stationsPageIndexProvider.notifier).state = i,
+              previousTooltip: l.prevPage,
+              nextTooltip: l.nextPage,
+            ),
+            Text(
+              l.disabledHint,
+              style: ZeusTextStyles.caption.copyWith(
+                color: ZeusColors.textSecondary,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// «Все станции», the filters and «Добавить станцию»; narrow — the buttons
+/// go under the title.
+class _Head extends ConsumerWidget {
+  const _Head();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final filters = ref.watch(stationsFilterProvider).count;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      // Narrow: the buttons go under the title.
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l.allStations, style: ZeusTextStyles.heading3),
+          Wrap(
+            runSpacing: 12,
             spacing: 12,
             children: [
-              Expanded(
-                child: Text(l.allStations, style: ZeusTextStyles.heading3),
-              ),
               ZeusAdminIconButton(
                 icon: ZeusIcons.filter,
                 tooltip: l.filters,
@@ -134,41 +191,8 @@ class _Table extends ConsumerWidget {
               ),
             ],
           ),
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: _Tabs(page: page),
-        ),
-        const SizedBox(height: 12),
-        const StationsHeadRow(),
-        Expanded(
-          child: page.rows.isEmpty
-              ? ZeusEmptyState(
-                  icon: ZeusIcons.search,
-                  title: l.nothingFound,
-                  message: l.nothingFoundText,
-                )
-              : ListView(
-                  children: [
-                    for (final s in page.rows) StationRow(station: s),
-                  ],
-                ),
-        ),
-        ZeusPagination(
-          caption: l.shownOf(page.rows.length, page.total),
-          page: page.page,
-          pageCount: page.pageCount,
-          onPage: (i) => ref.read(stationsPageIndexProvider.notifier).state = i,
-          previousTooltip: l.prevPage,
-          nextTooltip: l.nextPage,
-        ),
-        Text(
-          l.disabledHint,
-          style: ZeusTextStyles.caption.copyWith(
-            color: ZeusColors.textSecondary,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

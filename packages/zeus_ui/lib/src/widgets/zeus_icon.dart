@@ -71,7 +71,9 @@ enum ZeusIcons {
   home('home'),
   moneySend('money_send'),
   documentText('document_text'),
-  documentDownload('document_download');
+  documentDownload('document_download'),
+  // Admin topbar of a narrow window: opens the sidebar (vuesax/linear).
+  menu('menu');
 
   const ZeusIcons(this._file);
 

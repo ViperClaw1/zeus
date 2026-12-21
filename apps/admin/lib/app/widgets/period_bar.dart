@@ -93,13 +93,17 @@ class _Chip extends StatelessWidget {
               spacing: 8,
               children: [
                 if (leading != null) ZeusIcon(leading),
-                Text(
-                  label,
-                  style: selected
-                      ? ZeusTextStyles.label.copyWith(
-                          color: ZeusColors.surfaceCard,
-                        )
-                      : ZeusTextStyles.bodyMedium,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: selected
+                        ? ZeusTextStyles.label.copyWith(
+                            color: ZeusColors.surfaceCard,
+                          )
+                        : ZeusTextStyles.bodyMedium,
+                  ),
                 ),
                 if (leading != null)
                   const ZeusIcon(ZeusIcons.arrowDown, size: 16),

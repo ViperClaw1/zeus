@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/app/value_text.dart';
@@ -64,27 +65,19 @@ class _Body extends StatelessWidget {
               spacing: 20,
               children: [
                 if (user.role == Role.client) _Kpi(card: card),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 20,
-                  children: [
-                    SizedBox(width: 340, child: UserInfo(user: user)),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 20,
-                        children: [
-                          if (active != null)
-                            ActiveChargeBanner(userId: user.id, charge: active),
-                          if (user.role == Role.client)
-                            UserChargesCard(userId: user.id, active: active),
-                          if (user.role == Role.partner) ...[
-                            PartnerRequisitesCard(partnerId: user.id),
-                            PartnerDocumentsCard(partnerId: user.id),
-                          ],
-                        ],
-                      ),
-                    ),
+                SideColumn(
+                  width: 340,
+                  sideFirst: true,
+                  side: [UserInfo(user: user)],
+                  main: [
+                    if (active != null)
+                      ActiveChargeBanner(userId: user.id, charge: active),
+                    if (user.role == Role.client)
+                      UserChargesCard(userId: user.id, active: active),
+                    if (user.role == Role.partner) ...[
+                      PartnerRequisitesCard(partnerId: user.id),
+                      PartnerDocumentsCard(partnerId: user.id),
+                    ],
                   ],
                 ),
               ],
@@ -105,44 +98,35 @@ class _Kpi extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final n = card.user.sessions;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 20,
-        children: [
-          for (final tile in [
-            ZeusKpiTile(
-              value: '$n',
-              label: l.kpiSessions,
-              icon: ZeusIcons.flash,
-            ),
-            ZeusKpiTile(
-              value: l.energy(card.energyWh),
-              label: l.kpiConsumed,
-              icon: ZeusIcons.electricity,
-            ),
-            ZeusKpiTile(
-              value: formatTenge(card.spent),
-              label: l.kpiSpent,
-              icon: ZeusIcons.receipt2,
-              trend: n == 0
-                  ? null
-                  : l.averageCheck(formatTenge(card.spent ~/ n)),
-            ),
-            ZeusKpiTile(
-              value: n == 0 ? '—' : l.energy(card.energyWh ~/ n),
-              label: l.kpiAverageCharge,
-              icon: ZeusIcons.batteryCharging,
-            ),
-            ZeusKpiTile(
-              value: formatTenge(card.user.balance),
-              label: l.colBalance,
-              icon: ZeusIcons.walletMoney,
-            ),
-          ])
-            Expanded(child: tile),
-        ],
-      ),
+    return TileGrid(
+      tiles: [
+        ZeusKpiTile(
+          value: '$n',
+          label: l.kpiSessions,
+          icon: ZeusIcons.flash,
+        ),
+        ZeusKpiTile(
+          value: l.energy(card.energyWh),
+          label: l.kpiConsumed,
+          icon: ZeusIcons.electricity,
+        ),
+        ZeusKpiTile(
+          value: formatTenge(card.spent),
+          label: l.kpiSpent,
+          icon: ZeusIcons.receipt2,
+          trend: n == 0 ? null : l.averageCheck(formatTenge(card.spent ~/ n)),
+        ),
+        ZeusKpiTile(
+          value: n == 0 ? '—' : l.energy(card.energyWh ~/ n),
+          label: l.kpiAverageCharge,
+          icon: ZeusIcons.batteryCharging,
+        ),
+        ZeusKpiTile(
+          value: formatTenge(card.user.balance),
+          label: l.colBalance,
+          icon: ZeusIcons.walletMoney,
+        ),
+      ],
     );
   }
 }

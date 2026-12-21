@@ -828,5 +828,6 @@
   "barrierPhonesHint": "Через запятую. Номер можно добавить позже",
   "errorStationExists": "Станция с таким номером или OCPP ID уже есть",
   "errorConnectorInUse": "Коннектор нельзя убрать: на нём уже были зарядки",
-  "errorUnsupportedPhoto": "Нужно фото JPEG, PNG или WebP"
+  "errorUnsupportedPhoto": "Нужно фото JPEG, PNG или WebP",
+  "menu": "Меню"
 }

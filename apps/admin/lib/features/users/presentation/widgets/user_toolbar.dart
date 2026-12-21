@@ -59,31 +59,48 @@ class UserToolbar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return Row(
+    // Narrow: the buttons go to the next line.
+    return Wrap(
       spacing: 12,
+      runSpacing: 12,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        ZeusAdminIconButton(
-          icon: ZeusIcons.arrowLeft,
-          tooltip: l.backToUsers,
-          onPressed: () => context.go(AdminSection.users.path),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: [
+            ZeusAdminIconButton(
+              icon: ZeusIcons.arrowLeft,
+              tooltip: l.backToUsers,
+              onPressed: () => context.go(AdminSection.users.path),
+            ),
+            Text(
+              roleLabel(l, user.role),
+              style: ZeusTextStyles.label.copyWith(
+                color: ZeusColors.textSecondary,
+              ),
+            ),
+            UserStatusChip(user: user),
+          ],
         ),
-        Text(
-          roleLabel(l, user.role),
-          style: ZeusTextStyles.label.copyWith(color: ZeusColors.textSecondary),
-        ),
-        UserStatusChip(user: user),
-        const Spacer(),
-        ZeusAdminButton(
-          label: l.edit,
-          type: ZeusAdminButtonType.secondary,
-          onPressed: () => _edit(context, ref),
-        ),
-        ZeusAdminButton(
-          label: user.blocked ? l.unblock : l.block,
-          type: user.blocked
-              ? ZeusAdminButtonType.secondary
-              : ZeusAdminButtonType.danger,
-          onPressed: () => _toggleBlock(context, ref),
+        Wrap(
+          runSpacing: 12,
+          spacing: 12,
+          children: [
+            ZeusAdminButton(
+              label: l.edit,
+              type: ZeusAdminButtonType.secondary,
+              onPressed: () => _edit(context, ref),
+            ),
+            ZeusAdminButton(
+              label: user.blocked ? l.unblock : l.block,
+              type: user.blocked
+                  ? ZeusAdminButtonType.secondary
+                  : ZeusAdminButtonType.danger,
+              onPressed: () => _toggleBlock(context, ref),
+            ),
+          ],
         ),
       ],
     );

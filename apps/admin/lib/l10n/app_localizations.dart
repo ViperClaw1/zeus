@@ -2244,6 +2244,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нужно фото JPEG, PNG или WebP'**
   String get errorUnsupportedPhoto;
+
+  /// No description provided for @menu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Меню'**
+  String get menu;
 }
 
 class _AppLocalizationsDelegate

@@ -18,7 +18,8 @@ abstract final class ZeusAdminDrawer {
     pageBuilder: (context, _, _) => Align(
       alignment: Alignment.centerRight,
       child: Container(
-        width: width,
+        // A phone: the whole width.
+        width: width.clamp(0, MediaQuery.sizeOf(context).width),
         height: double.infinity,
         decoration: BoxDecoration(
           color: ZeusColors.surfaceCard,

@@ -1352,4 +1352,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get errorUnsupportedPhoto => 'JPEG, PNG немесе WebP фотосы керек';
+
+  @override
+  String get menu => 'Мәзір';
 }

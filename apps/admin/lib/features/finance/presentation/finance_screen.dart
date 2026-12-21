@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/failure_message.dart';
 import 'package:zeus_admin/app/stats_text.dart';
@@ -110,12 +111,6 @@ class _Kpi extends ConsumerWidget {
         trend: check == null ? null : l.averageCheck(formatTenge(check)),
       ),
     ];
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 20,
-        children: [for (final tile in tiles) Expanded(child: tile)],
-      ),
-    );
+    return TileGrid(tiles: tiles);
   }
 }

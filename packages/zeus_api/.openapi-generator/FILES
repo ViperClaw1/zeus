@@ -18,6 +18,9 @@ lib/src/auth/oauth.dart
 lib/src/deserialize.dart
 lib/src/model/admin_station.dart
 lib/src/model/admin_station_all_of_active_sessions.dart
+lib/src/model/admin_support_summary.dart
+lib/src/model/admin_support_ticket.dart
+lib/src/model/admin_support_ticket_all_of_user.dart
 lib/src/model/admin_user.dart
 lib/src/model/admin_user_card.dart
 lib/src/model/admin_user_input.dart
@@ -37,6 +40,7 @@ lib/src/model/connector_status.dart
 lib/src/model/connector_type.dart
 lib/src/model/create_refund_request.dart
 lib/src/model/device_registration.dart
+lib/src/model/list_admin_support_tickets200_response.dart
 lib/src/model/list_support_messages200_response.dart
 lib/src/model/list_support_tickets200_response.dart
 lib/src/model/list_wallet_transactions200_response.dart

@@ -10,6 +10,8 @@ import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:zeus_api/src/model/admin_station.dart';
+import 'package:zeus_api/src/model/admin_support_summary.dart';
+import 'package:zeus_api/src/model/admin_support_ticket.dart';
 import 'package:zeus_api/src/model/admin_user.dart';
 import 'package:zeus_api/src/model/admin_user_card.dart';
 import 'package:zeus_api/src/model/admin_user_input.dart';
@@ -19,6 +21,7 @@ import 'package:zeus_api/src/model/audit_page.dart';
 import 'package:zeus_api/src/model/camera.dart';
 import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
+import 'package:zeus_api/src/model/list_admin_support_tickets200_response.dart';
 import 'package:zeus_api/src/model/network_stats.dart';
 import 'package:zeus_api/src/model/opex_input.dart';
 import 'package:zeus_api/src/model/partner_document.dart';
@@ -1360,6 +1363,160 @@ _responseData = rawData == null ? null : deserialize<StationStats, StationStats>
     );
   }
 
+  /// Счётчики раздела «Техподдержка» — открытые, закрытые, средняя оценка
+  /// 
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AdminSupportSummary] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AdminSupportSummary>> getAdminSupportSummary({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/support/summary';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AdminSupportSummary? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AdminSupportSummary, AdminSupportSummary>(rawData, 'AdminSupportSummary', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AdminSupportSummary>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Обращение с автором (ссылка на обращение в админке)
+  /// 
+  ///
+  /// Parameters:
+  /// * [ticketId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AdminSupportTicket] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AdminSupportTicket>> getAdminSupportTicket({ 
+    required String ticketId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/support/tickets/{ticketId}'.replaceAll('{' r'ticketId' '}', Uri.encodeComponent(ticketId.toString()),);
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AdminSupportTicket? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AdminSupportTicket, AdminSupportTicket>(rawData, 'AdminSupportTicket', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AdminSupportTicket>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Карточка пользователя
   /// 
   ///
@@ -1825,6 +1982,95 @@ _responseData = rawData == null ? null : deserialize<List<AdminStation>, AdminSt
     }
 
     return Response<List<AdminStation>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Обращения для оператора — с автором, фильтр по статусу, поиск, по 20
+  /// Сначала открытые, дальше новые сверху по &#x60;createdAt&#x60;. Переписка, фото, закрытие — общими &#x60;/support/tickets/{ticketId}/_*&#x60; (у админа доступ ко всем).
+  ///
+  /// Parameters:
+  /// * [cursor] 
+  /// * [status] 
+  /// * [q] - Часть телефона (цифры) или имени автора, регистр не важен
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ListAdminSupportTickets200Response] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ListAdminSupportTickets200Response>> listAdminSupportTickets({ 
+    String? cursor,
+    String? status,
+    String? q,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/support/tickets';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (cursor != null) r'cursor': cursor,
+      if (status != null) r'status': status,
+      if (q != null) r'q': q,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ListAdminSupportTickets200Response? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ListAdminSupportTickets200Response, ListAdminSupportTickets200Response>(rawData, 'ListAdminSupportTickets200Response', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ListAdminSupportTickets200Response>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

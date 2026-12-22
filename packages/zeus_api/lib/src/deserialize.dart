@@ -1,5 +1,8 @@
 import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
+import 'package:zeus_api/src/model/admin_support_summary.dart';
+import 'package:zeus_api/src/model/admin_support_ticket.dart';
+import 'package:zeus_api/src/model/admin_support_ticket_all_of_user.dart';
 import 'package:zeus_api/src/model/admin_user.dart';
 import 'package:zeus_api/src/model/admin_user_card.dart';
 import 'package:zeus_api/src/model/admin_user_input.dart';
@@ -17,6 +20,7 @@ import 'package:zeus_api/src/model/connector.dart';
 import 'package:zeus_api/src/model/connector_input.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/device_registration.dart';
+import 'package:zeus_api/src/model/list_admin_support_tickets200_response.dart';
 import 'package:zeus_api/src/model/list_support_messages200_response.dart';
 import 'package:zeus_api/src/model/list_support_tickets200_response.dart';
 import 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';
@@ -82,6 +86,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminStation.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminStationAllOfActiveSessions':
           return AdminStationAllOfActiveSessions.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminSupportSummary':
+          return AdminSupportSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminSupportTicket':
+          return AdminSupportTicket.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminSupportTicketAllOfUser':
+          return AdminSupportTicketAllOfUser.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUser':
           return AdminUser.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUserCard':
@@ -122,6 +132,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateRefundRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DeviceRegistration':
           return DeviceRegistration.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ListAdminSupportTickets200Response':
+          return ListAdminSupportTickets200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListSupportMessages200Response':
           return ListSupportMessages200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListSupportTickets200Response':

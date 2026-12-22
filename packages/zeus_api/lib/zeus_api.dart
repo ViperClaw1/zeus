@@ -21,6 +21,9 @@ export 'package:zeus_api/src/api/wallet_api.dart';
 
 export 'package:zeus_api/src/model/admin_station.dart';
 export 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
+export 'package:zeus_api/src/model/admin_support_summary.dart';
+export 'package:zeus_api/src/model/admin_support_ticket.dart';
+export 'package:zeus_api/src/model/admin_support_ticket_all_of_user.dart';
 export 'package:zeus_api/src/model/admin_user.dart';
 export 'package:zeus_api/src/model/admin_user_card.dart';
 export 'package:zeus_api/src/model/admin_user_input.dart';
@@ -40,6 +43,7 @@ export 'package:zeus_api/src/model/connector_status.dart';
 export 'package:zeus_api/src/model/connector_type.dart';
 export 'package:zeus_api/src/model/create_refund_request.dart';
 export 'package:zeus_api/src/model/device_registration.dart';
+export 'package:zeus_api/src/model/list_admin_support_tickets200_response.dart';
 export 'package:zeus_api/src/model/list_support_messages200_response.dart';
 export 'package:zeus_api/src/model/list_support_tickets200_response.dart';
 export 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';

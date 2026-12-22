@@ -13,6 +13,7 @@ module.exports = async () => {
   process.env.JWT_ACCESS_SECRET ||= 'e2e-secret'; // `||=`: an empty value from .env counts as unset
   process.env.OTP_TEST_MODE = 'true';
   process.env.NODE_ENV = 'test';
+  process.env.PAYMENTS_ACQUIRER = 'fake'; // never a real acquirer from tests (ADR-0018)
   // Never real pushes from tests, even with FCM keys in .env: the fake provider records them.
   for (const k of ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY']) delete process.env[k];
 

@@ -36,6 +36,8 @@ model User {
   payouts       PartnerPayout[]
   profile       PartnerProfile?
   documents     PartnerDocument[]
+  topups        Topup[]
+  cards         SavedCard[]
 
   @@unique([phone, role])
   @@map("users")
@@ -289,6 +291,66 @@ model Device {
 
   @@index([userId])
   @@map("devices")
+}
+
+enum TopupStatus {
+  pending
+  succeeded
+  failed
+}
+
+enum CardBrand {
+  visa
+  mastercard
+  unionpay
+  other
+}
+
+/// Card top-up via the acquirer (spec wallet-payments). Money lands in the ledger
+/// as `topup` with key `acq:<id>` in the same DB transaction as `succeeded`.
+model Topup {
+  id             String      @id @default(uuid()) @db.Uuid
+  /// Null after the user is deleted: the row stays for reconciliation with the acquirer.
+  userId         String?     @map("user_id") @db.Uuid
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// `Idempotency-Key` of POST /wallet/topups: a retry returns this row.
+  idempotencyKey String      @map("idempotency_key")
+  /// Tiyn, ADR-0007.
+  amount         BigInt
+  /// Card the client paid with, as requested; a card saved by this topup is not linked here.
+  savedCardId    String?     @map("saved_card_id") @db.Uuid
+  savedCard      SavedCard?  @relation(fields: [savedCardId], references: [id], onDelete: SetNull)
+  saveCard       Boolean     @default(false) @map("save_card")
+  status         TopupStatus @default(pending)
+  /// `fake` on dev/staging; the real acquirer's name later.
+  provider       String
+  /// Payment id at the acquirer, for the webhook and reconciliation.
+  providerRef    String?     @map("provider_ref")
+  redirectUrl    String?     @map("redirect_url")
+  failureCode    String?     @map("failure_code")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  completedAt    DateTime?   @map("completed_at") @db.Timestamptz
+
+  @@unique([userId, idempotencyKey])
+  @@unique([provider, providerRef])
+  @@map("topups")
+}
+
+/// Acquirer card token; the card number never reaches us — last 4 digits only.
+model SavedCard {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider  String
+  token     String
+  brand     CardBrand
+  last4     String
+  bankName  String?   @map("bank_name")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  topups    Topup[]
+
+  @@index([userId, createdAt])
+  @@map("saved_cards")
 }
 
 /// Monthly station expense by item (spec partner-mode «Opex»). Tiyn; `month` = first day (Asia/Almaty month).

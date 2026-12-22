@@ -43,6 +43,23 @@ describe('loadEnv', () => {
     expect(() => loadEnv(prod)).toThrow(/AUTH_COOKIE_SECURE/);
   });
 
+  it('acquirer: none by default, fake only outside production, unknown refused', () => {
+    expect(loadEnv(base).acquirer).toBeUndefined();
+    expect(loadEnv({ ...base, PAYMENTS_ACQUIRER: 'fake' }).acquirer).toBe('fake');
+    expect(() => loadEnv({ ...base, PAYMENTS_ACQUIRER: 'halyk' })).toThrow(/PAYMENTS_ACQUIRER=halyk/);
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      OTP_TEST_MODE: 'false',
+      JWT_ACCESS_SECRET: 'x'.repeat(32),
+      S3_ENDPOINT: 'http://s3',
+      S3_ACCESS_KEY: 'k',
+      S3_SECRET_KEY: 's',
+      PAYMENTS_ACQUIRER: 'fake',
+    };
+    expect(() => loadEnv(prod)).toThrow(/PAYMENTS_ACQUIRER=fake/);
+  });
+
   it('S3: optional outside production, defaults bucket and public URL', () => {
     expect(loadEnv(base).s3).toBeUndefined();
     const s3 = { S3_ENDPOINT: 'http://localhost:9000/', S3_ACCESS_KEY: 'k', S3_SECRET_KEY: 's' };

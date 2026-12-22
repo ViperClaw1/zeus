@@ -14,6 +14,8 @@ export interface Env {
   s3: S3Env | undefined;
   /** Push via FCM HTTP v1 (service account); `undefined` → the fake provider only logs. */
   fcm: FcmEnv | undefined;
+  /** Card top-ups; `undefined` → POST /wallet/topups answers 503. `fake` — dev/staging only (ADR-0018). */
+  acquirer: 'fake' | undefined;
 }
 
 export interface FcmEnv {
@@ -60,20 +62,24 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
     },
     s3: loadS3(source),
     fcm: loadFcm(source),
+    acquirer: loadAcquirer(source['PAYMENTS_ACQUIRER']),
   };
 
   if (missing.length) throw new Error(`Missing env: ${missing.join(', ')}`);
-  if (env.nodeEnv === 'production') {
-    if (env.otpTestMode) throw new Error('OTP_TEST_MODE=true is forbidden in production (ADR-0014)');
-    if (env.jwtAccessSecret.length < 32) throw new Error('JWT_ACCESS_SECRET must be >= 32 chars in production');
-    if (!env.s3) throw new Error('S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY are required in production');
-    if (!env.authCookie.secure) throw new Error('AUTH_COOKIE_SECURE=false is forbidden in production (ADR-0015)');
-  }
+  if (env.nodeEnv === 'production') assertProduction(env);
   if (!env.otpTestMode) {
     // ponytail: only the fake provider exists until the SMS contract (ADR-0014).
     throw new Error('Real SMS provider is not implemented yet: set OTP_TEST_MODE=true (ADR-0014)');
   }
   return env;
+}
+
+function assertProduction(env: Env): void {
+  if (env.otpTestMode) throw new Error('OTP_TEST_MODE=true is forbidden in production (ADR-0014)');
+  if (env.jwtAccessSecret.length < 32) throw new Error('JWT_ACCESS_SECRET must be >= 32 chars in production');
+  if (!env.s3) throw new Error('S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY are required in production');
+  if (!env.authCookie.secure) throw new Error('AUTH_COOKIE_SECURE=false is forbidden in production (ADR-0015)');
+  if (env.acquirer === 'fake') throw new Error('PAYMENTS_ACQUIRER=fake is forbidden in production (ADR-0018)');
 }
 
 function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
@@ -90,6 +96,12 @@ function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
     bucket,
     publicUrl: (source['S3_PUBLIC_URL'] ?? `${endpoint}/${bucket}`).replace(/\/$/, ''),
   };
+}
+
+function loadAcquirer(value: string | undefined): Env['acquirer'] {
+  if (!value) return undefined;
+  if (value === 'fake') return value;
+  throw new Error(`PAYMENTS_ACQUIRER=${value}: only "fake" exists until the acquirer contract (ADR-0018)`);
 }
 
 function loadFcm(source: NodeJS.ProcessEnv): FcmEnv | undefined {

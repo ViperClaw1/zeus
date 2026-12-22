@@ -330,8 +330,8 @@ paths:
         после оплаты). Деньги зачисляются проводкой `topup` с ключом
         `acq:<topupId>`, когда эквайер подтвердит оплату. Повтор с тем же
         `Idempotency-Key` возвращает то же пополнение. На dev/staging —
-        тестовый эквайер (ADR о `PaymentProvider`): сразу `succeeded`, без
-        `redirectUrl`, новая карта — `•••• 4242`.
+        тестовый эквайер (ADR-0018): сразу `succeeded`, без `redirectUrl`,
+        новая карта — Visa `•••• 4242`; сумма 1 313 ₸ — отказ `declined`.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -355,6 +355,9 @@ paths:
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
         '409':
           description: '`idempotency_conflict` — этот `Idempotency-Key` уже использован с другим телом'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '503':
+          description: '`payments_unavailable` — эквайер не подключён на этом сервере, пополнение картой недоступно'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /wallet/topups/{topupId}:
     get:

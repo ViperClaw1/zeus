@@ -542,6 +542,54 @@ class AppLocalizationsKk extends AppLocalizations {
       'Файлдар уақытша қолжетімсіз. Кейінірек қайталаңыз.';
 
   @override
+  String get topupTitle => 'Балансты толтыру';
+
+  @override
+  String get topupCurrentBalance => 'Ағымдағы баланс';
+
+  @override
+  String get topupAmountHint => 'Соманы енгізіңіз';
+
+  @override
+  String topupAmountRange(String min, String max) {
+    return 'Сома $min бастап $max дейін';
+  }
+
+  @override
+  String get topupChooseMethod => 'Төлем тәсілін таңдаңыз';
+
+  @override
+  String get topupAddMethod => 'Төлем тәсілін қосу';
+
+  @override
+  String get topupNoCards =>
+      'Сақталған карталар әзірге жоқ: жаңа картамен төлеңіз, ол осында пайда болады';
+
+  @override
+  String topupDone(String amount) {
+    return 'Баланс $amount толтырылды';
+  }
+
+  @override
+  String get topupDeclined =>
+      'Банк төлемді қабылдамады. Басқа картаны қолданып көріңіз.';
+
+  @override
+  String get topupPending =>
+      'Банк әлі жауап бермеді. Балансты бірнеше минуттан кейін тексеріңіз.';
+
+  @override
+  String get cardOther => 'Карта';
+
+  @override
+  String get errorPaymentsUnavailable =>
+      'Картамен төлеу уақытша қолжетімсіз. Кейінірек қайталаңыз.';
+
+  @override
+  String get errorCardNotFound =>
+      'Бұл карта енді сақталмаған. Басқасын таңдаңыз.';
+
+  @override
   String get partnerTabHome => 'Басты бет';
 
   @override

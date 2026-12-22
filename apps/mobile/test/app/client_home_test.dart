@@ -231,8 +231,8 @@ void main() {
 
     await tester.tap(find.text('Пополнить'));
     await tester.pumpAndSettle();
-    expect(find.text('Coming soon...'), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    expect(find.text('Пополнить баланс'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Пополнить баланс'))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(ZeusRoundButton));

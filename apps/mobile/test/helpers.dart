@@ -18,6 +18,7 @@ import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
+import 'package:zeus_mobile/features/wallet/domain/topup.dart';
 import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 
 import 'features/charging/fakes.dart';
@@ -97,6 +98,40 @@ class FakeWallet implements WalletRepository {
   Future<({List<WalletTransaction> items, String? next})> transactions({
     String? cursor,
   }) async => pages[cursor] ?? (items: <WalletTransaction>[], next: null);
+
+  /// Saved cards; [topups] — what `POST /wallet/topups` answers, in order
+  /// (the last one repeats); [failure] — what it throws instead.
+  List<SavedCard> savedCards = [];
+  final topups = <Topup>[
+    const Topup(id: 't1', status: TopupStatus.succeeded, amount: 500000),
+  ];
+  AppFailure? failure;
+  final requests = <({int amount, String key, String? card, bool save})>[];
+
+  @override
+  Future<Topup> createTopup({
+    required int amount,
+    required String idempotencyKey,
+    String? savedCardId,
+    bool saveCard = false,
+  }) async {
+    requests.add((
+      amount: amount,
+      key: idempotencyKey,
+      card: savedCardId,
+      save: saveCard,
+    ));
+    if (failure case final f?) throw f;
+    return topups.length > 1 ? topups.removeAt(0) : topups.single;
+  }
+
+  /// The next scripted answer: polling a `pending` top-up.
+  @override
+  Future<Topup> topup(String id) async =>
+      topups.length > 1 ? topups.removeAt(0) : topups.single;
+
+  @override
+  Future<List<SavedCard>> cards() async => savedCards;
 }
 
 /// `GET /me` / `DELETE /me`: [deleteFailure] is what a delete throws.

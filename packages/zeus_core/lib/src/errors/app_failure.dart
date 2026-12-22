@@ -47,6 +47,10 @@ sealed class AppFailure implements Exception {
       (_, 'connector_in_use') => const ConnectorInUseFailure(),
       (_, 'unsupported_photo') => const UnsupportedPhotoFailure(),
       (_, 'storage_unavailable') => const StorageUnavailableFailure(),
+      (_, 'payments_unavailable') => const PaymentsUnavailableFailure(),
+      (_, 'card_not_found') => const CardNotFoundFailure(),
+      // The app checks the range first; the server's is the same.
+      (_, 'amount_out_of_range') => const ValidationFailure(),
       // The proxy answers without a code.
       (413, _) => const PayloadTooLargeFailure(),
       (_, 'validation_failed') => const ValidationFailure(),
@@ -195,6 +199,17 @@ final class PayloadTooLargeFailure extends AppFailure {
 /// 503: the server has no file storage configured.
 final class StorageUnavailableFailure extends AppFailure {
   const StorageUnavailableFailure();
+}
+
+/// 503 `payments_unavailable`: no acquirer on this server, card top-ups are off
+/// (ADR-0018).
+final class PaymentsUnavailableFailure extends AppFailure {
+  const PaymentsUnavailableFailure();
+}
+
+/// 404 `card_not_found`: the saved card was deleted (another device).
+final class CardNotFoundFailure extends AppFailure {
+  const CardNotFoundFailure();
 }
 
 /// 400 `validation_failed`: the app sent what the API rejects.

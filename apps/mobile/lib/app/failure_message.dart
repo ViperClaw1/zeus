@@ -24,6 +24,8 @@ extension FailureMessage on AppFailure {
     ValidationFailure() => l10n.errorValidation,
     BalanceNotZeroFailure() => l10n.errorBalanceNotZero,
     StorageUnavailableFailure() => l10n.errorStorageUnavailable,
+    PaymentsUnavailableFailure() => l10n.errorPaymentsUnavailable,
+    CardNotFoundFailure() => l10n.errorCardNotFound,
     // Months, payouts, accounts and uploads are the admin's.
     UnsupportedDocumentFailure() ||
     StationExistsFailure() ||

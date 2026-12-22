@@ -94,6 +94,18 @@ void main() {
       isA<StorageUnavailableFailure>(),
     );
     expect(
+      AppFailure.from(http(503, code: 'payments_unavailable')),
+      isA<PaymentsUnavailableFailure>(),
+    );
+    expect(
+      AppFailure.from(http(404, code: 'card_not_found')),
+      isA<CardNotFoundFailure>(),
+    );
+    expect(
+      AppFailure.from(http(400, code: 'amount_out_of_range')),
+      isA<ValidationFailure>(),
+    );
+    expect(
       AppFailure.from(http(409, code: 'month_closed')),
       isA<MonthClosedFailure>(),
     );

@@ -20,6 +20,7 @@ import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controll
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/qr_scanner_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/station_screen.dart';
+import 'package:zeus_mobile/features/wallet/presentation/topup_sheet.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 /// First launch → `/onboarding`; signed out → `/login*` only; signed in →
@@ -90,11 +91,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) =>
                 SessionScreen(id: state.pathParameters['id']!),
           ),
-          // Top-up (Kaspi / card) — Н7.
+          // Card top-up, a sheet over the screen it was opened from.
           GoRoute(
             path: 'topup',
-            builder: (context, _) =>
-                HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+            pageBuilder: (_, state) => TopupSheetPage(key: state.pageKey),
           ),
           // Support chat (spec support-chat) — phase 5.
           GoRoute(

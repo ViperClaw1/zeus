@@ -541,6 +541,53 @@ class AppLocalizationsRu extends AppLocalizations {
       'Файлы временно недоступны. Попробуйте позже.';
 
   @override
+  String get topupTitle => 'Пополнить баланс';
+
+  @override
+  String get topupCurrentBalance => 'Текущий баланс';
+
+  @override
+  String get topupAmountHint => 'Введите сумму';
+
+  @override
+  String topupAmountRange(String min, String max) {
+    return 'Сумма от $min до $max';
+  }
+
+  @override
+  String get topupChooseMethod => 'Выберите способ оплаты';
+
+  @override
+  String get topupAddMethod => 'Добавить способ оплаты';
+
+  @override
+  String get topupNoCards =>
+      'Сохранённых карт пока нет: оплатите новой картой, и она появится здесь';
+
+  @override
+  String topupDone(String amount) {
+    return 'Баланс пополнен на $amount';
+  }
+
+  @override
+  String get topupDeclined => 'Банк отклонил платёж. Попробуйте другую карту.';
+
+  @override
+  String get topupPending =>
+      'Банк ещё не ответил. Проверьте баланс через пару минут.';
+
+  @override
+  String get cardOther => 'Карта';
+
+  @override
+  String get errorPaymentsUnavailable =>
+      'Оплата картой временно недоступна. Попробуйте позже.';
+
+  @override
+  String get errorCardNotFound =>
+      'Эта карта больше не сохранена. Выберите другую.';
+
+  @override
   String get partnerTabHome => 'Главная';
 
   @override

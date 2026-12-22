@@ -1058,6 +1058,84 @@ abstract class AppLocalizations {
   /// **'Файлы временно недоступны. Попробуйте позже.'**
   String get errorStorageUnavailable;
 
+  /// No description provided for @topupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пополнить баланс'**
+  String get topupTitle;
+
+  /// No description provided for @topupCurrentBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий баланс'**
+  String get topupCurrentBalance;
+
+  /// No description provided for @topupAmountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму'**
+  String get topupAmountHint;
+
+  /// No description provided for @topupAmountRange.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма от {min} до {max}'**
+  String topupAmountRange(String min, String max);
+
+  /// No description provided for @topupChooseMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите способ оплаты'**
+  String get topupChooseMethod;
+
+  /// No description provided for @topupAddMethod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить способ оплаты'**
+  String get topupAddMethod;
+
+  /// No description provided for @topupNoCards.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранённых карт пока нет: оплатите новой картой, и она появится здесь'**
+  String get topupNoCards;
+
+  /// No description provided for @topupDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс пополнен на {amount}'**
+  String topupDone(String amount);
+
+  /// No description provided for @topupDeclined.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк отклонил платёж. Попробуйте другую карту.'**
+  String get topupDeclined;
+
+  /// No description provided for @topupPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Банк ещё не ответил. Проверьте баланс через пару минут.'**
+  String get topupPending;
+
+  /// No description provided for @cardOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта'**
+  String get cardOther;
+
+  /// No description provided for @errorPaymentsUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата картой временно недоступна. Попробуйте позже.'**
+  String get errorPaymentsUnavailable;
+
+  /// No description provided for @errorCardNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта карта больше не сохранена. Выберите другую.'**
+  String get errorCardNotFound;
+
   /// No description provided for @partnerTabHome.
   ///
   /// In ru, this message translates to:

@@ -27,15 +27,22 @@ interface Route {
   path: RegExp;
   channel: (match: RegExpMatchArray) => string;
   allow: (user: WsUser, match: RegExpMatchArray) => Promise<boolean>;
+  /** Client → server after auth (e.g. support `typing`); without it the server ignores them. */
+  onMessage?: (user: WsUser, match: RegExpMatchArray, msg: { type?: unknown }) => void;
+}
+
+function parse(data: RawData): { type?: unknown } | null {
+  try {
+    const msg: unknown = JSON.parse(String(data));
+    return typeof msg === 'object' && msg !== null ? msg : null;
+  } catch {
+    return null;
+  }
 }
 
 function tokenOf(data: RawData): string {
-  try {
-    const msg = JSON.parse(String(data)) as { type?: unknown; token?: unknown };
-    return msg.type === 'auth' && typeof msg.token === 'string' ? msg.token : '';
-  } catch {
-    return '';
-  }
+  const msg = parse(data) as { type?: unknown; token?: unknown } | null;
+  return msg?.type === 'auth' && typeof msg.token === 'string' ? msg.token : '';
 }
 
 /**
@@ -140,5 +147,11 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     const set = this.channels.get(channel) ?? new Set<WebSocket>();
     this.channels.set(channel, set.add(ws));
     ws.send(JSON.stringify({ type: 'ready' }));
+    const { onMessage } = route;
+    if (onMessage)
+      ws.on('message', (raw) => {
+        const msg = parse(raw);
+        if (msg) onMessage(user, match, msg);
+      });
   }
 }

@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'dart:typed_data';
 import 'package:zeus_api/src/model/list_support_messages200_response.dart';
 import 'package:zeus_api/src/model/list_support_tickets200_response.dart';
 import 'package:zeus_api/src/model/problem.dart';
@@ -90,6 +91,87 @@ _responseData = rawData == null ? null : deserialize<SupportTicket, SupportTicke
     }
 
     return Response<SupportTicket>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Фото сообщения (хранится закрыто, только с токеном)
+  /// 
+  ///
+  /// Parameters:
+  /// * [ticketId] 
+  /// * [messageId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Uint8List] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Uint8List>> getSupportMessagePhoto({ 
+    required String ticketId,
+    required String messageId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/support/tickets/{ticketId}/messages/{messageId}/photo'.replaceAll('{' r'ticketId' '}', Uri.encodeComponent(ticketId.toString()),).replaceAll('{' r'messageId' '}', Uri.encodeComponent(messageId.toString()),);
+    final _options = Options(
+      method: r'GET',
+      responseType: ResponseType.bytes,
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Uint8List? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : rawData as Uint8List;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Uint8List>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -265,7 +347,7 @@ _responseData = rawData == null ? null : deserialize<ListSupportMessages200Respo
   }
 
   /// Обращения — свои (клиент, партнёр) или все (админ), новые сверху, по 20
-  /// Сортировка по &#x60;lastMessageAt&#x60;, затем по &#x60;createdAt&#x60;. Открытое обращение клиента или партнёра — первое в списке: у пользователя оно одно.
+  /// Сначала открытые, дальше новые сверху по &#x60;createdAt&#x60;. У клиента и партнёра открытое одно — первое в списке.
   ///
   /// Parameters:
   /// * [cursor] 

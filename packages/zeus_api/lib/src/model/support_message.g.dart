@@ -15,7 +15,7 @@ abstract class _$SupportMessageCWProxy {
 
   SupportMessage text(String? text);
 
-  SupportMessage photoUrl(String? photoUrl);
+  SupportMessage hasPhoto(bool hasPhoto);
 
   SupportMessage createdAt(DateTime createdAt);
 
@@ -30,7 +30,7 @@ abstract class _$SupportMessageCWProxy {
     String? clientId,
     SupportMessageAuthorEnum author,
     String? text,
-    String? photoUrl,
+    bool hasPhoto,
     DateTime createdAt,
   });
 }
@@ -55,7 +55,7 @@ class _$SupportMessageCWProxyImpl implements _$SupportMessageCWProxy {
   SupportMessage text(String? text) => this(text: text);
 
   @override
-  SupportMessage photoUrl(String? photoUrl) => this(photoUrl: photoUrl);
+  SupportMessage hasPhoto(bool hasPhoto) => this(hasPhoto: hasPhoto);
 
   @override
   SupportMessage createdAt(DateTime createdAt) => this(createdAt: createdAt);
@@ -72,7 +72,7 @@ class _$SupportMessageCWProxyImpl implements _$SupportMessageCWProxy {
     Object? clientId = const $CopyWithPlaceholder(),
     Object? author = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
-    Object? photoUrl = const $CopyWithPlaceholder(),
+    Object? hasPhoto = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
   }) {
     return SupportMessage(
@@ -92,10 +92,10 @@ class _$SupportMessageCWProxyImpl implements _$SupportMessageCWProxy {
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
           : text as String?,
-      photoUrl: photoUrl == const $CopyWithPlaceholder()
-          ? _value.photoUrl
+      hasPhoto: hasPhoto == const $CopyWithPlaceholder()
+          ? _value.hasPhoto
           // ignore: cast_nullable_to_non_nullable
-          : photoUrl as String?,
+          : hasPhoto as bool,
       createdAt: createdAt == const $CopyWithPlaceholder()
           ? _value.createdAt
           // ignore: cast_nullable_to_non_nullable
@@ -116,7 +116,10 @@ extension $SupportMessageCopyWith on SupportMessage {
 
 SupportMessage _$SupportMessageFromJson(Map<String, dynamic> json) =>
     $checkedCreate('SupportMessage', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['id', 'author', 'createdAt']);
+      $checkKeys(
+        json,
+        requiredKeys: const ['id', 'author', 'hasPhoto', 'createdAt'],
+      );
       final val = SupportMessage(
         id: $checkedConvert('id', (v) => v as String),
         clientId: $checkedConvert('clientId', (v) => v as String?),
@@ -125,7 +128,7 @@ SupportMessage _$SupportMessageFromJson(Map<String, dynamic> json) =>
           (v) => $enumDecode(_$SupportMessageAuthorEnumEnumMap, v),
         ),
         text: $checkedConvert('text', (v) => v as String?),
-        photoUrl: $checkedConvert('photoUrl', (v) => v as String?),
+        hasPhoto: $checkedConvert('hasPhoto', (v) => v as bool),
         createdAt: $checkedConvert(
           'createdAt',
           (v) => DateTime.parse(v as String),
@@ -140,7 +143,7 @@ Map<String, dynamic> _$SupportMessageToJson(SupportMessage instance) =>
       'clientId': ?instance.clientId,
       'author': _$SupportMessageAuthorEnumEnumMap[instance.author]!,
       'text': ?instance.text,
-      'photoUrl': ?instance.photoUrl,
+      'hasPhoto': instance.hasPhoto,
       'createdAt': instance.createdAt.toIso8601String(),
     };
 

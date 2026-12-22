@@ -38,6 +38,7 @@ model User {
   documents     PartnerDocument[]
   topups        Topup[]
   cards         SavedCard[]
+  tickets       SupportTicket[]
 
   @@unique([phone, role])
   @@map("users")
@@ -436,4 +437,61 @@ model PartnerDocument {
 
   @@index([partnerId])
   @@map("partner_documents")
+}
+
+enum SupportTicketStatus {
+  open
+  closed
+}
+
+enum SupportTopic {
+  charging
+  payment
+  other
+}
+
+enum SupportAuthor {
+  user
+  operator
+  system
+}
+
+/// Spec support-chat: a client's or partner's conversation with the operator.
+model SupportTicket {
+  id            String              @id @default(uuid()) @db.Uuid
+  /// Cascade: the conversation is personal data, it goes with DELETE /me.
+  userId        String              @map("user_id") @db.Uuid
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// = userId while open, else null: the unique index allows one open ticket per user.
+  openUserId    String?             @unique @map("open_user_id") @db.Uuid
+  status        SupportTicketStatus @default(open)
+  topic         SupportTopic        @default(other)
+  /// The user's own charging session the question is about; no FK — sessions outlive users, tickets do not.
+  sessionId     String?             @map("session_id") @db.Uuid
+  rating        Int?                @db.SmallInt
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  closedAt      DateTime?           @map("closed_at") @db.Timestamptz
+  lastMessageAt DateTime?           @map("last_message_at") @db.Timestamptz
+  messages      SupportMessage[]
+
+  @@index([userId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id        String        @id @default(uuid()) @db.Uuid
+  ticketId  String        @map("ticket_id") @db.Uuid
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    SupportAuthor
+  /// The app's attempt id: a retry with it returns this row.
+  clientId  String?       @map("client_id") @db.Uuid
+  text      String?
+  /// Private object `support/<ticketId>/<uuid>.<ext>`.
+  photoKey  String?       @map("photo_key")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([ticketId, clientId])
+  @@index([ticketId, createdAt])
+  @@map("support_messages")
 }

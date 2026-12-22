@@ -1288,8 +1288,8 @@ paths:
       operationId: listSupportTickets
       summary: Обращения — свои (клиент, партнёр) или все (админ), новые сверху, по 20
       description: >-
-        Сортировка по `lastMessageAt`, затем по `createdAt`. Открытое обращение
-        клиента или партнёра — первое в списке: у пользователя оно одно.
+        Сначала открытые, дальше новые сверху по `createdAt`. У клиента и
+        партнёра открытое одно — первое в списке.
       parameters:
         - $ref: '#/components/parameters/Cursor'
       responses:
@@ -1421,6 +1421,24 @@ paths:
         '503':
           description: '`storage_unavailable` — хранилище не настроено (только для фото)'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /support/tickets/{ticketId}/messages/{messageId}/photo:
+    get:
+      tags: [support]
+      operationId: getSupportMessagePhoto
+      summary: Фото сообщения (хранится закрыто, только с токеном)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - { name: messageId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Фото
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+          description: '`not_found` — чужое обращение или в сообщении нет фото'
   /support/tickets/{ticketId}/close:
     post:
       tags: [support]
@@ -2238,7 +2256,7 @@ components:
         rating: { type: [integer, 'null'], minimum: 1, maximum: 5 }
     SupportMessage:
       type: object
-      required: [id, author, createdAt]
+      required: [id, author, hasPhoto, createdAt]
       properties:
         id: { type: string, format: uuid }
         clientId:
@@ -2252,8 +2270,5 @@ components:
           enum: [user, operator, system]
           description: '`system` — «Диалог завершён» и подобные; текст по `text`'
         text: { type: [string, 'null'] }
-        photoUrl:
-          type: [string, 'null']
-          format: uri
-          description: Подписанная ссылка на 1 час; истекла — перечитать переписку
+        hasPhoto: { type: boolean, description: 'Фото — `GET /support/tickets/{ticketId}/messages/{messageId}/photo`' }
         createdAt: { type: string, format: date-time }

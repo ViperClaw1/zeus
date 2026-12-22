@@ -8,6 +8,7 @@ import { MetricsService } from './health/metrics.service';
 import { InfraModule } from './infra/infra.module';
 import { PartnersModule } from './partners/partners.module';
 import { PaymentsModule } from './payments/payments.module';
+import { SupportModule } from './support/support.module';
 import { StationsModule } from './stations/stations.module';
 import { StatsModule } from './stats/stats.module';
 import { UsersModule } from './users/users.module';
@@ -21,6 +22,7 @@ import { WalletModule } from './wallet/wallet.module';
     StationsModule,
     WalletModule,
     PaymentsModule,
+    SupportModule,
     PartnersModule,
     StatsModule,
     CamerasModule,

@@ -28,7 +28,7 @@ class SupportMessage {
 
      this.text,
 
-     this.photoUrl,
+    required  this.hasPhoto,
 
     required  this.createdAt,
   });
@@ -83,16 +83,16 @@ class SupportMessage {
 
 
 
-      /// Подписанная ссылка на 1 час; истекла — перечитать переписку
+      /// Фото — `GET /support/tickets/{ticketId}/messages/{messageId}/photo`
   @JsonKey(
     
-    name: r'photoUrl',
-    required: false,
+    name: r'hasPhoto',
+    required: true,
     includeIfNull: false,
   )
 
 
-  final String? photoUrl;
+  final bool hasPhoto;
 
 
 
@@ -116,7 +116,7 @@ class SupportMessage {
       other.clientId == clientId &&
       other.author == author &&
       other.text == text &&
-      other.photoUrl == photoUrl &&
+      other.hasPhoto == hasPhoto &&
       other.createdAt == createdAt;
 
     @override
@@ -125,7 +125,7 @@ class SupportMessage {
         (clientId == null ? 0 : clientId.hashCode) +
         author.hashCode +
         (text == null ? 0 : text.hashCode) +
-        (photoUrl == null ? 0 : photoUrl.hashCode) +
+        hasPhoto.hashCode +
         createdAt.hashCode;
 
   factory SupportMessage.fromJson(Map<String, dynamic> json) => _$SupportMessageFromJson(json);

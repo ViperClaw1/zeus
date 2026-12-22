@@ -1283,25 +1283,189 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /support/tickets:
+    get:
+      tags: [support]
+      operationId: listSupportTickets
+      summary: Обращения — свои (клиент, партнёр) или все (админ), новые сверху, по 20
+      description: >-
+        Сортировка по `lastMessageAt`, затем по `createdAt`. Открытое обращение
+        клиента или партнёра — первое в списке: у пользователя оно одно.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница обращений
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupportTicket' }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       tags: [support]
-      operationId: createTicket
+      operationId: openSupportTicket
+      summary: Открыть обращение (клиент, партнёр); открытое уже есть — вернуть его
+      description: >-
+        У пользователя одно открытое обращение: если оно есть, ответ `200` с
+        ним (тема и `sessionId` не меняются), иначе `201` с новым. Сообщения —
+        отдельно, `POST /support/tickets/{ticketId}/messages`. Повтор запроса
+        после обрыва сети безопасен.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupportTicketInput' }
+      responses:
+        '200':
+          description: Уже открытое обращение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicket' }
+        '201':
+          description: Обращение открыто
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicket' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+          description: '`not_found` — `sessionId` не найден или чужой'
+  /support/tickets/{ticketId}:
+    get:
+      tags: [support]
+      operationId: getSupportTicket
+      summary: Обращение (чужое у клиента и партнёра — 404)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Обращение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicket' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /support/tickets/{ticketId}/messages:
+    get:
+      tags: [support]
+      operationId: listSupportMessages
+      summary: Переписка, новые сверху, по 50
+      description: >-
+        Живые сообщения — WS `/v1/ws/support/{ticketId}` (протокол в spec
+        support-chat); после реконнекта клиент перечитывает первую страницу.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница сообщений
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/SupportMessage' }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [support]
+      operationId: sendSupportMessage
+      summary: Сообщение — текст и/или фото; автор по роли (админ — оператор)
+      description: >-
+        Повтор с тем же `clientId` в этом обращении возвращает то же сообщение
+        (`201`), второго не создаёт — так безопасно повторять после ошибки сети.
+        Сообщение уходит всем открытым WS этого обращения, включая автора.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [clientId]
+              properties:
+                clientId: { type: string, format: uuid, description: 'Id попытки, создаёт приложение' }
+                text: { type: string, minLength: 1, maxLength: 4000 }
+                photo: { type: string, format: binary, description: 'JPEG, PNG или WebP, до 5 МБ' }
+      responses:
+        '201':
+          description: Сообщение (новое или уже отправленное с этим `clientId`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportMessage' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed` — нет ни текста, ни фото; `unsupported_photo` — не JPEG/PNG/WebP'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`ticket_closed` — обращение завершено, нужно новое'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '413':
+          description: '`payload_too_large` — фото больше 5 МБ'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '503':
+          description: '`storage_unavailable` — хранилище не настроено (только для фото)'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /support/tickets/{ticketId}/close:
+    post:
+      tags: [support]
+      operationId: closeSupportTicket
+      summary: Завершить обращение — пользователь («Всё получилось», «Отменить ожидание») или оператор
+      description: Уже завершённое — `200` с ним же. В переписку добавляется системное сообщение.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Завершённое обращение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportTicket' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /support/tickets/{ticketId}/rating:
+    put:
+      tags: [support]
+      operationId: rateSupportTicket
+      summary: Оценка завершённого обращения, 1–5 (клиент, партнёр); повтор заменяет
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [text]
+              required: [rating]
               properties:
-                text: { type: string, maxLength: 4000 }
-                sessionId: { type: string, format: uuid }
+                rating: { type: integer, minimum: 1, maximum: 5 }
       responses:
-        '201':
-          description: Обращение создано
+        '200':
+          description: Обращение с оценкой
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SupportTicket' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`ticket_open` — обращение ещё не завершено'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
 components:
   securitySchemes:
     bearerAuth:
@@ -1348,6 +1512,11 @@ components:
       schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$', examples: ['2026-12'] }
     DocumentId:
       name: documentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    TicketId:
+      name: ticketId
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -2043,10 +2212,48 @@ components:
       properties:
         name: { type: [string, 'null'], minLength: 1, maxLength: 200 }
         blocked: { type: boolean }
+    SupportTopic:
+      type: string
+      description: '«Не начинается зарядка», «Оплата и возврат», «Другой вопрос» (и текст без выбора темы)'
+      enum: [charging, payment, other]
+    SupportTicketInput:
+      type: object
+      properties:
+        topic: { $ref: '#/components/schemas/SupportTopic', description: 'По умолчанию `other`' }
+        sessionId: { type: string, format: uuid, description: 'Своя зарядка, о которой вопрос' }
     SupportTicket:
       type: object
-      required: [id, status, createdAt]
+      description: >-
+        `open` — идёт переписка; «Вы в очереди», пока в ней нет сообщений
+        оператора. `closed` — завершено, дальше только оценка.
+      required: [id, status, topic, createdAt, closedAt, lastMessageAt, rating]
       properties:
         id: { type: string, format: uuid }
-        status: { type: string, enum: [open, waiting, closed] }
+        status: { type: string, enum: [open, closed] }
+        topic: { $ref: '#/components/schemas/SupportTopic' }
+        sessionId: { type: [string, 'null'], format: uuid }
+        createdAt: { type: string, format: date-time }
+        closedAt: { type: [string, 'null'], format: date-time }
+        lastMessageAt: { type: [string, 'null'], format: date-time }
+        rating: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+    SupportMessage:
+      type: object
+      required: [id, author, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        clientId:
+          {
+            type: [string, 'null'],
+            format: uuid,
+            description: 'Из запроса — по нему приложение сводит оптимистичное сообщение с пришедшим',
+          }
+        author:
+          type: string
+          enum: [user, operator, system]
+          description: '`system` — «Диалог завершён» и подобные; текст по `text`'
+        text: { type: [string, 'null'] }
+        photoUrl:
+          type: [string, 'null']
+          format: uri
+          description: Подписанная ссылка на 1 час; истекла — перечитать переписку
         createdAt: { type: string, format: date-time }

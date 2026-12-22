@@ -16,8 +16,9 @@ import 'package:zeus_api/src/model/command_outcome.dart';
 import 'package:zeus_api/src/model/connector.dart';
 import 'package:zeus_api/src/model/connector_input.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
-import 'package:zeus_api/src/model/create_ticket_request.dart';
 import 'package:zeus_api/src/model/device_registration.dart';
+import 'package:zeus_api/src/model/list_support_messages200_response.dart';
+import 'package:zeus_api/src/model/list_support_tickets200_response.dart';
 import 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';
 import 'package:zeus_api/src/model/me.dart';
 import 'package:zeus_api/src/model/network_stats.dart';
@@ -33,6 +34,7 @@ import 'package:zeus_api/src/model/partner_profile.dart';
 import 'package:zeus_api/src/model/partner_profile_input.dart';
 import 'package:zeus_api/src/model/payout_input.dart';
 import 'package:zeus_api/src/model/problem.dart';
+import 'package:zeus_api/src/model/rate_support_ticket_request.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
 import 'package:zeus_api/src/model/saved_card.dart';
 import 'package:zeus_api/src/model/session_page.dart';
@@ -48,7 +50,9 @@ import 'package:zeus_api/src/model/station_summary.dart';
 import 'package:zeus_api/src/model/stats_bucket.dart';
 import 'package:zeus_api/src/model/stats_totals.dart';
 import 'package:zeus_api/src/model/stream_token.dart';
+import 'package:zeus_api/src/model/support_message.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
+import 'package:zeus_api/src/model/support_ticket_input.dart';
 import 'package:zeus_api/src/model/tariff.dart';
 import 'package:zeus_api/src/model/tariff_change.dart';
 import 'package:zeus_api/src/model/topup.dart';
@@ -116,10 +120,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'CreateRefundRequest':
           return CreateRefundRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CreateTicketRequest':
-          return CreateTicketRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DeviceRegistration':
           return DeviceRegistration.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ListSupportMessages200Response':
+          return ListSupportMessages200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ListSupportTickets200Response':
+          return ListSupportTickets200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListWalletTransactions200Response':
           return ListWalletTransactions200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Me':
@@ -150,6 +156,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PayoutInput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Problem':
           return Problem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'RateSupportTicketRequest':
+          return RateSupportTicketRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshRequest':
           return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Role':
@@ -186,8 +194,15 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StatsTotals.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StreamToken':
           return StreamToken.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SupportMessage':
+          return SupportMessage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SupportTicket':
           return SupportTicket.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SupportTicketInput':
+          return SupportTicketInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SupportTopic':
+          
+          
         case 'Tariff':
           return Tariff.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TariffChange':

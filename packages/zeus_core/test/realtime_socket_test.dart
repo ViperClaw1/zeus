@@ -58,6 +58,19 @@ void main() {
       expect(events.single['type'], 'station.status');
     });
 
+    test('send: dropped before ready, delivered after', () async {
+      socket.start();
+      await pumpEventQueue();
+      socket.send({'type': 'typing'});
+      channels.single.send({'type': 'ready'});
+      await pumpEventQueue();
+      socket.send({'type': 'typing'});
+      expect(channels.single.sent, [
+        {'type': 'auth', 'token': 't1'},
+        {'type': 'typing'},
+      ]);
+    });
+
     test('4401 → fresh token for the rejected one, reconnect', () async {
       socket.start();
       await pumpEventQueue();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/profile/history_controller.dart';
+import 'package:zeus_mobile/features/support/presentation/support_chat_screen.dart';
 import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -255,7 +256,7 @@ void main() {
     expect(find.text('Coming soon...'), findsOneWidget);
   });
 
-  testWidgets('CO₂ placeholder; «Начать чат» opens the chat stub', (
+  testWidgets('CO₂ placeholder; «Начать чат» opens the chat', (
     tester,
   ) async {
     await pumpZeusApp(tester, repo: auth, initialRole: Role.client);
@@ -263,6 +264,6 @@ void main() {
     expect(find.text('96 кг CO₂'), findsOneWidget);
     expect(find.text('Поддержка 24/7'), findsOneWidget);
     await open(tester, 'Начать чат');
-    expect(find.text('Coming soon...'), findsOneWidget);
+    expect(find.byType(SupportChatScreen), findsOneWidget);
   });
 }

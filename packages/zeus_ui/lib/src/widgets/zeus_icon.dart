@@ -67,6 +67,10 @@ enum ZeusIcons {
   // Profile cards (217:6689, 217:6697): «Лист · 28» and «Чат · 25».
   leaf('leaf'),
   chat('chat'),
+  // Support chat (219:7686): «Назад (чат)», «Скрепка», «Отправить» · 24.
+  chevronLeft('chevron_left'),
+  attach('attach'),
+  send('send'),
   // Partner cabinet (496:23113), vuesax/bold.
   home('home'),
   moneySend('money_send'),

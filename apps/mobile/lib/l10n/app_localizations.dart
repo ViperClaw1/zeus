@@ -1873,6 +1873,240 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{n} МБ'**
   String partnerMb(String n);
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поддержка 24/7'**
+  String get supportTitle;
+
+  /// No description provided for @supportOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'На связи • ответим за пару минут'**
+  String get supportOnline;
+
+  /// No description provided for @supportToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get supportToday;
+
+  /// No description provided for @supportYesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вчера'**
+  String get supportYesterday;
+
+  /// No description provided for @supportTeam.
+  ///
+  /// In ru, this message translates to:
+  /// **'Команда ZEUS'**
+  String get supportTeam;
+
+  /// No description provided for @supportGreeting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здравствуйте!\nПоможем с зарядкой, оплатой\nи любым вопросом о ZEUS.'**
+  String get supportGreeting;
+
+  /// No description provided for @supportTopicsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'С чем нужна помощь?'**
+  String get supportTopicsTitle;
+
+  /// No description provided for @supportTopicsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите тему или напишите нам'**
+  String get supportTopicsHint;
+
+  /// No description provided for @supportTopicCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не начинается зарядка'**
+  String get supportTopicCharging;
+
+  /// No description provided for @supportTopicPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата и возврат'**
+  String get supportTopicPayment;
+
+  /// No description provided for @supportTopicOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другой вопрос'**
+  String get supportTopicOther;
+
+  /// No description provided for @supportAroundClock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помогаем круглосуточно'**
+  String get supportAroundClock;
+
+  /// No description provided for @supportQueueTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы в очереди'**
+  String get supportQueueTitle;
+
+  /// No description provided for @supportQueueBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Специалист скоро подключится.\nОбычно это занимает до 2 минут.'**
+  String get supportQueueBody;
+
+  /// No description provided for @supportQueueHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно свернуть чат — переписка сохранится'**
+  String get supportQueueHint;
+
+  /// No description provided for @supportQueueCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить ожидание'**
+  String get supportQueueCancel;
+
+  /// No description provided for @supportTyping.
+  ///
+  /// In ru, this message translates to:
+  /// **'Команда ZEUS печатает…'**
+  String get supportTyping;
+
+  /// No description provided for @supportOfflineTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет подключения к интернету'**
+  String get supportOfflineTitle;
+
+  /// No description provided for @supportOfflineBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправим сообщение, когда появится сеть'**
+  String get supportOfflineBody;
+
+  /// No description provided for @supportSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщения и черновик сохранены'**
+  String get supportSaved;
+
+  /// No description provided for @supportNotSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не отправлено'**
+  String get supportNotSent;
+
+  /// No description provided for @supportSendFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось отправить сообщение'**
+  String get supportSendFailed;
+
+  /// No description provided for @supportRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить отправку'**
+  String get supportRetry;
+
+  /// No description provided for @supportTextSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст сохранён. Попробуйте ещё раз.'**
+  String get supportTextSaved;
+
+  /// No description provided for @supportInputHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение'**
+  String get supportInputHint;
+
+  /// No description provided for @supportQuickDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё получилось'**
+  String get supportQuickDone;
+
+  /// No description provided for @supportQuickNotHelped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не помогло'**
+  String get supportQuickNotHelped;
+
+  /// No description provided for @supportClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диалог завершён • {time}'**
+  String supportClosed(String time);
+
+  /// No description provided for @supportRateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мы помогли решить вопрос?'**
+  String get supportRateTitle;
+
+  /// No description provided for @supportRateHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оцените работу команды ZEUS'**
+  String get supportRateHint;
+
+  /// No description provided for @supportRateBad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не помогли'**
+  String get supportRateBad;
+
+  /// No description provided for @supportRateGood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отлично'**
+  String get supportRateGood;
+
+  /// No description provided for @supportRateSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить оценку'**
+  String get supportRateSend;
+
+  /// No description provided for @supportRatedTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спасибо за оценку!'**
+  String get supportRatedTitle;
+
+  /// No description provided for @supportRatedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваш отзыв помогает нам стать лучше'**
+  String get supportRatedBody;
+
+  /// No description provided for @supportRatedValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваша оценка: {n} из 5'**
+  String supportRatedValue(int n);
+
+  /// No description provided for @supportNewQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задать новый вопрос'**
+  String get supportNewQuestion;
+
+  /// No description provided for @supportPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото'**
+  String get supportPhoto;
+
+  /// No description provided for @supportSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get supportSend;
 }
 
 class _AppLocalizationsDelegate

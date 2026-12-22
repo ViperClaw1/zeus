@@ -1066,4 +1066,127 @@ class AppLocalizationsKk extends AppLocalizations {
   String partnerMb(String n) {
     return '$n МБ';
   }
+
+  @override
+  String get supportTitle => 'Қолдау 24/7';
+
+  @override
+  String get supportOnline => 'Байланыстамыз • бірнеше минутта жауап береміз';
+
+  @override
+  String get supportToday => 'Бүгін';
+
+  @override
+  String get supportYesterday => 'Кеше';
+
+  @override
+  String get supportTeam => 'ZEUS командасы';
+
+  @override
+  String get supportGreeting =>
+      'Сәлеметсіз бе!\nҚуаттау, төлем және ZEUS туралы\nкез келген сұрақ бойынша көмектесеміз.';
+
+  @override
+  String get supportTopicsTitle => 'Қандай көмек керек?';
+
+  @override
+  String get supportTopicsHint => 'Тақырыпты таңдаңыз немесе бізге жазыңыз';
+
+  @override
+  String get supportTopicCharging => 'Қуаттау басталмайды';
+
+  @override
+  String get supportTopicPayment => 'Төлем және қайтару';
+
+  @override
+  String get supportTopicOther => 'Басқа сұрақ';
+
+  @override
+  String get supportAroundClock => 'Тәулік бойы көмектесеміз';
+
+  @override
+  String get supportQueueTitle => 'Сіз кезектесіз';
+
+  @override
+  String get supportQueueBody =>
+      'Маман жақында қосылады.\nӘдетте бұл 2 минутқа дейін созылады.';
+
+  @override
+  String get supportQueueHint => 'Чатты жаба аласыз — хат алмасу сақталады';
+
+  @override
+  String get supportQueueCancel => 'Күтуді тоқтату';
+
+  @override
+  String get supportTyping => 'ZEUS командасы жазып жатыр…';
+
+  @override
+  String get supportOfflineTitle => 'Интернет байланысы жоқ';
+
+  @override
+  String get supportOfflineBody => 'Желі пайда болғанда хабарламаны жібереміз';
+
+  @override
+  String get supportSaved => 'Хабарламалар мен жоба сақталды';
+
+  @override
+  String get supportNotSent => 'Жіберілмеді';
+
+  @override
+  String get supportSendFailed => 'Хабарламаны жіберу мүмкін болмады';
+
+  @override
+  String get supportRetry => 'Қайта жіберу';
+
+  @override
+  String get supportTextSaved => 'Мәтін сақталды. Қайталап көріңіз.';
+
+  @override
+  String get supportInputHint => 'Хабарлама';
+
+  @override
+  String get supportQuickDone => 'Бәрі шықты';
+
+  @override
+  String get supportQuickNotHelped => 'Көмектеспеді';
+
+  @override
+  String supportClosed(String time) {
+    return 'Диалог аяқталды • $time';
+  }
+
+  @override
+  String get supportRateTitle => 'Сұрағыңызды шешуге көмектестік пе?';
+
+  @override
+  String get supportRateHint => 'ZEUS командасының жұмысын бағалаңыз';
+
+  @override
+  String get supportRateBad => 'Көмектеспеді';
+
+  @override
+  String get supportRateGood => 'Тамаша';
+
+  @override
+  String get supportRateSend => 'Бағаны жіберу';
+
+  @override
+  String get supportRatedTitle => 'Бағаңызға рахмет!';
+
+  @override
+  String get supportRatedBody => 'Пікіріңіз бізге жақсаруға көмектеседі';
+
+  @override
+  String supportRatedValue(int n) {
+    return 'Сіздің бағаңыз: 5-тен $n';
+  }
+
+  @override
+  String get supportNewQuestion => 'Жаңа сұрақ қою';
+
+  @override
+  String get supportPhoto => 'Фото';
+
+  @override
+  String get supportSend => 'Жіберу';
 }

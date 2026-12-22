@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_mobile/features/auth/presentation/auth_controller.dart';
-import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_company_screen.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_contract_screen.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_finance_screen.dart';
@@ -16,7 +15,7 @@ import 'package:zeus_mobile/features/partner/presentation/partner_shell.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_station_screen.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_stations_screen.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_stats_screen.dart';
-import 'package:zeus_mobile/l10n/app_localizations.dart';
+import 'package:zeus_mobile/features/support/presentation/support_chat_screen.dart';
 
 /// The partner's shell (ADR-0003): four tabs, and the screens opened from
 /// them above the tab bar.
@@ -73,10 +72,9 @@ final partnerRoutes = <RouteBase>[
     ('/partner/profile/settings', PartnerSettingsScreen()),
   ])
     GoRoute(path: path, builder: (_, _) => screen),
-  // Support chat (spec support-chat) — phase 5.
+  // Support chat (spec support-chat), shared with partners.
   GoRoute(
     path: '/partner/support',
-    builder: (context, _) =>
-        HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+    builder: (_, _) => const SupportChatScreen(),
   ),
 ];

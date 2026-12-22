@@ -12,7 +12,6 @@ import 'package:zeus_mobile/app/profile/wallet_screen.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
 import 'package:zeus_mobile/features/auth/presentation/code_screen.dart';
-import 'package:zeus_mobile/features/auth/presentation/home_placeholder.dart';
 import 'package:zeus_mobile/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 import 'package:zeus_mobile/features/auth/presentation/terms_screen.dart';
@@ -20,8 +19,8 @@ import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controll
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/qr_scanner_screen.dart';
 import 'package:zeus_mobile/features/stations/presentation/station_screen.dart';
+import 'package:zeus_mobile/features/support/presentation/support_chat_screen.dart';
 import 'package:zeus_mobile/features/wallet/presentation/topup_sheet.dart';
-import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 /// First launch → `/onboarding`; signed out → `/login*` only; signed in →
 /// the shell of the role (ADR-0003). A signed-in user never sees onboarding.
@@ -96,11 +95,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'topup',
             pageBuilder: (_, state) => TopupSheetPage(key: state.pageKey),
           ),
-          // Support chat (spec support-chat) — phase 5.
+          // Support chat (spec support-chat), shared with partners.
           GoRoute(
             path: 'support',
-            builder: (context, _) =>
-                HomePlaceholder(text: AppLocalizations.of(context).comingSoon),
+            builder: (_, _) => const SupportChatScreen(),
           ),
           GoRoute(
             path: 'profile',

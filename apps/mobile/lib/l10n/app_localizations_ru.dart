@@ -1095,4 +1095,127 @@ class AppLocalizationsRu extends AppLocalizations {
   String partnerMb(String n) {
     return '$n МБ';
   }
+
+  @override
+  String get supportTitle => 'Поддержка 24/7';
+
+  @override
+  String get supportOnline => 'На связи • ответим за пару минут';
+
+  @override
+  String get supportToday => 'Сегодня';
+
+  @override
+  String get supportYesterday => 'Вчера';
+
+  @override
+  String get supportTeam => 'Команда ZEUS';
+
+  @override
+  String get supportGreeting =>
+      'Здравствуйте!\nПоможем с зарядкой, оплатой\nи любым вопросом о ZEUS.';
+
+  @override
+  String get supportTopicsTitle => 'С чем нужна помощь?';
+
+  @override
+  String get supportTopicsHint => 'Выберите тему или напишите нам';
+
+  @override
+  String get supportTopicCharging => 'Не начинается зарядка';
+
+  @override
+  String get supportTopicPayment => 'Оплата и возврат';
+
+  @override
+  String get supportTopicOther => 'Другой вопрос';
+
+  @override
+  String get supportAroundClock => 'Помогаем круглосуточно';
+
+  @override
+  String get supportQueueTitle => 'Вы в очереди';
+
+  @override
+  String get supportQueueBody =>
+      'Специалист скоро подключится.\nОбычно это занимает до 2 минут.';
+
+  @override
+  String get supportQueueHint => 'Можно свернуть чат — переписка сохранится';
+
+  @override
+  String get supportQueueCancel => 'Отменить ожидание';
+
+  @override
+  String get supportTyping => 'Команда ZEUS печатает…';
+
+  @override
+  String get supportOfflineTitle => 'Нет подключения к интернету';
+
+  @override
+  String get supportOfflineBody => 'Отправим сообщение, когда появится сеть';
+
+  @override
+  String get supportSaved => 'Сообщения и черновик сохранены';
+
+  @override
+  String get supportNotSent => 'Не отправлено';
+
+  @override
+  String get supportSendFailed => 'Не удалось отправить сообщение';
+
+  @override
+  String get supportRetry => 'Повторить отправку';
+
+  @override
+  String get supportTextSaved => 'Текст сохранён. Попробуйте ещё раз.';
+
+  @override
+  String get supportInputHint => 'Сообщение';
+
+  @override
+  String get supportQuickDone => 'Всё получилось';
+
+  @override
+  String get supportQuickNotHelped => 'Не помогло';
+
+  @override
+  String supportClosed(String time) {
+    return 'Диалог завершён • $time';
+  }
+
+  @override
+  String get supportRateTitle => 'Мы помогли решить вопрос?';
+
+  @override
+  String get supportRateHint => 'Оцените работу команды ZEUS';
+
+  @override
+  String get supportRateBad => 'Не помогли';
+
+  @override
+  String get supportRateGood => 'Отлично';
+
+  @override
+  String get supportRateSend => 'Отправить оценку';
+
+  @override
+  String get supportRatedTitle => 'Спасибо за оценку!';
+
+  @override
+  String get supportRatedBody => 'Ваш отзыв помогает нам стать лучше';
+
+  @override
+  String supportRatedValue(int n) {
+    return 'Ваша оценка: $n из 5';
+  }
+
+  @override
+  String get supportNewQuestion => 'Задать новый вопрос';
+
+  @override
+  String get supportPhoto => 'Фото';
+
+  @override
+  String get supportSend => 'Отправить';
 }

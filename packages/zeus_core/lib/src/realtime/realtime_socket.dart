@@ -51,6 +51,9 @@ class RealtimeSocket {
   /// Bumped by start/stop: a loop from an older start ends on its own.
   int _generation = 0;
   WebSocketChannel? _channel;
+
+  /// The channel after `ready`: only then the server reads other messages.
+  WebSocketChannel? _authed;
   Completer<void> _stopped = Completer<void>();
 
   bool get running => !_stopped.isCompleted;
@@ -68,8 +71,12 @@ class RealtimeSocket {
     _generation++;
     if (!_stopped.isCompleted) _stopped.complete();
     unawaited(_channel?.sink.close());
-    _channel = null;
+    _channel = _authed = null;
   }
+
+  /// Client → server (support `typing`); dropped until `ready` — such
+  /// messages are hints, not data.
+  void send(Map<String, Object?> msg) => _authed?.sink.add(jsonEncode(msg));
 
   Future<void> dispose() async {
     stop();
@@ -84,6 +91,7 @@ class RealtimeSocket {
       final token = await _token(rejected: rejected);
       rejected = null;
       if (token != null && generation == _generation) {
+        _authed = null;
         final channel = _channel = _connect(url);
         try {
           await channel.ready;
@@ -92,6 +100,7 @@ class RealtimeSocket {
             final msg = jsonDecode(raw as String) as Map<String, dynamic>;
             if (msg['type'] == 'ready') {
               attempt = 0;
+              _authed = channel;
               _ready.add(null);
             } else {
               _events.add(msg);

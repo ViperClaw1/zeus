@@ -21,6 +21,13 @@ abstract final class ZeusColors {
   static const statusEnergy = Color(0xFFF2C94C);
   static const statusSuccessText = Color(0xFF007D64);
 
+  // Support chat (219:7686): quick replies (`color/elevated`), time on a dark
+  // bubble, the «нет подключения» banner.
+  static const surfaceElevated = Color(0xFF172A36);
+  static const textOnDarkMuted = Color(0xFFBEC5C8);
+  static const warningSurface = Color(0xFFFFF4DF);
+  static const warningText = Color(0xFF79530D);
+
   // Map pins (Figma «Карта / Пин», 649:1447).
   static const pinBusy = Color(0xFFF2A93B);
   static const pinOffline = Color(0xFFA3ABAE);

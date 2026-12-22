@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zeus_admin/app/widgets/row_card.dart';
+import 'package:zeus_admin/app/widgets/user_badges.dart';
 import 'package:zeus_admin/features/users/domain/admin_user.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/user_badges.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -162,7 +162,7 @@ class _Person extends StatelessWidget {
     return Row(
       spacing: 12,
       children: [
-        UserAvatar(user: user),
+        UserAvatar(name: user.name, role: user.role),
         Flexible(
           child: Text(
             user.title,

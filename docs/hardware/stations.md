@@ -25,7 +25,7 @@
 
 ## Чего нет в документации (запросить у производителя)
 
-Руководство — монтажное, OCPP-интеграции в нём нет. Нужно до Д14:
+Руководство — монтажное, OCPP-интеграции в нём нет. Нужно до Д14. Полный опросник для отправки производителю (англ., 2026-12-23) — [scu-vendor-questions.md](scu-vendor-questions.md).
 
 1. **Профили OCPP 1.6J**, которые реально поддерживает CSU III: Core, Remote Trigger, Smart Charging, Firmware, Local Auth List, Reservation.
 2. **MeterValues:** какие measurand отправляет (`Energy.Active.Import.Register`, `Power.Active.Import`, `SoC`, `Current`, `Voltage`), интервал, настраивается ли `MeterValueSampleInterval`.

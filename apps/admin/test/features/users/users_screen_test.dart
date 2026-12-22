@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/user_badges.dart';
+import 'package:zeus_admin/app/widgets/user_badges.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/value_text.dart';
 import 'package:zeus_admin/app/widgets/panel_parts.dart';
+import 'package:zeus_admin/app/widgets/user_badges.dart';
 import 'package:zeus_admin/features/users/domain/admin_user.dart';
-import 'package:zeus_admin/features/users/presentation/widgets/user_badges.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -27,7 +27,7 @@ class UserInfo extends StatelessWidget {
             Row(
               spacing: 14,
               children: [
-                UserAvatar(user: user, size: 56),
+                UserAvatar(name: user.name, role: user.role, size: 56),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

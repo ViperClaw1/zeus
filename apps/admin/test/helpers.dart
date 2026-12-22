@@ -6,6 +6,7 @@ import 'package:zeus_admin/app/app_config_provider.dart';
 import 'package:zeus_admin/app/file_picker.dart';
 import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/stations_socket.dart';
+import 'package:zeus_admin/app/support_socket.dart';
 import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
@@ -13,6 +14,7 @@ import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
 import 'package:zeus_admin/features/finance/domain/station_month.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
+import 'package:zeus_admin/features/support/data/support_repository.dart';
 import 'package:zeus_admin/features/users/data/partners_repository.dart';
 import 'package:zeus_admin/features/users/data/users_repository.dart';
 import 'package:zeus_admin/features/users/domain/admin_user.dart';
@@ -20,8 +22,10 @@ import 'package:zeus_admin/features/users/domain/partner_profile.dart';
 import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_core/zeus_core.dart';
 
+import 'features/support/fake_support.dart';
 import 'stations_fakes.dart';
 
+export 'features/support/fake_support.dart';
 export 'stations_fakes.dart';
 
 /// Scripted repository: set the next failure, read what was called.
@@ -405,6 +409,7 @@ Future<ProviderContainer> pumpAdmin(
   FakeFinanceRepository? finance,
   FakeUsersRepository? users,
   FakePartnersRepository? partners,
+  FakeSupport? support,
   PickedFile? picked,
   Size size = const Size(1440, 900),
 }) async {
@@ -430,6 +435,8 @@ Future<ProviderContainer> pumpAdmin(
       pdfPickerProvider.overrideWithValue(() async => picked),
       photoPickerProvider.overrideWithValue(() async => picked),
       stationsSocketProvider.overrideWithValue(null),
+      supportRepositoryProvider.overrideWithValue(support ?? FakeSupport()),
+      supportSocketProvider.overrideWith((ref, _) => null),
     ],
   );
   addTearDown(container.dispose);

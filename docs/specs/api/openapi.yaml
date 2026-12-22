@@ -1484,6 +1484,69 @@ paths:
         '409':
           description: '`ticket_open` — обращение ещё не завершено'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/support/tickets:
+    get:
+      tags: [admin]
+      operationId: listAdminSupportTickets
+      summary: Обращения для оператора — с автором, фильтр по статусу, поиск, по 20
+      description: >-
+        Сначала открытые, дальше новые сверху по `createdAt`. Переписка,
+        фото, закрытие — общими `/support/tickets/{ticketId}/*` (у админа
+        доступ ко всем).
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, closed] }
+        - name: q
+          in: query
+          description: Часть телефона (цифры) или имени автора, регистр не важен
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: Страница обращений
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminSupportTicket' }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/support/tickets/{ticketId}:
+    get:
+      tags: [admin]
+      operationId: getAdminSupportTicket
+      summary: Обращение с автором (ссылка на обращение в админке)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Обращение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSupportTicket' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/support/summary:
+    get:
+      tags: [admin]
+      operationId: getAdminSupportSummary
+      summary: Счётчики раздела «Техподдержка» — открытые, закрытые, средняя оценка
+      responses:
+        '200':
+          description: Счётчики
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSupportSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 components:
   securitySchemes:
     bearerAuth:
@@ -2254,6 +2317,33 @@ components:
         closedAt: { type: [string, 'null'], format: date-time }
         lastMessageAt: { type: [string, 'null'], format: date-time }
         rating: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+    AdminSupportTicket:
+      allOf:
+        - $ref: '#/components/schemas/SupportTicket'
+        - type: object
+          required: [user, subject]
+          properties:
+            user:
+              type: object
+              description: Автор обращения
+              required: [id, phone, name, role]
+              properties:
+                id: { type: string, format: uuid }
+                phone: { $ref: '#/components/schemas/Phone' }
+                name: { type: [string, 'null'], description: 'Имя или название компании; null — показывать телефон' }
+                role: { $ref: '#/components/schemas/Role' }
+            subject:
+              type: [string, 'null']
+              maxLength: 120
+              description: 'Начало первого текстового сообщения пользователя; null — сообщений с текстом ещё нет'
+    AdminSupportSummary:
+      type: object
+      required: [open, closed, rating, rated]
+      properties:
+        open: { type: integer }
+        closed: { type: integer }
+        rating: { type: [number, 'null'], description: 'Средняя оценка закрытых, 1–5 с точностью 0,1; null — оценок нет' }
+        rated: { type: integer, description: Сколько обращений оценено }
     SupportMessage:
       type: object
       required: [id, author, hasPhoto, createdAt]

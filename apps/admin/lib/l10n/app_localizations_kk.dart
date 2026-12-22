@@ -1355,4 +1355,156 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get menu => 'Мәзір';
+
+  @override
+  String get supportSubtitle =>
+      'Клиенттер мен серіктестердің өтініштері · 24/7';
+
+  @override
+  String get supportOpen => 'Ашық';
+
+  @override
+  String get supportClosed => 'Жабық';
+
+  @override
+  String get kpiSupportOpen => 'Ашық өтініштер';
+
+  @override
+  String get kpiSupportClosed => 'Жабылған өтініштер';
+
+  @override
+  String get kpiSupportRating => 'Қолдау бағасы';
+
+  @override
+  String kpiSupportRated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пікір бойынша',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kpiSupportNoRating => 'Әзірге баға жоқ';
+
+  @override
+  String get searchTickets => 'Телефон немесе аты бойынша іздеу';
+
+  @override
+  String get topicCharging => 'Зарядтау';
+
+  @override
+  String get topicPayment => 'Төлем';
+
+  @override
+  String get topicOther => 'Басқа';
+
+  @override
+  String get ticketOpen => 'Ашық';
+
+  @override
+  String get ticketClosed => 'Жабық';
+
+  @override
+  String get ticketNoText => 'Мәтінсіз — тек фото';
+
+  @override
+  String get ticketsEmpty => 'Өтініштер жоқ';
+
+  @override
+  String get ticketsEmptyText => 'Жаңалары осында өздері шығады';
+
+  @override
+  String get chatPick => 'Өтінішті таңдаңыз';
+
+  @override
+  String get chatPickText =>
+      'Жауап пайдаланушыға қолданбаға және push-хабарламамен келеді';
+
+  @override
+  String get replyHint => 'Жауап жазыңыз…';
+
+  @override
+  String get attachPhoto => 'Фото тіркеу';
+
+  @override
+  String get send => 'Жіберу';
+
+  @override
+  String get notSentRetry => 'Жіберілмеді · Қайталау';
+
+  @override
+  String get userTyping => 'жазып жатыр…';
+
+  @override
+  String get today => 'Бүгін';
+
+  @override
+  String get yesterday => 'Кеше';
+
+  @override
+  String get ticketDetails => 'Өтініш мәліметтері';
+
+  @override
+  String ticketCreated(String number, String time) {
+    return '$number · $time құрылды';
+  }
+
+  @override
+  String get detailStatus => 'Күйі';
+
+  @override
+  String get detailTopic => 'Санат';
+
+  @override
+  String get detailSession => 'Зарядтау';
+
+  @override
+  String get detailLast => 'Соңғы хабарлама';
+
+  @override
+  String get detailRating => 'Баға';
+
+  @override
+  String get detailNoRating => 'Жоқ';
+
+  @override
+  String get detailAuthor => 'Авторы';
+
+  @override
+  String get openUserCard => 'Карточканы ашу';
+
+  @override
+  String get closeTicket => 'Өтінішті жабу';
+
+  @override
+  String closeTicketTitle(String number) {
+    return '$number өтінішін жабу керек пе?';
+  }
+
+  @override
+  String get closeTicketText =>
+      'Пайдаланушы «Диалог аяқталды» дегенді көріп, жауапты бағалай алады. Бұл өтінішке енді жазуға болмайды.';
+
+  @override
+  String ticketClosedAt(String time) {
+    return 'Өтініш $time жабылды';
+  }
+
+  @override
+  String get agoNow => 'қазір';
+
+  @override
+  String agoMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String agoHours(int count) {
+    return '$count сағ';
+  }
+
+  @override
+  String get ticketDetailsTooltip => 'Өтініш мәліметтері';
 }

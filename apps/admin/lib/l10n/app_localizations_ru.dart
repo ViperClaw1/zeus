@@ -1373,4 +1373,156 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get menu => 'Меню';
+
+  @override
+  String get supportSubtitle => 'Обращения клиентов и партнёров · 24/7';
+
+  @override
+  String get supportOpen => 'Открытые';
+
+  @override
+  String get supportClosed => 'Закрытые';
+
+  @override
+  String get kpiSupportOpen => 'Открытых обращений';
+
+  @override
+  String get kpiSupportClosed => 'Закрыто обращений';
+
+  @override
+  String get kpiSupportRating => 'Оценка поддержки';
+
+  @override
+  String kpiSupportRated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'По $count отзывам',
+      one: 'По $count отзыву',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kpiSupportNoRating => 'Оценок пока нет';
+
+  @override
+  String get searchTickets => 'Поиск по телефону или имени';
+
+  @override
+  String get topicCharging => 'Зарядка';
+
+  @override
+  String get topicPayment => 'Оплата';
+
+  @override
+  String get topicOther => 'Другое';
+
+  @override
+  String get ticketOpen => 'Открыто';
+
+  @override
+  String get ticketClosed => 'Закрыто';
+
+  @override
+  String get ticketNoText => 'Без текста — только фото';
+
+  @override
+  String get ticketsEmpty => 'Обращений нет';
+
+  @override
+  String get ticketsEmptyText => 'Новые появятся здесь сами';
+
+  @override
+  String get chatPick => 'Выберите обращение';
+
+  @override
+  String get chatPickText =>
+      'Ответ придёт пользователю в приложение и push-уведомлением';
+
+  @override
+  String get replyHint => 'Напишите ответ…';
+
+  @override
+  String get attachPhoto => 'Прикрепить фото';
+
+  @override
+  String get send => 'Отправить';
+
+  @override
+  String get notSentRetry => 'Не отправлено · Повторить';
+
+  @override
+  String get userTyping => 'печатает…';
+
+  @override
+  String get today => 'Сегодня';
+
+  @override
+  String get yesterday => 'Вчера';
+
+  @override
+  String get ticketDetails => 'Детали обращения';
+
+  @override
+  String ticketCreated(String number, String time) {
+    return '$number · создано $time';
+  }
+
+  @override
+  String get detailStatus => 'Статус';
+
+  @override
+  String get detailTopic => 'Категория';
+
+  @override
+  String get detailSession => 'Зарядка';
+
+  @override
+  String get detailLast => 'Последнее сообщение';
+
+  @override
+  String get detailRating => 'Оценка';
+
+  @override
+  String get detailNoRating => 'Нет';
+
+  @override
+  String get detailAuthor => 'Автор';
+
+  @override
+  String get openUserCard => 'Открыть карточку';
+
+  @override
+  String get closeTicket => 'Закрыть обращение';
+
+  @override
+  String closeTicketTitle(String number) {
+    return 'Закрыть обращение $number?';
+  }
+
+  @override
+  String get closeTicketText =>
+      'Пользователь увидит «Диалог завершён» и сможет оценить ответ. Писать в это обращение больше нельзя.';
+
+  @override
+  String ticketClosedAt(String time) {
+    return 'Обращение закрыто $time';
+  }
+
+  @override
+  String get agoNow => 'сейчас';
+
+  @override
+  String agoMinutes(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String agoHours(int count) {
+    return '$count ч';
+  }
+
+  @override
+  String get ticketDetailsTooltip => 'Детали обращения';
 }

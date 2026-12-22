@@ -84,7 +84,9 @@ describe('SupportService', () => {
     expect(push.notify).not.toHaveBeenCalled();
     repo.addMessage.mockResolvedValue(message({ id: 'm2', author: 'operator' }));
     push.notify.mockRejectedValue(new Error('redis down'));
-    expect((await service.send({ id: 'a1', role: 'admin' }, 't1', { clientId: 'c3', text: 'ok' }, undefined)).id).toBe('m2');
+    expect((await service.send({ id: 'a1', role: 'admin' }, 't1', { clientId: 'c3', text: 'ok' }, undefined)).id).toBe(
+      'm2',
+    );
     expect(push.notify).toHaveBeenCalledWith('u1', { kind: 'support_reply', ticketId: 't1' }, 'support.m2');
   });
 

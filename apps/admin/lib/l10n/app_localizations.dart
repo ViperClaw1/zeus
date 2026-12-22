@@ -2250,6 +2250,270 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Меню'**
   String get menu;
+
+  /// No description provided for @supportSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обращения клиентов и партнёров · 24/7'**
+  String get supportSubtitle;
+
+  /// No description provided for @supportOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытые'**
+  String get supportOpen;
+
+  /// No description provided for @supportClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытые'**
+  String get supportClosed;
+
+  /// No description provided for @kpiSupportOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытых обращений'**
+  String get kpiSupportOpen;
+
+  /// No description provided for @kpiSupportClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыто обращений'**
+  String get kpiSupportClosed;
+
+  /// No description provided for @kpiSupportRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка поддержки'**
+  String get kpiSupportRating;
+
+  /// No description provided for @kpiSupportRated.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{По {count} отзыву} other{По {count} отзывам}}'**
+  String kpiSupportRated(int count);
+
+  /// No description provided for @kpiSupportNoRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценок пока нет'**
+  String get kpiSupportNoRating;
+
+  /// No description provided for @searchTickets.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск по телефону или имени'**
+  String get searchTickets;
+
+  /// No description provided for @topicCharging.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка'**
+  String get topicCharging;
+
+  /// No description provided for @topicPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата'**
+  String get topicPayment;
+
+  /// No description provided for @topicOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get topicOther;
+
+  /// No description provided for @ticketOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыто'**
+  String get ticketOpen;
+
+  /// No description provided for @ticketClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыто'**
+  String get ticketClosed;
+
+  /// No description provided for @ticketNoText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без текста — только фото'**
+  String get ticketNoText;
+
+  /// No description provided for @ticketsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обращений нет'**
+  String get ticketsEmpty;
+
+  /// No description provided for @ticketsEmptyText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые появятся здесь сами'**
+  String get ticketsEmptyText;
+
+  /// No description provided for @chatPick.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите обращение'**
+  String get chatPick;
+
+  /// No description provided for @chatPickText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответ придёт пользователю в приложение и push-уведомлением'**
+  String get chatPickText;
+
+  /// No description provided for @replyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите ответ…'**
+  String get replyHint;
+
+  /// No description provided for @attachPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепить фото'**
+  String get attachPhoto;
+
+  /// No description provided for @send.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get send;
+
+  /// No description provided for @notSentRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не отправлено · Повторить'**
+  String get notSentRetry;
+
+  /// No description provided for @userTyping.
+  ///
+  /// In ru, this message translates to:
+  /// **'печатает…'**
+  String get userTyping;
+
+  /// No description provided for @today.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вчера'**
+  String get yesterday;
+
+  /// No description provided for @ticketDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Детали обращения'**
+  String get ticketDetails;
+
+  /// No description provided for @ticketCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'{number} · создано {time}'**
+  String ticketCreated(String number, String time);
+
+  /// No description provided for @detailStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get detailStatus;
+
+  /// No description provided for @detailTopic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get detailTopic;
+
+  /// No description provided for @detailSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка'**
+  String get detailSession;
+
+  /// No description provided for @detailLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последнее сообщение'**
+  String get detailLast;
+
+  /// No description provided for @detailRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оценка'**
+  String get detailRating;
+
+  /// No description provided for @detailNoRating.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get detailNoRating;
+
+  /// No description provided for @detailAuthor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автор'**
+  String get detailAuthor;
+
+  /// No description provided for @openUserCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть карточку'**
+  String get openUserCard;
+
+  /// No description provided for @closeTicket.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть обращение'**
+  String get closeTicket;
+
+  /// No description provided for @closeTicketTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть обращение {number}?'**
+  String closeTicketTitle(String number);
+
+  /// No description provided for @closeTicketText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользователь увидит «Диалог завершён» и сможет оценить ответ. Писать в это обращение больше нельзя.'**
+  String get closeTicketText;
+
+  /// No description provided for @ticketClosedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обращение закрыто {time}'**
+  String ticketClosedAt(String time);
+
+  /// No description provided for @agoNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'сейчас'**
+  String get agoNow;
+
+  /// No description provided for @agoMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} мин'**
+  String agoMinutes(int count);
+
+  /// No description provided for @agoHours.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} ч'**
+  String agoHours(int count);
+
+  /// No description provided for @ticketDetailsTooltip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Детали обращения'**
+  String get ticketDetailsTooltip;
 }
 
 class _AppLocalizationsDelegate

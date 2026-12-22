@@ -184,6 +184,53 @@ describe('/support/tickets (e2e)', () => {
     ).toBe('ticket_open');
   });
 
+  it('admin list: author, subject, status filter, search, summary; admins only', async () => {
+    const nurlanId = (
+      await prisma.user.create({ data: { phone: '+77005590077', role: 'client', name: 'Нурлан Бакиров' } })
+    ).id;
+    const nurlan = await app.get(JwtService).signAsync({ sub: nurlanId, role: 'client' });
+    const ticket = (await http().post('/v1/support/tickets').set(auth(nurlan)).send({}).expect(201)).body.id as string;
+    await send(nurlan, ticket, { clientId: id() }, Buffer.from([0xff, 0xd8, 0xff])).expect(201);
+    await send(nurlan, ticket, { clientId: id(), text: 'Шлагбаум не открывается' }).expect(201);
+    await send(admin, ticket, { clientId: id(), text: 'Открываю' }).expect(201);
+
+    for (const q of ['бакир', '590077']) {
+      const page = await http()
+        .get('/v1/admin/support/tickets')
+        .query({ q, status: 'open' })
+        .set(auth(admin))
+        .expect(200);
+      expect(page.body.items).toEqual([
+        expect.objectContaining({
+          id: ticket,
+          subject: 'Шлагбаум не открывается',
+          user: { id: nurlanId, phone: '+77005590077', name: 'Нурлан Бакиров', role: 'client' },
+        }),
+      ]);
+    }
+    const closed = await http()
+      .get('/v1/admin/support/tickets')
+      .query({ q: 'бакир', status: 'closed' })
+      .set(auth(admin));
+    expect(closed.body.items).toEqual([]);
+    await http().get('/v1/admin/support/tickets').query({ status: 'new' }).set(auth(admin)).expect(400);
+    await http().get(`/v1/admin/support/tickets/${ticket}`).set(auth(admin)).expect(200);
+    await http().get(`/v1/admin/support/tickets/${id()}`).set(auth(admin)).expect(404);
+
+    const summary = (await http().get('/v1/admin/support/summary').set(auth(admin)).expect(200)).body;
+    const rated = await prisma.supportTicket.aggregate({ _avg: { rating: true }, _count: { rating: true } });
+    expect(summary).toEqual({
+      open: await prisma.supportTicket.count({ where: { status: 'open' } }),
+      closed: await prisma.supportTicket.count({ where: { status: 'closed' } }),
+      rating: rated._avg.rating === null ? null : Math.round(rated._avg.rating * 10) / 10,
+      rated: rated._count.rating,
+    });
+    for (const token of [nurlan, partner, accountant]) {
+      await http().get('/v1/admin/support/tickets').set(auth(token)).expect(403);
+      await http().get('/v1/admin/support/summary').set(auth(token)).expect(403);
+    }
+  });
+
   it('the conversation goes with the account (DELETE /me cascade)', async () => {
     await prisma.user.delete({ where: { id: aliceId } });
     expect(await prisma.supportTicket.count({ where: { userId: aliceId } })).toBe(0);

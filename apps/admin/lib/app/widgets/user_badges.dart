@@ -44,16 +44,23 @@ String? initials(String? name) {
   return words.isEmpty ? null : words.map((w) => w[0]![0]).join().toUpperCase();
 }
 
+/// Initials of [name] on the role's colour; no letters → the user icon.
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({required this.user, this.size = 38, super.key});
+  const UserAvatar({
+    required this.name,
+    required this.role,
+    this.size = 38,
+    super.key,
+  });
 
-  final AdminUser user;
+  final String? name;
+  final Role role;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final c = _colors(user.role);
-    final letters = initials(user.name);
+    final c = _colors(role);
+    final letters = initials(name);
     return Container(
       width: size,
       height: size,

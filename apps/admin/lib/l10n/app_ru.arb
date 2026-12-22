@@ -829,5 +829,94 @@
   "errorStationExists": "Станция с таким номером или OCPP ID уже есть",
   "errorConnectorInUse": "Коннектор нельзя убрать: на нём уже были зарядки",
   "errorUnsupportedPhoto": "Нужно фото JPEG, PNG или WebP",
-  "menu": "Меню"
+  "menu": "Меню",
+  "supportSubtitle": "Обращения клиентов и партнёров · 24/7",
+  "supportOpen": "Открытые",
+  "supportClosed": "Закрытые",
+  "kpiSupportOpen": "Открытых обращений",
+  "kpiSupportClosed": "Закрыто обращений",
+  "kpiSupportRating": "Оценка поддержки",
+  "kpiSupportRated": "{count, plural, one{По {count} отзыву} other{По {count} отзывам}}",
+  "@kpiSupportRated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiSupportNoRating": "Оценок пока нет",
+  "searchTickets": "Поиск по телефону или имени",
+  "topicCharging": "Зарядка",
+  "topicPayment": "Оплата",
+  "topicOther": "Другое",
+  "ticketOpen": "Открыто",
+  "ticketClosed": "Закрыто",
+  "ticketNoText": "Без текста — только фото",
+  "ticketsEmpty": "Обращений нет",
+  "ticketsEmptyText": "Новые появятся здесь сами",
+  "chatPick": "Выберите обращение",
+  "chatPickText": "Ответ придёт пользователю в приложение и push-уведомлением",
+  "replyHint": "Напишите ответ…",
+  "attachPhoto": "Прикрепить фото",
+  "send": "Отправить",
+  "notSentRetry": "Не отправлено · Повторить",
+  "userTyping": "печатает…",
+  "today": "Сегодня",
+  "yesterday": "Вчера",
+  "ticketDetails": "Детали обращения",
+  "ticketCreated": "{number} · создано {time}",
+  "@ticketCreated": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailStatus": "Статус",
+  "detailTopic": "Категория",
+  "detailSession": "Зарядка",
+  "detailLast": "Последнее сообщение",
+  "detailRating": "Оценка",
+  "detailNoRating": "Нет",
+  "detailAuthor": "Автор",
+  "openUserCard": "Открыть карточку",
+  "closeTicket": "Закрыть обращение",
+  "closeTicketTitle": "Закрыть обращение {number}?",
+  "@closeTicketTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "closeTicketText": "Пользователь увидит «Диалог завершён» и сможет оценить ответ. Писать в это обращение больше нельзя.",
+  "ticketClosedAt": "Обращение закрыто {time}",
+  "@ticketClosedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "agoNow": "сейчас",
+  "agoMinutes": "{count} мин",
+  "@agoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{count} ч",
+  "@agoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketDetailsTooltip": "Детали обращения"
 }

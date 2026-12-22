@@ -76,6 +76,12 @@ enum ZeusIcons {
   moneySend('money_send'),
   documentText('document_text'),
   documentDownload('document_download'),
+  // Admin «07 Техподдержка» (347:3560), vuesax/bold.
+  messageQuestion('message_question'),
+  tickCircle('tick_circle'),
+  statusUp('status_up'),
+  paperclip('paperclip'),
+  send2('send_2'),
   // Admin topbar of a narrow window: opens the sidebar (vuesax/linear).
   menu('menu');
 

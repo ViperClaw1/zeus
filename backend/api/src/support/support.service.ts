@@ -37,7 +37,7 @@ export interface Page<T> {
   nextCursor: string | null;
 }
 
-const ticketView = (r: TicketRow): SupportTicket => ({
+export const ticketView = (r: TicketRow): SupportTicket => ({
   id: r.id,
   status: r.status,
   topic: r.topic,
@@ -57,7 +57,7 @@ const messageView = (r: MessageRow): SupportMessage => ({
   createdAt: r.createdAt.toISOString(),
 });
 
-const notFound = () => new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+export const notFound = () => new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
 /** Admin sees every ticket; a client or partner only own (rule 3: foreign → 404). */
 const scope = (u: { id: string; role: string }) => (u.role === 'admin' ? null : u.id);
 const CLOSED_TEXT = 'Диалог завершён';

@@ -4,6 +4,7 @@ import type { SupportMessage as MessageRow, SupportTicket as TicketRow, SupportT
 import { isUUID } from 'class-validator';
 import type { AuthUser } from '../auth/auth.decorators';
 import { ProblemException } from '../common/problem';
+import { PushService } from '../push/push.service';
 import { RealtimeService, type WsUser } from '../realtime/realtime.service';
 import { PHOTO_STORAGE, type PhotoStorage } from '../stations/providers/photo-storage';
 import { PHOTO_TYPES, type Upload } from '../stations/station-photos.service';
@@ -69,6 +70,7 @@ export class SupportService implements OnModuleInit {
   constructor(
     private readonly repo: SupportRepository,
     private readonly realtime: RealtimeService,
+    private readonly push: PushService,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage,
   ) {}
 
@@ -152,6 +154,11 @@ export class SupportService implements OnModuleInit {
     }
     const message = messageView(row);
     await this.publish(ticketId, { type: 'message.created', message });
+    // Spec notifications: the owner learns about an operator reply even with the app closed. Best effort.
+    if (row.author === 'operator')
+      await this.push
+        .notify(ticket.userId, { kind: 'support_reply', ticketId }, `support.${row.id}`)
+        .catch((e: unknown) => this.logger.warn(e));
     return message;
   }
 

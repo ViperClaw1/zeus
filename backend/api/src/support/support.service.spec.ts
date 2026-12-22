@@ -1,4 +1,5 @@
 import type { SupportMessage, SupportTicket } from '@prisma/client';
+import type { PushService } from '../push/push.service';
 import type { RealtimeService } from '../realtime/realtime.service';
 import { FakePhotoStorage } from '../stations/providers/photo-storage';
 import type { SupportRepository } from './support.repository';
@@ -33,6 +34,7 @@ describe('SupportService', () => {
   const client = { id: 'u1', role: 'client' as const };
   let repo: jest.Mocked<Pick<SupportRepository, 'find' | 'byClientId' | 'addMessage' | 'close' | 'rate'>>;
   let realtime: { publish: jest.Mock; route: jest.Mock };
+  let push: { notify: jest.Mock };
   let storage: FakePhotoStorage;
   let service: SupportService;
 
@@ -45,8 +47,14 @@ describe('SupportService', () => {
       rate: jest.fn(),
     };
     realtime = { publish: jest.fn().mockResolvedValue(undefined), route: jest.fn() };
+    push = { notify: jest.fn().mockResolvedValue(undefined) };
     storage = new FakePhotoStorage();
-    service = new SupportService(repo as unknown as SupportRepository, realtime as unknown as RealtimeService, storage);
+    service = new SupportService(
+      repo as unknown as SupportRepository,
+      realtime as unknown as RealtimeService,
+      push as unknown as PushService,
+      storage,
+    );
   });
 
   it('a client sees only own tickets, an admin all', async () => {
@@ -69,6 +77,15 @@ describe('SupportService', () => {
     await service.send({ id: 'a1', role: 'admin' }, 't1', { clientId: 'c2', text: 'ok' }, undefined);
     expect(repo.addMessage).toHaveBeenCalledWith(expect.objectContaining({ author: 'operator', clientId: 'c2' }));
     expect(realtime.publish).toHaveBeenCalledWith('support:t1', expect.objectContaining({ type: 'message.created' }));
+  });
+
+  it('send: an operator reply pushes the owner once per message, a user message does not', async () => {
+    await service.send(client, 't1', { clientId: 'c2', text: 'hi' }, undefined);
+    expect(push.notify).not.toHaveBeenCalled();
+    repo.addMessage.mockResolvedValue(message({ id: 'm2', author: 'operator' }));
+    push.notify.mockRejectedValue(new Error('redis down'));
+    expect((await service.send({ id: 'a1', role: 'admin' }, 't1', { clientId: 'c3', text: 'ok' }, undefined)).id).toBe('m2');
+    expect(push.notify).toHaveBeenCalledWith('u1', { kind: 'support_reply', ticketId: 't1' }, 'support.m2');
   });
 
   it('send: closed → 409, empty → 400, a non-image → 400', async () => {

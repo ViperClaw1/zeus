@@ -10,4 +10,6 @@
     <string name="push_charging_completed_body">Қорытындысын қараңыз: энергия, уақыт және сома</string>
     <string name="push_charging_failed_title">Зарядтау үзілді</string>
     <string name="push_charging_failed_body">Станциямен байланыс үзілді. Толығырақ ашыңыз</string>
+    <string name="push_support_reply_title">Қолдау жауабы</string>
+    <string name="push_support_reply_body">Оператор чатта жауап берді. Оқу үшін ашыңыз</string>
 </resources>

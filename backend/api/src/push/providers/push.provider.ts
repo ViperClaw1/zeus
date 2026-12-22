@@ -1,12 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 /** What happened; the app maps it to `push_<kind>_title` / `push_<kind>_body` strings (ru/kk). */
-export type PushKind = 'charging_started' | 'charging_completed' | 'charging_low_balance' | 'charging_failed';
+export type PushKind =
+  | 'charging_started'
+  | 'charging_completed'
+  | 'charging_low_balance'
+  | 'charging_failed'
+  | 'support_reply';
 
 /** No personal data: FCM is outside KZ, it may get the token, the kind and ids only (CLAUDE.md rule 5). */
 export interface PushMessage {
   kind: PushKind;
-  sessionId: string;
+  sessionId?: string;
+  ticketId?: string;
 }
 
 /**
@@ -25,7 +31,7 @@ export class FakePushProvider extends PushProvider {
 
   async send(token: string, msg: PushMessage): Promise<'sent'> {
     this.sent.push({ token, msg });
-    this.logger.log(`push ${msg.kind} for session ${msg.sessionId} not sent: no FCM credentials`);
+    this.logger.log(`push ${msg.kind} for ${msg.sessionId ?? msg.ticketId ?? ''} not sent: no FCM credentials`);
     return 'sent';
   }
 }

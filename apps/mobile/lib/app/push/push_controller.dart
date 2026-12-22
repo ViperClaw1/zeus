@@ -37,7 +37,7 @@ final pushControllerProvider = Provider<PushController>((ref) {
 });
 
 /// Keeps the FCM token of this phone on the server while someone is signed in
-/// and opens the charging screen from a notification (spec notifications).
+/// and opens the charging screen or the support chat from a notification (spec notifications).
 /// Pushes are an extra: no failure here ever reaches the user.
 class PushController {
   PushController(this._ref, this._messaging);
@@ -94,9 +94,18 @@ class PushController {
   }
 
   void _open(Map<String, dynamic> data) {
+    final role = _ref.read(sessionProvider);
+    final router = _ref.read(routerProvider);
+    if (data['type'] == 'support_reply') {
+      // One open ticket per user: the chat screen loads it by itself.
+      if (role == Role.client || role == Role.partner) {
+        router.go('/${role!.name}/support');
+      }
+      return;
+    }
     final id = data['sessionId'];
-    if (id is! String || _ref.read(sessionProvider) != Role.client) return;
-    _ref.read(routerProvider).go('/client/session/${Uri.encodeComponent(id)}');
+    if (id is! String || role != Role.client) return;
+    router.go('/client/session/${Uri.encodeComponent(id)}');
   }
 
   void _enqueue(Future<void> Function() action) =>

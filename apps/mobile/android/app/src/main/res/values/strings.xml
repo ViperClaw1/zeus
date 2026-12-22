@@ -10,4 +10,6 @@
     <string name="push_charging_completed_body">Посмотрите итоги: энергия, время и сумма</string>
     <string name="push_charging_failed_title">Зарядка прервана</string>
     <string name="push_charging_failed_body">Станция потеряла связь. Откройте подробности</string>
+    <string name="push_support_reply_title">Ответ поддержки</string>
+    <string name="push_support_reply_body">Оператор ответил в чате. Откройте, чтобы прочитать</string>
 </resources>

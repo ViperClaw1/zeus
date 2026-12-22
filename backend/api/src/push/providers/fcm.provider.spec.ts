@@ -54,5 +54,9 @@ describe('FcmPushProvider', () => {
     const m = JSON.stringify(fcmMessage('T', msg));
     expect(m).toContain('push_charging_completed_title');
     expect(m).not.toMatch(/"(title|body)":/);
+    expect(fcmMessage('T', { kind: 'support_reply', ticketId: 'K1' })).toMatchObject({
+      data: { type: 'support_reply', ticketId: 'K1' },
+    });
+    expect(JSON.stringify(fcmMessage('T', { kind: 'support_reply', ticketId: 'K1' }))).not.toContain('sessionId');
   });
 });

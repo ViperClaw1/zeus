@@ -11,12 +11,12 @@ const TIMEOUT_MS = 10_000;
  * sent: the notification carries localization keys the app ships (ru/kk), so the
  * server needs no user language and FCM sees no text.
  */
-export function fcmMessage(token: string, { kind, sessionId }: PushMessage): object {
+export function fcmMessage(token: string, { kind, sessionId, ticketId }: PushMessage): object {
   const title = `push_${kind}_title`;
   const body = `push_${kind}_body`;
   return {
     token,
-    data: { type: kind, sessionId },
+    data: { type: kind, ...(sessionId && { sessionId }), ...(ticketId && { ticketId }) },
     android: { priority: 'high', notification: { title_loc_key: title, body_loc_key: body } },
     apns: { payload: { aps: { alert: { 'title-loc-key': title, 'loc-key': body }, sound: 'default' } } },
   };

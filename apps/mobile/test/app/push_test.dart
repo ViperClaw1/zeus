@@ -148,4 +148,18 @@ void main() {
     await pumpEventQueue();
     expect(path(p), '/login');
   });
+
+  test('support reply opens the chat of the signed-in role', () async {
+    String path(ProviderContainer c) =>
+        c.read(routerProvider).routeInformationProvider.value.uri.toString();
+    final p = start(Role.partner);
+    fcm.tapped.add({'type': 'support_reply', 'ticketId': 't1'});
+    await pumpEventQueue();
+    expect(path(p), '/partner/support');
+
+    final c = start(Role.client);
+    fcm.tapped.add({'type': 'support_reply', 'ticketId': 't1'});
+    await pumpEventQueue();
+    expect(path(c), '/client/support');
+  });
 }

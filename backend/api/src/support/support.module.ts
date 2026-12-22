@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { PushModule } from '../push/push.module';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { StationsModule } from '../stations/stations.module';
 import { SupportController } from './support.controller';
@@ -7,7 +8,7 @@ import { SupportService } from './support.service';
 
 /** Spec support-chat: tickets, messages with photos (private storage), WS `/v1/ws/support/{id}`. */
 @Module({
-  imports: [RealtimeModule, StationsModule],
+  imports: [PushModule, RealtimeModule, StationsModule],
   controllers: [SupportController],
   providers: [SupportService, SupportRepository],
 })

@@ -78,8 +78,8 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  private async deliver({ token, kind, sessionId }: PushJob): Promise<void> {
-    if ((await this.provider.send(token, { kind, sessionId })) === 'gone') await this.repo.drop(token);
+  private async deliver({ token, ...msg }: PushJob): Promise<void> {
+    if ((await this.provider.send(token, msg)) === 'gone') await this.repo.drop(token);
   }
 }
 

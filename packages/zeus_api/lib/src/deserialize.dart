@@ -17,8 +17,6 @@ import 'package:zeus_api/src/model/connector.dart';
 import 'package:zeus_api/src/model/connector_input.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/create_ticket_request.dart';
-import 'package:zeus_api/src/model/create_topup201_response.dart';
-import 'package:zeus_api/src/model/create_topup_request.dart';
 import 'package:zeus_api/src/model/device_registration.dart';
 import 'package:zeus_api/src/model/list_wallet_transactions200_response.dart';
 import 'package:zeus_api/src/model/me.dart';
@@ -36,6 +34,7 @@ import 'package:zeus_api/src/model/partner_profile_input.dart';
 import 'package:zeus_api/src/model/payout_input.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
+import 'package:zeus_api/src/model/saved_card.dart';
 import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/start_session_request.dart';
 import 'package:zeus_api/src/model/start_session_request_limit.dart';
@@ -52,6 +51,8 @@ import 'package:zeus_api/src/model/stream_token.dart';
 import 'package:zeus_api/src/model/support_ticket.dart';
 import 'package:zeus_api/src/model/tariff.dart';
 import 'package:zeus_api/src/model/tariff_change.dart';
+import 'package:zeus_api/src/model/topup.dart';
+import 'package:zeus_api/src/model/topup_input.dart';
 import 'package:zeus_api/src/model/wallet.dart';
 import 'package:zeus_api/src/model/wallet_transaction.dart';
 
@@ -117,10 +118,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateRefundRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateTicketRequest':
           return CreateTicketRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CreateTopup201Response':
-          return CreateTopup201Response.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CreateTopupRequest':
-          return CreateTopupRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DeviceRegistration':
           return DeviceRegistration.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListWalletTransactions200Response':
@@ -158,6 +155,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'Role':
           
           
+        case 'SavedCard':
+          return SavedCard.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionPage':
           return SessionPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionStatus':
@@ -193,6 +192,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return Tariff.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TariffChange':
           return TariffChange.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Topup':
+          return Topup.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TopupInput':
+          return TopupInput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Wallet':
           return Wallet.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WalletTransaction':

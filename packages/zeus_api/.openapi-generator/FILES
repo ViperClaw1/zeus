@@ -37,8 +37,6 @@ lib/src/model/connector_status.dart
 lib/src/model/connector_type.dart
 lib/src/model/create_refund_request.dart
 lib/src/model/create_ticket_request.dart
-lib/src/model/create_topup201_response.dart
-lib/src/model/create_topup_request.dart
 lib/src/model/device_registration.dart
 lib/src/model/list_wallet_transactions200_response.dart
 lib/src/model/me.dart
@@ -57,6 +55,7 @@ lib/src/model/payout_input.dart
 lib/src/model/problem.dart
 lib/src/model/refresh_request.dart
 lib/src/model/role.dart
+lib/src/model/saved_card.dart
 lib/src/model/session_page.dart
 lib/src/model/session_status.dart
 lib/src/model/start_session_request.dart
@@ -74,6 +73,8 @@ lib/src/model/stream_token.dart
 lib/src/model/support_ticket.dart
 lib/src/model/tariff.dart
 lib/src/model/tariff_change.dart
+lib/src/model/topup.dart
+lib/src/model/topup_input.dart
 lib/src/model/wallet.dart
 lib/src/model/wallet_transaction.dart
 lib/zeus_api.dart

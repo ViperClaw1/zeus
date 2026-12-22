@@ -325,30 +325,87 @@ paths:
       tags: [wallet]
       operationId: createTopup
       summary: Пополнение картой через эквайера
+      description: >-
+        Сохранённой картой (`savedCardId`) или новой (`saveCard` — сохранить
+        после оплаты). Деньги зачисляются проводкой `topup` с ключом
+        `acq:<topupId>`, когда эквайер подтвердит оплату. Повтор с тем же
+        `Idempotency-Key` возвращает то же пополнение. На dev/staging —
+        тестовый эквайер (ADR о `PaymentProvider`): сразу `succeeded`, без
+        `redirectUrl`, новая карта — `•••• 4242`.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [amount]
-              properties:
-                amount: { $ref: '#/components/schemas/Money' }
-                savedCardId: { type: string }
+            schema: { $ref: '#/components/schemas/TopupInput' }
       responses:
         '201':
-          description: Платёж создан, нужен редирект на 3DS
+          description: 'Пополнение создано. `pending` с `redirectUrl` — открыть страницу 3DS, затем опрашивать `GET /wallet/topups/{topupId}`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Topup' }
+        '400':
+          description: '`amount_out_of_range` — сумма вне 100–200 000 ₸; иначе неверный запрос'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: '`card_not_found` — нет такой сохранённой карты (или она чужая)'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+        '409':
+          description: '`idempotency_conflict` — этот `Idempotency-Key` уже использован с другим телом'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /wallet/topups/{topupId}:
+    get:
+      tags: [wallet]
+      operationId: getTopup
+      summary: Статус пополнения
+      parameters:
+        - name: topupId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Пополнение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Topup' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /wallet/cards:
+    get:
+      tags: [wallet]
+      operationId: listSavedCards
+      summary: Сохранённые карты
+      description: Токены эквайера; номер карты сервер не хранит — только последние 4 цифры. Новые сверху.
+      responses:
+        '200':
+          description: Карты
           content:
             application/json:
               schema:
-                type: object
-                required: [topupId, status]
-                properties:
-                  topupId: { type: string, format: uuid }
-                  status: { type: string, enum: [pending, succeeded, failed] }
-                  redirectUrl: { type: string, format: uri }
+                type: array
+                items: { $ref: '#/components/schemas/SavedCard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /wallet/cards/{cardId}:
+    delete:
+      tags: [wallet]
+      operationId: deleteSavedCard
+      summary: Удалить сохранённую карту
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Карта удалена }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /payments/kaspi:
     get:
       tags: [payments]
@@ -1603,6 +1660,43 @@ components:
         createdAt: { type: string, format: date-time }
         sessionId: { type: [string, 'null'], format: uuid, description: Зарядка — для `charging` }
         method: { type: [string, 'null'], enum: [kaspi, card, null], description: Способ — для `topup` }
+    TopupInput:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          $ref: '#/components/schemas/Money'
+          description: 'От 10 000 до 20 000 000 тиынов (100–200 000 ₸), иначе 400 `amount_out_of_range`'
+        savedCardId: { type: string, format: uuid, description: 'Сохранённая карта; без неё — новая карта' }
+        saveCard:
+          {
+            type: boolean,
+            default: false,
+            description: 'Новую карту сохранить после оплаты; с `savedCardId` не учитывается',
+          }
+    Topup:
+      type: object
+      required: [topupId, status, amount, createdAt]
+      properties:
+        topupId: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [pending, succeeded, failed]
+          description: '`succeeded` — деньги уже на балансе'
+        amount: { $ref: '#/components/schemas/Money' }
+        createdAt: { type: string, format: date-time }
+        redirectUrl: { type: string, format: uri, description: 'Страница 3DS эквайера, только у `pending`' }
+        failureCode:
+          { type: string, description: 'Причина `failed` от эквайера: `declined`, `insufficient_funds`, `expired`…' }
+    SavedCard:
+      type: object
+      required: [id, brand, last4]
+      properties:
+        id: { type: string, format: uuid }
+        brand: { type: string, enum: [visa, mastercard, unionpay, other] }
+        last4: { type: string, pattern: '^\d{4}$' }
+        bankName:
+          { type: [string, 'null'], description: 'Банк-эмитент, если эквайер его сообщает (Kaspi Gold, Halyk Bonus…)' }
     OpexInput:
       type: object
       required: [item, amount]

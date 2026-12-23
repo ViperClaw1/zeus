@@ -1,20 +1,21 @@
 name: Mobile release (Android)
 
 # iOS builds run in Codemagic (codemagic.yaml, workflow ios-release) — ADR-0013.
-# TEMPORARILY DISABLED: code for this stage does not exist yet (docs-only stage).
-# To re-enable, restore the original triggers (commented out below) and drop workflow_dispatch-only.
+# Setup and the first upload to Google Play: docs/runbooks/google-play.md.
 on:
+  push:
+    tags: ['mobile-v*']
   workflow_dispatch:
-
-#   push:
-#     tags: ["mobile-v*"]
-#   workflow_dispatch:
-#     inputs:
-#       track:
-#         description: Google Play track
-#         type: choice
-#         options: [internal, production]
-#         default: internal
+    inputs:
+      track:
+        description: Google Play track (alpha = closed testing)
+        type: choice
+        options: [internal, alpha, production]
+        default: internal
+      upload:
+        description: Upload to Google Play (off = AAB in artifacts only; the very first upload is manual)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -22,6 +23,9 @@ permissions:
 concurrency:
   group: mobile-release
   cancel-in-progress: false
+
+env:
+  OUT: apps/mobile/build/app/outputs
 
 jobs:
   android:
@@ -49,30 +53,42 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
         run: |
+          : "${KEYSTORE_B64:?add secret ANDROID_KEYSTORE_B64 (runbook google-play.md)}"
+          : "${KEY_PROPERTIES:?add secret ANDROID_KEY_PROPERTIES (runbook google-play.md)}"
           echo "$KEYSTORE_B64" | base64 -d > app/upload-keystore.jks
-          echo "$KEY_PROPERTIES" > key.properties
+          printf '%s\n' "$KEY_PROPERTIES" > key.properties
       - name: Build AAB
         working-directory: apps/mobile
         env:
           DGIS_KEY: ${{ secrets.DGIS_KEY_PROD }}
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          printf %s "$DGIS_KEY" > assets/dgissdk.key
+          printf %s "${DGIS_KEY:?add secret DGIS_KEY_PROD}" > assets/dgissdk.key
           printf %s "${GOOGLE_SERVICES:?no pushes without it}" > android/app/google-services.json
           BUILD_NUMBER=$((10000 + GITHUB_RUN_NUMBER))
           flutter build appbundle --release --flavor prod -t lib/main_prod.dart \
             --build-number=$BUILD_NUMBER --obfuscate --split-debug-info=build/symbols
+      - name: Check the bundle is signed with the upload key
+        run: |
+          keytool -printcert -jarfile $OUT/bundle/prodRelease/app-prod-release.aab | tee cert.txt
+          ! grep -q "CN=Android Debug" cert.txt
       - uses: actions/upload-artifact@v4
         with:
           name: android-release
           path: |
-            apps/mobile/build/app/outputs/bundle/prodRelease/*.aab
+            ${{ env.OUT }}/bundle/prodRelease/*.aab
+            ${{ env.OUT }}/mapping/prodRelease/mapping.txt
+            ${{ env.OUT }}/native-debug-symbols/prodRelease/native-debug-symbols.zip
             apps/mobile/build/symbols
       - name: Upload to Google Play
+        if: github.event_name == 'push' || inputs.upload
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: kz.zeus.app
-          releaseFiles: apps/mobile/build/app/outputs/bundle/prodRelease/*.aab
+          releaseFiles: ${{ env.OUT }}/bundle/prodRelease/app-prod-release.aab
+          mappingFile: ${{ env.OUT }}/mapping/prodRelease/mapping.txt
+          debugSymbols: ${{ env.OUT }}/native-debug-symbols/prodRelease/native-debug-symbols.zip
           track: ${{ inputs.track || 'internal' }}
+          # internal goes out at once; closed testing and production wait as a draft for a manual rollout.
           status: ${{ (inputs.track || 'internal') == 'internal' && 'completed' || 'draft' }}

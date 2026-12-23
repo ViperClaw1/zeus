@@ -64,9 +64,18 @@ android {
         }
     }
 
+    // Google Play rejects a debug-signed bundle, and the run would fail only at upload:
+    // in CI a release AAB without the upload key fails here. Locally it builds with debug keys.
+    val bundlesRelease = gradle.startParameter.taskNames.any { it.startsWith("bundle") && it.endsWith("Release") }
+    if (bundlesRelease && keyProps.isEmpty && System.getenv("CI") == "true") {
+        throw GradleException("Release AAB needs android/key.properties (secrets ANDROID_KEY_PROPERTIES, ANDROID_KEYSTORE_B64)")
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+            // native-debug-symbols.zip for Play Console: readable native crash stacks in Android vitals.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
     }
 }

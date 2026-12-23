@@ -978,5 +978,27 @@
   "auditEmpty": "Записей нет",
   "auditEmptyText": "Измените или сбросьте фильтры",
   "auditOnlyThis": "Показать только это",
-  "clearFilter": "Сбросить фильтр"
+  "clearFilter": "Сбросить фильтр",
+  "partnerCabinet": "Кабинет партнёра",
+  "cabinetNote": "Так кабинет видит партнёр: только свои станции, доход и выплаты. Цифры периода предварительные, доля считается при закрытии месяца.",
+  "backToUser": "К карточке",
+  "cabinetOnline": "{count} онлайн",
+  "@cabinetOnline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cabinetShare": "Доля за {month}",
+  "@cabinetShare": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinetNoShare": "Месяцы ещё не закрыты",
+  "cabinetStations": "Станции партнёра",
+  "cabinetNoStations": "У партнёра нет станций"
 }

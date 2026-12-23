@@ -4,7 +4,7 @@ import { StationsModule } from '../stations/stations.module';
 import { AdminStationMonthsController, PartnerAccrualsController } from './partner-accruals.controller';
 import { PartnerAccrualsRepository } from './partner-accruals.repository';
 import { PartnerAccrualsService } from './partner-accruals.service';
-import { PartnerDashboardController } from './partner-dashboard.controller';
+import { AdminPartnerDashboardController, PartnerDashboardController } from './partner-dashboard.controller';
 import { PartnerDashboardRepository } from './partner-dashboard.repository';
 import { PartnerDashboardService } from './partner-dashboard.service';
 import { AdminPartnerDocumentsController, PartnerDocumentsController } from './partner-documents.controller';
@@ -29,6 +29,7 @@ import { PartnerReportService } from './partner-report.service';
     AdminPartnerPayoutsController,
     PartnerPayoutsController,
     PartnerDashboardController,
+    AdminPartnerDashboardController,
     PartnerReportController,
     AdminPartnerProfileController,
     PartnerProfileController,

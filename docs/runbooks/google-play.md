@@ -69,7 +69,7 @@ Package name в консоли не вводится: он фиксируетс�
 
 1. Изменения из этого runbook (workflow, `build.gradle.kts`) должны быть в `main`, версия — в `apps/mobile/pubspec.yaml`.
 2. Actions → **Mobile release (Android)** → Run workflow → ветка `main`, **upload выключен** → Run. Сборка 15–25 минут.
-3. Run → Artifacts → `android-release` → скачать архив. В нём `app-prod-release.aab`, `mapping.txt` (R8), `native-debug-symbols.zip`, `symbols/` (для расшифровки стека Dart при `--obfuscate`). Архив хранится 90 дней; для релизных версий сохраните его рядом с ключом.
+3. Run → Artifacts → `android-release` → скачать архив. В нём `app-prod-release.aab` (~130 МБ, внутри уже лежат карта R8 и нативные символы — Play забирает их сам), `mapping.txt` и `symbols/` (для расшифровки стека Dart при `--obfuscate`: `flutter symbolize`). Архив хранится 90 дней; для релизных версий сохраните его рядом с ключом.
 
 ## 5. Первая загрузка — вручную
 
@@ -78,7 +78,7 @@ Google Play API не принимает сборки приложения, в к
 1. Play Console → приложение → Test and release → Testing → **Internal testing** → Create new release.
 2. App integrity: Google предложит **Play App Signing** с ключом, созданным Google, — согласиться (Use Google-generated key).
 3. Upload → `app-prod-release.aab`. Release name подставится из версии (`0.1.0 (10042)`). Release notes RU — из `apps/mobile/CHANGELOG.md`.
-4. Next → Save and publish. Предупреждения о `mapping.txt` и нативных символах убрать: App bundle explorer → версия → Downloads → загрузить `mapping.txt` и `native-debug-symbols.zip` из того же архива.
+4. Next → Save and publish.
 5. Internal testing → Testers → создать список `Команда` (до 100 e-mail, нужны Google-аккаунты) → скопировать ссылку для участия и разослать. Тестировщик открывает ссылку, принимает приглашение и ставит ZEUS из Google Play.
 
 Внутреннее тестирование не требует ревью Google и заполненной карточки; сборка доступна через несколько минут. После этой выкладки приложение перестаёт быть черновиком, и workflow может загружать сборки сам.

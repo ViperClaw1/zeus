@@ -78,7 +78,6 @@ jobs:
           path: |
             ${{ env.OUT }}/bundle/prodRelease/*.aab
             ${{ env.OUT }}/mapping/prodRelease/mapping.txt
-            ${{ env.OUT }}/native-debug-symbols/prodRelease/native-debug-symbols.zip
             apps/mobile/build/symbols
       - name: Upload to Google Play
         if: github.event_name == 'push' || inputs.upload
@@ -87,8 +86,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: kz.zeus.app
           releaseFiles: ${{ env.OUT }}/bundle/prodRelease/app-prod-release.aab
-          mappingFile: ${{ env.OUT }}/mapping/prodRelease/mapping.txt
-          debugSymbols: ${{ env.OUT }}/native-debug-symbols/prodRelease/native-debug-symbols.zip
+          # R8 mapping and native symbols travel inside the AAB (BUNDLE-METADATA): Play picks them up itself.
           track: ${{ inputs.track || 'internal' }}
           # internal goes out at once; closed testing and production wait as a draft for a manual rollout.
           status: ${{ (inputs.track || 'internal') == 'internal' && 'completed' || 'draft' }}

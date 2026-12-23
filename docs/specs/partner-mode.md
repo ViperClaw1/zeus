@@ -109,6 +109,7 @@
 | Метод | Путь | Назначение |
 | --- | --- | --- |
 | GET | `/partner/dashboard?period=` | Главная: выручка, сессии, кВт·ч за период; доля за последний закрытый месяц; к выплате; станции на связи |
+| GET | `/admin/partners/{id}/dashboard?period=` | То же для админа — «Кабинет партнёра» ([admin-panel](admin-panel.md)) |
 | GET | `/partner/stations` | Мои станции |
 | GET | `/partner/stations/{id}` | Карточка |
 | GET | `/partner/stations/{id}/sessions?cursor=` | Зарядки станции |

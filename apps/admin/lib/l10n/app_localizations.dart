@@ -2688,6 +2688,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сбросить фильтр'**
   String get clearFilter;
+
+  /// No description provided for @partnerCabinet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кабинет партнёра'**
+  String get partnerCabinet;
+
+  /// No description provided for @cabinetNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Так кабинет видит партнёр: только свои станции, доход и выплаты. Цифры периода предварительные, доля считается при закрытии месяца.'**
+  String get cabinetNote;
+
+  /// No description provided for @backToUser.
+  ///
+  /// In ru, this message translates to:
+  /// **'К карточке'**
+  String get backToUser;
+
+  /// No description provided for @cabinetOnline.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} онлайн'**
+  String cabinetOnline(int count);
+
+  /// No description provided for @cabinetShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доля за {month}'**
+  String cabinetShare(String month);
+
+  /// No description provided for @cabinetNoShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяцы ещё не закрыты'**
+  String get cabinetNoShare;
+
+  /// No description provided for @cabinetStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станции партнёра'**
+  String get cabinetStations;
+
+  /// No description provided for @cabinetNoStations.
+  ///
+  /// In ru, this message translates to:
+  /// **'У партнёра нет станций'**
+  String get cabinetNoStations;
 }
 
 class _AppLocalizationsDelegate

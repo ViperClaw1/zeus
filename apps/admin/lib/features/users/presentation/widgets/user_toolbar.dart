@@ -88,6 +88,15 @@ class UserToolbar extends ConsumerWidget {
           runSpacing: 12,
           spacing: 12,
           children: [
+            if (user.role == Role.partner)
+              ZeusAdminButton(
+                label: l.partnerCabinet,
+                icon: ZeusIcons.eye,
+                type: ZeusAdminButtonType.secondary,
+                onPressed: () => context.go(
+                  '${AdminSection.users.path}/${user.id}/cabinet',
+                ),
+              ),
             ZeusAdminButton(
               label: l.edit,
               type: ZeusAdminButtonType.secondary,

@@ -5,6 +5,10 @@ import { PrismaService } from '../infra/infra.module';
 export class PartnerDashboardRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async isPartner(id: string): Promise<boolean> {
+    return (await this.prisma.user.count({ where: { id, role: 'partner' } })) > 0;
+  }
+
   /**
    * Sessions of the partner's stations settled since `from`: their `revenue` entries
    * (key `session:<id>:settle`, as month close counts them), count and energy.

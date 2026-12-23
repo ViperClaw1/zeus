@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { ProblemException } from '../common/problem';
 import { LedgerService } from '../ledger/ledger.service';
 import { account } from '../ledger/postings';
 import { monthKey, periodStart } from './month';
@@ -29,6 +30,12 @@ export class PartnerDashboardService {
     private readonly repo: PartnerDashboardRepository,
     private readonly ledger: LedgerService,
   ) {}
+
+  /** The same for the admin's «Кабинет партнёра»; not a partner → 404. */
+  async getForAdmin(partnerId: string, period: Period): Promise<PartnerDashboard> {
+    if (!(await this.repo.isPartner(partnerId))) throw new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
+    return this.get(partnerId, period);
+  }
 
   async get(partnerId: string, period: Period, now = new Date()): Promise<PartnerDashboard> {
     const from = periodStart(period, now);

@@ -28,7 +28,7 @@ Workflows с `paths`-фильтром не запускаются на нере�
 |---|---|---|
 | `deploy.yml` → `staging` | push в `main` | образы в GHCR (тег = short SHA), веб-админка, `prisma migrate deploy`, `docker compose up -d`, smoke `/api/health` |
 | `deploy.yml` → `production` | тег `v*` + ручной approve в environment `production` | бэкап БД, затем то же, что staging |
-| `mobile-release.yml` | тег `mobile-v*` или вручную | подписанный AAB (prod API) → Google Play (`internal` по умолчанию; вручную — `alpha`, `production` черновиком или только артефакт), с `mapping.txt` и нативными символами ([runbook](runbooks/google-play.md)) |
+| `mobile-release.yml` | тег `mobile-v*` или вручную | подписанный AAB (prod API) → Google Play (`internal` по умолчанию; вручную — `alpha`, `production` черновиком или только артефакт); карта R8 и нативные символы — внутри AAB ([runbook](runbooks/google-play.md)) |
 | Codemagic `ios-release` | тег `mobile-v*` | IPA (prod API) → TestFlight; отправка в App Store вручную ([runbook](runbooks/mobile-release.md)) |
 | Codemagic `ios-staging` | вручную | IPA (staging API) → TestFlight, то же приложение `kz.zeus.app` ([runbook](runbooks/ios-testflight.md)) |
 

@@ -1641,4 +1641,33 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get clearFilter => 'Сүзгіні тазалау';
+
+  @override
+  String get partnerCabinet => 'Серіктес кабинеті';
+
+  @override
+  String get cabinetNote =>
+      'Серіктес кабинетті осылай көреді: тек өз станциялары, табысы мен төлемдері. Кезең сандары алдын ала, үлес ай жабылғанда есептеледі.';
+
+  @override
+  String get backToUser => 'Карточкаға';
+
+  @override
+  String cabinetOnline(int count) {
+    return '$count желіде';
+  }
+
+  @override
+  String cabinetShare(String month) {
+    return '$month үлесі';
+  }
+
+  @override
+  String get cabinetNoShare => 'Айлар әлі жабылмаған';
+
+  @override
+  String get cabinetStations => 'Серіктес станциялары';
+
+  @override
+  String get cabinetNoStations => 'Серіктесте станция жоқ';
 }

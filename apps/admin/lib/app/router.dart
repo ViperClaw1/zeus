@@ -8,6 +8,7 @@ import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_screen.dart';
+import 'package:zeus_admin/features/partner_cabinet/presentation/partner_cabinet_screen.dart';
 import 'package:zeus_admin/features/stations/presentation/station_screen.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_screen.dart';
 import 'package:zeus_admin/features/support/presentation/support_screen.dart';
@@ -126,6 +127,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                       key: state.pageKey,
                       child: UserScreen(id: state.pathParameters['userId']!),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'cabinet',
+                        pageBuilder: (context, state) => NoTransitionPage(
+                          key: state.pageKey,
+                          child: PartnerCabinetScreen(
+                            partnerId: state.pathParameters['userId']!,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),

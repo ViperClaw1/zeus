@@ -1098,6 +1098,27 @@ paths:
               schema: { $ref: '#/components/schemas/AuditPage' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/partners/{partnerId}/dashboard:
+    get:
+      tags: [admin]
+      operationId: getAdminPartnerDashboard
+      summary: Сводка партнёра, как её видит он сам — «Кабинет партнёра» в админке
+      description: То же, что `GET /partner/dashboard` этого партнёра. Только `admin`.
+      parameters:
+        - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: period
+          in: query
+          description: 'Сегодня, текущая неделя с понедельника или текущий месяц — по времени Алматы, до текущего момента'
+          schema: { type: string, enum: [day, week, month], default: day }
+      responses:
+        '200':
+          description: Сводка партнёра
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerDashboard' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/partners/{partnerId}/payouts:
     parameters:
       - { name: partnerId, in: path, required: true, schema: { type: string, format: uuid } }

@@ -1659,4 +1659,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clearFilter => 'Сбросить фильтр';
+
+  @override
+  String get partnerCabinet => 'Кабинет партнёра';
+
+  @override
+  String get cabinetNote =>
+      'Так кабинет видит партнёр: только свои станции, доход и выплаты. Цифры периода предварительные, доля считается при закрытии месяца.';
+
+  @override
+  String get backToUser => 'К карточке';
+
+  @override
+  String cabinetOnline(int count) {
+    return '$count онлайн';
+  }
+
+  @override
+  String cabinetShare(String month) {
+    return 'Доля за $month';
+  }
+
+  @override
+  String get cabinetNoShare => 'Месяцы ещё не закрыты';
+
+  @override
+  String get cabinetStations => 'Станции партнёра';
+
+  @override
+  String get cabinetNoStations => 'У партнёра нет станций';
 }

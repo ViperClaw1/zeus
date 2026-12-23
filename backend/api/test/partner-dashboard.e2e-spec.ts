@@ -16,6 +16,8 @@ describe('partner dashboard (e2e)', () => {
   let partnerA: string;
   let partnerB: string;
   let client: string;
+  let admin: string;
+  let idA: string;
 
   const get = (token: string, query = '') =>
     request(app.getHttpServer()).get(`/v1/partner/dashboard${query}`).set('Authorization', `Bearer ${token}`);
@@ -54,11 +56,13 @@ describe('partner dashboard (e2e)', () => {
     await prisma.$executeRawUnsafe('TRUNCATE stations, users, audit_log CASCADE');
     await prisma.$executeRawUnsafe('TRUNCATE ledger_entries, ledger_transactions');
     const user = (phone: string, role: 'admin' | 'partner' | 'client') => prisma.user.create({ data: { phone, role } });
-    const [a, b, driver] = await Promise.all([
+    const [a, b, driver, boss] = await Promise.all([
       user('+77005570001', 'partner'),
       user('+77005570002', 'partner'),
       user('+77005570003', 'client'),
+      user('+77005570004', 'admin'),
     ]);
+    idA = a.id;
     const station = async (number: number, partnerId: string | null, online: boolean) =>
       (
         await prisma.station.create({
@@ -118,6 +122,7 @@ describe('partner dashboard (e2e)', () => {
     partnerA = await jwt.signAsync({ sub: a.id, role: 'partner' });
     partnerB = await jwt.signAsync({ sub: b.id, role: 'partner' });
     client = await jwt.signAsync({ sub: driver.id, role: 'client' });
+    admin = await jwt.signAsync({ sub: boss.id, role: 'admin' });
   });
 
   afterAll(() => app.close());
@@ -154,5 +159,18 @@ describe('partner dashboard (e2e)', () => {
       stationsTotal: 1,
     });
     await get(client).expect(403);
+  });
+
+  it('admin sees the same as the partner; not a partner → 404; partner and client 403', async () => {
+    const adminGet = (token: string, id: string, query = '') =>
+      request(app.getHttpServer())
+        .get(`/v1/admin/partners/${id}/dashboard${query}`)
+        .set('Authorization', `Bearer ${token}`);
+    const own = (await get(partnerA, '?period=week').expect(200)).body;
+    expect((await adminGet(admin, idA, '?period=week').expect(200)).body).toEqual(own);
+    await adminGet(admin, idA, '?period=year').expect(400);
+    await adminGet(admin, crypto.randomUUID()).expect(404);
+    await adminGet(partnerA, idA).expect(403);
+    await adminGet(client, idA).expect(403);
   });
 });

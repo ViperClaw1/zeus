@@ -430,5 +430,13 @@
   "auditEmpty": "Жазба жоқ",
   "auditEmptyText": "Сүзгілерді өзгертіңіз немесе тазалаңыз",
   "auditOnlyThis": "Тек осыны көрсету",
-  "clearFilter": "Сүзгіні тазалау"
+  "clearFilter": "Сүзгіні тазалау",
+  "partnerCabinet": "Серіктес кабинеті",
+  "cabinetNote": "Серіктес кабинетті осылай көреді: тек өз станциялары, табысы мен төлемдері. Кезең сандары алдын ала, үлес ай жабылғанда есептеледі.",
+  "backToUser": "Карточкаға",
+  "cabinetOnline": "{count} желіде",
+  "cabinetShare": "{month} үлесі",
+  "cabinetNoShare": "Айлар әлі жабылмаған",
+  "cabinetStations": "Серіктес станциялары",
+  "cabinetNoStations": "Серіктесте станция жоқ"
 }

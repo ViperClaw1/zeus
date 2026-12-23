@@ -29,7 +29,8 @@ Workflows с `paths`-фильтром не запускаются на нере�
 | `deploy.yml` → `staging` | push в `main` | образы в GHCR (тег = short SHA), веб-админка, `prisma migrate deploy`, `docker compose up -d`, smoke `/api/health` |
 | `deploy.yml` → `production` | тег `v*` + ручной approve в environment `production` | бэкап БД, затем то же, что staging |
 | `mobile-release.yml` | тег `mobile-v*` или вручную | AAB → Google Play (`internal` по умолчанию) |
-| Codemagic `ios-release` | тег `mobile-v*` | IPA → TestFlight; отправка в App Store вручную ([runbook](runbooks/mobile-release.md)) |
+| Codemagic `ios-release` | тег `mobile-v*` | IPA (prod API) → TestFlight; отправка в App Store вручную ([runbook](runbooks/mobile-release.md)) |
+| Codemagic `ios-staging` | вручную | IPA (staging API) → TestFlight, то же приложение `kz.zeus.app` ([runbook](runbooks/ios-testflight.md)) |
 
 ## Секреты и переменные
 
@@ -40,7 +41,7 @@ Workflows с `paths`-фильтром не запускаются на нере�
 | GitHub secrets | `GOOGLE_SERVICES_JSON` | содержимое `google-services.json` из Firebase с приложениями `kz.zeus.app.dev`, `.staging` и `kz.zeus.app`; сборка пишет его в `apps/mobile/android/app/`. Файл не в git; без него сборка проходит, но push в ней нет (релиз без него не собирается) |
 | GitHub secrets | `ANDROID_KEYSTORE_B64`, `ANDROID_KEY_PROPERTIES`, `PLAY_SERVICE_ACCOUNT_JSON` | подпись и публикация Android |
 | GitHub vars | `API_BASE_URL_STAGING`, `API_BASE_URL_PROD` | адрес API для веб-админки: `https://staging.zeus-energy.kz/api/v1`, `https://zeus-energy.kz/api/v1` |
-| Codemagic | integration `ZEUS ASC API key`, group `zeus_prod` | App Store Connect, `DGIS_KEY`, `SENTRY_DSN` |
+| Codemagic | integration `ZEUS ASC API key`, group `zeus_ios` | App Store Connect; `APP_STORE_APPLE_ID` (Apple ID приложения), `DGIS_KEY` (ключ 2ГИС для `kz.zeus.app`); сертификат и профиль — в Code signing identities ([runbook](runbooks/ios-testflight.md)) |
 | Сервер | `/srv/zeus/.env` | runtime-секреты бэкенда (шаблон — `.env.example`); там же `GH_REPO` и `DOMAIN` для `compose.yml` и Caddy. На staging обязательно `NODE_ENV=staging`: в образе зашит `production`, а с ним API не стартует при `OTP_TEST_MODE=true` (ADR-0014). Cookie админки: `AUTH_COOKIE_PATH` зашит в `prod.yml`, `AUTH_COOKIE_SECURE=false` в production запрещён (ADR-0015) |
 | Сервер | `docker login ghcr.io` (PAT `read:packages`) | один раз — иначе `docker compose pull` из приватного GHCR упадёт |
 

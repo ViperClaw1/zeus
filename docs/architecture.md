@@ -242,7 +242,7 @@ Kaspi вызывает наш endpoint по протоколу поставщи�
 | `staging` | VPS в РК | тестовые, симулятор + тестовая станция | автоматически из `main` |
 | `prod` | VPS в РК | боевые | по тегу `v*` с ручным подтверждением |
 
-Мобильные флейворы `dev | staging | prod` смотрят в соответствующие API. Секреты — в GitHub Environments и Codemagic, не в репозитории.
+Мобильные флейворы `dev | staging | prod` смотрят в соответствующие API. На Android это три приложения рядом (`kz.zeus.app.dev`, `.staging`, `kz.zeus.app`); на iOS одно приложение `kz.zeus.app`, и API выбирает только точка входа `lib/main_<env>.dart` ([runbook](runbooks/ios-testflight.md)). Секреты — в GitHub Environments и Codemagic, не в репозитории.
 
 ## 8. Безопасность и соответствие
 

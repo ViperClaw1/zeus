@@ -1,63 +1,112 @@
 # iOS builds (no macOS in the team) — ADR-0013. Android ships via GitHub Actions.
+#
+# One App Store Connect app, kz.zeus.app, takes both builds in TestFlight:
+#   ios-staging — started by hand, staging API (demos, testing before prod is up);
+#   ios-release — tag mobile-v*, prod API.
+# iOS has no Xcode flavors: the API comes only from the entrypoint (-t lib/main_<env>.dart).
+# Setup: docs/runbooks/ios-testflight.md.
+
+definitions:
+  environment: &ios_environment
+    flutter: 3.41.1 # pinned as in the GitHub workflows (docs/ci.md); bump together
+    xcode: latest
+    cocoapods: default
+    groups:
+      - zeus_ios # APP_STORE_APPLE_ID, DGIS_KEY
+    ios_signing:
+      distribution_type: app_store
+      bundle_identifier: kz.zeus.app
+  scripts:
+    - &bootstrap
+      name: Bootstrap
+      script: |
+        dart pub global activate melos
+        melos bootstrap
+        melos run gen:dart
+    - &tests
+      name: Tests
+      script: melos run test
+    - &signing
+      name: Signing
+      script: xcode-project use-profiles
+    # Next build number after the latest one in TestFlight; 0 when there is none yet.
+    - &build_number
+      name: Build number
+      script: |
+        LATEST=$(app-store-connect get-latest-testflight-build-number \
+          "${APP_STORE_APPLE_ID:?add APP_STORE_APPLE_ID to the zeus_ios group}" 2>/dev/null) || LATEST=0
+        echo "BUILD_NUMBER=$((LATEST + 1))" >> "$CM_ENV"
+  artifacts: &artifacts
+    - apps/mobile/build/ios/ipa/*.ipa
+    - /tmp/xcodebuild_logs/*.log
+  publishing: &testflight
+    app_store_connect:
+      auth: integration
+      # Internal testers get every uploaded build. true = also send it to beta review
+      # for external groups (needs "Test Information" filled in App Store Connect).
+      submit_to_testflight: false
+      submit_to_app_store: false # App Store submission is manual — runbooks/mobile-release.md
+
 workflows:
+  ios-staging:
+    name: iOS staging → TestFlight (manual)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: ZEUS ASC API key
+    environment: *ios_environment
+    scripts:
+      - *bootstrap
+      - *tests
+      - *signing
+      - *build_number
+      - name: Build IPA
+        script: |
+          cd apps/mobile
+          printf %s "${DGIS_KEY:?add DGIS_KEY to the zeus_ios group}" > assets/dgissdk.key
+          flutter build ipa --release -t lib/main_staging.dart \
+            --build-number="$BUILD_NUMBER" \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts: *artifacts
+    publishing: *testflight
+
   ios-release:
     name: iOS release → TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
       app_store_connect: ZEUS ASC API key
-    environment:
-      flutter: stable
-      xcode: latest
-      cocoapods: default
-      groups:
-        - zeus_prod # DGIS_KEY, SENTRY_DSN
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: kz.zeus.app
+    environment: *ios_environment
     triggering:
       events: [tag]
       tag_patterns:
         - pattern: 'mobile-v*'
           include: true
     scripts:
-      - name: Bootstrap
-        script: |
-          dart pub global activate melos
-          melos bootstrap
-          melos run gen:dart
-      - name: Tests
-        script: melos run test
-      - name: Signing
-        script: xcode-project use-profiles
-      - name: Pods
-        script: cd apps/mobile/ios && pod install
+      - *bootstrap
+      - *tests
+      - *signing
+      - *build_number
       - name: Build IPA
         script: |
           cd apps/mobile
-          printf %s "$DGIS_KEY" > assets/dgissdk.key
-          BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
-          flutter build ipa --release --flavor prod -t lib/main_prod.dart \
-            --build-number=$BUILD_NUMBER \
+          printf %s "${DGIS_KEY:?add DGIS_KEY to the zeus_ios group}" > assets/dgissdk.key
+          flutter build ipa --release -t lib/main_prod.dart \
+            --build-number="$BUILD_NUMBER" \
             --export-options-plist=/Users/builder/export_options.plist
-    artifacts:
-      - apps/mobile/build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
-        submit_to_app_store: false # App Store submission is manual — runbooks/mobile-release.md
+    artifacts: *artifacts
+    publishing: *testflight
 
   ios-pr:
     name: iOS build check (manual)
     instance_type: mac_mini_m2
     max_build_duration: 45
     environment:
-      flutter: stable
+      flutter: 3.41.1
       xcode: latest
+      cocoapods: default
     scripts:
       - name: Build without signing
         script: |
           dart pub global activate melos && melos bootstrap && melos run gen:dart
-          cd apps/mobile && flutter build ios --debug --no-codesign --flavor staging -t lib/main_staging.dart
+          cd apps/mobile && flutter build ios --debug --no-codesign -t lib/main_staging.dart

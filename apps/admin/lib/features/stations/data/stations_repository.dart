@@ -67,6 +67,21 @@ class StationsRepository {
     return adminStationFromApi(res.data!);
   });
 
+  /// One price for [ids], all or nothing (`POST /admin/tariffs`); the idle
+  /// fee stays. Answers the stations with it.
+  Future<List<AdminStation>> setPrice(Set<String> ids, int pricePerKwh) =>
+      _guard(
+        () async => [
+          for (final s in (await _api.changeTariffs(
+            tariffChange: api.TariffChange(
+              stationIds: ids,
+              pricePerKwh: pricePerKwh,
+            ),
+          )).data!)
+            adminStationFromApi(s),
+        ],
+      );
+
   Future<StationStats> stats(String id, StatsQuery query) => _guard(() async {
     final s = (await _api.getAdminStationStats(
       stationId: id,

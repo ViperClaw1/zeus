@@ -69,6 +69,20 @@ class StationsController extends AsyncNotifier<List<AdminStation>> {
     }
   }
 
+  /// «Изменить цену» in the settings; a failure reloads — a cut request
+  /// could have been saved — and is the caller's.
+  Future<void> setPrice(Set<String> ids, int pricePerKwh) async {
+    try {
+      final changed = await ref
+          .read(stationsRepositoryProvider)
+          .setPrice(ids, pricePerKwh);
+      changed.forEach(_put);
+    } on AppFailure {
+      unawaited(_reload());
+      rethrow;
+    }
+  }
+
   Future<void> addPhoto(String id, PickedFile file) async =>
       _put(await ref.read(stationsRepositoryProvider).addPhoto(id, file));
 

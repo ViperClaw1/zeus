@@ -7,6 +7,7 @@ import 'package:zeus_admin/app/file_picker.dart';
 import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/stations_socket.dart';
 import 'package:zeus_admin/app/support_socket.dart';
+import 'package:zeus_admin/features/audit/data/audit_repository.dart';
 import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
@@ -22,9 +23,11 @@ import 'package:zeus_admin/features/users/domain/partner_profile.dart';
 import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_core/zeus_core.dart';
 
+import 'features/audit/fake_audit.dart';
 import 'features/support/fake_support.dart';
 import 'stations_fakes.dart';
 
+export 'features/audit/fake_audit.dart';
 export 'features/support/fake_support.dart';
 export 'stations_fakes.dart';
 
@@ -410,6 +413,7 @@ Future<ProviderContainer> pumpAdmin(
   FakeUsersRepository? users,
   FakePartnersRepository? partners,
   FakeSupport? support,
+  FakeAudit? audit,
   PickedFile? picked,
   Size size = const Size(1440, 900),
 }) async {
@@ -437,6 +441,7 @@ Future<ProviderContainer> pumpAdmin(
       stationsSocketProvider.overrideWithValue(null),
       supportRepositoryProvider.overrideWithValue(support ?? FakeSupport()),
       supportSocketProvider.overrideWith((ref, _) => null),
+      auditRepositoryProvider.overrideWithValue(audit ?? FakeAudit()),
     ],
   );
   addTearDown(container.dispose);

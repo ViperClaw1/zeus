@@ -2514,6 +2514,180 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Детали обращения'**
   String get ticketDetailsTooltip;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тарифы станций и журнал действий'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsTariffs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тарифы'**
+  String get settingsTariffs;
+
+  /// No description provided for @settingsAudit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Журнал действий'**
+  String get settingsAudit;
+
+  /// No description provided for @tariffsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тарифы станций'**
+  String get tariffsTitle;
+
+  /// No description provided for @tariffsText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена за кВт·ч у каждой станции. Плату за простой меняют в форме станции.'**
+  String get tariffsText;
+
+  /// No description provided for @tariffsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Станций пока нет'**
+  String get tariffsEmpty;
+
+  /// No description provided for @changePrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить цену ({count})'**
+  String changePrice(int count);
+
+  /// No description provided for @colIdleFee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Простой'**
+  String get colIdleFee;
+
+  /// No description provided for @idlePerMinute.
+  ///
+  /// In ru, this message translates to:
+  /// **'{price}/мин'**
+  String idlePerMinute(String price);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать все'**
+  String get selectAll;
+
+  /// No description provided for @priceHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История цены'**
+  String get priceHistory;
+
+  /// No description provided for @priceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая цена'**
+  String get priceTitle;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена за кВт·ч, ₸'**
+  String get priceLabel;
+
+  /// No description provided for @priceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, 19,50'**
+  String get priceHint;
+
+  /// No description provided for @priceNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Идущие зарядки досчитаются по цене на момент старта. Плата за простой не изменится.'**
+  String get priceNote;
+
+  /// No description provided for @apply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get apply;
+
+  /// No description provided for @priceChanged.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена изменена'**
+  String get priceChanged;
+
+  /// No description provided for @auditAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'{key, select, station_create{Станция добавлена} station_update{Станция изменена} station_tariff{Цена изменена} station_reset{Перезагрузка} station_photo_add{Фото добавлено} station_photo_remove{Фото удалено} connector_unlock{Коннектор разблокирован} user_create{Пользователь добавлен} user_update{Пользователь изменён} user_delete{Пользователь удалён} partner_profile{Реквизиты изменены} document_add{Документ добавлен} document_delete{Документ удалён} opex_add{Расход добавлен} opex_delete{Расход удалён} month_close{Месяц закрыт} payout_record{Выплата записана} other{{action}}}'**
+  String auditAction(String key, String action);
+
+  /// No description provided for @auditGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'{group, select, station{Станции} connector{Коннекторы} user{Пользователи} partner{Партнёры} document{Документы} opex{Расходы} month{Закрытие месяца} payout{Выплаты} other{{group}}}'**
+  String auditGroup(String group);
+
+  /// No description provided for @colAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие'**
+  String get colAction;
+
+  /// No description provided for @colWho.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто'**
+  String get colWho;
+
+  /// No description provided for @colWhat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что'**
+  String get colWhat;
+
+  /// No description provided for @colChanges.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменения'**
+  String get colChanges;
+
+  /// No description provided for @auditAllDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все дни'**
+  String get auditAllDays;
+
+  /// No description provided for @auditDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалён'**
+  String get auditDeleted;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей нет'**
+  String get auditEmpty;
+
+  /// No description provided for @auditEmptyText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените или сбросьте фильтры'**
+  String get auditEmptyText;
+
+  /// No description provided for @auditOnlyThis.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать только это'**
+  String get auditOnlyThis;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр'**
+  String get clearFilter;
 }
 
 class _AppLocalizationsDelegate

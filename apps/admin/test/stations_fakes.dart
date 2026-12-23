@@ -135,6 +135,25 @@ class FakeStationsRepository implements StationsRepository {
     return s;
   }
 
+  /// [prices] records `ids price`; answers the stations with it.
+  final prices = <String>[];
+
+  @override
+  Future<List<AdminStation>> setPrice(Set<String> ids, int pricePerKwh) async {
+    prices.add('${ids.join(',')} $pricePerKwh');
+    if (failure case final f?) throw f;
+    stations = [
+      for (final s in stations)
+        ids.contains(s.id)
+            ? station(id: s.id, number: s.number, price: pricePerKwh)
+            : s,
+    ];
+    return [
+      for (final s in stations)
+        if (ids.contains(s.id)) s,
+    ];
+  }
+
   AppFailure? partnersFailure;
 
   @override
@@ -246,6 +265,7 @@ AdminStation station({
   String? partnerName,
   bool barrier = false,
   bool idleFee = false,
+  int price = 1950,
   List<String> photos = const [],
   List<ActiveCharge> charges = const [],
 }) {
@@ -256,7 +276,7 @@ AdminStation station({
     name: 'Манаса',
     address: address,
     maxPowerKw: 120,
-    pricePerKwh: 1950,
+    pricePerKwh: price,
     partnerId: partnerId,
     partnerName: partnerName,
     barrierPhones: barrier ? const ['+77001234567'] : null,

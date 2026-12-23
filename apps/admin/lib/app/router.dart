@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_admin/app/admin_shell.dart';
 import 'package:zeus_admin/app/placeholder_pages.dart';
+import 'package:zeus_admin/app/settings_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
@@ -91,6 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   AdminSection.users => const UsersScreen(),
                   AdminSection.finance => const FinanceScreen(),
                   AdminSection.support => const SupportScreen(),
+                  AdminSection.settings => const SettingsScreen(),
                   _ => ComingSoonCard(section: section),
                 },
               ),

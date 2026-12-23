@@ -1525,4 +1525,138 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ticketDetailsTooltip => 'Детали обращения';
+
+  @override
+  String get settingsSubtitle => 'Тарифы станций и журнал действий';
+
+  @override
+  String get settingsTariffs => 'Тарифы';
+
+  @override
+  String get settingsAudit => 'Журнал действий';
+
+  @override
+  String get tariffsTitle => 'Тарифы станций';
+
+  @override
+  String get tariffsText =>
+      'Цена за кВт·ч у каждой станции. Плату за простой меняют в форме станции.';
+
+  @override
+  String get tariffsEmpty => 'Станций пока нет';
+
+  @override
+  String changePrice(int count) {
+    return 'Изменить цену ($count)';
+  }
+
+  @override
+  String get colIdleFee => 'Простой';
+
+  @override
+  String idlePerMinute(String price) {
+    return '$price/мин';
+  }
+
+  @override
+  String get selectAll => 'Выбрать все';
+
+  @override
+  String get priceHistory => 'История цены';
+
+  @override
+  String get priceTitle => 'Новая цена';
+
+  @override
+  String get priceLabel => 'Цена за кВт·ч, ₸';
+
+  @override
+  String get priceHint => 'Например, 19,50';
+
+  @override
+  String get priceNote =>
+      'Идущие зарядки досчитаются по цене на момент старта. Плата за простой не изменится.';
+
+  @override
+  String get apply => 'Применить';
+
+  @override
+  String get priceChanged => 'Цена изменена';
+
+  @override
+  String auditAction(String key, String action) {
+    String _temp0 = intl.Intl.selectLogic(
+      key,
+      {
+        'station_create': 'Станция добавлена',
+        'station_update': 'Станция изменена',
+        'station_tariff': 'Цена изменена',
+        'station_reset': 'Перезагрузка',
+        'station_photo_add': 'Фото добавлено',
+        'station_photo_remove': 'Фото удалено',
+        'connector_unlock': 'Коннектор разблокирован',
+        'user_create': 'Пользователь добавлен',
+        'user_update': 'Пользователь изменён',
+        'user_delete': 'Пользователь удалён',
+        'partner_profile': 'Реквизиты изменены',
+        'document_add': 'Документ добавлен',
+        'document_delete': 'Документ удалён',
+        'opex_add': 'Расход добавлен',
+        'opex_delete': 'Расход удалён',
+        'month_close': 'Месяц закрыт',
+        'payout_record': 'Выплата записана',
+        'other': '$action',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(
+      group,
+      {
+        'station': 'Станции',
+        'connector': 'Коннекторы',
+        'user': 'Пользователи',
+        'partner': 'Партнёры',
+        'document': 'Документы',
+        'opex': 'Расходы',
+        'month': 'Закрытие месяца',
+        'payout': 'Выплаты',
+        'other': '$group',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get colAction => 'Действие';
+
+  @override
+  String get colWho => 'Кто';
+
+  @override
+  String get colWhat => 'Что';
+
+  @override
+  String get colChanges => 'Изменения';
+
+  @override
+  String get auditAllDays => 'Все дни';
+
+  @override
+  String get auditDeleted => 'Удалён';
+
+  @override
+  String get auditEmpty => 'Записей нет';
+
+  @override
+  String get auditEmptyText => 'Измените или сбросьте фильтры';
+
+  @override
+  String get auditOnlyThis => 'Показать только это';
+
+  @override
+  String get clearFilter => 'Сбросить фильтр';
 }

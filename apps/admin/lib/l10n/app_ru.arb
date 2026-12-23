@@ -918,5 +918,65 @@
       }
     }
   },
-  "ticketDetailsTooltip": "Детали обращения"
+  "ticketDetailsTooltip": "Детали обращения",
+  "settingsSubtitle": "Тарифы станций и журнал действий",
+  "settingsTariffs": "Тарифы",
+  "settingsAudit": "Журнал действий",
+  "tariffsTitle": "Тарифы станций",
+  "tariffsText": "Цена за кВт·ч у каждой станции. Плату за простой меняют в форме станции.",
+  "tariffsEmpty": "Станций пока нет",
+  "changePrice": "Изменить цену ({count})",
+  "@changePrice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colIdleFee": "Простой",
+  "idlePerMinute": "{price}/мин",
+  "@idlePerMinute": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "selectAll": "Выбрать все",
+  "priceHistory": "История цены",
+  "priceTitle": "Новая цена",
+  "priceLabel": "Цена за кВт·ч, ₸",
+  "priceHint": "Например, 19,50",
+  "priceNote": "Идущие зарядки досчитаются по цене на момент старта. Плата за простой не изменится.",
+  "apply": "Применить",
+  "priceChanged": "Цена изменена",
+  "auditAction": "{key, select, station_create{Станция добавлена} station_update{Станция изменена} station_tariff{Цена изменена} station_reset{Перезагрузка} station_photo_add{Фото добавлено} station_photo_remove{Фото удалено} connector_unlock{Коннектор разблокирован} user_create{Пользователь добавлен} user_update{Пользователь изменён} user_delete{Пользователь удалён} partner_profile{Реквизиты изменены} document_add{Документ добавлен} document_delete{Документ удалён} opex_add{Расход добавлен} opex_delete{Расход удалён} month_close{Месяц закрыт} payout_record{Выплата записана} other{{action}}}",
+  "@auditAction": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "auditGroup": "{group, select, station{Станции} connector{Коннекторы} user{Пользователи} partner{Партнёры} document{Документы} opex{Расходы} month{Закрытие месяца} payout{Выплаты} other{{group}}}",
+  "@auditGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "colAction": "Действие",
+  "colWho": "Кто",
+  "colWhat": "Что",
+  "colChanges": "Изменения",
+  "auditAllDays": "Все дни",
+  "auditDeleted": "Удалён",
+  "auditEmpty": "Записей нет",
+  "auditEmptyText": "Измените или сбросьте фильтры",
+  "auditOnlyThis": "Показать только это",
+  "clearFilter": "Сбросить фильтр"
 }

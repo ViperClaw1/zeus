@@ -181,6 +181,7 @@ class AdminShell extends ConsumerWidget {
     return switch (section) {
       AdminSection.finance => l.financeSubtitle,
       AdminSection.support => l.supportSubtitle,
+      AdminSection.settings => l.settingsSubtitle,
       AdminSection.users when card != null => '${l.navUsers} / $card',
       AdminSection.users => l.usersSubtitle,
       AdminSection.stations when station != null =>

@@ -1507,4 +1507,138 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get ticketDetailsTooltip => 'Өтініш мәліметтері';
+
+  @override
+  String get settingsSubtitle => 'Станция тарифтері және әрекеттер журналы';
+
+  @override
+  String get settingsTariffs => 'Тарифтер';
+
+  @override
+  String get settingsAudit => 'Әрекеттер журналы';
+
+  @override
+  String get tariffsTitle => 'Станция тарифтері';
+
+  @override
+  String get tariffsText =>
+      'Әр станцияның кВт·сағ бағасы. Тұрып қалу ақысы станция формасында өзгертіледі.';
+
+  @override
+  String get tariffsEmpty => 'Әзірге станция жоқ';
+
+  @override
+  String changePrice(int count) {
+    return 'Бағаны өзгерту ($count)';
+  }
+
+  @override
+  String get colIdleFee => 'Тұрып қалу';
+
+  @override
+  String idlePerMinute(String price) {
+    return '$price/мин';
+  }
+
+  @override
+  String get selectAll => 'Барлығын таңдау';
+
+  @override
+  String get priceHistory => 'Баға тарихы';
+
+  @override
+  String get priceTitle => 'Жаңа баға';
+
+  @override
+  String get priceLabel => 'кВт·сағ бағасы, ₸';
+
+  @override
+  String get priceHint => 'Мысалы, 19,50';
+
+  @override
+  String get priceNote =>
+      'Жүріп жатқан зарядтау басталған кездегі бағамен есептеледі. Тұрып қалу ақысы өзгермейді.';
+
+  @override
+  String get apply => 'Қолдану';
+
+  @override
+  String get priceChanged => 'Баға өзгертілді';
+
+  @override
+  String auditAction(String key, String action) {
+    String _temp0 = intl.Intl.selectLogic(
+      key,
+      {
+        'station_create': 'Станция қосылды',
+        'station_update': 'Станция өзгертілді',
+        'station_tariff': 'Баға өзгертілді',
+        'station_reset': 'Қайта іске қосу',
+        'station_photo_add': 'Фото қосылды',
+        'station_photo_remove': 'Фото жойылды',
+        'connector_unlock': 'Коннектор босатылды',
+        'user_create': 'Пайдаланушы қосылды',
+        'user_update': 'Пайдаланушы өзгертілді',
+        'user_delete': 'Пайдаланушы жойылды',
+        'partner_profile': 'Деректемелер өзгертілді',
+        'document_add': 'Құжат қосылды',
+        'document_delete': 'Құжат жойылды',
+        'opex_add': 'Шығыс қосылды',
+        'opex_delete': 'Шығыс жойылды',
+        'month_close': 'Ай жабылды',
+        'payout_record': 'Төлем жазылды',
+        'other': '$action',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(
+      group,
+      {
+        'station': 'Станциялар',
+        'connector': 'Коннекторлар',
+        'user': 'Пайдаланушылар',
+        'partner': 'Серіктестер',
+        'document': 'Құжаттар',
+        'opex': 'Шығыстар',
+        'month': 'Айды жабу',
+        'payout': 'Төлемдер',
+        'other': '$group',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get colAction => 'Әрекет';
+
+  @override
+  String get colWho => 'Кім';
+
+  @override
+  String get colWhat => 'Не';
+
+  @override
+  String get colChanges => 'Өзгерістер';
+
+  @override
+  String get auditAllDays => 'Барлық күндер';
+
+  @override
+  String get auditDeleted => 'Жойылған';
+
+  @override
+  String get auditEmpty => 'Жазба жоқ';
+
+  @override
+  String get auditEmptyText => 'Сүзгілерді өзгертіңіз немесе тазалаңыз';
+
+  @override
+  String get auditOnlyThis => 'Тек осыны көрсету';
+
+  @override
+  String get clearFilter => 'Сүзгіні тазалау';
 }

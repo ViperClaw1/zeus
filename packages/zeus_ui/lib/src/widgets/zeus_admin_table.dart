@@ -5,18 +5,18 @@ import 'package:zeus_ui/src/widgets/zeus_admin_controls.dart';
 import 'package:zeus_ui/src/widgets/zeus_icon.dart';
 
 /// Status tab above a table (655:17092): selected — dark with a cyan
-/// counter, otherwise grey.
+/// counter, otherwise grey. [count] null — no counter (08 Настройки).
 class ZeusTabChip extends StatelessWidget {
   const ZeusTabChip({
     required this.label,
-    required this.count,
     required this.selected,
     required this.onTap,
+    this.count,
     super.key,
   });
 
   final String label;
-  final int count;
+  final int? count;
   final bool selected;
   final VoidCallback onTap;
 
@@ -44,21 +44,26 @@ class ZeusTabChip extends StatelessWidget {
                       )
                     : ZeusTextStyles.bodyMedium,
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                decoration: BoxDecoration(
-                  color: selected ? ZeusColors.brandCyan : background,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$count',
-                  style: ZeusTextStyles.captionSmall.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: ZeusColors.textPrimary,
+              if (count != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected ? ZeusColors.brandCyan : background,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: ZeusTextStyles.captionSmall.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: ZeusColors.textPrimary,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

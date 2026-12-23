@@ -62,11 +62,16 @@ workflows:
       - *build_number
       - name: Build IPA
         script: |
+          mkdir -p /tmp/xcodebuild_logs
           cd apps/mobile
           printf %s "${DGIS_KEY:?add DGIS_KEY to the zeus_ios group}" > assets/dgissdk.key
-          flutter build ipa --release -t lib/main_staging.dart \
+          set -o pipefail
+          # Full log as an artifact; on failure print Xcode's own errors (flutter hides them).
+          flutter build ipa -v --release -t lib/main_staging.dart \
             --build-number="$BUILD_NUMBER" \
-            --export-options-plist=/Users/builder/export_options.plist
+            --export-options-plist=/Users/builder/export_options.plist \
+            > /tmp/xcodebuild_logs/flutter_build.log 2>&1 \
+            || { grep -E "error:|Error:|❌" /tmp/xcodebuild_logs/flutter_build.log | tail -60; exit 1; }
     artifacts: *artifacts
     publishing: *testflight
 
@@ -89,11 +94,16 @@ workflows:
       - *build_number
       - name: Build IPA
         script: |
+          mkdir -p /tmp/xcodebuild_logs
           cd apps/mobile
           printf %s "${DGIS_KEY:?add DGIS_KEY to the zeus_ios group}" > assets/dgissdk.key
-          flutter build ipa --release -t lib/main_prod.dart \
+          set -o pipefail
+          # Full log as an artifact; on failure print Xcode's own errors (flutter hides them).
+          flutter build ipa -v --release -t lib/main_prod.dart \
             --build-number="$BUILD_NUMBER" \
-            --export-options-plist=/Users/builder/export_options.plist
+            --export-options-plist=/Users/builder/export_options.plist \
+            > /tmp/xcodebuild_logs/flutter_build.log 2>&1 \
+            || { grep -E "error:|Error:|❌" /tmp/xcodebuild_logs/flutter_build.log | tail -60; exit 1; }
     artifacts: *artifacts
     publishing: *testflight
 

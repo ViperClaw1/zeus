@@ -12,10 +12,14 @@ Mac не нужен: сборку и подпись делает Codemagic ([ADR
 
 ## Что нужно заранее
 
-- Членство в Apple Developer Program на юрлицо заказчика (нужен D-U-N-S, $99 в год). Владелец аккаунта (Account Holder) — заказчик, разработчика он приглашает с ролью **Admin**.
+- Членство в Apple Developer Program заказчика ($99 в год). Аккаунт оформлен как **Individual** (на физлицо): D-U-N-S не нужен, продавцом в App Store будет имя владельца, а не компания. Перевести аккаунт на организацию можно позже через поддержку Apple Developer (понадобится D-U-N-S) — решить до подачи в App Store.
+- Вход под Apple ID **владельца** (Account Holder). В аккаунте Individual приглашённые участники видят только App Store Connect, раздел Certificates, Identifiers & Profiles им недоступен даже с ролью Admin. Поэтому шаги 1 и 5.2 делает только владелец; остальное может делать и приглашённый Admin.
+- Вход под чужим Apple ID требует кода двухфакторной аутентификации с устройства владельца — договоритесь заранее. Пароль и коды владельца не записывайте в репозиторий, задачи и чаты.
 - Файл ключа 2ГИС `dgissdk.key`, выпущенный для `kz.zeus.app`. Убедитесь у 2ГИС, что ключ подходит и для iOS (bundle ID), а не только для Android. Из секрета GitHub `DGIS_KEY_PROD` ключ обратно не прочитать, нужен исходный файл.
 
-## 1. App ID
+## 1. App ID (владелец)
+
+Проверьте справа вверху, что выбрана команда владельца (Individual): Apple ID может состоять в нескольких командах.
 
 [developer.apple.com](https://developer.apple.com/account) → Certificates, IDs & Profiles → Identifiers → «+» → App IDs → App:
 
@@ -33,7 +37,7 @@ Mac не нужен: сборку и подпись делает Codemagic ([ADR
 
 ## 3. Ключ App Store Connect API
 
-App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys. В первый раз Account Holder нажимает Request Access. Дальше: «+» → Name `Codemagic`, Access **App Manager** → Generate.
+App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys. В первый раз владелец нажимает Request Access (приглашённому Admin кнопка недоступна). Дальше: «+» → Name `Codemagic`, Access **App Manager** → Generate.
 
 - Скачайте `.p8` сразу: второй раз Apple его не отдаст. Сохраните также **Issuer ID** (над таблицей) и **Key ID**.
 - `.p8` — секрет: храните его в менеджере паролей, не в git и не в чатах.
@@ -48,7 +52,7 @@ App Store Connect → Users and Access → Integrations → App Store Connect AP
 ## 5. Подпись: сертификат и профиль
 
 1. Codemagic → Team settings → codemagic.yaml settings → Code signing identities → **iOS certificates** → Generate certificate: тип Apple Distribution, ключ `ZEUS ASC API key`, reference name `zeus_distribution`. Скачайте `.p12` с паролем и сохраните в менеджер паролей, Codemagic показывает его один раз. У Apple не больше трёх Distribution-сертификатов на аккаунт.
-2. developer.apple.com → Profiles → «+» → Distribution → **App Store Connect** → App ID `kz.zeus.app` → сертификат из пункта 1 (уже есть в списке) → имя `ZEUS App Store` → Generate.
+2. **Владелец:** developer.apple.com → Profiles → «+» → Distribution → **App Store Connect** → App ID `kz.zeus.app` → сертификат из пункта 1 (уже есть в списке) → имя `ZEUS App Store` → Generate.
 3. Codemagic → Code signing identities → **iOS provisioning profiles** → Fetch profiles → выбрать `ZEUS App Store` → reference name `zeus_app_store` → Download selected.
 
 ## 6. Переменные

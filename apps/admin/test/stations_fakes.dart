@@ -1,6 +1,7 @@
 import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
+import 'package:zeus_admin/features/stations/domain/station_charge.dart';
 import 'package:zeus_admin/features/stations/domain/station_draft.dart';
 import 'package:zeus_core/zeus_core.dart';
 
@@ -152,6 +153,24 @@ class FakeStationsRepository implements StationsRepository {
       for (final s in stations)
         if (ids.contains(s.id)) s,
     ];
+  }
+
+  /// [sessions] by two, [chargesFailure] fails them; [chargeCalls] —
+  /// `id cursor`.
+  List<StationCharge> sessions = [];
+  AppFailure? chargesFailure;
+  final chargeCalls = <String>[];
+
+  @override
+  Future<StationCharges> charges(String id, {String? cursor}) async {
+    chargeCalls.add('$id $cursor');
+    if (chargesFailure case final f?) throw f;
+    final from = cursor == null
+        ? 0
+        : sessions.indexWhere((c) => c.charge.id == cursor) + 1;
+    final items = sessions.skip(from).take(2).toList();
+    final more = sessions.length > from + 2;
+    return (items: items, next: more ? items.last.charge.id : null);
   }
 
   AppFailure? partnersFailure;

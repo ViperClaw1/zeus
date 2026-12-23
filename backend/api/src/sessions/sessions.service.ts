@@ -23,13 +23,19 @@ import type { StartSessionDto } from './dto/start-session.dto';
 import { type CommandResult, OcppCommands } from './ocpp-commands';
 import type { TransactionEvent } from './session-events';
 import { RESERVE_TIYN, stopReason } from './session-money';
-import { ended, PAGE, SessionsRepository, type StartTarget } from './sessions.repository';
+import { ended, PAGE, type SessionClient, SessionsRepository, type StartTarget } from './sessions.repository';
 
 /** OpenAPI `ChargingSession`. */
 export interface SessionPage {
   items: ChargingSession[];
   nextCursor: string | null;
 }
+
+/** OpenAPI `AdminSessionPage`; `client` null — the account is deleted. */
+export type AdminSessionPage = {
+  items: (ChargingSession & { client: SessionClient | null })[];
+  nextCursor: string | null;
+};
 
 export interface ChargingSession {
   id: string;
@@ -189,6 +195,13 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
   async listForStation(stationId: string, cursor?: string): Promise<SessionPage> {
     const page = await this.page({ stationId }, cursor);
     return { ...page, items: page.items.map((s) => ({ ...s, receiptUrl: null })) };
+  }
+
+  /** The admin's station page (check the station first): the client's receipt stays out. */
+  async listWithClients(stationId: string, cursor?: string): Promise<AdminSessionPage> {
+    const page = await this.listForStation(stationId, cursor);
+    const clients = await this.repo.clientsOf(page.items.map((s) => s.id));
+    return { ...page, items: page.items.map((s) => ({ ...s, client: clients.get(s.id) ?? null })) };
   }
 
   private async page(where: { userId: string } | { stationId: string }, cursor?: string): Promise<SessionPage> {

@@ -19,6 +19,8 @@ export 'package:zeus_api/src/api/support_api.dart';
 export 'package:zeus_api/src/api/users_api.dart';
 export 'package:zeus_api/src/api/wallet_api.dart';
 
+export 'package:zeus_api/src/model/admin_session.dart';
+export 'package:zeus_api/src/model/admin_session_page.dart';
 export 'package:zeus_api/src/model/admin_station.dart';
 export 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
 export 'package:zeus_api/src/model/admin_support_summary.dart';
@@ -65,6 +67,7 @@ export 'package:zeus_api/src/model/rate_support_ticket_request.dart';
 export 'package:zeus_api/src/model/refresh_request.dart';
 export 'package:zeus_api/src/model/role.dart';
 export 'package:zeus_api/src/model/saved_card.dart';
+export 'package:zeus_api/src/model/session_client.dart';
 export 'package:zeus_api/src/model/session_page.dart';
 export 'package:zeus_api/src/model/session_status.dart';
 export 'package:zeus_api/src/model/start_session_request.dart';

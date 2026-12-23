@@ -9,6 +9,7 @@ import 'package:zeus_admin/app/widgets/period_bar.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/station_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
+import 'package:zeus_admin/features/stations/presentation/widgets/station_charges.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/station_connectors.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/station_consumption.dart';
 import 'package:zeus_admin/features/stations/presentation/widgets/station_info.dart';
@@ -19,8 +20,8 @@ import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
-/// «02 Станция» (655:17594), live from the stations list. No list of charges
-/// (no such method in the contract), finance card or camera.
+/// «02 Станция» (655:17594), live from the stations list. No finance card or
+/// camera.
 class StationScreen extends ConsumerWidget {
   const StationScreen({required this.id, super.key});
 
@@ -82,6 +83,7 @@ class _Body extends ConsumerWidget {
                   width: 380,
                   main: [
                     StationConsumption(stationId: s.id),
+                    StationChargesCard(station: s),
                     StationConnectors(station: s, stats: stats),
                   ],
                   side: [

@@ -2736,6 +2736,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'У партнёра нет станций'**
   String get cabinetNoStations;
+
+  /// No description provided for @stationChargesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессии зарядки'**
+  String get stationChargesTitle;
+
+  /// No description provided for @stationChargesText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время заряда и оплата по каждой сессии'**
+  String get stationChargesText;
+
+  /// No description provided for @colStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало'**
+  String get colStart;
+
+  /// No description provided for @colEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание'**
+  String get colEnd;
+
+  /// No description provided for @colClient.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиент'**
+  String get colClient;
+
+  /// No description provided for @clientDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт удалён'**
+  String get clientDeleted;
 }
 
 class _AppLocalizationsDelegate

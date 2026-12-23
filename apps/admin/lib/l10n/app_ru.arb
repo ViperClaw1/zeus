@@ -1000,5 +1000,11 @@
   },
   "cabinetNoShare": "Месяцы ещё не закрыты",
   "cabinetStations": "Станции партнёра",
-  "cabinetNoStations": "У партнёра нет станций"
+  "cabinetNoStations": "У партнёра нет станций",
+  "stationChargesTitle": "Сессии зарядки",
+  "stationChargesText": "Время заряда и оплата по каждой сессии",
+  "colStart": "Начало",
+  "colEnd": "Окончание",
+  "colClient": "Клиент",
+  "clientDeleted": "Аккаунт удалён"
 }

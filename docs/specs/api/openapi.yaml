@@ -981,6 +981,24 @@ paths:
             `partner_has_history` — у партнёра есть станции, начисления или выплаты;
             `cannot_change_self` — себя удалить нельзя.
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /admin/stations/{stationId}/sessions:
+    get:
+      tags: [admin]
+      operationId: listAdminStationSessions
+      summary: Зарядки на станции с клиентом — «Сессии зарядки» на странице станции
+      description: Новые сверху, по 20. Идущие тоже, с `endedAt` null. Только `admin`.
+      parameters:
+        - $ref: '#/components/parameters/StationId'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница сессий
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSessionPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/users/{userId}/sessions:
     get:
       tags: [admin]
@@ -1914,6 +1932,32 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/ChargingSession' }
+        nextCursor: { type: [string, 'null'] }
+    AdminSession:
+      allOf:
+        - $ref: '#/components/schemas/ChargingSession'
+        - type: object
+          required: [client]
+          properties:
+            client:
+              description: Кто заряжал; null — аккаунт удалён
+              oneOf:
+                - $ref: '#/components/schemas/SessionClient'
+                - type: 'null'
+    SessionClient:
+      type: object
+      required: [id, phone, name]
+      properties:
+        id: { type: string, format: uuid }
+        phone: { $ref: '#/components/schemas/Phone' }
+        name: { type: [string, 'null'] }
+    AdminSessionPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminSession' }
         nextCursor: { type: [string, 'null'] }
     Wallet:
       type: object

@@ -16,6 +16,8 @@ lib/src/auth/basic_auth.dart
 lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/deserialize.dart
+lib/src/model/admin_session.dart
+lib/src/model/admin_session_page.dart
 lib/src/model/admin_station.dart
 lib/src/model/admin_station_all_of_active_sessions.dart
 lib/src/model/admin_support_summary.dart
@@ -62,6 +64,7 @@ lib/src/model/rate_support_ticket_request.dart
 lib/src/model/refresh_request.dart
 lib/src/model/role.dart
 lib/src/model/saved_card.dart
+lib/src/model/session_client.dart
 lib/src/model/session_page.dart
 lib/src/model/session_status.dart
 lib/src/model/start_session_request.dart

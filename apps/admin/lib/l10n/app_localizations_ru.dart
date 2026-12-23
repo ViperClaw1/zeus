@@ -1688,4 +1688,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cabinetNoStations => 'У партнёра нет станций';
+
+  @override
+  String get stationChargesTitle => 'Сессии зарядки';
+
+  @override
+  String get stationChargesText => 'Время заряда и оплата по каждой сессии';
+
+  @override
+  String get colStart => 'Начало';
+
+  @override
+  String get colEnd => 'Окончание';
+
+  @override
+  String get colClient => 'Клиент';
+
+  @override
+  String get clientDeleted => 'Аккаунт удалён';
 }

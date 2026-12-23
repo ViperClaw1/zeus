@@ -438,5 +438,11 @@
   "cabinetShare": "{month} үлесі",
   "cabinetNoShare": "Айлар әлі жабылмаған",
   "cabinetStations": "Серіктес станциялары",
-  "cabinetNoStations": "Серіктесте станция жоқ"
+  "cabinetNoStations": "Серіктесте станция жоқ",
+  "stationChargesTitle": "Зарядтау сессиялары",
+  "stationChargesText": "Әр сессияның зарядтау уақыты мен төлемі",
+  "colStart": "Басталуы",
+  "colEnd": "Аяқталуы",
+  "colClient": "Клиент",
+  "clientDeleted": "Аккаунт жойылған"
 }

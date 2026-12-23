@@ -8,11 +8,13 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
+import { SessionsService, type AdminSessionPage } from '../sessions/sessions.service';
 import { AdminStationsService, type AdminStation } from './admin-stations.service';
 import { StationInputDto } from './dto/station-input.dto';
 import { StationCommandsService, type CommandOutcome } from './station-commands.service';
@@ -26,6 +28,7 @@ export class AdminStationsController {
     private readonly stations: AdminStationsService,
     private readonly photos: StationPhotosService,
     private readonly commands: StationCommandsService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Get()
@@ -38,6 +41,16 @@ export class AdminStationsController {
   @Roles('admin', 'accountant')
   get(@Param('stationId', ParseUUIDPipe) id: string): Promise<AdminStation> {
     return this.stations.get(id);
+  }
+
+  /** Newest first, 20 per page, with who charged; the station is checked first (404). */
+  @Get(':stationId/sessions')
+  async sessionsOf(
+    @Param('stationId', ParseUUIDPipe) id: string,
+    @Query('cursor') cursor?: string,
+  ): Promise<AdminSessionPage> {
+    await this.stations.get(id);
+    return this.sessions.listWithClients(id, cursor);
   }
 
   @Post()

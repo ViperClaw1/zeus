@@ -17,6 +17,9 @@ export const PAGE = 20;
  * one conditional UPDATE: the WHERE is the state machine, so a replayed or
  * late event matches no row and changes nothing. Returns the rows changed.
  */
+/** OpenAPI `SessionClient`: who charged. */
+export type SessionClient = { id: string; phone: string; name: string | null };
+
 @Injectable()
 export class SessionsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -83,6 +86,15 @@ export class SessionsRepository {
       take: PAGE + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });
+  }
+
+  /** Session id → who charged; a deleted account is not in the map. */
+  async clientsOf(ids: string[]): Promise<Map<string, SessionClient>> {
+    const rows = await this.prisma.chargingSession.findMany({
+      where: { id: { in: ids }, userId: { not: null } },
+      select: { id: true, user: { select: { id: true, phone: true, name: true } } },
+    });
+    return new Map(rows.flatMap((r) => (r.user ? [[r.id, r.user] as const] : [])));
   }
 
   /** Guarded transition: changes the row only while it is in one of `from`. */

@@ -1,3 +1,5 @@
+import 'package:zeus_api/src/model/admin_session.dart';
+import 'package:zeus_api/src/model/admin_session_page.dart';
 import 'package:zeus_api/src/model/admin_station.dart';
 import 'package:zeus_api/src/model/admin_station_all_of_active_sessions.dart';
 import 'package:zeus_api/src/model/admin_support_summary.dart';
@@ -41,6 +43,7 @@ import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/rate_support_ticket_request.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
 import 'package:zeus_api/src/model/saved_card.dart';
+import 'package:zeus_api/src/model/session_client.dart';
 import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/start_session_request.dart';
 import 'package:zeus_api/src/model/start_session_request_limit.dart';
@@ -82,6 +85,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (valueString == 'true' || valueString == '1') as ReturnType;
         case 'double':
           return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AdminSession':
+          return AdminSession.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminSessionPage':
+          return AdminSessionPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminStation':
           return AdminStation.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminStationAllOfActiveSessions':
@@ -177,6 +184,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'SavedCard':
           return SavedCard.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SessionClient':
+          return SessionClient.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionPage':
           return SessionPage.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionStatus':

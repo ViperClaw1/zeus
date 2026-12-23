@@ -1670,4 +1670,22 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get cabinetNoStations => 'Серіктесте станция жоқ';
+
+  @override
+  String get stationChargesTitle => 'Зарядтау сессиялары';
+
+  @override
+  String get stationChargesText => 'Әр сессияның зарядтау уақыты мен төлемі';
+
+  @override
+  String get colStart => 'Басталуы';
+
+  @override
+  String get colEnd => 'Аяқталуы';
+
+  @override
+  String get colClient => 'Клиент';
+
+  @override
+  String get clientDeleted => 'Аккаунт жойылған';
 }

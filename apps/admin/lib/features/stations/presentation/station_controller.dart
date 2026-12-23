@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/features/stations/data/stations_repository.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
+import 'package:zeus_admin/features/stations/domain/station_charge.dart';
 import 'package:zeus_admin/features/stations/domain/station_draft.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
 import 'package:zeus_core/zeus_core.dart';
@@ -33,3 +34,44 @@ final AutoDisposeFutureProvider<List<StationPartner>> stationPartnersProvider =
 
 /// Connector ids with an unlock in flight.
 final unlockingProvider = StateProvider<Set<String>>((ref) => const {});
+
+final AutoDisposeAsyncNotifierProviderFamily<
+  StationChargesController,
+  StationCharges,
+  String
+>
+stationChargesProvider = AsyncNotifierProvider.autoDispose
+    .family<StationChargesController, StationCharges, String>(
+      StationChargesController.new,
+    );
+
+/// «Сессии зарядки» of the station page, 20 a page.
+class StationChargesController
+    extends AutoDisposeFamilyAsyncNotifier<StationCharges, String> {
+  /// Starts over when a charge begins or ends (the live list knows).
+  @override
+  Future<StationCharges> build(String arg) {
+    ref.watch(
+      stationProvider(arg).select(
+        (s) => s.valueOrNull?.chargingCount,
+      ),
+    );
+    return ref.read(stationsRepositoryProvider).charges(arg);
+  }
+
+  /// The next page; a failure is the caller's, what is shown stays.
+  Future<void> loadMore() async {
+    final shown = state.valueOrNull;
+    final next = shown?.next;
+    if (shown == null || next == null) return;
+    final page = await ref
+        .read(stationsRepositoryProvider)
+        .charges(arg, cursor: next);
+    // Started over meanwhile: this page belongs to the old list.
+    if (!identical(state.valueOrNull?.items, shown.items)) return;
+    state = AsyncData((
+      items: [...shown.items, ...page.items],
+      next: page.next,
+    ));
+  }
+}

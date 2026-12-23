@@ -4,7 +4,9 @@ import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/providers.dart';
 import 'package:zeus_admin/app/stats_from_api.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
+import 'package:zeus_admin/features/stations/domain/station_charge.dart';
 import 'package:zeus_admin/features/stations/domain/station_draft.dart';
+import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
 import 'package:zeus_core/zeus_core.dart';
 
@@ -66,6 +68,19 @@ class StationsRepository {
         : await _api.updateStation(stationId: id, stationInput: input);
     return adminStationFromApi(res.data!);
   });
+
+  /// 20 charges after [cursor], new first, with who charged.
+  Future<StationCharges> charges(String id, {String? cursor}) =>
+      _guard(() async {
+        final p = (await _api.listAdminStationSessions(
+          stationId: id,
+          cursor: cursor,
+        )).data!;
+        return (
+          items: [for (final s in p.items) _stationCharge(s)],
+          next: p.nextCursor,
+        );
+      });
 
   /// One price for [ids], all or nothing (`POST /admin/tariffs`); the idle
   /// fee stays. Answers the stations with it.
@@ -313,3 +328,28 @@ ConnectorType _type(api.ConnectorType t) => switch (t) {
   api.ConnectorType.GBT => ConnectorType.gbt,
   api.ConnectorType.CHADEMO => ConnectorType.chademo,
 };
+
+StationCharge _stationCharge(api.AdminSession s) => (
+  charge: UserCharge(
+    id: s.id,
+    stationId: s.stationId,
+    connectorId: s.connectorId,
+    startedAt: almatyTime(s.startedAt),
+    endedAt: switch (s.endedAt) {
+      final at? => almatyTime(at),
+      null => null,
+    },
+    energyWh: s.energyWh ?? 0,
+    cost: s.cost ?? 0,
+    socPercent: s.socPercent,
+    state: switch (s.status) {
+      api.SessionStatus.completed => ChargeState.completed,
+      api.SessionStatus.failed => ChargeState.interrupted,
+      _ => ChargeState.active,
+    },
+  ),
+  client: switch (s.client) {
+    final c? => (id: c.id, title: c.name ?? formatPhone(c.phone)),
+    null => null,
+  },
+);

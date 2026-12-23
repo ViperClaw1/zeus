@@ -243,6 +243,35 @@ describe('admin stations CRUD (e2e, spec docs/specs/admin-panel.md)', () => {
     ).resolves.toBeTruthy();
   });
 
+  it('sessions: newest first with who charged, a deleted account → null; 404 unknown; 403 client', async () => {
+    const { id } = await prisma.station.findUniqueOrThrow({ where: { number: 24 } });
+    const c1 = await prisma.connector.findFirstOrThrow({ where: { stationId: id, ocppConnectorId: 1 } });
+    const driver = await prisma.user.create({ data: { phone: '+77004440009', role: 'client', name: 'Азамат К.' } });
+    const session = (key: string, userId: string | null, startedAt: Date) =>
+      prisma.chargingSession.create({
+        data: {
+          stationId: id,
+          connectorId: c1.id,
+          idTag: 'T',
+          idempotencyKey: key,
+          userId,
+          startedAt,
+          status: 'completed',
+        },
+      });
+    await session('s-old', null, new Date('2026-12-01T10:00:00Z'));
+    await session('s-new', driver.id, new Date('2026-12-02T10:00:00Z'));
+    const { items } = (await as(admin).get(`/${id}/sessions`).expect(200)).body as {
+      items: { startedAt: string; client: unknown; receiptUrl: unknown }[];
+    };
+    const mine = items.filter((s) => s.startedAt.startsWith('2026-12-0'));
+    expect(mine.map((s) => s.client)).toEqual([{ id: driver.id, phone: '+77004440009', name: 'Азамат К.' }, null]);
+    expect(mine.every((s) => s.receiptUrl === null)).toBe(true);
+    await as(admin).get(`/${crypto.randomUUID()}/sessions`).expect(404);
+    await as(admin).get(`/${id}/sessions?cursor=nope`).expect(400);
+    await as(client).get(`/${id}/sessions`).expect(403);
+  });
+
   it('client → 403, no token → 401', async () => {
     expect((await as(client).get('').expect(403)).body.code).toBe('role_mismatch');
     await http().get('/v1/admin/stations').expect(401);

@@ -37,23 +37,64 @@ keytool -genkeypair -v -keystore upload-keystore.jks -storetype PKCS12 \
 
 ## 2. Секреты GitHub
 
-GitHub → Settings → Environments → **New environment** `mobile-release` (на него ссылается workflow). В Deployment branches and tags оставить только теги `mobile-v*` и ветку `main`. Секреты environment:
+### 2.1. Environment
 
-| Секрет | Значение |
-| --- | --- |
-| `ANDROID_KEYSTORE_B64` | `base64 -w0 upload-keystore.jks` (на Windows: `certutil -encode`, без строк `BEGIN/END`), одной строкой |
-| `ANDROID_KEY_PROPERTIES` | четыре строки, см. ниже |
-| `PLAY_SERVICE_ACCOUNT_JSON` | JSON-ключ сервисного аккаунта (шаг 6); до шага 6 можно не задавать |
-| `DGIS_KEY_PROD`, `GOOGLE_SERVICES_JSON` | уже есть на уровне репозитория ([ci.md](../ci.md#секреты-и-переменные)) |
+GitHub → репозиторий → Settings → Environments → **New environment** → имя `mobile-release` (символ в символ: на него ссылается workflow) → Configure environment. В Deployment branches and tags: Selected branches and tags → Add rule: ветка `main`, тег `mobile-v*`.
+
+Секреты ниже добавляются **в этот environment**: Environment secrets → Add environment secret. Секрет на уровне репозитория (Settings → Secrets and variables → Actions) тоже работает, но environment надёжнее: секреты подписи видит только релизный workflow.
+
+Что куда:
+
+| Секрет | Откуда | Что вставить |
+| --- | --- | --- |
+| `ANDROID_KEYSTORE_B64` | `upload-keystore.jks` из шага 1 | файл в base64, одной строкой (2.2) |
+| `ANDROID_KEY_PROPERTIES` | пароль и alias из шага 1 | четыре строки (2.3) |
+| `PLAY_SERVICE_ACCOUNT_JSON` | JSON-ключ из шага 6 | весь JSON-файл как есть, от `{` до `}`; до шага 6 можно не задавать |
+| `DGIS_KEY_PROD`, `GOOGLE_SERVICES_JSON` | уже есть на уровне репозитория | ничего не делать ([ci.md](../ci.md#секреты-и-переменные)) |
+
+### 2.2. `ANDROID_KEYSTORE_B64`
+
+Надёжнее всего не копировать base64 из терминала (перенос строки или пробел при вставке ломают значение — `base64: error: invalid input`), а записать в файл и залить через `gh`:
+
+```bash
+# Git Bash, в папке с upload-keystore.jks
+base64 -w0 upload-keystore.jks > keystore.b64
+gh secret set ANDROID_KEYSTORE_B64 --env mobile-release < keystore.b64
+rm keystore.b64
+```
+
+Без `gh`: открыть `keystore.b64` в редакторе, Ctrl+A, Ctrl+C и вставить в поле Value. Это одна длинная строка из `A–Z a–z 0–9 + / =` (для ключа RSA 2048 — около 3–4 тыс. символов), без `-----BEGIN…`, пробелов и кавычек.
+
+PowerShell вместо Git Bash:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\upload-keystore.jks")) | Set-Content -NoNewline keystore.b64
+```
+
+`certutil -encode` не годится как есть: он режет строку по 64 символа и добавляет `BEGIN/END`.
+
+Проверка, что значение правильное (должно вывести `upload, …, PrivateKeyEntry`):
+
+```bash
+base64 -d keystore.b64 > check.jks && keytool -list -keystore check.jks && rm check.jks
+```
+
+### 2.3. `ANDROID_KEY_PROPERTIES`
+
+Ровно четыре строки, без кавычек и пробелов вокруг `=`; пароль — тот, что вводили в `keytool` в шаге 1, в обеих строках одинаковый:
 
 ```properties
 storeFile=upload-keystore.jks
-storePassword=<пароль>
+storePassword=MyS3cretPass
 keyAlias=upload
-keyPassword=<пароль>
+keyPassword=MyS3cretPass
 ```
 
-`storeFile` — относительно `apps/mobile/android/app/`: туда workflow кладёт хранилище. Без этих двух секретов сборка в CI падает сразу, а не на загрузке: AAB с debug-подписью Google не примет ([`build.gradle.kts`](../../apps/mobile/android/app/build.gradle.kts)).
+- `storeFile` — именно `upload-keystore.jks`, а не путь на вашем компьютере: workflow сам кладёт файл в `apps/mobile/android/app/` под этим именем.
+- `keyAlias` — значение `-alias` из шага 1 (`upload`). Если забыли: `keytool -list -keystore upload-keystore.jks` → первое слово в строке `…, PrivateKeyEntry`.
+- Через `gh`: сохранить четыре строки в файл `key.properties` и `gh secret set ANDROID_KEY_PROPERTIES --env mobile-release < key.properties`, затем удалить файл.
+
+Шаг Restore keystore в workflow проверяет оба секрета: base64 декодируется, все четыре строки есть, пароль и alias подходят к хранилищу. Ошибка в любом — сборка падает сразу с понятным сообщением. Без этих секретов релизный AAB в CI не соберётся вообще: AAB с debug-подписью Google не примет ([`build.gradle.kts`](../../apps/mobile/android/app/build.gradle.kts)).
 
 ## 3. Приложение в Play Console
 
@@ -140,6 +181,8 @@ Google Play API не принимает сборки приложения, в к
 | Шаг | Сообщение | Что делать |
 | --- | --- | --- |
 | Restore keystore | `add secret ANDROID_KEYSTORE_B64` / `ANDROID_KEY_PROPERTIES` | шаг 2; секреты должны быть в environment `mobile-release` или репозитории |
+| Restore keystore | `not valid base64` (`base64: error: invalid input`) | значение испорчено при копировании — залить заново из файла (2.2) |
+| Restore keystore | `keystore password or keyAlias … is wrong` | пароль или alias в `ANDROID_KEY_PROPERTIES` не те (2.3) |
 | Build AAB | `Keystore was tampered with, or password was incorrect` | неверный пароль в `ANDROID_KEY_PROPERTIES` или испорчен base64 |
 | Build AAB | `add secret DGIS_KEY_PROD` / `no pushes without it` | секреты 2ГИС и Firebase ([ci.md](../ci.md#секреты-и-переменные)) |
 | Upload | `Package not found: kz.zeus.app` | первая загрузка не сделана вручную (шаг 5) |

@@ -55,8 +55,19 @@ jobs:
         run: |
           : "${KEYSTORE_B64:?add secret ANDROID_KEYSTORE_B64 (runbook google-play.md)}"
           : "${KEY_PROPERTIES:?add secret ANDROID_KEY_PROPERTIES (runbook google-play.md)}"
-          echo "$KEYSTORE_B64" | base64 -d > app/upload-keystore.jks
-          printf '%s\n' "$KEY_PROPERTIES" > key.properties
+          # Copy-paste from a terminal can add spaces or CR: drop all whitespace before decoding.
+          printf %s "$KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > app/upload-keystore.jks \
+            || { echo "::error::ANDROID_KEYSTORE_B64 is not valid base64 (runbook google-play.md, step 2)"; exit 1; }
+          printf '%s\n' "$KEY_PROPERTIES" | tr -d '\r' > key.properties
+          for k in storeFile storePassword keyAlias keyPassword; do
+            grep -q "^$k=" key.properties || { echo "::error::ANDROID_KEY_PROPERTIES has no line $k=..."; exit 1; }
+          done
+          # Fail here, not deep in Gradle: wrong password or alias.
+          STORE_PASS=$(sed -n 's/^storePassword=//p' key.properties) \
+          ALIAS=$(sed -n 's/^keyAlias=//p' key.properties)
+          export STORE_PASS
+          keytool -list -keystore app/upload-keystore.jks -storepass:env STORE_PASS -alias "$ALIAS" >/dev/null \
+            || { echo "::error::keystore password or keyAlias in ANDROID_KEY_PROPERTIES is wrong"; exit 1; }
       - name: Build AAB
         working-directory: apps/mobile
         env:

@@ -38,7 +38,10 @@ class _WhepVideoState extends State<_WhepVideo> {
   int _attempt = 0;
 
   void _set(int attempt, VideoState state) {
-    if (mounted && attempt == _attempt) setState(() => _state = state);
+    if (!mounted || attempt != _attempt) return;
+    // A dropped stream would freeze its last frame under «Нет сигнала».
+    if (state != VideoState.playing) _video?.srcObject = null;
+    setState(() => _state = state);
   }
 
   Future<void> _connect() async {

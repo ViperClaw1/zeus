@@ -52,7 +52,6 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final stations = ref.watch(stationsByIdProvider);
     final layout = ref.watch(cameraLayoutProvider);
     final picked = ref.watch(cameraStationProvider);
@@ -66,42 +65,11 @@ class _Body extends ConsumerWidget {
       for (final c in cameras)
         if (station == null || c.stationId == station) c,
     ];
-    void pick(String? id) =>
-        ref.read(cameraStationProvider.notifier).state = id;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 24,
       children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ZeusTabChip(
-              label: l.allStations,
-              count: cameras.length,
-              selected: station == null,
-              onTap: () => pick(null),
-            ),
-            for (final MapEntry(key: id, value: n) in counts.entries)
-              ZeusTabChip(
-                label: stations[id]?.number ?? '…',
-                count: n,
-                selected: station == id,
-                onTap: () => pick(id),
-              ),
-            _LayoutSwitch(
-              layout: layout,
-              onChanged: (v) =>
-                  ref.read(cameraLayoutProvider.notifier).state = v,
-            ),
-            ZeusAdminButton(
-              label: l.restartCameras,
-              icon: ZeusIcons.refresh,
-              onPressed: () => ref.read(cameraRestartProvider.notifier).state++,
-            ),
-          ],
-        ),
+        _Toolbar(total: cameras.length, counts: counts, station: station),
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
@@ -129,6 +97,57 @@ class _Body extends ConsumerWidget {
               );
             },
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Station chips with counts, the grid switch and «Перезагрузить камеры».
+class _Toolbar extends ConsumerWidget {
+  const _Toolbar({
+    required this.total,
+    required this.counts,
+    required this.station,
+  });
+
+  final int total;
+  final Map<String, int> counts;
+  final String? station;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final stations = ref.watch(stationsByIdProvider);
+    final layout = ref.watch(cameraLayoutProvider);
+    void pick(String? id) =>
+        ref.read(cameraStationProvider.notifier).state = id;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ZeusTabChip(
+          label: l.allStations,
+          count: total,
+          selected: station == null,
+          onTap: () => pick(null),
+        ),
+        for (final MapEntry(key: id, value: n) in counts.entries)
+          ZeusTabChip(
+            label: stations[id]?.number ?? '…',
+            count: n,
+            selected: station == id,
+            onTap: () => pick(id),
+          ),
+        _LayoutSwitch(
+          layout: layout,
+          onChanged: (v) => ref.read(cameraLayoutProvider.notifier).state = v,
+        ),
+        ZeusAdminButton(
+          label: l.restartCameras,
+          icon: ZeusIcons.refresh,
+          onPressed: () => ref.read(cameraRestartProvider.notifier).state++,
         ),
       ],
     );

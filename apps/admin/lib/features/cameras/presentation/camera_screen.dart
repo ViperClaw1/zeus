@@ -71,12 +71,10 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final place = stationLine(
       ref.watch(stationsByIdProvider)[camera.stationId],
     );
     final wide = MediaQuery.sizeOf(context).width >= _sideMinWidth;
-    final white = ZeusTextStyles.label.copyWith(color: Colors.white);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
@@ -115,48 +113,11 @@ class _Body extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: ColoredBox(
-                    color: ZeusColors.videoSurface,
-                    child: LiveVideo(
-                      camera: camera,
-                      overlay: (state, retry) => Stack(
-                        children: [
-                          if (state == VideoState.playing)
-                            const Positioned(
-                              left: 20,
-                              top: 20,
-                              child: LiveChip(),
-                            ),
-                          Positioned.fill(
-                            child: VideoStatus(state: state, retry: retry),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              Expanded(child: _Player(camera: camera)),
               if (wide)
                 SizedBox(
                   width: 380,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 14,
-                    children: [
-                      Text(l.stationCameras(station.length), style: white),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          for (final c in station)
-                            _Thumb(camera: c, current: c.id == camera.id),
-                        ],
-                      ),
-                    ],
-                  ),
+                  child: _Others(current: camera, station: station),
                 ),
             ],
           ),
@@ -164,6 +125,61 @@ class _Body extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The video with LIVE in its corner and the status in the middle.
+class _Player extends StatelessWidget {
+  const _Player({required this.camera});
+
+  final AdminCamera camera;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(20),
+    child: ColoredBox(
+      color: ZeusColors.videoSurface,
+      child: LiveVideo(
+        camera: camera,
+        overlay: (state, retry) => Stack(
+          children: [
+            if (state == VideoState.playing)
+              const Positioned(left: 20, top: 20, child: LiveChip()),
+            Positioned.fill(
+              child: VideoStatus(state: state, retry: retry),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// «Камеры станции · N»: the station's cameras, [current] outlined.
+class _Others extends StatelessWidget {
+  const _Others({required this.current, required this.station});
+
+  final AdminCamera current;
+  final List<AdminCamera> station;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      Text(
+        AppLocalizations.of(context).stationCameras(station.length),
+        style: ZeusTextStyles.label.copyWith(color: Colors.white),
+      ),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final c in station)
+            _Thumb(camera: c, current: c.id == current.id),
+        ],
+      ),
+    ],
+  );
 }
 
 /// «Все камеры»: back to the grid, which keeps its filter and layout.

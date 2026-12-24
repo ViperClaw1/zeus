@@ -13,6 +13,7 @@ import 'package:zeus_admin/app/support_socket.dart';
 import 'package:zeus_admin/features/audit/data/audit_repository.dart';
 import 'package:zeus_admin/features/auth/data/auth_repository.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/cameras/data/cameras_repository.dart';
 import 'package:zeus_admin/features/finance/data/finance_repository.dart';
 import 'package:zeus_admin/features/finance/domain/network_stats.dart';
 import 'package:zeus_admin/features/finance/domain/partner_payouts.dart';
@@ -28,11 +29,13 @@ import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_core/zeus_core.dart';
 
 import 'features/audit/fake_audit.dart';
+import 'features/cameras/fake_cameras.dart';
 import 'features/partner_cabinet/fake_partner_cabinet.dart';
 import 'features/support/fake_support.dart';
 import 'stations_fakes.dart';
 
 export 'features/audit/fake_audit.dart';
+export 'features/cameras/fake_cameras.dart';
 export 'features/partner_cabinet/fake_partner_cabinet.dart';
 export 'features/support/fake_support.dart';
 export 'stations_fakes.dart';
@@ -433,6 +436,7 @@ Future<ProviderContainer> pumpAdmin(
   FakeSupport? support,
   FakeAudit? audit,
   FakePartnerCabinet? cabinet,
+  FakeCameras? cameras,
   PickedFile? picked,
   FileSaver? saver,
   Size size = const Size(1440, 900),
@@ -458,6 +462,7 @@ Future<ProviderContainer> pumpAdmin(
       ),
       pdfPickerProvider.overrideWithValue(() async => picked),
       photoPickerProvider.overrideWithValue(() async => picked),
+      camerasRepositoryProvider.overrideWithValue(cameras ?? FakeCameras()),
       fileSaverProvider.overrideWithValue(saver ?? (_, _, _) {}),
       stationsSocketProvider.overrideWithValue(null),
       supportRepositoryProvider.overrideWithValue(support ?? FakeSupport()),

@@ -2778,6 +2778,84 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Экспорт в Excel'**
   String get exportExcel;
+
+  /// No description provided for @camerasSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видеонаблюдение на станциях'**
+  String get camerasSubtitle;
+
+  /// No description provided for @camerasCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count, plural, one{{count} камера} few{{count} камеры} other{{count} камер}}'**
+  String camerasCount(int count);
+
+  /// No description provided for @restartCameras.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перезагрузить камеры'**
+  String get restartCameras;
+
+  /// No description provided for @videoConnecting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключение…'**
+  String get videoConnecting;
+
+  /// No description provided for @videoNoSignal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет сигнала'**
+  String get videoNoSignal;
+
+  /// No description provided for @videoFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось подключиться'**
+  String get videoFailed;
+
+  /// No description provided for @videoReconnect.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переподключить'**
+  String get videoReconnect;
+
+  /// No description provided for @camerasEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камеры ещё не подключены'**
+  String get camerasEmptyTitle;
+
+  /// No description provided for @camerasEmptyText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Они появятся здесь, когда к станциям подключат видеорегистраторы'**
+  String get camerasEmptyText;
+
+  /// No description provided for @allCameras.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все камеры'**
+  String get allCameras;
+
+  /// No description provided for @stationCameras.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камеры станции · {count}'**
+  String stationCameras(int count);
+
+  /// No description provided for @cameraNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера не найдена'**
+  String get cameraNotFound;
+
+  /// No description provided for @openFullScreen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть на весь экран'**
+  String get openFullScreen;
 }
 
 class _AppLocalizationsDelegate

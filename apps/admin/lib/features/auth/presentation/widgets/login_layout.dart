@@ -118,17 +118,20 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 40),
           Expanded(
+            // The photo's own ratio: a low window shrinks it, never crops
+            // the car.
             child: Align(
-              alignment: Alignment.bottomCenter,
+              alignment: Alignment.bottomLeft,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 560),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(32),
-                  child: Image.asset(
-                    'assets/login_hero.jpg',
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
+                child: AspectRatio(
+                  aspectRatio: 1928 / 1120,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(32),
+                    child: Image.asset(
+                      'assets/login_hero.jpg',
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),

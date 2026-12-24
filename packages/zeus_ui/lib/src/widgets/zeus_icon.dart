@@ -83,7 +83,10 @@ enum ZeusIcons {
   paperclip('paperclip'),
   send2('send_2'),
   // Admin topbar of a narrow window: opens the sidebar (vuesax/linear).
-  menu('menu');
+  menu('menu'),
+
+  // A camera tile → its full screen (vuesax/bold/maximize-4, 346:3166).
+  maximize('maximize');
 
   const ZeusIcons(this._file);
 

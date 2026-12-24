@@ -1691,4 +1691,48 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get exportExcel => 'Excel-ге экспорттау';
+
+  @override
+  String get camerasSubtitle => 'Станциялардағы бейнебақылау';
+
+  @override
+  String camerasCount(int count) {
+    return '$count камера';
+  }
+
+  @override
+  String get restartCameras => 'Камераларды қайта жүктеу';
+
+  @override
+  String get videoConnecting => 'Қосылуда…';
+
+  @override
+  String get videoNoSignal => 'Сигнал жоқ';
+
+  @override
+  String get videoFailed => 'Қосылу мүмкін болмады';
+
+  @override
+  String get videoReconnect => 'Қайта қосу';
+
+  @override
+  String get camerasEmptyTitle => 'Камералар әлі қосылмаған';
+
+  @override
+  String get camerasEmptyText =>
+      'Станцияларға бейнетіркегіштер қосылғанда, олар осында пайда болады';
+
+  @override
+  String get allCameras => 'Барлық камералар';
+
+  @override
+  String stationCameras(int count) {
+    return 'Станция камералары · $count';
+  }
+
+  @override
+  String get cameraNotFound => 'Камера табылмады';
+
+  @override
+  String get openFullScreen => 'Толық экранда ашу';
 }

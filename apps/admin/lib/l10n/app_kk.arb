@@ -445,5 +445,20 @@
   "colEnd": "Аяқталуы",
   "colClient": "Клиент",
   "clientDeleted": "Аккаунт жойылған",
-  "exportExcel": "Excel-ге экспорттау"
+  "exportExcel": "Excel-ге экспорттау",
+  "camerasSubtitle": "Станциялардағы бейнебақылау",
+  "camerasCount": "{count} камера",
+  "@camerasCount": {"placeholders": {"count": {"type": "int"}}},
+  "restartCameras": "Камераларды қайта жүктеу",
+  "videoConnecting": "Қосылуда…",
+  "videoNoSignal": "Сигнал жоқ",
+  "videoFailed": "Қосылу мүмкін болмады",
+  "videoReconnect": "Қайта қосу",
+  "camerasEmptyTitle": "Камералар әлі қосылмаған",
+  "camerasEmptyText": "Станцияларға бейнетіркегіштер қосылғанда, олар осында пайда болады",
+  "allCameras": "Барлық камералар",
+  "stationCameras": "Станция камералары · {count}",
+  "@stationCameras": {"placeholders": {"count": {"type": "int"}}},
+  "cameraNotFound": "Камера табылмады",
+  "openFullScreen": "Толық экранда ашу"
 }

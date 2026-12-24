@@ -7,6 +7,8 @@ import 'package:zeus_admin/app/settings_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/code_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/phone_screen.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/cameras/presentation/camera_screen.dart';
+import 'package:zeus_admin/features/cameras/presentation/cameras_screen.dart';
 import 'package:zeus_admin/features/finance/presentation/finance_screen.dart';
 import 'package:zeus_admin/features/partner_cabinet/presentation/partner_cabinet_screen.dart';
 import 'package:zeus_admin/features/stations/presentation/station_screen.dart';
@@ -73,6 +75,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Full screen, without the sidebar (419:11835).
+      GoRoute(
+        path: '${AdminSection.cameras.path}/:cameraId',
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: CameraScreen(id: state.pathParameters['cameraId']!),
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) => AdminShell(
           section: AdminSection.values.firstWhere(
@@ -94,6 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   AdminSection.finance => const FinanceScreen(),
                   AdminSection.support => const SupportScreen(),
                   AdminSection.settings => const SettingsScreen(),
+                  AdminSection.cameras => const CamerasScreen(),
                   _ => ComingSoonCard(section: section),
                 },
               ),

@@ -28,6 +28,13 @@ abstract final class ZeusColors {
   static const warningSurface = Color(0xFFFFF4DF);
   static const warningText = Color(0xFF79530D);
 
+  // Cameras (346:3187, 419:11835): full-screen page, player, controls; a
+  // button on a grid tile.
+  static const videoBackground = Color(0xFF0B0E10);
+  static const videoSurface = Color(0xFF1B2024);
+  static const videoControl = Color(0xFF22282C);
+  static const videoTileControl = Color(0xFF2A2E31);
+
   // Map pins (Figma «Карта / Пин», 649:1447).
   static const pinBusy = Color(0xFFF2A93B);
   static const pinOffline = Color(0xFFA3ABAE);

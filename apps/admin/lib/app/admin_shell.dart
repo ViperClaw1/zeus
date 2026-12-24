@@ -5,6 +5,7 @@ import 'package:zeus_admin/app/adaptive.dart';
 import 'package:zeus_admin/app/profile_menu.dart';
 import 'package:zeus_admin/features/auth/presentation/auth_controller.dart';
 import 'package:zeus_admin/features/auth/presentation/session_controller.dart';
+import 'package:zeus_admin/features/cameras/presentation/cameras_controller.dart';
 import 'package:zeus_admin/features/stations/domain/admin_station.dart';
 import 'package:zeus_admin/features/stations/presentation/station_controller.dart';
 import 'package:zeus_admin/features/stations/presentation/stations_controller.dart';
@@ -174,12 +175,21 @@ class AdminShell extends ConsumerWidget {
   String _title(WidgetRef ref, AppLocalizations l, int? count) =>
       title ?? _station(ref)?.number ?? _card(ref) ?? section?.label(l) ?? '';
 
+  /// «Видеонаблюдение на станциях · 48 камер» once the list is in.
+  String _cameras(WidgetRef ref, AppLocalizations l) {
+    final n = ref.watch(camerasProvider).valueOrNull?.length;
+    return n == null
+        ? l.camerasSubtitle
+        : '${l.camerasSubtitle} · ${l.camerasCount(n)}';
+  }
+
   String? _subtitle(WidgetRef ref, AppLocalizations l, int? count) {
     if (subtitle != null) return subtitle;
     final card = _card(ref);
     final station = _station(ref);
     return switch (section) {
       AdminSection.finance => l.financeSubtitle,
+      AdminSection.cameras => _cameras(ref, l),
       AdminSection.support => l.supportSubtitle,
       AdminSection.settings => l.settingsSubtitle,
       AdminSection.users when card != null => '${l.navUsers} / $card',

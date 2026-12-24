@@ -141,5 +141,8 @@ tmp/
 # station docs
 EVMS*
 
+# runbooks
+runbooks
+
 # firebase
 google-services.json

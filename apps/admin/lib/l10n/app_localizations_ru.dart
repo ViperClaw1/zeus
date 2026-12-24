@@ -1709,4 +1709,55 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exportExcel => 'Экспорт в Excel';
+
+  @override
+  String get camerasSubtitle => 'Видеонаблюдение на станциях';
+
+  @override
+  String camerasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count камер',
+      few: '$count камеры',
+      one: '$count камера',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restartCameras => 'Перезагрузить камеры';
+
+  @override
+  String get videoConnecting => 'Подключение…';
+
+  @override
+  String get videoNoSignal => 'Нет сигнала';
+
+  @override
+  String get videoFailed => 'Не удалось подключиться';
+
+  @override
+  String get videoReconnect => 'Переподключить';
+
+  @override
+  String get camerasEmptyTitle => 'Камеры ещё не подключены';
+
+  @override
+  String get camerasEmptyText =>
+      'Они появятся здесь, когда к станциям подключат видеорегистраторы';
+
+  @override
+  String get allCameras => 'Все камеры';
+
+  @override
+  String stationCameras(int count) {
+    return 'Камеры станции · $count';
+  }
+
+  @override
+  String get cameraNotFound => 'Камера не найдена';
+
+  @override
+  String get openFullScreen => 'Открыть на весь экран';
 }

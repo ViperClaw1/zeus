@@ -1007,5 +1007,20 @@
   "colEnd": "Окончание",
   "colClient": "Клиент",
   "clientDeleted": "Аккаунт удалён",
-  "exportExcel": "Экспорт в Excel"
+  "exportExcel": "Экспорт в Excel",
+  "camerasSubtitle": "Видеонаблюдение на станциях",
+  "camerasCount": "{count, plural, one{{count} камера} few{{count} камеры} other{{count} камер}}",
+  "@camerasCount": {"placeholders": {"count": {"type": "int"}}},
+  "restartCameras": "Перезагрузить камеры",
+  "videoConnecting": "Подключение…",
+  "videoNoSignal": "Нет сигнала",
+  "videoFailed": "Не удалось подключиться",
+  "videoReconnect": "Переподключить",
+  "camerasEmptyTitle": "Камеры ещё не подключены",
+  "camerasEmptyText": "Они появятся здесь, когда к станциям подключат видеорегистраторы",
+  "allCameras": "Все камеры",
+  "stationCameras": "Камеры станции · {count}",
+  "@stationCameras": {"placeholders": {"count": {"type": "int"}}},
+  "cameraNotFound": "Камера не найдена",
+  "openFullScreen": "Открыть на весь экран"
 }

@@ -63,12 +63,22 @@ class CameraTile extends StatelessWidget {
                   children: [
                     if (state == VideoState.playing) const LiveChip(),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _line(camera.name, ZeusTextStyles.label),
-                          _line(stationLine(station), ZeusTextStyles.caption),
-                        ],
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _Plate(
+                          on: state == VideoState.playing,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _line(camera.name, ZeusTextStyles.label),
+                              _line(
+                                stationLine(station),
+                                ZeusTextStyles.caption,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                     Tooltip(
@@ -113,6 +123,29 @@ class CameraTile extends StatelessWidget {
           : ZeusColors.textMuted,
     ),
   );
+}
+
+/// Text over the picture sits on a dark plate, as the time and REC of the
+/// full-screen mockup (419:11898); without a picture the tile is the mockup.
+class _Plate extends StatelessWidget {
+  const _Plate({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => on
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            color: ZeusColors.videoPlate,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: child,
+          ),
+        )
+      : child;
 }
 
 /// The red «LIVE» pill while the video plays.

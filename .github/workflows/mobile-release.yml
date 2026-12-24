@@ -12,6 +12,11 @@ on:
         type: choice
         options: [internal, alpha, production]
         default: internal
+      api:
+        description: API in the build (staging = testers before prod is up; production track needs prod)
+        type: choice
+        options: [prod, staging]
+        default: prod
       upload:
         description: Upload to Google Play (off = AAB in artifacts only; the very first upload is manual)
         type: boolean
@@ -73,11 +78,19 @@ jobs:
         env:
           DGIS_KEY: ${{ secrets.DGIS_KEY_PROD }}
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          # A tag is always prod. staging: same app kz.zeus.app, only the Dart entry
+          # point differs (as Codemagic ios-staging) — for testers until prod is up.
+          API: ${{ inputs.api || 'prod' }}
+          TRACK: ${{ inputs.track || 'internal' }}
         run: |
+          if [ "$API" = staging ] && [ "$TRACK" = production ]; then
+            echo "::error::a staging-API build cannot go to production"; exit 1
+          fi
           printf %s "${DGIS_KEY:?add secret DGIS_KEY_PROD}" > assets/dgissdk.key
           printf %s "${GOOGLE_SERVICES:?no pushes without it}" > android/app/google-services.json
           BUILD_NUMBER=$((10000 + GITHUB_RUN_NUMBER))
-          flutter build appbundle --release --flavor prod -t lib/main_prod.dart \
+          echo "::notice::API $API, build $BUILD_NUMBER"
+          flutter build appbundle --release --flavor prod -t lib/main_$API.dart \
             --build-number=$BUILD_NUMBER --obfuscate --split-debug-info=build/symbols
       - name: Check the bundle is signed with the upload key
         run: |

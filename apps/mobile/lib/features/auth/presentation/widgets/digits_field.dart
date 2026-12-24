@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -82,10 +83,22 @@ class _DigitsFieldState extends State<DigitsField> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) _keepKeyboard();
   }
 
+  /// The keyboard was up at least once on this screen.
+  bool _wasShown = false;
+
   /// The keyboard went down: by the user or with the app.
+  /// On Android the system «Back» is eaten by an open keyboard: bringing it
+  /// back at once would leave «Back» no way to the navigator, the user is
+  /// stuck. There it stays down until a tap on the field or a resume.
   @override
   void didChangeMetrics() {
-    if (!_keyboardShown) _keepKeyboard();
+    if (_keyboardShown) {
+      _wasShown = true;
+      return;
+    }
+    final androidUserHid =
+        _wasShown && defaultTargetPlatform == TargetPlatform.android;
+    if (!androidUserHid) _keepKeyboard();
   }
 
   bool get _keyboardShown => View.of(context).viewInsets.bottom > 0;

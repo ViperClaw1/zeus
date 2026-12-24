@@ -10,6 +10,9 @@ Android-сборку делает GitHub Actions: [`mobile-release.yml`](../../.
 | вручную, `track: alpha` | Closed testing, черновик релиза — выкатить в Play Console |
 | вручную, `track: production` | Production, черновик релиза — выкатить в Play Console |
 | вручную, `upload` выключен | только AAB в артефактах, без загрузки (шаг 5) |
+| вручную, `api: staging` | то же приложение `kz.zeus.app`, но с API `staging.zeus-energy.kz` — для тестировщиков, пока нет prod; в `production` такую сборку workflow не пустит |
+
+Пока prod-бэкенд не поднят, сборка с `api: prod` в тесте показывает «Нет подключения к интернету»: `zeus-energy.kz` на 2026-12-24 указывает на хостинг сайта (Plesk, самоподписанный сертификат), а не на наш сервер. Для тестирования собирайте с `api: staging`. Тег `mobile-v*` всегда собирает prod.
 
 Флейворы на Android — отдельные приложения: `kz.zeus.app` (prod), `kz.zeus.app.staging`, `kz.zeus.app.dev`. В Google Play публикуется только `kz.zeus.app`; staging для проверок — APK из `flutter.yml`.
 

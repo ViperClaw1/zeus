@@ -105,27 +105,70 @@ void main() {
       expect(shows(tester), 0);
     });
 
-    testWidgets('hidden by the user → comes back on both screens', (
-      tester,
-    ) async {
-      addTearDown(tester.view.reset);
-      Future<void> hideAndExpectBack() async {
+    testWidgets(
+      'iOS: hidden by the user → comes back on both screens',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      (tester) async {
+        addTearDown(tester.view.reset);
+        Future<void> hideAndExpectBack() async {
+          keyboard(tester, 800);
+          await tester.pump(const Duration(seconds: 6));
+          tester.testTextInput.log.clear();
+          keyboard(tester, 0);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(shows(tester), greaterThan(0));
+        }
+
+        await pumpZeusApp(tester, repo: repo);
+        await hideAndExpectBack();
+        await enterPhone(tester);
+        await tester.tap(find.text('Далее'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('code')), findsOneWidget);
+        await hideAndExpectBack();
+      },
+    );
+
+    group('Android: «Back» hides the keyboard', () {
+      Future<void> shownThenHidden(WidgetTester tester) async {
         keyboard(tester, 800);
         await tester.pump(const Duration(seconds: 6));
         tester.testTextInput.log.clear();
         keyboard(tester, 0);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(shows(tester), greaterThan(0));
+        await tester.pump(const Duration(seconds: 2));
       }
 
-      await pumpZeusApp(tester, repo: repo);
-      await hideAndExpectBack();
-      await enterPhone(tester);
-      await tester.tap(find.text('Далее'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('code')), findsOneWidget);
-      await hideAndExpectBack();
+      testWidgets('stays down, so the next «Back» reaches the app', (
+        tester,
+      ) async {
+        addTearDown(tester.view.reset);
+        await pumpZeusApp(tester, repo: repo);
+        await shownThenHidden(tester);
+        expect(shows(tester), 0);
+      });
+
+      testWidgets('tap on the field brings it back', (tester) async {
+        addTearDown(tester.view.reset);
+        await pumpZeusApp(tester, repo: repo);
+        await shownThenHidden(tester);
+        await tester.tap(find.byKey(const Key('phone')));
+        await tester.pump();
+        expect(shows(tester), greaterThan(0));
+      });
+
+      testWidgets('back in the app brings it back', (tester) async {
+        addTearDown(tester.view.reset);
+        await pumpZeusApp(tester, repo: repo);
+        await shownThenHidden(tester);
+        tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(shows(tester), greaterThan(0));
+      });
     });
 
     testWidgets('not called up over the terms', (tester) async {

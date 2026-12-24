@@ -14,7 +14,10 @@ const station = (n: number) => `ZEUS #${n}`;
 /** Almaty wall time, minutes. */
 const local = (d: Date) => new Date(d.getTime() + 5 * 3600_000).toISOString().slice(0, 16).replace('T', ' ');
 
-/** Spec partner-mode: the Excel report — sessions, closed months' share and opex of own stations. */
+/**
+ * Spec partner-mode: the Excel report — sessions, closed months' share and opex of own stations.
+ * `partnerId` null — the whole network (admin-panel «Финансы»).
+ */
 @Injectable()
 export class PartnerReportService {
   constructor(
@@ -23,7 +26,7 @@ export class PartnerReportService {
   ) {}
 
   async build(
-    partnerId: string,
+    partnerId: string | null,
     q: { from: string | undefined; to: string | undefined; stationId: string | undefined },
   ): Promise<Uint8Array> {
     const { from, to } = period(q.from, q.to);

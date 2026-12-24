@@ -2772,6 +2772,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Аккаунт удалён'**
   String get clientDeleted;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт в Excel'**
+  String get exportExcel;
 }
 
 class _AppLocalizationsDelegate

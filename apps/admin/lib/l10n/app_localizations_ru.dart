@@ -1706,4 +1706,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clientDeleted => 'Аккаунт удалён';
+
+  @override
+  String get exportExcel => 'Экспорт в Excel';
 }

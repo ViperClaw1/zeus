@@ -1688,4 +1688,7 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get clientDeleted => 'Аккаунт жойылған';
+
+  @override
+  String get exportExcel => 'Excel-ге экспорттау';
 }

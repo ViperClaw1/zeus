@@ -1006,5 +1006,6 @@
   "colStart": "Начало",
   "colEnd": "Окончание",
   "colClient": "Клиент",
-  "clientDeleted": "Аккаунт удалён"
+  "clientDeleted": "Аккаунт удалён",
+  "exportExcel": "Экспорт в Excel"
 }

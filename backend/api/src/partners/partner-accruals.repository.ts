@@ -49,9 +49,10 @@ export class PartnerAccrualsRepository {
     return this.prisma.partnerAccrual.findUnique({ where: { stationId_month: { stationId, month: month.date } } });
   }
 
-  accrualsOf(partnerId: string): Promise<AccrualRow[]> {
+  /** `partnerId` null — of all partners. */
+  accrualsOf(partnerId: string | null): Promise<AccrualRow[]> {
     return this.prisma.partnerAccrual.findMany({
-      where: { partnerId },
+      where: partnerId ? { partnerId } : {},
       include: { station: { select: { number: true } } },
       orderBy: [{ month: 'desc' }, { stationId: 'asc' }],
     });

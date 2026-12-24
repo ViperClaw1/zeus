@@ -16,7 +16,7 @@ import { PartnerPayoutsService } from './partner-payouts.service';
 import { AdminPartnerProfileController, PartnerProfileController } from './partner-profile.controller';
 import { PartnerProfileRepository } from './partner-profile.repository';
 import { PartnerProfileService } from './partner-profile.service';
-import { PartnerReportController } from './partner-report.controller';
+import { AdminReportController, PartnerReportController } from './partner-report.controller';
 import { PartnerReportRepository } from './partner-report.repository';
 import { PartnerReportService } from './partner-report.service';
 
@@ -31,6 +31,7 @@ import { PartnerReportService } from './partner-report.service';
     PartnerDashboardController,
     AdminPartnerDashboardController,
     PartnerReportController,
+    AdminReportController,
     AdminPartnerProfileController,
     PartnerProfileController,
     AdminPartnerDocumentsController,

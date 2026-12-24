@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_admin/app/providers.dart';
 import 'package:zeus_admin/app/stats_from_api.dart';
@@ -106,6 +108,12 @@ class FinanceRepository {
         paidOn: p.paidOn,
       ),
     ),
+  );
+
+  /// `GET /admin/reports.xlsx`: the whole network, [from]..[to] inclusive
+  /// (Almaty days).
+  Future<Uint8List> report(DateTime from, DateTime to) => _call(
+    () async => (await _api.getAdminReport(from: from, to: to)).data!,
   );
 
   Future<T> _call<T>(Future<T> Function() request) async {

@@ -444,5 +444,6 @@
   "colStart": "Басталуы",
   "colEnd": "Аяқталуы",
   "colClient": "Клиент",
-  "clientDeleted": "Аккаунт жойылған"
+  "clientDeleted": "Аккаунт жойылған",
+  "exportExcel": "Excel-ге экспорттау"
 }

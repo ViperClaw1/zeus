@@ -13,6 +13,7 @@ const OPEN = [
   'get /admin/partners/:partnerId/documents',
   'get /admin/partners/:partnerId/payouts',
   'get /admin/partners/:partnerId/profile',
+  'get /admin/reports.xlsx',
   'get /admin/stations',
   'get /admin/stations/:stationId',
   'get /admin/stations/:stationId/months/:month',

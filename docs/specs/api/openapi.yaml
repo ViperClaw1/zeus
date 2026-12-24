@@ -796,6 +796,33 @@ paths:
               schema: { $ref: '#/components/schemas/NetworkStats' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/reports.xlsx:
+    get:
+      tags: [admin]
+      operationId: getAdminReport
+      summary: Отчёт Excel за период по всей сети — как у партнёра, но по всем станциям
+      description: >-
+        Те же листы, что в `getPartnerReport`: «Сессии» всех станций (ZEUS и партнёров), рассчитанные в периоде, с итогом;
+        «Начисления» — закрытые месяцы всех партнёров, попадающие в период; «Opex» — статьи этих месяцев.
+        Даты по времени Алматы, обе включительно, период не больше 366 дней. `admin` и `accountant`.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - name: stationId
+          in: query
+          description: Одна станция; без него — все
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Файл XLSX
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+          description: '`validation_failed` — нет дат, `from` позже `to` или период больше 366 дней'
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/stations/{stationId}/months/{month}:
     get:
       tags: [admin]

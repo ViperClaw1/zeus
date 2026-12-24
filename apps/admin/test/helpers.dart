@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/app/app.dart';
 import 'package:zeus_admin/app/app_config_provider.dart';
 import 'package:zeus_admin/app/file_picker.dart';
+import 'package:zeus_admin/app/file_saver.dart';
 import 'package:zeus_admin/app/picked_file.dart';
 import 'package:zeus_admin/app/stations_socket.dart';
 import 'package:zeus_admin/app/support_socket.dart';
@@ -73,6 +76,18 @@ class FakeFinanceRepository implements FinanceRepository {
     calls.add('${period.name} $date');
     if (failure case final f?) throw f;
     return stats(period);
+  }
+
+  /// [reports] records `from to` (dates); [reportFailure] fails them.
+  final reports = <String>[];
+  AppFailure? reportFailure;
+
+  @override
+  Future<Uint8List> report(DateTime from, DateTime to) async {
+    String day(DateTime d) => d.toIso8601String().substring(0, 10);
+    reports.add('${day(from)} ${day(to)}');
+    if (reportFailure case final f?) throw f;
+    return Uint8List.fromList([1, 2, 3]);
   }
 
   /// Any station's month: 600 000 ₸ of revenue, [opex] and [rateBp];
@@ -419,6 +434,7 @@ Future<ProviderContainer> pumpAdmin(
   FakeAudit? audit,
   FakePartnerCabinet? cabinet,
   PickedFile? picked,
+  FileSaver? saver,
   Size size = const Size(1440, 900),
 }) async {
   tester.view.physicalSize = size;
@@ -442,6 +458,7 @@ Future<ProviderContainer> pumpAdmin(
       ),
       pdfPickerProvider.overrideWithValue(() async => picked),
       photoPickerProvider.overrideWithValue(() async => picked),
+      fileSaverProvider.overrideWithValue(saver ?? (_, _, _) {}),
       stationsSocketProvider.overrideWithValue(null),
       supportRepositoryProvider.overrideWithValue(support ?? FakeSupport()),
       supportSocketProvider.overrideWith((ref, _) => null),

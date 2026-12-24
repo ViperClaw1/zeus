@@ -17,6 +17,8 @@ describe('partner report (e2e)', () => {
   let partnerA: string;
   let partnerB: string;
   let client: string;
+  let admin: string;
+  let accountant: string;
   let a2: string;
   let b1: string;
 
@@ -34,11 +36,11 @@ describe('partner report (e2e)', () => {
     raw.on('data', (c: Buffer) => chunks.push(c));
     raw.on('end', () => cb(null, Buffer.concat(chunks)));
   };
-  const get = (token: string, query: string) =>
-    request(app.getHttpServer()).get(`/v1/partner/reports.xlsx${query}`).set('Authorization', `Bearer ${token}`);
+  const get = (token: string, query: string, scope: 'partner' | 'admin' = 'partner') =>
+    request(app.getHttpServer()).get(`/v1/${scope}/reports.xlsx${query}`).set('Authorization', `Bearer ${token}`);
   /** Sheet XML by number: 1 sessions, 2 accruals, 3 opex. */
-  const sheets = async (token: string, query: string) => {
-    const res = await get(token, query).buffer(true).parse(binary).expect(200);
+  const sheets = async (token: string, query: string, scope: 'partner' | 'admin' = 'partner') => {
+    const res = await get(token, query, scope).buffer(true).parse(binary).expect(200);
     expect(res.headers['content-type']).toContain('spreadsheetml.sheet');
     const book = unzipSync(new Uint8Array(res.body as Buffer));
     return [1, 2, 3].map((i) => strFromU8(book[`xl/worksheets/sheet${i}.xml`]!));
@@ -134,6 +136,8 @@ describe('partner report (e2e)', () => {
     partnerA = await jwt.signAsync({ sub: a.id, role: 'partner' });
     partnerB = await jwt.signAsync({ sub: b.id, role: 'partner' });
     client = await jwt.signAsync({ sub: driver.id, role: 'client' });
+    admin = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'admin' });
+    accountant = await jwt.signAsync({ sub: crypto.randomUUID(), role: 'accountant' });
   });
 
   afterAll(() => app.close());
@@ -181,5 +185,20 @@ describe('partner report (e2e)', () => {
     expect(sessions).not.toContain('ZEUS #41');
     expect(accruals).not.toContain('ZEUS #');
     await get(client, `?from=${day}&to=${day}`).expect(403);
+  });
+
+  it('admin: every station and partner; one station; accountant too; partner and client 403', async () => {
+    const [sessions, accruals, opex] = await sheets(admin, `?from=${from}&to=${day}`, 'admin');
+    for (const n of [41, 42, 43]) expect(sessions).toContain(`ZEUS #${n}`);
+    expect(sessions).toContain('Итого: 3');
+    expect(accruals).toContain(monthAgo(1));
+    expect(opex).toContain(`Аренда ${monthAgo(1)}`);
+    const [one] = await sheets(accountant, `?from=${day}&to=${day}&stationId=${b1}`, 'admin');
+    expect(one).toContain('ZEUS #43');
+    expect(one).not.toContain('ZEUS #41');
+    await get(admin, `?from=${day}&to=${day}&stationId=${crypto.randomUUID()}`, 'admin').expect(404);
+    await get(admin, `?from=${day}`, 'admin').expect(400);
+    await get(partnerA, `?from=${day}&to=${day}`, 'admin').expect(403);
+    await get(client, `?from=${day}&to=${day}`, 'admin').expect(403);
   });
 });

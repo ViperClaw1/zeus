@@ -5,6 +5,9 @@ import 'package:zeus_ui/zeus_ui.dart';
 
 import '../../helpers.dart';
 
+const _xlsx =
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
 void main() {
   Future<void> open(WidgetTester tester, FakeFinanceRepository finance) =>
       pumpAdmin(
@@ -117,5 +120,31 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Среднее в час'), findsOneWidget);
     expect(find.text('00:00'), findsOneWidget);
+  });
+
+  testWidgets('«Экспорт в Excel»: the shown month, both days; error snackbar', (
+    tester,
+  ) async {
+    final finance = FakeFinanceRepository();
+    final saved = <String>[];
+    await pumpAdmin(
+      tester,
+      signedIn: true,
+      role: Role.accountant,
+      finance: finance,
+      saver: (name, bytes, mime) => saved.add('$name ${bytes.length} $mime'),
+    );
+    await tester.tap(find.text('Экспорт в Excel'));
+    await tester.pumpAndSettle();
+    expect(finance.reports, ['2026-11-01 2026-11-30']);
+    expect(saved, [
+      'zeus-report-2026-11-01-2026-11-30.xlsx 3 $_xlsx',
+    ]);
+
+    finance.reportFailure = const NetworkFailure();
+    await tester.tap(find.text('Экспорт в Excel'));
+    await tester.pumpAndSettle();
+    expect(saved, hasLength(1));
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }

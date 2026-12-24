@@ -62,6 +62,7 @@ lib/src/model/payout_input.dart
 lib/src/model/problem.dart
 lib/src/model/rate_support_ticket_request.dart
 lib/src/model/refresh_request.dart
+lib/src/model/refund.dart
 lib/src/model/role.dart
 lib/src/model/saved_card.dart
 lib/src/model/session_client.dart

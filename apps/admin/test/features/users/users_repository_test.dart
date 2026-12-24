@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_admin/features/users/data/users_repository.dart';
@@ -72,6 +74,49 @@ void main() {
     // 01:00 of the next day in Almaty.
     expect(u.createdAt.day, 19);
   });
+
+  test(
+    'refund: the key in the header, the body; refunded in the history',
+    () async {
+      await repository(201, {
+        'id': 'r1',
+        'sessionId': 's1',
+        'amount': 50050,
+        'refunded': 50050,
+        'createdAt': '2026-12-24T10:00:00Z',
+      }).refund('s1', amount: 50050, reason: 'Недодала', key: 'k1');
+      expect(sent.path, '/admin/refunds');
+      expect(sent.headers['Idempotency-Key'], 'k1');
+      expect(jsonDecode(sent.data as String), {
+        'sessionId': 's1',
+        'amount': 50050,
+        'reason': 'Недодала',
+      });
+
+      final page = await repository(200, {
+        'items': [
+          {
+            'id': 's1',
+            'status': 'completed',
+            'stationId': 'st',
+            'connectorId': 'c',
+            'startedAt': '2026-12-24T10:00:00Z',
+            'cost': 150000,
+            'refunded': 50050,
+          },
+        ],
+        'nextCursor': null,
+      }).charges('u1');
+      expect(page.items.single.refunded, 50050);
+      expect(page.items.single.refundable, 150000 - 50050);
+      await expectLater(
+        repository(409, {
+          'code': 'refund_exceeds_cost',
+        }).refund('s1', amount: 1, reason: 'r', key: 'k2'),
+        throwsA(isA<RefundExceedsCostFailure>()),
+      );
+    },
+  );
 
   test('refusals of the server become failures', () async {
     for (final (code, matcher) in [

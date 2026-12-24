@@ -42,6 +42,7 @@ import 'package:zeus_api/src/model/payout_input.dart';
 import 'package:zeus_api/src/model/problem.dart';
 import 'package:zeus_api/src/model/rate_support_ticket_request.dart';
 import 'package:zeus_api/src/model/refresh_request.dart';
+import 'package:zeus_api/src/model/refund.dart';
 import 'package:zeus_api/src/model/saved_card.dart';
 import 'package:zeus_api/src/model/session_client.dart';
 import 'package:zeus_api/src/model/session_page.dart';
@@ -179,6 +180,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RateSupportTicketRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshRequest':
           return RefreshRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Refund':
+          return Refund.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Role':
           
           

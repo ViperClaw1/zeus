@@ -118,6 +118,14 @@ void main() {
       isA<PayoutExceedsOwedFailure>(),
     );
     expect(
+      AppFailure.from(http(409, code: 'refund_exceeds_cost')),
+      isA<RefundExceedsCostFailure>(),
+    );
+    expect(
+      AppFailure.from(http(409, code: 'session_not_refundable')),
+      isA<SessionNotRefundableFailure>(),
+    );
+    expect(
       AppFailure.from(http(409, code: 'payout_duplicate')),
       isA<PayoutDuplicateFailure>(),
     );

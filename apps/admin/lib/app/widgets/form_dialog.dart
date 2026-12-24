@@ -9,7 +9,8 @@ import 'package:zeus_ui/zeus_ui.dart';
 /// [onSubmit] null — the form isn't ready. Closes once it is done;
 /// a failure stays inside, so nothing typed is lost.
 /// A step of a longer form: [onNext] instead of [onSubmit], [onBack] instead
-/// of «Отмена».
+/// of «Отмена». [confirm] — asked before [onSubmit] for an action that can't
+/// be taken back; a «no» keeps the form open.
 class FormDialog extends StatefulWidget {
   const FormDialog({
     required this.title,
@@ -17,6 +18,7 @@ class FormDialog extends StatefulWidget {
     required this.submitLabel,
     required this.onSubmit,
     required this.child,
+    this.confirm,
     this.onNext,
     this.onBack,
     this.width = 720,
@@ -27,6 +29,7 @@ class FormDialog extends StatefulWidget {
   final String subtitle;
   final String submitLabel;
   final Future<void> Function()? onSubmit;
+  final Future<bool> Function()? confirm;
   final VoidCallback? onNext;
   final VoidCallback? onBack;
   final Widget child;
@@ -41,6 +44,8 @@ class _FormDialogState extends State<FormDialog> {
   AppFailure? _failure;
 
   Future<void> _submit() async {
+    if (widget.confirm case final ask? when !await ask()) return;
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _failure = null;

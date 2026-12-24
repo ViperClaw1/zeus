@@ -1587,6 +1587,7 @@ class AppLocalizationsKk extends AppLocalizations {
         'opex_delete': 'Шығыс жойылды',
         'month_close': 'Ай жабылды',
         'payout_record': 'Төлем жазылды',
+        'refund_create': 'Балансқа қайтару',
         'other': '$action',
       },
     );
@@ -1606,6 +1607,7 @@ class AppLocalizationsKk extends AppLocalizations {
         'opex': 'Шығыстар',
         'month': 'Айды жабу',
         'payout': 'Төлемдер',
+        'refund': 'Қайтарулар',
         'other': '$group',
       },
     );
@@ -1735,4 +1737,58 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get openFullScreen => 'Толық экранда ашу';
+
+  @override
+  String get refundAction => 'Балансқа қайтару';
+
+  @override
+  String get refundTitle => 'Балансқа қайтару';
+
+  @override
+  String refundSubtitle(String date, String cost) {
+    return 'Зарядтау $date · $cost';
+  }
+
+  @override
+  String get refundAmount => 'Қайтару сомасы';
+
+  @override
+  String refundTooMuch(String amount) {
+    return '$amount аспауы керек: қайтаруға осынша қалды';
+  }
+
+  @override
+  String get refundReason => 'Себебі';
+
+  @override
+  String get refundReasonHint => 'Аудит журналында көрінеді';
+
+  @override
+  String get refundSubmit => 'Қайтару';
+
+  @override
+  String get refundConfirmTitle => 'Ақшаны қайтару керек пе?';
+
+  @override
+  String refundConfirmText(String amount) {
+    return '$amount клиент балансына түседі және станция түсімін азайтады. Қайтаруды болдырмау мүмкін емес.';
+  }
+
+  @override
+  String refundDone(String amount) {
+    return 'Клиент балансына $amount қайтарылды';
+  }
+
+  @override
+  String refundedAmount(String amount) {
+    return 'қайтарылды $amount';
+  }
+
+  @override
+  String get errorRefundExceedsCost =>
+      'Мұнша қайтару мүмкін емес: бұл зарядтау үшін бір бөлігі қайтарылды. Бетті жаңартыңыз';
+
+  @override
+  String get errorSessionNotRefundable =>
+      'Бұл зарядтауды қайтару мүмкін емес: ол әлі төленбеген немесе аккаунт жойылған';
 }

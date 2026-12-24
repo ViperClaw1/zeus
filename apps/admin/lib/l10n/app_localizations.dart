@@ -2620,13 +2620,13 @@ abstract class AppLocalizations {
   /// No description provided for @auditAction.
   ///
   /// In ru, this message translates to:
-  /// **'{key, select, station_create{Станция добавлена} station_update{Станция изменена} station_tariff{Цена изменена} station_reset{Перезагрузка} station_photo_add{Фото добавлено} station_photo_remove{Фото удалено} connector_unlock{Коннектор разблокирован} user_create{Пользователь добавлен} user_update{Пользователь изменён} user_delete{Пользователь удалён} partner_profile{Реквизиты изменены} document_add{Документ добавлен} document_delete{Документ удалён} opex_add{Расход добавлен} opex_delete{Расход удалён} month_close{Месяц закрыт} payout_record{Выплата записана} other{{action}}}'**
+  /// **'{key, select, station_create{Станция добавлена} station_update{Станция изменена} station_tariff{Цена изменена} station_reset{Перезагрузка} station_photo_add{Фото добавлено} station_photo_remove{Фото удалено} connector_unlock{Коннектор разблокирован} user_create{Пользователь добавлен} user_update{Пользователь изменён} user_delete{Пользователь удалён} partner_profile{Реквизиты изменены} document_add{Документ добавлен} document_delete{Документ удалён} opex_add{Расход добавлен} opex_delete{Расход удалён} month_close{Месяц закрыт} payout_record{Выплата записана} refund_create{Возврат на баланс} other{{action}}}'**
   String auditAction(String key, String action);
 
   /// No description provided for @auditGroup.
   ///
   /// In ru, this message translates to:
-  /// **'{group, select, station{Станции} connector{Коннекторы} user{Пользователи} partner{Партнёры} document{Документы} opex{Расходы} month{Закрытие месяца} payout{Выплаты} other{{group}}}'**
+  /// **'{group, select, station{Станции} connector{Коннекторы} user{Пользователи} partner{Партнёры} document{Документы} opex{Расходы} month{Закрытие месяца} payout{Выплаты} refund{Возвраты} other{{group}}}'**
   String auditGroup(String group);
 
   /// No description provided for @colAction.
@@ -2856,6 +2856,90 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Открыть на весь экран'**
   String get openFullScreen;
+
+  /// No description provided for @refundAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть на баланс'**
+  String get refundAction;
+
+  /// No description provided for @refundTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возврат на баланс'**
+  String get refundTitle;
+
+  /// No description provided for @refundSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарядка {date} · {cost}'**
+  String refundSubtitle(String date, String cost);
+
+  /// No description provided for @refundAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма возврата'**
+  String get refundAmount;
+
+  /// No description provided for @refundTooMuch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не больше {amount}: столько осталось вернуть'**
+  String refundTooMuch(String amount);
+
+  /// No description provided for @refundReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Причина'**
+  String get refundReason;
+
+  /// No description provided for @refundReasonHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видна в журнале аудита'**
+  String get refundReasonHint;
+
+  /// No description provided for @refundSubmit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть'**
+  String get refundSubmit;
+
+  /// No description provided for @refundConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть деньги?'**
+  String get refundConfirmTitle;
+
+  /// No description provided for @refundConfirmText.
+  ///
+  /// In ru, this message translates to:
+  /// **'{amount} уйдут на баланс клиента и уменьшат выручку станции. Отменить возврат нельзя.'**
+  String refundConfirmText(String amount);
+
+  /// No description provided for @refundDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернули {amount} на баланс клиента'**
+  String refundDone(String amount);
+
+  /// No description provided for @refundedAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'вернули {amount}'**
+  String refundedAmount(String amount);
+
+  /// No description provided for @errorRefundExceedsCost.
+  ///
+  /// In ru, this message translates to:
+  /// **'Столько не вернуть: за эту зарядку уже вернули часть. Обновите страницу'**
+  String get errorRefundExceedsCost;
+
+  /// No description provided for @errorSessionNotRefundable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эту зарядку нельзя вернуть: она ещё не оплачена или аккаунт удалён'**
+  String get errorSessionNotRefundable;
 }
 
 class _AppLocalizationsDelegate

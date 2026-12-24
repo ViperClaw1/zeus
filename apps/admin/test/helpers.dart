@@ -283,6 +283,37 @@ class FakeUsersRepository implements UsersRepository {
     );
   }
 
+  /// Fails [refund]; else the charge's `refunded` grows, as on the server.
+  AppFailure? refundFailure;
+
+  @override
+  Future<void> refund(
+    String sessionId, {
+    required int amount,
+    required String reason,
+    required String key,
+  }) async {
+    calls.add('refund $sessionId $amount "$reason" $key');
+    if (refundFailure case final f?) throw f;
+    history = [
+      for (final c in history)
+        c.id != sessionId
+            ? c
+            : UserCharge(
+                id: c.id,
+                stationId: c.stationId,
+                connectorId: c.connectorId,
+                startedAt: c.startedAt,
+                endedAt: c.endedAt,
+                energyWh: c.energyWh,
+                cost: c.cost,
+                socPercent: c.socPercent,
+                state: c.state,
+                refunded: c.refunded + amount,
+              ),
+    ];
+  }
+
   @override
   Future<UserCharges> charges(String id, {String? cursor}) async {
     calls.add('charges $id $cursor');

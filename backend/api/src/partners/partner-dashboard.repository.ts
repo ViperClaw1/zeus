@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../infra/infra.module';
+import { SESSION_MONEY } from '../sessions/session-revenue';
 
 @Injectable()
 export class PartnerDashboardRepository {
@@ -11,16 +12,17 @@ export class PartnerDashboardRepository {
 
   /**
    * Sessions of the partner's stations settled since `from`: their `revenue` entries
-   * (key `session:<id>:settle`, as month close counts them), count and energy.
+   * (settlements and refunds, as month close counts them), count and energy of settlements.
    * A session that charged 0 has no revenue entry and is not counted.
    */
   async period(partnerId: string, from: Date): Promise<{ revenue: bigint; sessions: number; energyWh: bigint }> {
     const [row] = await this.prisma.$queryRaw<{ revenue: bigint; sessions: number; energyWh: bigint }[]>`
-      SELECT COALESCE(SUM(e.amount), 0)::bigint AS revenue, COUNT(*)::int AS sessions,
-             COALESCE(SUM(s.energy_wh), 0)::bigint AS "energyWh"
+      SELECT COALESCE(SUM(e.amount), 0)::bigint AS revenue,
+             (COUNT(*) FILTER (WHERE t.kind <> 'refund'))::int AS sessions,
+             COALESCE(SUM(s.energy_wh) FILTER (WHERE t.kind <> 'refund'), 0)::bigint AS "energyWh"
       FROM charging_sessions s
       JOIN stations st ON st.id = s.station_id AND st.partner_id = ${partnerId}::uuid
-      JOIN ledger_transactions t ON t.idempotency_key = 'session:' || s.id || ':settle'
+      JOIN ledger_transactions t ON ${SESSION_MONEY}
       JOIN ledger_entries e ON e.transaction_id = t.id AND e.account = 'revenue'
       WHERE t.created_at >= ${from}`;
     return row ?? { revenue: 0n, sessions: 0, energyWh: 0n };

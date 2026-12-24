@@ -950,7 +950,7 @@
   "priceNote": "Идущие зарядки досчитаются по цене на момент старта. Плата за простой не изменится.",
   "apply": "Применить",
   "priceChanged": "Цена изменена",
-  "auditAction": "{key, select, station_create{Станция добавлена} station_update{Станция изменена} station_tariff{Цена изменена} station_reset{Перезагрузка} station_photo_add{Фото добавлено} station_photo_remove{Фото удалено} connector_unlock{Коннектор разблокирован} user_create{Пользователь добавлен} user_update{Пользователь изменён} user_delete{Пользователь удалён} partner_profile{Реквизиты изменены} document_add{Документ добавлен} document_delete{Документ удалён} opex_add{Расход добавлен} opex_delete{Расход удалён} month_close{Месяц закрыт} payout_record{Выплата записана} other{{action}}}",
+  "auditAction": "{key, select, station_create{Станция добавлена} station_update{Станция изменена} station_tariff{Цена изменена} station_reset{Перезагрузка} station_photo_add{Фото добавлено} station_photo_remove{Фото удалено} connector_unlock{Коннектор разблокирован} user_create{Пользователь добавлен} user_update{Пользователь изменён} user_delete{Пользователь удалён} partner_profile{Реквизиты изменены} document_add{Документ добавлен} document_delete{Документ удалён} opex_add{Расход добавлен} opex_delete{Расход удалён} month_close{Месяц закрыт} payout_record{Выплата записана} refund_create{Возврат на баланс} other{{action}}}",
   "@auditAction": {
     "placeholders": {
       "key": {
@@ -961,7 +961,7 @@
       }
     }
   },
-  "auditGroup": "{group, select, station{Станции} connector{Коннекторы} user{Пользователи} partner{Партнёры} document{Документы} opex{Расходы} month{Закрытие месяца} payout{Выплаты} other{{group}}}",
+  "auditGroup": "{group, select, station{Станции} connector{Коннекторы} user{Пользователи} partner{Партнёры} document{Документы} opex{Расходы} month{Закрытие месяца} payout{Выплаты} refund{Возвраты} other{{group}}}",
   "@auditGroup": {
     "placeholders": {
       "group": {
@@ -1022,5 +1022,24 @@
   "stationCameras": "Камеры станции · {count}",
   "@stationCameras": {"placeholders": {"count": {"type": "int"}}},
   "cameraNotFound": "Камера не найдена",
-  "openFullScreen": "Открыть на весь экран"
+  "openFullScreen": "Открыть на весь экран",
+  "refundAction": "Вернуть на баланс",
+  "refundTitle": "Возврат на баланс",
+  "refundSubtitle": "Зарядка {date} · {cost}",
+  "@refundSubtitle": {"placeholders": {"date": {"type": "String"}, "cost": {"type": "String"}}},
+  "refundAmount": "Сумма возврата",
+  "refundTooMuch": "Не больше {amount}: столько осталось вернуть",
+  "@refundTooMuch": {"placeholders": {"amount": {"type": "String"}}},
+  "refundReason": "Причина",
+  "refundReasonHint": "Видна в журнале аудита",
+  "refundSubmit": "Вернуть",
+  "refundConfirmTitle": "Вернуть деньги?",
+  "refundConfirmText": "{amount} уйдут на баланс клиента и уменьшат выручку станции. Отменить возврат нельзя.",
+  "@refundConfirmText": {"placeholders": {"amount": {"type": "String"}}},
+  "refundDone": "Вернули {amount} на баланс клиента",
+  "@refundDone": {"placeholders": {"amount": {"type": "String"}}},
+  "refundedAmount": "вернули {amount}",
+  "@refundedAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "errorRefundExceedsCost": "Столько не вернуть: за эту зарядку уже вернули часть. Обновите страницу",
+  "errorSessionNotRefundable": "Эту зарядку нельзя вернуть: она ещё не оплачена или аккаунт удалён"
 }

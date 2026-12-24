@@ -31,6 +31,7 @@ class UserCharge {
     required this.cost,
     required this.socPercent,
     required this.state,
+    this.refunded = 0,
   });
 
   final String id;
@@ -44,6 +45,12 @@ class UserCharge {
   /// Only when the station sends it.
   final int? socPercent;
   final ChargeState state;
+
+  /// Refunded to the wallet by hand so far, tiyn.
+  final int refunded;
+
+  /// What a refund may still return; the server checks it is paid.
+  int get refundable => state == ChargeState.active ? 0 : cost - refunded;
 }
 
 /// Loaded charges, new first, and the cursor of the next page.

@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { Role, User } from '@prisma/client';
 import { ProblemException } from '../common/problem';
 import { account } from '../ledger/postings';
+import { RefundsService } from '../payments/refunds.service';
 import { SessionsService, type ChargingSession, type SessionPage } from '../sessions/sessions.service';
 import { AdminUsersRepository, moneyAccounts, type UserFilter } from './admin-users.repository';
 
@@ -40,6 +41,7 @@ export class AdminUsersService {
   constructor(
     private readonly repo: AdminUsersRepository,
     private readonly sessions: SessionsService,
+    private readonly refunds: RefundsService,
   ) {}
 
   async list(filter: UserFilter, offset: number, limit: number): Promise<AdminUserPage> {
@@ -67,9 +69,12 @@ export class AdminUsersService {
     };
   }
 
+  /** The client's history with what was refunded per session (spec wallet-payments «Ручной возврат»). */
   async sessionsOf(id: string, cursor?: string): Promise<SessionPage> {
     if (!(await this.repo.find(id))) throw notFound();
-    return this.sessions.list(id, cursor);
+    const page = await this.sessions.list(id, cursor);
+    const refunded = await this.refunds.refundedOf(page.items.map((s) => s.id));
+    return { ...page, items: page.items.map((s) => ({ ...s, refunded: Number(refunded.get(s.id) ?? 0n) })) };
   }
 
   async create(actorId: string, input: { phone: string; role: Role; name?: string | null }): Promise<AdminUser> {

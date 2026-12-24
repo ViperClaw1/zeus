@@ -38,6 +38,8 @@ extension FailureMessage on AppFailure {
     MonthClosedFailure() ||
     PayoutExceedsOwedFailure() ||
     PayoutDuplicateFailure() ||
+    RefundExceedsCostFailure() ||
+    SessionNotRefundableFailure() ||
     MonthNotOverFailure() ||
     UnauthorizedFailure() ||
     UnknownFailure() => l10n.errorUnknown,

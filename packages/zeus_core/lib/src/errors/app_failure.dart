@@ -39,6 +39,8 @@ sealed class AppFailure implements Exception {
       (_, 'month_not_over') => const MonthNotOverFailure(),
       (_, 'payout_exceeds_owed') => const PayoutExceedsOwedFailure(),
       (_, 'payout_duplicate') => const PayoutDuplicateFailure(),
+      (_, 'refund_exceeds_cost') => const RefundExceedsCostFailure(),
+      (_, 'session_not_refundable') => const SessionNotRefundableFailure(),
       (_, 'user_exists') => const UserExistsFailure(),
       (_, 'partner_has_history') => const PartnerHasHistoryFailure(),
       (_, 'cannot_change_self') => const CannotChangeSelfFailure(),
@@ -149,6 +151,16 @@ final class MonthNotOverFailure extends AppFailure {
 /// 409: the payout is larger than the debt to the partner.
 final class PayoutExceedsOwedFailure extends AppFailure {
   const PayoutExceedsOwedFailure();
+}
+
+/// 409: the refund is larger than what is left of the session's cost.
+final class RefundExceedsCostFailure extends AppFailure {
+  const RefundExceedsCostFailure();
+}
+
+/// 409: the session is not paid (yet) or its account is deleted.
+final class SessionNotRefundableFailure extends AppFailure {
+  const SessionNotRefundableFailure();
 }
 
 /// 409: a payout with this payment order number is already recorded.

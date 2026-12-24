@@ -3,6 +3,7 @@ import type { PartnerAccrual, Prisma, StationOpex } from '@prisma/client';
 import { recordAudit } from '../audit/audit';
 import { PrismaService } from '../infra/infra.module';
 import type { Month } from './month';
+import { SESSION_MONEY } from '../sessions/session-revenue';
 
 export interface StationRef {
   id: string;
@@ -24,15 +25,14 @@ export class PartnerAccrualsRepository {
   }
 
   /**
-   * Revenue of the station's sessions settled within the month: their `revenue` entries
-   * (key `session:<id>:settle`, spec partner-mode «Выручка»).
-   * ponytail: manual refunds (Н7) must post against `revenue` with a session key too — extend the key match then.
+   * Revenue of the station's sessions within the month: their `revenue` entries — settlements
+   * and manual refunds, by the transaction's date (SESSION_MONEY, spec partner-mode «Выручка»).
    */
   async revenue(stationId: string, month: Month, tx: Prisma.TransactionClient = this.prisma): Promise<bigint> {
     const [row] = await tx.$queryRaw<{ sum: bigint }[]>`
       SELECT COALESCE(SUM(e.amount), 0)::bigint AS sum
       FROM charging_sessions s
-      JOIN ledger_transactions t ON t.idempotency_key = 'session:' || s.id || ':settle'
+      JOIN ledger_transactions t ON ${SESSION_MONEY}
       JOIN ledger_entries e ON e.transaction_id = t.id AND e.account = 'revenue'
       WHERE s.station_id = ${stationId}::uuid AND t.created_at >= ${month.from} AND t.created_at < ${month.to}`;
     return row?.sum ?? 0n;

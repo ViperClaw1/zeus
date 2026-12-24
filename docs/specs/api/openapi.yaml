@@ -629,6 +629,8 @@ paths:
     post:
       tags: [admin]
       operationId: createRefund
+      summary: Ручной возврат за зарядку на баланс клиента (пишется в аудит)
+      description: 'Только на баланс: `revenue → user_wallet`, вид `refund`; уменьшает выручку станции в месяце возврата. Повтор с тем же `Idempotency-Key` возвращает тот же возврат. На карту — после договора с эквайером.'
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -641,10 +643,19 @@ paths:
               properties:
                 sessionId: { type: string, format: uuid }
                 amount: { $ref: '#/components/schemas/Money' }
-                reason: { type: string, maxLength: 500 }
+                reason: { type: string, minLength: 1, maxLength: 500 }
       responses:
-        '201': { description: Возврат создан }
+        '201':
+          description: Возврат создан (или повтор того же ключа)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Refund' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`refund_exceeds_cost` — больше, чем осталось вернуть; `session_not_refundable` — зарядка не оплачена или аккаунт удалён; `idempotency_conflict` — тот же ключ с другим запросом'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /admin/stations:
     get:
       tags: [admin]
@@ -1116,7 +1127,7 @@ paths:
       parameters:
         - name: action
           in: query
-          description: 'Действие целиком (`user.create`) или группа (`user`): `station`, `connector`, `opex`, `month`, `payout`, `partner`, `document`, `user`'
+          description: 'Действие целиком (`user.create`) или группа (`user`): `station`, `connector`, `opex`, `month`, `payout`, `refund`, `partner`, `document`, `user`'
           schema: { type: string, pattern: '^[a-z]+(\.[a-z]+)*$' }
         - name: actorId
           in: query
@@ -1949,9 +1960,23 @@ components:
           type: [string, 'null']
           description: 'Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`. `holdAmount` — всегда 0 у сессий с 2026-12-19 (холда нет)'
         receiptUrl: { type: [string, 'null'], format: uri }
+        refunded:
+          allOf: [{ $ref: '#/components/schemas/Money' }]
+          description: Сколько уже вернули вручную; только в истории зарядок пользователя в админке
         failureReason:
           type: [string, 'null']
           description: '`station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`, `station_offline` (станция офлайн > 10 мин, сессия на ручной проверке), `station_reset` (станция потеряла транзакцию: разъём свободен > 60 с без StopTransaction, ручная проверка)'
+    Refund:
+      type: object
+      required: [id, sessionId, amount, refunded, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        amount: { $ref: '#/components/schemas/Money' }
+        refunded:
+          allOf: [{ $ref: '#/components/schemas/Money' }]
+          description: Всего возвращено за зарядку, с этим возвратом
+        createdAt: { type: string, format: date-time }
     SessionPage:
       type: object
       required: [items]
@@ -2434,7 +2459,8 @@ components:
       properties:
         open: { type: integer }
         closed: { type: integer }
-        rating: { type: [number, 'null'], description: 'Средняя оценка закрытых, 1–5 с точностью 0,1; null — оценок нет' }
+        rating:
+          { type: [number, 'null'], description: 'Средняя оценка закрытых, 1–5 с точностью 0,1; null — оценок нет' }
         rated: { type: integer, description: Сколько обращений оценено }
     SupportMessage:
       type: object

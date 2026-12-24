@@ -20,6 +20,8 @@ extension FailureMessage on AppFailure {
     MonthNotOverFailure() => l.closeBlockRunning,
     PayoutExceedsOwedFailure() => l.errorPayoutExceedsOwed,
     PayoutDuplicateFailure() => l.errorPayoutDuplicate,
+    RefundExceedsCostFailure() => l.errorRefundExceedsCost,
+    SessionNotRefundableFailure() => l.errorSessionNotRefundable,
     UserExistsFailure() => l.errorUserExists,
     BalanceNotZeroFailure() => l.errorBalanceNotZero,
     PartnerHasHistoryFailure() => l.errorPartnerHasHistory,

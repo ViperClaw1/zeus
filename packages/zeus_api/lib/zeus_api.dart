@@ -65,6 +65,7 @@ export 'package:zeus_api/src/model/payout_input.dart';
 export 'package:zeus_api/src/model/problem.dart';
 export 'package:zeus_api/src/model/rate_support_ticket_request.dart';
 export 'package:zeus_api/src/model/refresh_request.dart';
+export 'package:zeus_api/src/model/refund.dart';
 export 'package:zeus_api/src/model/role.dart';
 export 'package:zeus_api/src/model/saved_card.dart';
 export 'package:zeus_api/src/model/session_client.dart';

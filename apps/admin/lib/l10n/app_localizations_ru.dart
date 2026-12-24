@@ -1605,6 +1605,7 @@ class AppLocalizationsRu extends AppLocalizations {
         'opex_delete': 'Расход удалён',
         'month_close': 'Месяц закрыт',
         'payout_record': 'Выплата записана',
+        'refund_create': 'Возврат на баланс',
         'other': '$action',
       },
     );
@@ -1624,6 +1625,7 @@ class AppLocalizationsRu extends AppLocalizations {
         'opex': 'Расходы',
         'month': 'Закрытие месяца',
         'payout': 'Выплаты',
+        'refund': 'Возвраты',
         'other': '$group',
       },
     );
@@ -1760,4 +1762,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openFullScreen => 'Открыть на весь экран';
+
+  @override
+  String get refundAction => 'Вернуть на баланс';
+
+  @override
+  String get refundTitle => 'Возврат на баланс';
+
+  @override
+  String refundSubtitle(String date, String cost) {
+    return 'Зарядка $date · $cost';
+  }
+
+  @override
+  String get refundAmount => 'Сумма возврата';
+
+  @override
+  String refundTooMuch(String amount) {
+    return 'Не больше $amount: столько осталось вернуть';
+  }
+
+  @override
+  String get refundReason => 'Причина';
+
+  @override
+  String get refundReasonHint => 'Видна в журнале аудита';
+
+  @override
+  String get refundSubmit => 'Вернуть';
+
+  @override
+  String get refundConfirmTitle => 'Вернуть деньги?';
+
+  @override
+  String refundConfirmText(String amount) {
+    return '$amount уйдут на баланс клиента и уменьшат выручку станции. Отменить возврат нельзя.';
+  }
+
+  @override
+  String refundDone(String amount) {
+    return 'Вернули $amount на баланс клиента';
+  }
+
+  @override
+  String refundedAmount(String amount) {
+    return 'вернули $amount';
+  }
+
+  @override
+  String get errorRefundExceedsCost =>
+      'Столько не вернуть: за эту зарядку уже вернули часть. Обновите страницу';
+
+  @override
+  String get errorSessionNotRefundable =>
+      'Эту зарядку нельзя вернуть: она ещё не оплачена или аккаунт удалён';
 }

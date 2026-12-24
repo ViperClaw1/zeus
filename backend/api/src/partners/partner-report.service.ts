@@ -92,11 +92,16 @@ function sessionsSheet(rows: ReportSession[]): Sheet {
     rows: [
       ...rows.map((r) => [
         local(r.settledAt),
-        station(r.number),
+        r.refund ? `${station(r.number)} · возврат` : station(r.number),
         { num: kwh(r.energyWh), format: 'kwh' } as Cell,
         money(r.amount),
       ]),
-      [`Итого: ${rows.length}`, null, { num: kwh(sum((r) => r.energyWh)), format: 'kwh' }, money(sum((r) => r.amount))],
+      [
+        `Итого: ${rows.filter((r) => !r.refund).length}`,
+        null,
+        { num: kwh(sum((r) => r.energyWh)), format: 'kwh' },
+        money(sum((r) => r.amount)),
+      ],
     ],
   };
 }

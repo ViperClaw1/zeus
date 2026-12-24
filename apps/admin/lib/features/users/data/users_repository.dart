@@ -103,6 +103,24 @@ class UsersRepository {
   Future<void> delete(String id) =>
       _guard(() => _api.deleteAdminUser(userId: id));
 
+  /// To the wallet (spec wallet-payments); [key] — one per attempt, so a
+  /// retry after a network error refunds once.
+  Future<void> refund(
+    String sessionId, {
+    required int amount,
+    required String reason,
+    required String key,
+  }) => _guard(
+    () => _api.createRefund(
+      idempotencyKey: key,
+      createRefundRequest: api.CreateRefundRequest(
+        sessionId: sessionId,
+        amount: amount,
+        reason: reason,
+      ),
+    ),
+  );
+
   static Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();
@@ -136,6 +154,7 @@ UserCharge _charge(api.ChargingSession s) => UserCharge(
   energyWh: s.energyWh ?? 0,
   cost: s.cost ?? 0,
   socPercent: s.socPercent,
+  refunded: s.refunded ?? 0,
   state: switch (s.status) {
     api.SessionStatus.completed => ChargeState.completed,
     api.SessionStatus.failed => ChargeState.interrupted,

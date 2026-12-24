@@ -8,6 +8,7 @@ const auditGroups = [
   'opex',
   'month',
   'payout',
+  'refund',
 ];
 
 /// One record of the audit log (`AuditRecord`).

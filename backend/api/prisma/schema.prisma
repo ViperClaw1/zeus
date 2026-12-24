@@ -186,48 +186,49 @@ enum SessionStatus {
 /// One charge (spec charging-session). Money fields stay 0 until the ledger
 /// (Н6): hold, capture and receipt hang off this row then.
 model ChargingSession {
-  id                String        @id @default(uuid()) @db.Uuid
+  id                String          @id @default(uuid()) @db.Uuid
   /// Null after DELETE /me: the session stays as station/partner history.
-  userId            String?       @map("user_id") @db.Uuid
-  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
-  stationId         String        @map("station_id") @db.Uuid
-  station           Station       @relation(fields: [stationId], references: [id])
-  connectorId       String        @map("connector_id") @db.Uuid
-  connector         Connector     @relation(fields: [connectorId], references: [id])
+  userId            String?         @map("user_id") @db.Uuid
+  user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  stationId         String          @map("station_id") @db.Uuid
+  station           Station         @relation(fields: [stationId], references: [id])
+  connectorId       String          @map("connector_id") @db.Uuid
+  connector         Connector       @relation(fields: [connectorId], references: [id])
   /// = connectorId while the session is not completed/failed, else null: the
   /// unique index allows one active session per connector (NULLs never clash).
-  activeConnectorId String?       @unique @map("active_connector_id") @db.Uuid
-  status            SessionStatus @default(pending)
+  activeConnectorId String?         @unique @map("active_connector_id") @db.Uuid
+  status            SessionStatus   @default(pending)
   /// `Idempotency-Key` of POST /sessions: a retried «Старт» returns this row.
-  idempotencyKey    String        @map("idempotency_key")
+  idempotencyKey    String          @map("idempotency_key")
   /// Sessions before 2026-12-19 only: the product has no limit any more. Tiyn, ADR-0007.
-  limitAmount       BigInt?       @map("limit_amount")
-  limitEnergyWh     Int?          @map("limit_energy_wh")
+  limitAmount       BigInt?         @map("limit_amount")
+  limitEnergyWh     Int?            @map("limit_energy_wh")
   /// Sent in RemoteStartTransaction; joins TransactionStarted to this row.
-  idTag             String        @map("id_tag")
+  idTag             String          @map("id_tag")
   /// OCPP transactionId, known after TransactionStarted.
-  ocppTransactionId Int?          @map("ocpp_transaction_id")
-  meterStartWh      Int?          @map("meter_start_wh")
-  energyWh          Int           @default(0) @map("energy_wh")
-  powerW            Int           @default(0) @map("power_w")
-  socPercent        Int?          @map("soc_percent")
+  ocppTransactionId Int?            @map("ocpp_transaction_id")
+  meterStartWh      Int?            @map("meter_start_wh")
+  energyWh          Int             @default(0) @map("energy_wh")
+  powerW            Int             @default(0) @map("power_w")
+  socPercent        Int?            @map("soc_percent")
   /// Last MeterValues: the «station offline > 10 min» rule closes by it.
-  lastMeterAt       DateTime?     @map("last_meter_at") @db.Timestamptz
+  lastMeterAt       DateTime?       @map("last_meter_at") @db.Timestamptz
   /// Shortest gap between two samples seen so far, ms: the station's pace after an outage.
-  meterIntervalMs   Int?          @map("meter_interval_ms")
+  meterIntervalMs   Int?            @map("meter_interval_ms")
   /// Tiyn: energy × pricePerKwh; after settlement — what the wallet paid.
-  cost              BigInt        @default(0)
+  cost              BigInt          @default(0)
   /// Tiyn held in the ledger at start; 0 since 2026-12-19 (no hold).
-  holdAmount        BigInt        @default(0) @map("hold_amount")
+  holdAmount        BigInt          @default(0) @map("hold_amount")
   /// Tariff at start, tiyn per kWh: a later price change does not touch a running session.
-  pricePerKwh       BigInt        @default(0) @map("price_per_kwh")
+  pricePerKwh       BigInt          @default(0) @map("price_per_kwh")
   /// Why the system stopped it: `low_balance` (about 100 ₸ left), `battery_full`; old rows: `limit_reached`.
-  stopReason        String?       @map("stop_reason")
+  stopReason        String?         @map("stop_reason")
   /// Paid from the wallet (key `session:<id>:settle`); NULL = pending, the sweep retries.
-  settledAt         DateTime?     @map("settled_at") @db.Timestamptz
-  failureReason     String?       @map("failure_reason")
-  startedAt         DateTime      @default(now()) @map("started_at") @db.Timestamptz
-  endedAt           DateTime?     @map("ended_at") @db.Timestamptz
+  settledAt         DateTime?       @map("settled_at") @db.Timestamptz
+  failureReason     String?         @map("failure_reason")
+  startedAt         DateTime        @default(now()) @map("started_at") @db.Timestamptz
+  endedAt           DateTime?       @map("ended_at") @db.Timestamptz
+  refunds           SessionRefund[]
 
   @@unique([userId, idempotencyKey])
   @@unique([stationId, ocppTransactionId])
@@ -309,6 +310,25 @@ enum CardBrand {
 
 /// Card top-up via the acquirer (spec wallet-payments). Money lands in the ledger
 /// as `topup` with key `acq:<id>` in the same DB transaction as `succeeded`.
+/// Manual refund of a session to the wallet (spec wallet-payments). Money: the
+/// ledger transaction `refund:<id>` (revenue → user_wallet); this row keeps the
+/// reason and the retry key.
+model SessionRefund {
+  id             String          @id @default(uuid()) @db.Uuid
+  sessionId      String          @map("session_id") @db.Uuid
+  session        ChargingSession @relation(fields: [sessionId], references: [id])
+  /// `Idempotency-Key` of POST /admin/refunds: a retry returns this row.
+  idempotencyKey String          @unique @map("idempotency_key")
+  /// Tiyn, ADR-0007.
+  amount         BigInt
+  reason         String
+  actorId        String          @map("actor_id") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([sessionId])
+  @@map("session_refunds")
+}
+
 model Topup {
   id             String      @id @default(uuid()) @db.Uuid
   /// Null after the user is deleted: the row stays for reconciliation with the acquirer.

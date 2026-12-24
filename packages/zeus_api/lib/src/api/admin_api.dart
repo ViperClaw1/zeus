@@ -33,6 +33,7 @@ import 'package:zeus_api/src/model/partner_profile.dart';
 import 'package:zeus_api/src/model/partner_profile_input.dart';
 import 'package:zeus_api/src/model/payout_input.dart';
 import 'package:zeus_api/src/model/problem.dart';
+import 'package:zeus_api/src/model/refund.dart';
 import 'package:zeus_api/src/model/role.dart';
 import 'package:zeus_api/src/model/session_page.dart';
 import 'package:zeus_api/src/model/station_input.dart';
@@ -627,8 +628,8 @@ _responseData = rawData == null ? null : deserialize<AdminUser, AdminUser>(rawDa
     );
   }
 
-  /// createRefund
-  /// 
+  /// Ручной возврат за зарядку на баланс клиента (пишется в аудит)
+  /// Только на баланс: &#x60;revenue → user_wallet&#x60;, вид &#x60;refund&#x60;; уменьшает выручку станции в месяце возврата. Повтор с тем же &#x60;Idempotency-Key&#x60; возвращает тот же возврат. На карту — после договора с эквайером.
   ///
   /// Parameters:
   /// * [idempotencyKey] 
@@ -640,9 +641,9 @@ _responseData = rawData == null ? null : deserialize<AdminUser, AdminUser>(rawDa
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future]
+  /// Returns a [Future] containing a [Response] with a [Refund] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> createRefund({ 
+  Future<Response<Refund>> createRefund({ 
     required String idempotencyKey,
     required CreateRefundRequest createRefundRequest,
     CancelToken? cancelToken,
@@ -699,7 +700,32 @@ _responseData = rawData == null ? null : deserialize<AdminUser, AdminUser>(rawDa
       onReceiveProgress: onReceiveProgress,
     );
 
-    return _response;
+    Refund? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<Refund, Refund>(rawData, 'Refund', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Refund>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
   /// Добавить станцию (пишется в аудит)
@@ -2526,7 +2552,7 @@ _responseData = rawData == null ? null : deserialize<AdminUserPage, AdminUserPag
   /// Новые сверху, по 50. Записи не меняются и не удаляются.
   ///
   /// Parameters:
-  /// * [action] - Действие целиком (`user.create`) или группа (`user`): `station`, `connector`, `opex`, `month`, `payout`, `partner`, `document`, `user`
+  /// * [action] - Действие целиком (`user.create`) или группа (`user`): `station`, `connector`, `opex`, `month`, `payout`, `refund`, `partner`, `document`, `user`
   /// * [actorId] - Кто сделал
   /// * [entityId] - Станция (вместе с командами её коннекторам), коннектор или пользователь
   /// * [from] - С этого дня включительно (Алматы)

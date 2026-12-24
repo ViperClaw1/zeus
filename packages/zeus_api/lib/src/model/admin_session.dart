@@ -48,6 +48,8 @@ class AdminSession {
 
      this.receiptUrl,
 
+     this.refunded,
+
      this.failureReason,
 
     required  this.client,
@@ -216,6 +218,20 @@ class AdminSession {
 
 
 
+      /// Сколько уже вернули вручную; только в истории зарядок пользователя в админке
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'refunded',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? refunded;
+
+
+
       /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`, `station_offline` (станция офлайн > 10 мин, сессия на ручной проверке), `station_reset` (станция потеряла транзакцию: разъём свободен > 60 с без StopTransaction, ручная проверка)
   @JsonKey(
     
@@ -259,6 +275,7 @@ class AdminSession {
       other.holdAmount == holdAmount &&
       other.stopReason == stopReason &&
       other.receiptUrl == receiptUrl &&
+      other.refunded == refunded &&
       other.failureReason == failureReason &&
       other.client == client;
 
@@ -277,6 +294,7 @@ class AdminSession {
         holdAmount.hashCode +
         (stopReason == null ? 0 : stopReason.hashCode) +
         (receiptUrl == null ? 0 : receiptUrl.hashCode) +
+        refunded.hashCode +
         (failureReason == null ? 0 : failureReason.hashCode) +
         (client == null ? 0 : client.hashCode);
 

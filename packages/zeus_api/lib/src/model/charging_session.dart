@@ -47,6 +47,8 @@ class ChargingSession {
 
      this.receiptUrl,
 
+     this.refunded,
+
      this.failureReason,
   });
 
@@ -213,6 +215,20 @@ class ChargingSession {
 
 
 
+      /// Сколько уже вернули вручную; только в истории зарядок пользователя в админке
+          // minimum: 0
+  @JsonKey(
+    
+    name: r'refunded',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? refunded;
+
+
+
       /// `station_rejected`, `station_unreachable`, `start_timeout`, `cancelled`, `station_offline` (станция офлайн > 10 мин, сессия на ручной проверке), `station_reset` (станция потеряла транзакцию: разъём свободен > 60 с без StopTransaction, ручная проверка)
   @JsonKey(
     
@@ -243,6 +259,7 @@ class ChargingSession {
       other.holdAmount == holdAmount &&
       other.stopReason == stopReason &&
       other.receiptUrl == receiptUrl &&
+      other.refunded == refunded &&
       other.failureReason == failureReason;
 
     @override
@@ -260,6 +277,7 @@ class ChargingSession {
         holdAmount.hashCode +
         (stopReason == null ? 0 : stopReason.hashCode) +
         (receiptUrl == null ? 0 : receiptUrl.hashCode) +
+        refunded.hashCode +
         (failureReason == null ? 0 : failureReason.hashCode);
 
   factory ChargingSession.fromJson(Map<String, dynamic> json) => _$ChargingSessionFromJson(json);

@@ -7,6 +7,7 @@ import {
   nonNegative,
   partnerPayout,
   partnerShare,
+  refund,
   release,
   topup,
   UnbalancedPostingError,
@@ -28,6 +29,7 @@ describe('postings', () => {
           capture('u', held, cost),
           partnerShare('p', a),
           partnerPayout('p', a),
+          refund('u', a),
         ]) {
           expect(sum(es)).toBe(0n);
           expect(() => assertBalanced(es)).not.toThrow();
@@ -52,6 +54,14 @@ describe('postings', () => {
     expect(() => partnerPayout('p1', 0n)).toThrow(UnbalancedPostingError);
     expect(nonNegative('partner_payable:p1')).toBe(true);
     expect(nonNegative('partner_payouts')).toBe(false);
+  });
+
+  it('refund: revenue → wallet, the mirror of charge', () => {
+    expect(refund('u', 500n)).toEqual([
+      { account: 'revenue', amount: -500n },
+      { account: 'user_wallet:u', amount: 500n },
+    ]);
+    expect(() => refund('u', 0n)).toThrow(UnbalancedPostingError);
   });
 
   it('charge: wallet → revenue', () => {

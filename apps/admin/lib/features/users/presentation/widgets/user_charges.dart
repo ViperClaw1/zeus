@@ -7,6 +7,7 @@ import 'package:zeus_admin/app/stations_by_id.dart';
 import 'package:zeus_admin/app/value_text.dart';
 import 'package:zeus_admin/features/users/domain/user_card.dart';
 import 'package:zeus_admin/features/users/presentation/user_controller.dart';
+import 'package:zeus_admin/features/users/presentation/widgets/refund_dialog.dart';
 import 'package:zeus_admin/l10n/app_localizations.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -48,7 +49,10 @@ class _UserChargesCardState extends ConsumerState<UserChargesCard> {
     children: [
       const _Head(),
       for (final c in charges.items)
-        _Row(charge: c.id == widget.active?.id ? widget.active! : c),
+        _Row(
+          userId: widget.userId,
+          charge: c.id == widget.active?.id ? widget.active! : c,
+        ),
       if (charges.next != null)
         Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -100,8 +104,8 @@ class _UserChargesCardState extends ConsumerState<UserChargesCard> {
   }
 }
 
-/// Date, station, connector, energy, time, status, amount.
-Widget _cells(List<Widget> cells) => Row(
+/// Date, station, connector, energy, time, status, amount; the refund button.
+Widget _cells(List<Widget> cells, {Widget action = const SizedBox()}) => Row(
   children: [
     for (final (i, flex) in const [17, 14, 14, 14, 11, 18, 12].indexed)
       Expanded(
@@ -111,6 +115,10 @@ Widget _cells(List<Widget> cells) => Row(
           child: cells[i],
         ),
       ),
+    SizedBox(
+      width: 44,
+      child: Align(alignment: Alignment.centerRight, child: action),
+    ),
   ],
 );
 
@@ -151,8 +159,9 @@ class _Head extends StatelessWidget {
 }
 
 class _Row extends ConsumerWidget {
-  const _Row({required this.charge});
+  const _Row({required this.userId, required this.charge});
 
+  final String userId;
   final UserCharge charge;
 
   @override
@@ -178,30 +187,81 @@ class _Row extends ConsumerWidget {
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: ZeusColors.borderDefault)),
       ),
-      child: _cells([
-        Tooltip(
-          message: l.dayDate(c.startedAt),
-          child: plain(DateFormat('dd.MM · HH:mm').format(c.startedAt)),
-        ),
-        Tooltip(
-          message: station?.address ?? '',
-          child: plain(station?.number ?? '—'),
-        ),
-        plain(
-          plug == null ? '—' : [plug.type.label, ?plug.number].join(' · '),
-        ),
-        plain(l.energy(c.energyWh)),
-        plain(l.chargeMinutes(end.difference(c.startedAt).inMinutes)),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: ZeusStatusChip(label: status, tone: tone),
-        ),
+      child: _cells(
+        [
+          Tooltip(
+            message: l.dayDate(c.startedAt),
+            child: plain(DateFormat('dd.MM · HH:mm').format(c.startedAt)),
+          ),
+          Tooltip(
+            message: station?.address ?? '',
+            child: plain(station?.number ?? '—'),
+          ),
+          plain(
+            plug == null ? '—' : [plug.type.label, ?plug.number].join(' · '),
+          ),
+          plain(l.energy(c.energyWh)),
+          plain(l.chargeMinutes(end.difference(c.startedAt).inMinutes)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ZeusStatusChip(label: status, tone: tone),
+          ),
+          _Amount(charge: c),
+        ],
+        action: c.refundable > 0
+            ? _RefundButton(userId: userId, charge: c)
+            : const SizedBox(),
+      ),
+    );
+  }
+}
+
+/// The cost and, under it, what was refunded.
+class _Amount extends StatelessWidget {
+  const _Amount({required this.charge});
+
+  final UserCharge charge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
         Text(
-          formatTenge(c.cost),
+          formatTenge(charge.cost),
           maxLines: 1,
           style: ZeusTextStyles.label.copyWith(color: ZeusColors.actionLink),
         ),
-      ]),
+        if (charge.refunded > 0)
+          Text(
+            l.refundedAmount(formatTenge(charge.refunded)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ZeusTextStyles.caption.copyWith(
+              color: ZeusColors.textSecondary,
+            ),
+          ),
+      ],
     );
   }
+}
+
+/// «Вернуть на баланс» — while something of the cost is left to refund.
+class _RefundButton extends StatelessWidget {
+  const _RefundButton({required this.userId, required this.charge});
+
+  final String userId;
+  final UserCharge charge;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context).refundAction,
+    onPressed: () => RefundDialog.show(context, userId, charge),
+    icon: const ZeusIcon(
+      ZeusIcons.walletMoney,
+      size: 18,
+      color: ZeusColors.textSecondary,
+    ),
+  );
 }

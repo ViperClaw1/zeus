@@ -33,6 +33,8 @@ abstract class _$AdminSessionCWProxy {
 
   AdminSession receiptUrl(String? receiptUrl);
 
+  AdminSession refunded(int? refunded);
+
   AdminSession failureReason(String? failureReason);
 
   AdminSession client(SessionClient? client);
@@ -57,6 +59,7 @@ abstract class _$AdminSessionCWProxy {
     int? holdAmount,
     String? stopReason,
     String? receiptUrl,
+    int? refunded,
     String? failureReason,
     SessionClient? client,
   });
@@ -109,6 +112,9 @@ class _$AdminSessionCWProxyImpl implements _$AdminSessionCWProxy {
   AdminSession receiptUrl(String? receiptUrl) => this(receiptUrl: receiptUrl);
 
   @override
+  AdminSession refunded(int? refunded) => this(refunded: refunded);
+
+  @override
   AdminSession failureReason(String? failureReason) =>
       this(failureReason: failureReason);
 
@@ -136,6 +142,7 @@ class _$AdminSessionCWProxyImpl implements _$AdminSessionCWProxy {
     Object? holdAmount = const $CopyWithPlaceholder(),
     Object? stopReason = const $CopyWithPlaceholder(),
     Object? receiptUrl = const $CopyWithPlaceholder(),
+    Object? refunded = const $CopyWithPlaceholder(),
     Object? failureReason = const $CopyWithPlaceholder(),
     Object? client = const $CopyWithPlaceholder(),
   }) {
@@ -192,6 +199,10 @@ class _$AdminSessionCWProxyImpl implements _$AdminSessionCWProxy {
           ? _value.receiptUrl
           // ignore: cast_nullable_to_non_nullable
           : receiptUrl as String?,
+      refunded: refunded == const $CopyWithPlaceholder()
+          ? _value.refunded
+          // ignore: cast_nullable_to_non_nullable
+          : refunded as int?,
       failureReason: failureReason == const $CopyWithPlaceholder()
           ? _value.failureReason
           // ignore: cast_nullable_to_non_nullable
@@ -248,6 +259,7 @@ AdminSession _$AdminSessionFromJson(
     holdAmount: $checkedConvert('holdAmount', (v) => (v as num?)?.toInt()),
     stopReason: $checkedConvert('stopReason', (v) => v as String?),
     receiptUrl: $checkedConvert('receiptUrl', (v) => v as String?),
+    refunded: $checkedConvert('refunded', (v) => (v as num?)?.toInt()),
     failureReason: $checkedConvert('failureReason', (v) => v as String?),
     client: $checkedConvert(
       'client',
@@ -273,6 +285,7 @@ Map<String, dynamic> _$AdminSessionToJson(AdminSession instance) =>
       'holdAmount': ?instance.holdAmount,
       'stopReason': ?instance.stopReason,
       'receiptUrl': ?instance.receiptUrl,
+      'refunded': ?instance.refunded,
       'failureReason': ?instance.failureReason,
       'client': instance.client?.toJson(),
     };

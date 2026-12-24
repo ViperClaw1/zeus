@@ -3,6 +3,7 @@ import { Prisma, type Role, type User } from '@prisma/client';
 import { recordAudit } from '../audit/audit';
 import { PrismaService } from '../infra/infra.module';
 import { account } from '../ledger/postings';
+import { SESSION_MONEY } from '../sessions/session-revenue';
 
 export interface UserFilter {
   role?: Role;
@@ -66,13 +67,13 @@ export class AdminUsersRepository {
     };
   }
 
-  /** All-time energy and what the user's sessions settled to revenue. */
+  /** All-time energy and what the user's sessions settled to revenue, less refunds. */
   async totals(userId: string): Promise<{ energyWh: bigint; spent: bigint }> {
     const [row] = await this.prisma.$queryRaw<{ energyWh: bigint; spent: bigint }[]>`
       SELECT COALESCE(SUM(s.energy_wh), 0)::bigint AS "energyWh",
              COALESCE(SUM((SELECT SUM(e.amount) FROM ledger_transactions t
                            JOIN ledger_entries e ON e.transaction_id = t.id AND e.account = 'revenue'
-                           WHERE t.idempotency_key = 'session:' || s.id || ':settle')), 0)::bigint AS spent
+                           WHERE ${SESSION_MONEY})), 0)::bigint AS spent
       FROM charging_sessions s WHERE s.user_id = ${userId}::uuid`;
     return row ?? { energyWh: 0n, spent: 0n };
   }

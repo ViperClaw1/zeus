@@ -87,6 +87,15 @@ export function capture(userId: string, held: bigint, cost: bigint): Entry[] {
   ].filter((e) => e.amount !== 0n);
 }
 
+/**
+ * Manual refund of a session (spec wallet-payments): back from revenue to the
+ * wallet. Revenue shrinks in the refund's month, the partner's base with it.
+ */
+export const refund = (userId: string, amount: bigint): Entry[] => [
+  { account: account.revenue, amount: -positive(amount) },
+  { account: account.wallet(userId), amount },
+];
+
 /** Month close: the partner's share of the station's revenue becomes owed to the partner. */
 export const partnerShare = (partnerId: string, amount: bigint): Entry[] => [
   { account: account.revenue, amount: -positive(amount) },

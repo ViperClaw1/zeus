@@ -51,6 +51,8 @@ export interface ChargingSession {
   holdAmount: number;
   stopReason: string | null;
   receiptUrl: string | null;
+  /** Admin's history of a client only (spec wallet-payments). */
+  refunded?: number;
   failureReason: string | null;
 }
 

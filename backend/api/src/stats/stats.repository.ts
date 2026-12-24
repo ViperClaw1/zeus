@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../infra/infra.module';
 import type { StatsUnit } from './period';
+import { SESSION_MONEY } from '../sessions/session-revenue';
 
 export interface BucketRow {
   /** Bucket start as an instant. */
@@ -31,14 +32,14 @@ export interface StationRow {
 }
 
 /**
- * The session's `revenue` entries (settle key `session:<id>:settle`), as month close
+ * The session's `revenue` entries (settlement and refunds, SESSION_MONEY), as month close
  * and the partner home count them. A lateral sum: never multiplies session rows.
  */
 const REVENUE = Prisma.sql`LEFT JOIN LATERAL (
   SELECT COALESCE(SUM(e.amount), 0)::bigint AS revenue
   FROM ledger_transactions t
   JOIN ledger_entries e ON e.transaction_id = t.id AND e.account = 'revenue'
-  WHERE t.idempotency_key = 'session:' || s.id || ':settle') r ON true`;
+  WHERE ${SESSION_MONEY}) r ON true`;
 
 /** Ended sessions (completed or failed) whose `ended_at` is in [from, to). */
 const ended = (from: Date, to: Date) =>

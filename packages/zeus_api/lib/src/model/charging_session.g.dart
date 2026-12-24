@@ -33,6 +33,8 @@ abstract class _$ChargingSessionCWProxy {
 
   ChargingSession receiptUrl(String? receiptUrl);
 
+  ChargingSession refunded(int? refunded);
+
   ChargingSession failureReason(String? failureReason);
 
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `ChargingSession(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
@@ -55,6 +57,7 @@ abstract class _$ChargingSessionCWProxy {
     int? holdAmount,
     String? stopReason,
     String? receiptUrl,
+    int? refunded,
     String? failureReason,
   });
 }
@@ -108,6 +111,9 @@ class _$ChargingSessionCWProxyImpl implements _$ChargingSessionCWProxy {
       this(receiptUrl: receiptUrl);
 
   @override
+  ChargingSession refunded(int? refunded) => this(refunded: refunded);
+
+  @override
   ChargingSession failureReason(String? failureReason) =>
       this(failureReason: failureReason);
 
@@ -132,6 +138,7 @@ class _$ChargingSessionCWProxyImpl implements _$ChargingSessionCWProxy {
     Object? holdAmount = const $CopyWithPlaceholder(),
     Object? stopReason = const $CopyWithPlaceholder(),
     Object? receiptUrl = const $CopyWithPlaceholder(),
+    Object? refunded = const $CopyWithPlaceholder(),
     Object? failureReason = const $CopyWithPlaceholder(),
   }) {
     return ChargingSession(
@@ -187,6 +194,10 @@ class _$ChargingSessionCWProxyImpl implements _$ChargingSessionCWProxy {
           ? _value.receiptUrl
           // ignore: cast_nullable_to_non_nullable
           : receiptUrl as String?,
+      refunded: refunded == const $CopyWithPlaceholder()
+          ? _value.refunded
+          // ignore: cast_nullable_to_non_nullable
+          : refunded as int?,
       failureReason: failureReason == const $CopyWithPlaceholder()
           ? _value.failureReason
           // ignore: cast_nullable_to_non_nullable
@@ -240,6 +251,7 @@ ChargingSession _$ChargingSessionFromJson(Map<String, dynamic> json) =>
         holdAmount: $checkedConvert('holdAmount', (v) => (v as num?)?.toInt()),
         stopReason: $checkedConvert('stopReason', (v) => v as String?),
         receiptUrl: $checkedConvert('receiptUrl', (v) => v as String?),
+        refunded: $checkedConvert('refunded', (v) => (v as num?)?.toInt()),
         failureReason: $checkedConvert('failureReason', (v) => v as String?),
       );
       return val;
@@ -260,6 +272,7 @@ Map<String, dynamic> _$ChargingSessionToJson(ChargingSession instance) =>
       'holdAmount': ?instance.holdAmount,
       'stopReason': ?instance.stopReason,
       'receiptUrl': ?instance.receiptUrl,
+      'refunded': ?instance.refunded,
       'failureReason': ?instance.failureReason,
     };
 

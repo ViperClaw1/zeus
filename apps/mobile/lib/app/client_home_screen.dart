@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
-import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/charging/presentation/active_session.dart';
@@ -73,11 +73,8 @@ class _ClientHomeScreenState extends ConsumerState<ClientHomeScreen> {
                 onLocate: ref.read(myLocationProvider.notifier).locate,
                 controller: _map,
               ),
-              AsyncError(:final error) => ErrorView(
-                message: error is AppFailure
-                    ? error.message(l10n)
-                    : l10n.errorUnknown,
-                retryLabel: l10n.retry,
+              AsyncError(:final error) => FailureView(
+                error: error,
                 onRetry: () => ref.invalidate(stationsProvider),
               ),
               _ => const Center(child: CircularProgressIndicator()),

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zeus_core/zeus_core.dart';
-import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/profile/history_controller.dart';
 import 'package:zeus_mobile/app/profile/profile_parts.dart';
+import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
@@ -31,9 +31,8 @@ class HistoryScreen extends ConsumerWidget {
       title: l10n.chargingHistory,
       children: [
         if (data == null && history.hasError)
-          ErrorView(
-            message: AppFailure.from(history.error!).message(l10n),
-            retryLabel: l10n.retry,
+          FailureView(
+            error: history.error!,
             onRetry: () => ref.invalidate(historyProvider),
           )
         else if (data == null)

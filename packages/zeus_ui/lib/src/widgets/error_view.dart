@@ -10,12 +10,16 @@ class ErrorView extends StatelessWidget {
     required this.message,
     this.retryLabel,
     this.onRetry,
+    this.icon,
     super.key,
   });
 
   final String message;
   final String? retryLabel;
   final VoidCallback? onRetry;
+
+  /// Above the message, e.g. «no network».
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +31,10 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (icon case final i?) ...[
+              Icon(i, size: 48, color: ZeusColors.textSecondary),
+              const SizedBox(height: 12),
+            ],
             Text(
               message,
               textAlign: TextAlign.center,

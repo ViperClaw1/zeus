@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_mobile/app/connection.dart';
 import 'package:zeus_mobile/app/language_controller.dart';
 import 'package:zeus_mobile/app/push/push_controller.dart';
 import 'package:zeus_mobile/app/router.dart';
@@ -15,6 +16,8 @@ class ZeusApp extends ConsumerWidget {
     ref.watch(pushControllerProvider);
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) =>
+          OfflineBanner(child: child ?? const SizedBox.shrink()),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: ZeusTheme.light(),
       locale: ref.watch(languageProvider),

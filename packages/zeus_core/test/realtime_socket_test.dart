@@ -58,6 +58,20 @@ void main() {
       expect(events.single['type'], 'station.status');
     });
 
+    test('lost: on an error, not on a close by the server', () async {
+      var lost = 0;
+      socket.lost.listen((_) => lost++);
+      socket.start();
+      await pumpEventQueue();
+      await channels.first.close();
+      await pumpEventQueue();
+      expect(lost, 0);
+      await channels.last.fail();
+      await pumpEventQueue();
+      expect(lost, 1);
+      expect(channels, hasLength(3));
+    });
+
     test('send: dropped before ready, delivered after', () async {
       socket.start();
       await pumpEventQueue();

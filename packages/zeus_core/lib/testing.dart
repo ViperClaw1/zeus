@@ -26,6 +26,12 @@ class FakeChannel implements WebSocketChannel {
 
   void send(Map<String, dynamic> msg) => _server.add(jsonEncode(msg));
 
+  /// The connection breaks with an error, as without network.
+  Future<void> fail() async {
+    _server.addError(Exception('connection lost'));
+    await close();
+  }
+
   Future<void> close([int? code]) async {
     closeCode = code;
     if (!_server.isClosed) await _server.close();

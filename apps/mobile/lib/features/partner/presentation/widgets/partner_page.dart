@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/card_back_button.dart';
+import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -93,14 +94,9 @@ class Loaded<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     if (value.hasValue) return builder(value.requireValue);
     if (value.hasError && !value.isLoading) {
-      return ErrorView(
-        message: AppFailure.from(value.error!).message(l10n),
-        retryLabel: l10n.retry,
-        onRetry: onRetry,
-      );
+      return FailureView(error: value.error!, onRetry: onRetry);
     }
     return const Padding(
       padding: EdgeInsets.all(24),

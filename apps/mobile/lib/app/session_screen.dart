@@ -1,11 +1,11 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/card_back_button.dart';
+import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/app/widgets/session_summary.dart';
 import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
@@ -28,7 +28,6 @@ class SessionScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider(id));
     // The wallet changes with the session: the settlement at the end. `balanceProvider` is cached app-wide.
     ref.listen(
@@ -45,11 +44,8 @@ class SessionScreen extends ConsumerWidget {
       body: SafeArea(
         child: switch (session) {
           AsyncValue(:final value?) => _Body(session: value),
-          AsyncError(:final error) => ErrorView(
-            message: error is AppFailure
-                ? error.message(l10n)
-                : l10n.errorUnknown,
-            retryLabel: l10n.retry,
+          AsyncError(:final error) => FailureView(
+            error: error,
             onRetry: () => ref.invalidate(sessionProvider(id)),
           ),
           _ => const Center(child: CircularProgressIndicator()),

@@ -18,6 +18,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorUnknown => 'Что-то пошло не так. Попробуйте ещё раз';
 
   @override
+  String get offlineBanner => 'Нет интернета. Данные могут быть устаревшими';
+
+  @override
   String get retry => 'Повторить';
 
   @override

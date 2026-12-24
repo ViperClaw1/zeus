@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:zeus_core/zeus_core.dart';
-import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/card_back_button.dart';
+import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/app/widgets/station_photos.dart';
 import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
@@ -45,7 +44,6 @@ class _StationScreenState extends ConsumerState<StationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final details = ref.watch(stationDetailsProvider(widget.id));
     return Scaffold(
       backgroundColor: ZeusColors.backgroundApp,
@@ -66,11 +64,8 @@ class _StationScreenState extends ConsumerState<StationScreen> {
             children: [
               const _TopBar(),
               Expanded(
-                child: ErrorView(
-                  message: error is AppFailure
-                      ? error.message(l10n)
-                      : l10n.errorUnknown,
-                  retryLabel: error is NotFoundFailure ? null : l10n.retry,
+                child: FailureView(
+                  error: error,
                   onRetry: () =>
                       ref.invalidate(stationRequestProvider(widget.id)),
                 ),

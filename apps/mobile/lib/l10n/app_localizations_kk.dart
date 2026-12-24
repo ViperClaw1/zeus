@@ -18,6 +18,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get errorUnknown => 'Бірдеңе дұрыс болмады. Қайталап көріңіз';
 
   @override
+  String get offlineBanner => 'Интернет жоқ. Деректер ескірген болуы мүмкін';
+
+  @override
   String get retry => 'Қайталау';
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/app_config_provider.dart';
+import 'package:zeus_mobile/app/connection.dart';
 import 'package:zeus_mobile/app/providers.dart';
 import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 
@@ -15,12 +16,17 @@ final stationsSocketProvider = Provider<RealtimeSocket?>((ref) {
     url: wsUrl(ref.watch(appConfigProvider).apiBaseUrl, '/ws/stations'),
     token: ref.watch(authInterceptorProvider).freshAccessToken,
   )..start();
+  final online = ref.read(onlineProvider.notifier);
+  final up = socket.ready.listen((_) => online.reached());
+  final down = socket.lost.listen((_) => online.lost());
   final lifecycle = AppLifecycleListener(
     onResume: socket.start,
     onPause: socket.stop,
   );
   ref.onDispose(() {
     lifecycle.dispose();
+    unawaited(up.cancel());
+    unawaited(down.cancel());
     unawaited(socket.dispose());
   });
   return socket;

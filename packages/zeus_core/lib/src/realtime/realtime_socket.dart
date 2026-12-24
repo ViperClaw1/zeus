@@ -42,11 +42,16 @@ class RealtimeSocket {
 
   final _events = StreamController<Map<String, dynamic>>.broadcast();
   final _ready = StreamController<void>.broadcast();
+  final _lost = StreamController<void>.broadcast();
 
   /// Server messages other than `ready`.
   Stream<Map<String, dynamic>> get events => _events.stream;
 
   Stream<void> get ready => _ready.stream;
+
+  /// The connection failed or broke with an error (no network, server down);
+  /// a close by the server does not count.
+  Stream<void> get lost => _lost.stream;
 
   /// Bumped by start/stop: a loop from an older start ends on its own.
   int _generation = 0;
@@ -82,6 +87,7 @@ class RealtimeSocket {
     stop();
     await _events.close();
     await _ready.close();
+    await _lost.close();
   }
 
   Future<void> _run(int generation) async {
@@ -113,6 +119,7 @@ class RealtimeSocket {
           }
         } on Object {
           // Connection failed or dropped: back off and retry.
+          if (generation == _generation) _lost.add(null);
         }
       }
       if (generation != _generation) return;

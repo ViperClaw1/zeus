@@ -1,10 +1,10 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/features/support/domain/support.dart';
 import 'package:zeus_mobile/features/support/presentation/support_controller.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_cards.dart';
@@ -77,7 +77,6 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final chat = ref.watch(supportChatProvider);
     final data = chat.valueOrNull;
     return Scaffold(
@@ -100,9 +99,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                     chat: value,
                     actions: _actions(),
                   ),
-                  AsyncError(:final error) => ErrorView(
-                    message: AppFailure.from(error).message(l10n),
-                    retryLabel: l10n.retry,
+                  AsyncError(:final error) => FailureView(
+                    error: error,
                     onRetry: () => ref.invalidate(supportChatProvider),
                   ),
                   _ => const Center(child: CircularProgressIndicator()),

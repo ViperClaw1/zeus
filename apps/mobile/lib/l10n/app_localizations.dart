@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Что-то пошло не так. Попробуйте ещё раз'**
   String get errorUnknown;
 
+  /// No description provided for @offlineBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет интернета. Данные могут быть устаревшими'**
+  String get offlineBanner;
+
   /// No description provided for @retry.
   ///
   /// In ru, this message translates to:

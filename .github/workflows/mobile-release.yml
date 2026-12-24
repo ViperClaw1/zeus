@@ -34,8 +34,8 @@ jobs:
     environment: mobile-release
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -83,7 +83,7 @@ jobs:
         run: |
           keytool -printcert -jarfile $OUT/bundle/prodRelease/app-prod-release.aab | tee cert.txt
           ! grep -q "CN=Android Debug" cert.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-release
           path: |

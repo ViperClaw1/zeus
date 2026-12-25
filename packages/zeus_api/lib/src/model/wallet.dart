@@ -21,8 +21,6 @@ class Wallet {
   Wallet({
 
     required  this.balance,
-
-    required  this.held,
   });
 
       /// Сумма в тиынах (KZT × 100)
@@ -39,31 +37,15 @@ class Wallet {
 
 
 
-      /// Холд сессий до 2026-12-19; теперь 0
-          // minimum: 0
-  @JsonKey(
-    
-    name: r'held',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int held;
-
-
-
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is Wallet &&
-      other.balance == balance &&
-      other.held == held;
+      other.balance == balance;
 
     @override
     int get hashCode =>
-        balance.hashCode +
-        held.hashCode;
+        balance.hashCode;
 
   factory Wallet.fromJson(Map<String, dynamic> json) => _$WalletFromJson(json);
 

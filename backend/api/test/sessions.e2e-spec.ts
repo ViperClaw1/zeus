@@ -136,16 +136,13 @@ describe('/sessions (e2e, spec charging-session)', () => {
 
   it('start → 201 authorized, one RemoteStart; same key → same session; other key → 409', async () => {
     const key = crypto.randomUUID();
-    // An app from before 2026-12-19 still sends a limit: accepted, ignored, nothing held.
-    const created = (await start(alice, c1, key, { limit: { amount: 2_000_000 } }).expect(201)).body;
-    expect(created).toMatchObject({
-      status: 'authorized',
-      stationId,
-      connectorId: c1,
-      energyWh: 0,
-      cost: 0,
-      holdAmount: 0,
-    });
+    // The limit is gone from the contract (2026-12-25): sending it is a validation error.
+    expect((await start(alice, c1, key, { limit: { amount: 2_000_000 } }).expect(400)).body.code).toBe(
+      'validation_failed',
+    );
+    const created = (await start(alice, c1, key).expect(201)).body;
+    expect(created).toMatchObject({ status: 'authorized', stationId, connectorId: c1, energyWh: 0, cost: 0 });
+    expect(created).not.toHaveProperty('holdAmount');
     expect(await balance(account.wallet(aliceId))).toBe(1_000_000n);
     first = created.id;
     expect((await start(alice, c1, key).expect(201)).body.id).toBe(first);

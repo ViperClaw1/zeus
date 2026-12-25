@@ -48,7 +48,6 @@ export interface ChargingSession {
   powerW: number;
   socPercent: number | null;
   cost: number;
-  holdAmount: number;
   stopReason: string | null;
   receiptUrl: string | null;
   /** Admin's history of a client only (spec wallet-payments). */
@@ -396,7 +395,6 @@ export const toApi = (r: Row): ChargingSession => ({
   powerW: r.powerW,
   socPercent: r.socPercent,
   cost: Number(r.cost),
-  holdAmount: Number(r.holdAmount),
   stopReason: r.stopReason,
   receiptUrl: null,
   failureReason: r.failureReason,

@@ -6,7 +6,6 @@ import { type HistoryRow, PAGE, WalletRepository } from './wallet.repository';
 /** OpenAPI `Wallet`. */
 export interface Wallet {
   balance: number;
-  held: number;
 }
 
 /** OpenAPI `WalletTransaction`. */
@@ -25,8 +24,7 @@ export class WalletService {
   constructor(private readonly repo: WalletRepository) {}
 
   async wallet(userId: string): Promise<Wallet> {
-    const { wallet, hold } = await this.repo.balances(userId);
-    return { balance: Number(wallet), held: Number(hold) };
+    return { balance: Number(await this.repo.balance(userId)) };
   }
 
   async history(userId: string, cursor?: string): Promise<{ items: WalletTransaction[]; nextCursor: string | null }> {

@@ -27,8 +27,6 @@ abstract class _$ChargingSessionCWProxy {
 
   ChargingSession cost(int? cost);
 
-  ChargingSession holdAmount(int? holdAmount);
-
   ChargingSession stopReason(String? stopReason);
 
   ChargingSession receiptUrl(String? receiptUrl);
@@ -54,7 +52,6 @@ abstract class _$ChargingSessionCWProxy {
     int? powerW,
     int? socPercent,
     int? cost,
-    int? holdAmount,
     String? stopReason,
     String? receiptUrl,
     int? refunded,
@@ -100,9 +97,6 @@ class _$ChargingSessionCWProxyImpl implements _$ChargingSessionCWProxy {
   ChargingSession cost(int? cost) => this(cost: cost);
 
   @override
-  ChargingSession holdAmount(int? holdAmount) => this(holdAmount: holdAmount);
-
-  @override
   ChargingSession stopReason(String? stopReason) =>
       this(stopReason: stopReason);
 
@@ -135,7 +129,6 @@ class _$ChargingSessionCWProxyImpl implements _$ChargingSessionCWProxy {
     Object? powerW = const $CopyWithPlaceholder(),
     Object? socPercent = const $CopyWithPlaceholder(),
     Object? cost = const $CopyWithPlaceholder(),
-    Object? holdAmount = const $CopyWithPlaceholder(),
     Object? stopReason = const $CopyWithPlaceholder(),
     Object? receiptUrl = const $CopyWithPlaceholder(),
     Object? refunded = const $CopyWithPlaceholder(),
@@ -182,10 +175,6 @@ class _$ChargingSessionCWProxyImpl implements _$ChargingSessionCWProxy {
           ? _value.cost
           // ignore: cast_nullable_to_non_nullable
           : cost as int?,
-      holdAmount: holdAmount == const $CopyWithPlaceholder()
-          ? _value.holdAmount
-          // ignore: cast_nullable_to_non_nullable
-          : holdAmount as int?,
       stopReason: stopReason == const $CopyWithPlaceholder()
           ? _value.stopReason
           // ignore: cast_nullable_to_non_nullable
@@ -248,7 +237,6 @@ ChargingSession _$ChargingSessionFromJson(Map<String, dynamic> json) =>
         powerW: $checkedConvert('powerW', (v) => (v as num?)?.toInt()),
         socPercent: $checkedConvert('socPercent', (v) => (v as num?)?.toInt()),
         cost: $checkedConvert('cost', (v) => (v as num?)?.toInt()),
-        holdAmount: $checkedConvert('holdAmount', (v) => (v as num?)?.toInt()),
         stopReason: $checkedConvert('stopReason', (v) => v as String?),
         receiptUrl: $checkedConvert('receiptUrl', (v) => v as String?),
         refunded: $checkedConvert('refunded', (v) => (v as num?)?.toInt()),
@@ -269,7 +257,6 @@ Map<String, dynamic> _$ChargingSessionToJson(ChargingSession instance) =>
       'powerW': ?instance.powerW,
       'socPercent': ?instance.socPercent,
       'cost': ?instance.cost,
-      'holdAmount': ?instance.holdAmount,
       'stopReason': ?instance.stopReason,
       'receiptUrl': ?instance.receiptUrl,
       'refunded': ?instance.refunded,

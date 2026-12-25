@@ -28,7 +28,6 @@ Map<String, dynamic> update({
     'energyWh': energyWh,
     'powerW': 60000,
     'cost': 9750,
-    'holdAmount': 100000,
   },
 };
 

@@ -53,9 +53,9 @@ describe('/wallet (e2e)', () => {
 
   afterAll(() => app.close());
 
-  it('balance and held come from the ledger', async () => {
-    expect((await get(alice, '/wallet').expect(200)).body).toEqual({ balance: 430_000, held: 30_000 });
-    expect((await get(bob, '/wallet').expect(200)).body).toEqual({ balance: 7_000, held: 0 });
+  it('balance comes from the ledger; an old hold is not in it', async () => {
+    expect((await get(alice, '/wallet').expect(200)).body).toEqual({ balance: 430_000 });
+    expect((await get(bob, '/wallet').expect(200)).body).toEqual({ balance: 7_000 });
   });
 
   it('history: money changes only, newest first; a session is one charge, holds are not shown', async () => {

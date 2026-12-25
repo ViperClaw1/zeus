@@ -1932,12 +1932,6 @@ components:
       required: [connectorId]
       properties:
         connectorId: { type: string, format: uuid }
-        limit:
-          type: object
-          description: 'Устарело 2026-12-19: лимита нет, сервер принимает поле и не смотрит на него. Удалим, когда обновятся приложения'
-          properties:
-            amount: { $ref: '#/components/schemas/Money', minimum: 10000, description: 'Не меньше 10 000 тиын (100 ₸)' }
-            energyWh: { type: integer, minimum: 1000, maximum: 1000000 }
     SessionStatus:
       type: string
       enum: [pending, authorized, charging, stopping, completed, failed]
@@ -1955,10 +1949,9 @@ components:
         powerW: { type: integer }
         socPercent: { type: [integer, 'null'], minimum: 0, maximum: 100 }
         cost: { $ref: '#/components/schemas/Money' }
-        holdAmount: { $ref: '#/components/schemas/Money' }
         stopReason:
           type: [string, 'null']
-          description: 'Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`. `holdAmount` — всегда 0 у сессий с 2026-12-19 (холда нет)'
+          description: 'Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`'
         receiptUrl: { type: [string, 'null'], format: uri }
         refunded:
           allOf: [{ $ref: '#/components/schemas/Money' }]
@@ -2013,10 +2006,9 @@ components:
         nextCursor: { type: [string, 'null'] }
     Wallet:
       type: object
-      required: [balance, held]
+      required: [balance]
       properties:
         balance: { $ref: '#/components/schemas/Money' }
-        held: { $ref: '#/components/schemas/Money', description: 'Холд сессий до 2026-12-19; теперь 0' }
     WalletTransaction:
       type: object
       required: [id, type, amount, createdAt, sessionId, method]

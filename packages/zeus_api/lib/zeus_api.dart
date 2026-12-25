@@ -72,7 +72,6 @@ export 'package:zeus_api/src/model/session_client.dart';
 export 'package:zeus_api/src/model/session_page.dart';
 export 'package:zeus_api/src/model/session_status.dart';
 export 'package:zeus_api/src/model/start_session_request.dart';
-export 'package:zeus_api/src/model/start_session_request_limit.dart';
 export 'package:zeus_api/src/model/station.dart';
 export 'package:zeus_api/src/model/station_input.dart';
 export 'package:zeus_api/src/model/station_month.dart';

@@ -42,8 +42,6 @@ class AdminSession {
 
      this.cost,
 
-     this.holdAmount,
-
      this.stopReason,
 
      this.receiptUrl,
@@ -179,21 +177,7 @@ class AdminSession {
 
 
 
-      /// Сумма в тиынах (KZT × 100)
-          // minimum: 0
-  @JsonKey(
-    
-    name: r'holdAmount',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final int? holdAmount;
-
-
-
-      /// Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`. `holdAmount` — всегда 0 у сессий с 2026-12-19 (холда нет)
+      /// Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`
   @JsonKey(
     
     name: r'stopReason',
@@ -272,7 +256,6 @@ class AdminSession {
       other.powerW == powerW &&
       other.socPercent == socPercent &&
       other.cost == cost &&
-      other.holdAmount == holdAmount &&
       other.stopReason == stopReason &&
       other.receiptUrl == receiptUrl &&
       other.refunded == refunded &&
@@ -291,7 +274,6 @@ class AdminSession {
         powerW.hashCode +
         (socPercent == null ? 0 : socPercent.hashCode) +
         cost.hashCode +
-        holdAmount.hashCode +
         (stopReason == null ? 0 : stopReason.hashCode) +
         (receiptUrl == null ? 0 : receiptUrl.hashCode) +
         refunded.hashCode +

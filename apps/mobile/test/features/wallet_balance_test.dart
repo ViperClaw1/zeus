@@ -14,7 +14,7 @@ class _Wallet extends Fake implements api.WalletApi {
     ProgressCallback? onReceiveProgress,
   }) async => Response(
     requestOptions: RequestOptions(),
-    data: api.Wallet(balance: 300, held: 50000),
+    data: api.Wallet(balance: 300),
   );
 }
 

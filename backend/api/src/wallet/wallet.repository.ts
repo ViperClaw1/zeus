@@ -19,12 +19,11 @@ export interface HistoryRow {
 export class WalletRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async balances(userId: string): Promise<{ wallet: bigint; hold: bigint }> {
-    const [row] = await this.prisma.$queryRaw<{ wallet: bigint; hold: bigint }[]>`
-      SELECT COALESCE(SUM(amount) FILTER (WHERE account = ${account.wallet(userId)}), 0)::bigint AS wallet,
-             COALESCE(SUM(amount) FILTER (WHERE account = ${account.hold(userId)}), 0)::bigint AS hold
-      FROM ledger_entries WHERE account IN (${account.wallet(userId)}, ${account.hold(userId)})`;
-    return row ?? { wallet: 0n, hold: 0n };
+  async balance(userId: string): Promise<bigint> {
+    const [row] = await this.prisma.$queryRaw<{ wallet: bigint }[]>`
+      SELECT COALESCE(SUM(amount), 0)::bigint AS wallet
+      FROM ledger_entries WHERE account = ${account.wallet(userId)}`;
+    return row?.wallet ?? 0n;
   }
 
   /**

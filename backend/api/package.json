@@ -12,7 +12,9 @@
     "test": "jest",
     "test:e2e": "node --env-file-if-exists=../../.env node_modules/jest/bin/jest.js --config test/jest-e2e.config.js --runInBand",
     "preledger:grant": "pnpm build",
-    "ledger:grant": "node --env-file-if-exists=../../.env dist/ledger/grant.cli.js"
+    "ledger:grant": "node --env-file-if-exists=../../.env dist/ledger/grant.cli.js",
+    "preledger:reconcile": "pnpm build",
+    "ledger:reconcile": "node --env-file-if-exists=../../.env dist/payments/reconcile.cli.js"
   },
   "prisma": {
     "seed": "node --env-file-if-exists=../../.env -r ts-node/register prisma/seed.ts"

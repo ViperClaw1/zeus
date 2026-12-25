@@ -31,6 +31,8 @@ export type ChargeResult =
 export abstract class AcquirerProvider {
   abstract readonly name: string;
   abstract charge(req: ChargeRequest): Promise<ChargeResult>;
+  /** The payment's state at the acquirer, by our order id: reconciliation of a topup left `pending` (spec wallet-payments «Сверка»). */
+  abstract status(req: Pick<ChargeRequest, 'topupId' | 'amount'>): Promise<ChargeResult>;
 }
 
 /**
@@ -51,5 +53,10 @@ export class FakeAcquirer extends AcquirerProvider {
         ? { token: `fake-card-${randomUUID()}`, brand: 'visa', last4: '4242', bankName: null }
         : undefined;
     return { status: 'succeeded', providerRef, ...(card ? { card } : {}) };
+  }
+
+  /** Whatever charge() would have answered; a card is not saved on this path. */
+  status(req: Pick<ChargeRequest, 'topupId' | 'amount'>): Promise<ChargeResult> {
+    return this.charge({ ...req, saveCard: false });
   }
 }

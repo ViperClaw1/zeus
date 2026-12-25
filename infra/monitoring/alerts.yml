@@ -26,6 +26,12 @@ groups:
         expr: zeus_fiscal_receipts_missing{state="stuck"} > 0
         annotations:
           summary: 'Чек не выдан после всех попыток: {{ $value }} зарядок, нужен ручной разбор (runbooks/payments-reconciliation.md)'
+      # `unbalanced` is left to LedgerImbalance: a past transaction cannot be undone, only compensated.
+      - alert: PaymentsMismatch
+        expr: zeus_payments_mismatch{kind!="unbalanced"} > 0
+        for: 10m
+        annotations:
+          summary: 'Сверка платежей: {{ $labels.kind }} — {{ $value }} шт. (runbooks/payments-reconciliation.md)'
       - alert: OcppCommandsFailing
         expr: increase(zeus_ocpp_command_results_total{status="Failed"}[15m]) > 3
         annotations:

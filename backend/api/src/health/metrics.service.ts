@@ -3,6 +3,7 @@ import type Redis from 'ioredis';
 import { MAX_ATTEMPTS } from '../fiscal/providers/fiscal.provider';
 import { HealthRepository } from './health.repository';
 import { REDIS } from '../infra/infra.module';
+import { ReconcileService } from '../payments/reconcile.service';
 
 /** Stream → consumer group whose backlog is watched (ADR-0012). */
 const GROUPS: [stream: string, group: string][] = [
@@ -23,15 +24,17 @@ export class MetricsService {
   constructor(
     private readonly db: HealthRepository,
     @Inject(REDIS) private readonly redis: Redis,
+    private readonly reconcile: ReconcileService,
   ) {}
 
   async render(now = new Date()): Promise<string> {
-    const [stations, active, ledger, backlog, receipts] = await Promise.all([
+    const [stations, active, ledger, backlog, receipts, mismatches] = await Promise.all([
       this.db.stations(),
       this.db.activeSessions(),
       this.db.ledgerSum(),
       Promise.all(GROUPS.map(([s, g]) => this.backlog(s, g))),
       this.db.receipts(MAX_ATTEMPTS),
+      this.reconcile.counts(now),
     ]);
     const state = (s: (typeof stations)[number]) => (!s.enabled ? 'disabled' : s.online ? 'online' : 'offline');
     const states = ['online', 'offline', 'disabled'].map((k): Sample => [
@@ -55,6 +58,11 @@ export class MetricsService {
         ['state="pending"', receipts.pending],
         ['state="stuck"', receipts.stuck],
       ]),
+      gauge(
+        'zeus_payments_mismatch',
+        'Payments the reconciliation finds wrong, by kind (runbooks/payments-reconciliation.md).',
+        Object.entries(mismatches).map(([kind, n]): Sample => [`kind="${kind}"`, n]),
+      ),
     ].join('');
   }
 

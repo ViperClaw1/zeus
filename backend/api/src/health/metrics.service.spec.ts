@@ -1,4 +1,5 @@
 import type Redis from 'ioredis';
+import type { ReconcileService } from '../payments/reconcile.service';
 import type { HealthRepository } from './health.repository';
 import { MetricsService } from './metrics.service';
 
@@ -24,9 +25,12 @@ describe('MetricsService', () => {
       ];
     },
   } as unknown as Redis;
+  const reconcile = {
+    counts: async () => ({ unbalanced: 0, topup_pending: 2, topup_unposted: 0, kaspi_unposted: 1 }),
+  } as unknown as ReconcileService;
 
   it('renders states, offline age, sessions, ledger sum and backlog', async () => {
-    const text = await new MetricsService(db, redis).render(now);
+    const text = await new MetricsService(db, redis, reconcile).render(now);
     expect(text).toContain('zeus_stations{state="online"} 1\n');
     expect(text).toContain('zeus_stations{state="offline"} 2\n');
     expect(text).toContain('zeus_stations{state="disabled"} 1\n');
@@ -41,5 +45,7 @@ describe('MetricsService', () => {
     expect(text).toContain('# TYPE zeus_station_offline_seconds gauge\n');
     expect(text).toContain('zeus_fiscal_receipts_missing{state="pending"} 4\n');
     expect(text).toContain('zeus_fiscal_receipts_missing{state="stuck"} 1\n');
+    expect(text).toContain('zeus_payments_mismatch{kind="topup_pending"} 2\n');
+    expect(text).toContain('zeus_payments_mismatch{kind="unbalanced"} 0\n');
   });
 });

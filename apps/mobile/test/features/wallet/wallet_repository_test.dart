@@ -10,6 +10,7 @@ void main() {
         'createdAt': '2026-12-14T09:05:00Z',
         'sessionId': null,
         'method': null,
+        'receiptUrl': null,
         ...json,
       });
 

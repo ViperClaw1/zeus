@@ -5,7 +5,7 @@ import { ProblemException } from '../common/problem';
 import { LedgerService } from '../ledger/ledger.service';
 import { topup as topupEntries } from '../ledger/postings';
 import { TOPUP_MAX, TOPUP_MIN, type TopupInputDto } from './dto/topup-input.dto';
-import { AcquirerProvider } from './providers/acquirer.provider';
+import { AcquirerProvider, type ChargeResult } from './providers/acquirer.provider';
 import { TopupsRepository } from './topups.repository';
 
 /** OpenAPI `Topup`. */
@@ -63,11 +63,17 @@ export class TopupsService {
       ...(card ? { cardToken: card.token } : {}),
       saveCard,
     });
-    const entries = topupEntries(userId, opened.amount, 'acquirer');
-    const done = await this.repo.complete(opened, outcome, (tx) =>
-      this.ledger.post({ idempotencyKey: topupKey(opened.id), kind: 'topup', entries }, tx),
-    );
-    return toApi(done);
+    return toApi(await this.settle(opened, outcome));
+  }
+
+  /** The acquirer's outcome → the row; `succeeded` posts the money once (also from reconciliation). */
+  settle(row: Row, outcome: ChargeResult): Promise<Row> {
+    return this.repo.complete(row, outcome, (tx) => {
+      // The user was deleted meanwhile: nobody to credit, the row stays `pending` in the reconciliation report.
+      if (!row.userId) throw new Error(`topup ${row.id} has no user`);
+      const entries = topupEntries(row.userId, row.amount, 'acquirer');
+      return this.ledger.post({ idempotencyKey: topupKey(row.id), kind: 'topup', entries }, tx);
+    });
   }
 
   /** Range, own card, configured acquirer — before any row is written. */

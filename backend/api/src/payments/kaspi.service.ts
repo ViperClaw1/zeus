@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { KaspiPayment } from '@prisma/client';
+import { tenge } from '../common/xlsx';
 import { LedgerService } from '../ledger/ledger.service';
 import { topup } from '../ledger/postings';
 import { TOPUP_MAX, TOPUP_MIN } from './dto/topup-input.dto';
@@ -88,10 +89,6 @@ export function tiyn(sum: string): bigint | null {
   const m = SUM.exec(sum);
   if (!m) return null;
   return BigInt(m[1]!) * 100n + BigInt((m[2] ?? '0').padEnd(2, '0'));
-}
-
-export function tenge(amount: bigint): string {
-  return `${amount / 100n}.${(amount % 100n).toString().padStart(2, '0')}`;
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');

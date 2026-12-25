@@ -13,6 +13,7 @@ describe('MetricsService', () => {
     ],
     activeSessions: async () => 2,
     ledgerSum: async () => -5n,
+    receipts: async () => ({ pending: 4, stuck: 1 }),
   } as unknown as HealthRepository;
   const redis = {
     xinfo: async (_: string, stream: string) => {
@@ -38,5 +39,7 @@ describe('MetricsService', () => {
     expect(text).toContain('zeus_stream_backlog{stream="ocpp.command-results",group="api"} 3\n');
     expect(text).toContain('zeus_stream_backlog{stream="ocpp.commands",group="csms"} 0\n');
     expect(text).toContain('# TYPE zeus_station_offline_seconds gauge\n');
+    expect(text).toContain('zeus_fiscal_receipts_missing{state="pending"} 4\n');
+    expect(text).toContain('zeus_fiscal_receipts_missing{state="stuck"} 1\n');
   });
 });

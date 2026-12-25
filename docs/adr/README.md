@@ -22,3 +22,4 @@
 | [0016](0016-xlsx-reports.md) | Отчёты Excel: свой писатель XLSX на fflate | Proposed |
 | [0017](0017-monitoring.md) | Мониторинг: Prometheus, Grafana, Alertmanager на VPS, алерты в Telegram | Proposed |
 | [0018](0018-payment-provider.md) | Эквайер за интерфейсом `AcquirerProvider`, тестовый эквайер до договора | Proposed |
+| [0019](0019-fiscal-receipts.md) | Фискальные чеки за `FiscalProvider`, выдача обходом оплаченных сессий | Proposed |

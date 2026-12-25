@@ -16,6 +16,7 @@ export interface WalletTransaction {
   createdAt: string;
   sessionId: string | null;
   method: 'kaspi' | 'card' | null;
+  receiptUrl: string | null;
 }
 
 /** Spec wallet-payments: balance and history straight from the ledger, no cached balance. */
@@ -47,5 +48,6 @@ export function toApi(r: HistoryRow): WalletTransaction {
     createdAt: r.createdAt.toISOString(),
     sessionId: type === 'charging' ? (session?.[1] ?? null) : null,
     method: type !== 'topup' ? null : r.idempotencyKey.startsWith('kaspi:') ? 'kaspi' : 'card',
+    receiptUrl: type === 'charging' ? r.receiptUrl : null,
   };
 }

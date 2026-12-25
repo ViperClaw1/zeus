@@ -187,6 +187,7 @@ class ChargingSession {
 
 
 
+      /// Фискальный чек оплаченной зарядки (страница ОФД); null — пока не выдан или зарядка бесплатна
   @JsonKey(
     
     name: r'receiptUrl',

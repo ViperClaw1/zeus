@@ -18,6 +18,10 @@ export interface Env {
   acquirer: 'fake' | undefined;
   /** IPs Kaspi calls GET /payments/kaspi from (protocol: 194.187.247.152); empty → every call is 403. */
   kaspiAllowedIps: string[];
+  /** Fiscal receipts; `undefined` → none issued (paid sessions wait). `fake` — dev/staging only (ADR-0019). */
+  fiscal: 'fake' | undefined;
+  /** The API as clients reach it (`https://<domain>/api` behind Caddy): absolute links the API hands out. */
+  publicApiUrl: string;
 }
 
 export interface FcmEnv {
@@ -64,11 +68,13 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
     },
     s3: loadS3(source),
     fcm: loadFcm(source),
-    acquirer: loadAcquirer(source['PAYMENTS_ACQUIRER']),
+    acquirer: onlyFake('PAYMENTS_ACQUIRER', source['PAYMENTS_ACQUIRER'], 'the acquirer contract (ADR-0018)'),
     kaspiAllowedIps: (source['KASPI_ALLOWED_IPS'] ?? '')
       .split(',')
       .map((ip) => ip.trim())
       .filter(Boolean),
+    fiscal: onlyFake('FISCAL_PROVIDER', source['FISCAL_PROVIDER'], 'the fiscal contract (ADR-0019)'),
+    publicApiUrl: (source['PUBLIC_API_URL'] ?? `http://localhost:${source['PORT'] ?? 3000}`).replace(/\/$/, ''),
   };
 
   if (missing.length) throw new Error(`Missing env: ${missing.join(', ')}`);
@@ -86,6 +92,7 @@ function assertProduction(env: Env): void {
   if (!env.s3) throw new Error('S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY are required in production');
   if (!env.authCookie.secure) throw new Error('AUTH_COOKIE_SECURE=false is forbidden in production (ADR-0015)');
   if (env.acquirer === 'fake') throw new Error('PAYMENTS_ACQUIRER=fake is forbidden in production (ADR-0018)');
+  if (env.fiscal === 'fake') throw new Error('FISCAL_PROVIDER=fake is forbidden in production (ADR-0019)');
 }
 
 function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
@@ -104,10 +111,11 @@ function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
   };
 }
 
-function loadAcquirer(value: string | undefined): Env['acquirer'] {
+/** Providers without a contract yet: unset or `fake`, anything else is a typo. */
+function onlyFake(name: string, value: string | undefined, until: string): 'fake' | undefined {
   if (!value) return undefined;
   if (value === 'fake') return value;
-  throw new Error(`PAYMENTS_ACQUIRER=${value}: only "fake" exists until the acquirer contract (ADR-0018)`);
+  throw new Error(`${name}=${value}: only "fake" exists until ${until}`);
 }
 
 function loadFcm(source: NodeJS.ProcessEnv): FcmEnv | undefined {

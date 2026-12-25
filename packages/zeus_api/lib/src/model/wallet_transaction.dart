@@ -31,6 +31,8 @@ class WalletTransaction {
     required  this.sessionId,
 
     required  this.method,
+
+    required  this.receiptUrl,
   });
 
   @JsonKey(
@@ -109,6 +111,19 @@ class WalletTransaction {
 
 
 
+      /// Фискальный чек зарядки — для `charging`; null, пока чек не выдан (обычно ≤ 1 мин)
+  @JsonKey(
+    
+    name: r'receiptUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? receiptUrl;
+
+
+
 
 
     @override
@@ -118,7 +133,8 @@ class WalletTransaction {
       other.amount == amount &&
       other.createdAt == createdAt &&
       other.sessionId == sessionId &&
-      other.method == method;
+      other.method == method &&
+      other.receiptUrl == receiptUrl;
 
     @override
     int get hashCode =>
@@ -127,7 +143,8 @@ class WalletTransaction {
         amount.hashCode +
         createdAt.hashCode +
         (sessionId == null ? 0 : sessionId.hashCode) +
-        (method == null ? 0 : method.hashCode);
+        (method == null ? 0 : method.hashCode) +
+        (receiptUrl == null ? 0 : receiptUrl.hashCode);
 
   factory WalletTransaction.fromJson(Map<String, dynamic> json) => _$WalletTransactionFromJson(json);
 

@@ -226,6 +226,13 @@ model ChargingSession {
   stopReason        String?         @map("stop_reason")
   /// Paid from the wallet (key `session:<id>:settle`); NULL = pending, the sweep retries.
   settledAt         DateTime?       @map("settled_at") @db.Timestamptz
+  /// Fiscal receipt (spec wallet-payments «Фискальный чек»): paid sessions get one; NULL url = not yet issued.
+  receiptNumber     String?         @map("receipt_number")
+  receiptUrl        String?         @map("receipt_url")
+  /// Fiscal sweep bookkeeping: tries so far, last try, last provider error.
+  receiptAttempts   Int             @default(0) @map("receipt_attempts")
+  receiptTriedAt    DateTime?       @map("receipt_tried_at") @db.Timestamptz
+  receiptError      String?         @map("receipt_error")
   failureReason     String?         @map("failure_reason")
   startedAt         DateTime        @default(now()) @map("started_at") @db.Timestamptz
   endedAt           DateTime?       @map("ended_at") @db.Timestamptz

@@ -19,6 +19,8 @@ abstract class _$WalletTransactionCWProxy {
 
   WalletTransaction method(WalletTransactionMethodEnum? method);
 
+  WalletTransaction receiptUrl(String? receiptUrl);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `WalletTransaction(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -32,6 +34,7 @@ abstract class _$WalletTransactionCWProxy {
     DateTime createdAt,
     String? sessionId,
     WalletTransactionMethodEnum? method,
+    String? receiptUrl,
   });
 }
 
@@ -61,6 +64,10 @@ class _$WalletTransactionCWProxyImpl implements _$WalletTransactionCWProxy {
       this(method: method);
 
   @override
+  WalletTransaction receiptUrl(String? receiptUrl) =>
+      this(receiptUrl: receiptUrl);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `WalletTransaction(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -74,6 +81,7 @@ class _$WalletTransactionCWProxyImpl implements _$WalletTransactionCWProxy {
     Object? createdAt = const $CopyWithPlaceholder(),
     Object? sessionId = const $CopyWithPlaceholder(),
     Object? method = const $CopyWithPlaceholder(),
+    Object? receiptUrl = const $CopyWithPlaceholder(),
   }) {
     return WalletTransaction(
       id: id == const $CopyWithPlaceholder()
@@ -100,6 +108,10 @@ class _$WalletTransactionCWProxyImpl implements _$WalletTransactionCWProxy {
           ? _value.method
           // ignore: cast_nullable_to_non_nullable
           : method as WalletTransactionMethodEnum?,
+      receiptUrl: receiptUrl == const $CopyWithPlaceholder()
+          ? _value.receiptUrl
+          // ignore: cast_nullable_to_non_nullable
+          : receiptUrl as String?,
     );
   }
 }
@@ -126,6 +138,7 @@ WalletTransaction _$WalletTransactionFromJson(Map<String, dynamic> json) =>
           'createdAt',
           'sessionId',
           'method',
+          'receiptUrl',
         ],
       );
       final val = WalletTransaction(
@@ -144,6 +157,7 @@ WalletTransaction _$WalletTransactionFromJson(Map<String, dynamic> json) =>
           'method',
           (v) => $enumDecodeNullable(_$WalletTransactionMethodEnumEnumMap, v),
         ),
+        receiptUrl: $checkedConvert('receiptUrl', (v) => v as String?),
       );
       return val;
     });
@@ -156,6 +170,7 @@ Map<String, dynamic> _$WalletTransactionToJson(WalletTransaction instance) =>
       'createdAt': instance.createdAt.toIso8601String(),
       'sessionId': instance.sessionId,
       'method': _$WalletTransactionMethodEnumEnumMap[instance.method],
+      'receiptUrl': instance.receiptUrl,
     };
 
 const _$WalletTransactionTypeEnumEnumMap = {

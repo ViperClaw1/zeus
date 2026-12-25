@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type Redis from 'ioredis';
+import { MAX_ATTEMPTS } from '../fiscal/providers/fiscal.provider';
 import { HealthRepository } from './health.repository';
 import { REDIS } from '../infra/infra.module';
 
@@ -25,11 +26,12 @@ export class MetricsService {
   ) {}
 
   async render(now = new Date()): Promise<string> {
-    const [stations, active, ledger, backlog] = await Promise.all([
+    const [stations, active, ledger, backlog, receipts] = await Promise.all([
       this.db.stations(),
       this.db.activeSessions(),
       this.db.ledgerSum(),
       Promise.all(GROUPS.map(([s, g]) => this.backlog(s, g))),
+      this.db.receipts(MAX_ATTEMPTS),
     ]);
     const state = (s: (typeof stations)[number]) => (!s.enabled ? 'disabled' : s.online ? 'online' : 'offline');
     const states = ['online', 'offline', 'disabled'].map((k): Sample => [
@@ -49,6 +51,10 @@ export class MetricsService {
         'Stream entries not yet acknowledged by the group.',
         GROUPS.map(([s, g], i): Sample => [`stream="${s}",group="${g}"`, backlog[i]!]),
       ),
+      gauge('zeus_fiscal_receipts_missing', 'Paid sessions without a fiscal receipt.', [
+        ['state="pending"', receipts.pending],
+        ['state="stuck"', receipts.stuck],
+      ]),
     ].join('');
   }
 

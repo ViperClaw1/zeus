@@ -2,7 +2,7 @@ import type { KaspiPayment, Prisma } from '@prisma/client';
 import type { LedgerService } from '../ledger/ledger.service';
 import { toXml } from './kaspi.controller';
 import type { KaspiRepository } from './kaspi.repository';
-import { KaspiService, tenge, tiyn } from './kaspi.service';
+import { KaspiService, tiyn } from './kaspi.service';
 
 const USER = '11111111-1111-4111-8111-111111111111';
 const PHONE = '77001234567';
@@ -100,7 +100,6 @@ describe('KaspiService (spec wallet-payments «Kaspi»)', () => {
     expect(tiyn('0.5')).toBe(50n);
     expect(tiyn('123')).toBe(12_300n);
     expect(tiyn('1.234')).toBeNull();
-    expect(tenge(50_005n)).toBe('500.05');
   });
 
   it('XML: protocol elements in order, missing ones left out, text escaped', () => {

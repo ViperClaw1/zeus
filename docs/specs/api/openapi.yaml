@@ -449,6 +449,25 @@ paths:
             application/xml:
               schema: { type: string }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /test-receipts/{sessionId}:
+    get:
+      tags: [payments]
+      operationId: getTestReceipt
+      summary: Тестовый чек (dev/staging)
+      description: |
+        Страница, на которую ведёт `receiptUrl` при тестовом фискальном провайдере (`FISCAL_PROVIDER=fake`, ADR-0019):
+        станция, дата, энергия, тариф, сумма и пометка «не фискальный документ». Без авторизации, как страница ОФД;
+        персональных данных нет. С настоящим провайдером — 404, `receiptUrl` ведёт на страницу ОФД.
+      security: []
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: HTML-страница чека
+          content:
+            text/html:
+              schema: { type: string }
+        '404': { $ref: '#/components/responses/NotFound' }
   /partner/stations:
     get:
       tags: [partner]
@@ -1973,7 +1992,10 @@ components:
         stopReason:
           type: [string, 'null']
           description: 'Остановлена системой: `low_balance` — на балансе осталось около 100 ₸, `battery_full` — батарея 100%; у старых сессий — `limit_reached`'
-        receiptUrl: { type: [string, 'null'], format: uri }
+        receiptUrl:
+          type: [string, 'null']
+          format: uri
+          description: Фискальный чек оплаченной зарядки (страница ОФД); null — пока не выдан или зарядка бесплатна
         refunded:
           allOf: [{ $ref: '#/components/schemas/Money' }]
           description: Сколько уже вернули вручную; только в истории зарядок пользователя в админке
@@ -2032,7 +2054,7 @@ components:
         balance: { $ref: '#/components/schemas/Money' }
     WalletTransaction:
       type: object
-      required: [id, type, amount, createdAt, sessionId, method]
+      required: [id, type, amount, createdAt, sessionId, method, receiptUrl]
       properties:
         id: { type: string, format: uuid }
         type:
@@ -2043,6 +2065,10 @@ components:
         createdAt: { type: string, format: date-time }
         sessionId: { type: [string, 'null'], format: uuid, description: Зарядка — для `charging` }
         method: { type: [string, 'null'], enum: [kaspi, card, null], description: Способ — для `topup` }
+        receiptUrl:
+          type: [string, 'null']
+          format: uri
+          description: Фискальный чек зарядки — для `charging`; null, пока чек не выдан (обычно ≤ 1 мин)
     TopupInput:
       type: object
       required: [amount]

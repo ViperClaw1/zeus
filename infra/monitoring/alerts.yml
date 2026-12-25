@@ -17,6 +17,15 @@ groups:
         for: 5m
         annotations:
           summary: 'Очередь {{ $labels.stream }} ({{ $labels.group }}): {{ $value }} необработанных'
+      - alert: FiscalQueueBacklog
+        expr: zeus_fiscal_receipts_missing{state="pending"} > 50
+        for: 15m
+        annotations:
+          summary: 'Без фискального чека {{ $value }} оплаченных зарядок: провайдер чеков не отвечает (runbooks/payments-reconciliation.md)'
+      - alert: FiscalReceiptStuck
+        expr: zeus_fiscal_receipts_missing{state="stuck"} > 0
+        annotations:
+          summary: 'Чек не выдан после всех попыток: {{ $value }} зарядок, нужен ручной разбор (runbooks/payments-reconciliation.md)'
       - alert: OcppCommandsFailing
         expr: increase(zeus_ocpp_command_results_total{status="Failed"}[15m]) > 3
         annotations:

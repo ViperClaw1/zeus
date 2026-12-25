@@ -396,6 +396,6 @@ export const toApi = (r: Row): ChargingSession => ({
   socPercent: r.socPercent,
   cost: Number(r.cost),
   stopReason: r.stopReason,
-  receiptUrl: null,
+  receiptUrl: r.receiptUrl,
   failureReason: r.failureReason,
 });

@@ -58,6 +58,17 @@ describe('loadEnv', () => {
       PAYMENTS_ACQUIRER: 'fake',
     };
     expect(() => loadEnv(prod)).toThrow(/PAYMENTS_ACQUIRER=fake/);
+    expect(() => loadEnv({ ...prod, PAYMENTS_ACQUIRER: undefined, FISCAL_PROVIDER: 'fake' })).toThrow(
+      /FISCAL_PROVIDER=fake/,
+    );
+  });
+
+  it('fiscal: none by default, fake outside production, unknown refused; public API URL defaults to localhost', () => {
+    expect(loadEnv(base).fiscal).toBeUndefined();
+    expect(loadEnv({ ...base, FISCAL_PROVIDER: 'fake' }).fiscal).toBe('fake');
+    expect(() => loadEnv({ ...base, FISCAL_PROVIDER: 'webkassa' })).toThrow(/FISCAL_PROVIDER=webkassa/);
+    expect(loadEnv(base).publicApiUrl).toBe('http://localhost:3000');
+    expect(loadEnv({ ...base, PUBLIC_API_URL: 'https://zeus.kz/api/' }).publicApiUrl).toBe('https://zeus.kz/api');
   });
 
   it('S3: optional outside production, defaults bucket and public URL', () => {

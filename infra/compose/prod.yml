@@ -32,6 +32,8 @@ services:
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: zeus-media # also in the Caddyfile
       S3_PUBLIC_URL: 'https://${DOMAIN}/media'
+      # Absolute links the API hands out (test receipts, ADR-0019): the API as clients see it behind Caddy.
+      PUBLIC_API_URL: 'https://${DOMAIN}/api'
     depends_on: [postgres, redis]
     deploy: { resources: { limits: { memory: 320m } } }
   csms:

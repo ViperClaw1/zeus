@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:zeus_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
+import 'package:zeus_api/src/model/problem.dart';
 
 class PaymentsApi {
 
@@ -17,14 +18,14 @@ class PaymentsApi {
   const PaymentsApi(this._dio);
 
   /// Протокол поставщика Kaspi (check / pay)
-  /// 
+  /// Вызывает Kaspi.kz, не приложение. Протокол — «Протокол взаимодействия АО «KaspiBank» с Компаниями поставщиками услуг». Ответ всегда HTTP 200 с кодом &#x60;result&#x60;: 0 — счёт найден / платёж зачислен, 1 — абонент не найден, 5 — другая ошибка (сумма вне 100–200 000 ₸, неверные параметры). Повтор &#x60;pay&#x60; с тем же &#x60;txn_id&#x60; — ответ первого &#x60;pay&#x60;. Дополнительные параметры &#x60;data1…dataN&#x60; допускаются и не читаются. Сбой сервера — 5xx: для Kaspi это «нет ответа». 
   ///
   /// Parameters:
   /// * [command] 
-  /// * [txnId] 
-  /// * [account] 
-  /// * [sum] 
-  /// * [txnDate] 
+  /// * [txnId] - Номер запроса в Kaspi, до 18 цифр
+  /// * [account] - Телефон клиента без «+» (регулярное выражение, которое даём Kaspi)
+  /// * [sum] - Тенге с точкой, «500.00»; в `check` — заглушка, не проверяется
+  /// * [txnDate] - Только `pay` — дата учёта платежа в Kaspi, ГГГГММДДЧЧММСС
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request

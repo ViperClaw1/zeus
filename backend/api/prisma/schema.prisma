@@ -37,6 +37,7 @@ model User {
   profile       PartnerProfile?
   documents     PartnerDocument[]
   topups        Topup[]
+  kaspiPayments KaspiPayment[]
   cards         SavedCard[]
   tickets       SupportTicket[]
 
@@ -372,6 +373,25 @@ model SavedCard {
 
   @@index([userId, createdAt])
   @@map("saved_cards")
+}
+
+/// Kaspi `pay` accepted (spec wallet-payments «Kaspi»): one row per Kaspi `txn_id`, a repeat answers from it.
+model KaspiPayment {
+  /// Our payment number: `prv_txn` in the answer to Kaspi.
+  id        BigInt   @id @default(autoincrement())
+  txnId     String   @unique @map("txn_id")
+  /// Null after the user is deleted: the row stays for reconciliation with Kaspi.
+  userId    String?  @map("user_id") @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// `account` as Kaspi sent it (the client's phone without +).
+  account   String
+  /// Tiyn, ADR-0007.
+  amount    BigInt
+  /// Kaspi's accounting date `txn_date`, YYYYMMDDHHMMSS as sent: reconciliation goes by it.
+  txnDate   String   @map("txn_date")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("kaspi_payments")
 }
 
 /// Monthly station expense by item (spec partner-mode «Opex»). Tiyn; `month` = first day (Asia/Almaty month).

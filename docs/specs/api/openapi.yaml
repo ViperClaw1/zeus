@@ -414,20 +414,41 @@ paths:
       tags: [payments]
       operationId: kaspiProviderProtocol
       summary: Протокол поставщика Kaspi (check / pay)
+      description: |
+        Вызывает Kaspi.kz, не приложение. Протокол — «Протокол взаимодействия АО «KaspiBank» с Компаниями поставщиками услуг».
+        Ответ всегда HTTP 200 с кодом `result`: 0 — счёт найден / платёж зачислен, 1 — абонент не найден,
+        5 — другая ошибка (сумма вне 100–200 000 ₸, неверные параметры). Повтор `pay` с тем же `txn_id` — ответ первого `pay`.
+        Дополнительные параметры `data1…dataN` допускаются и не читаются. Сбой сервера — 5xx: для Kaspi это «нет ответа».
       security:
         - kaspiIpAllowlist: []
       parameters:
         - { name: command, in: query, required: true, schema: { type: string, enum: [check, pay] } }
-        - { name: txn_id, in: query, required: true, schema: { type: string } }
-        - { name: account, in: query, required: true, schema: { type: string } }
-        - { name: sum, in: query, schema: { type: string } }
-        - { name: txn_date, in: query, schema: { type: string } }
+        - name: txn_id
+          in: query
+          required: true
+          description: Номер запроса в Kaspi, до 18 цифр
+          schema: { type: string, pattern: '^\d{1,18}$' }
+        - name: account
+          in: query
+          required: true
+          description: Телефон клиента без «+» (регулярное выражение, которое даём Kaspi)
+          schema: { type: string, pattern: '^(7\d{10}|996\d{9})$' }
+        - name: sum
+          in: query
+          description: Тенге с точкой, «500.00»; в `check` — заглушка, не проверяется
+          schema: { type: string }
+        - name: txn_date
+          in: query
+          description: Только `pay` — дата учёта платежа в Kaspi, ГГГГММДДЧЧММСС
+          schema: { type: string }
       responses:
         '200':
-          description: Ответ по протоколу Kaspi (формат — по документации Kaspi)
+          description: |
+            `<response>` с `txn_id`, `prv_txn` (только `pay`: наш номер платежа), `sum` (только `pay`), `result`, `comment`
           content:
             application/xml:
               schema: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /partner/stations:
     get:
       tags: [partner]

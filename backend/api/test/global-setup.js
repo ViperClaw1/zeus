@@ -14,6 +14,7 @@ module.exports = async () => {
   process.env.OTP_TEST_MODE = 'true';
   process.env.NODE_ENV = 'test';
   process.env.PAYMENTS_ACQUIRER = 'fake'; // never a real acquirer from tests (ADR-0018)
+  process.env.KASPI_ALLOWED_IPS = '127.0.0.1,::1'; // supertest calls from loopback; Kaspi's IP in prod
   // Never real pushes from tests, even with FCM keys in .env: the fake provider records them.
   for (const k of ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY']) delete process.env[k];
 

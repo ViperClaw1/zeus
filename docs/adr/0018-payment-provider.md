@@ -27,4 +27,5 @@
 
 - Проще: F делает шторку пополнения на staging-API; подключение реального эквайера — новый класс `AcquirerProvider` + `POST /payments/acquirer/webhook` (подпись), контракт и приложение не меняются.
 - Долг: если `charge` упал по сети, строка остаётся `pending` — её закроет сверка с эквайером (Н8); пока на тестовом эквайере это невозможно.
-- Сделать: `PAYMENTS_ACQUIRER=fake` в env staging; e2e выставляют его в `test/global-setup.js`. Kaspi `check`/`pay` — следующим шагом в том же модуле (ключ `kaspi:<txn_id>`).
+- Сделать: `PAYMENTS_ACQUIRER=fake` в env staging; e2e выставляют его в `test/global-setup.js`.
+- Kaspi (2026-12-25): провайдер-интерфейс не нужен — по протоколу поставщика сервер у нас, Kaspi сам вызывает `GET /payments/kaspi`. Тестового Kaspi нет: на dev/staging его запросы шлёт `curl` с IP из `KASPI_ALLOWED_IPS` ([wallet-payments](../specs/wallet-payments.md#kaspi-check--pay-b-сделано-2026-12-25)).

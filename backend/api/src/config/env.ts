@@ -16,6 +16,8 @@ export interface Env {
   fcm: FcmEnv | undefined;
   /** Card top-ups; `undefined` → POST /wallet/topups answers 503. `fake` — dev/staging only (ADR-0018). */
   acquirer: 'fake' | undefined;
+  /** IPs Kaspi calls GET /payments/kaspi from (protocol: 194.187.247.152); empty → every call is 403. */
+  kaspiAllowedIps: string[];
 }
 
 export interface FcmEnv {
@@ -63,6 +65,10 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
     s3: loadS3(source),
     fcm: loadFcm(source),
     acquirer: loadAcquirer(source['PAYMENTS_ACQUIRER']),
+    kaspiAllowedIps: (source['KASPI_ALLOWED_IPS'] ?? '')
+      .split(',')
+      .map((ip) => ip.trim())
+      .filter(Boolean),
   };
 
   if (missing.length) throw new Error(`Missing env: ${missing.join(', ')}`);

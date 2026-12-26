@@ -22,7 +22,9 @@ class PushDevices {
   Future<void> register(String token) => _api.registerDevice(
     deviceRegistration: api.DeviceRegistration(
       token: token,
-      platform: api.DeviceRegistrationPlatformEnum.android,
+      platform: defaultTargetPlatform == TargetPlatform.iOS
+          ? api.DeviceRegistrationPlatformEnum.ios
+          : api.DeviceRegistrationPlatformEnum.android,
     ),
   );
 

@@ -1,0 +1,15 @@
+/* Push texts: the server sends only the keys push_<type>_title / _body (spec notifications). */
+"push_charging_started_title" = "Зарядтау басталды";
+"push_charging_started_body" = "Барысын қолданбадан бақылаңыз";
+"push_charging_low_balance_title" = "Баланс таусылып жатыр";
+"push_charging_low_balance_body" = "Зарядтау тоқтатылды: баланста шамамен 100 ₸ қалды";
+"push_charging_completed_title" = "Зарядтау аяқталды";
+"push_charging_completed_body" = "Қорытындысын қараңыз: энергия, уақыт және сома";
+"push_charging_failed_title" = "Зарядтау үзілді";
+"push_charging_failed_body" = "Станциямен байланыс үзілді. Толығырақ ашыңыз";
+"push_support_reply_title" = "Қолдау жауабы";
+"push_support_reply_body" = "Оператор чатта жауап берді. Оқу үшін ашыңыз";
+"push_payment_failed_title" = "Төлем өтпеді";
+"push_payment_failed_body" = "Баланс толықтырылмады. Қайталап көріңіз";
+"push_station_offline_title" = "Станция офлайн";
+"push_station_offline_body" = "5 минуттан астам байланыс жоқ. Станцияны тексеріңіз";

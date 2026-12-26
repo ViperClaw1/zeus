@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zeus_api/zeus_api.dart' as api;
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/push/push_controller.dart';
 import 'package:zeus_mobile/app/push/push_messaging.dart';
@@ -51,6 +55,22 @@ class _FakeDevices implements PushDevices {
     if (offline) throw const NetworkFailure();
   }
 }
+
+class _UsersApi implements api.UsersApi {
+  api.DeviceRegistration? sent;
+
+  @override
+  dynamic noSuchMethod(Invocation i) {
+    sent = i.namedArguments[#deviceRegistration] as api.DeviceRegistration;
+    return Future.value(Response<void>(requestOptions: RequestOptions()));
+  }
+}
+
+/// `push_*` texts of an Android or an iOS resource file.
+Map<String, String> _texts(String path, String pattern) => {
+  for (final m in RegExp(pattern).allMatches(File(path).readAsStringSync()))
+    m[1]!: m[2]!,
+};
 
 class _Auth extends FakeAuthRepository {
   _Auth(this.log);
@@ -147,6 +167,40 @@ void main() {
     fcm.tapped.add({'type': 'charging_completed', 'sessionId': 's1'});
     await pumpEventQueue();
     expect(path(p), '/login');
+  });
+
+  test('the phone is registered with its own platform', () async {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final p in [TargetPlatform.iOS, TargetPlatform.android]) {
+      debugDefaultTargetPlatformOverride = p;
+      final users = _UsersApi();
+      await PushDevices(users).register('T1');
+      expect(users.sent!.platform.value, p.name.toLowerCase());
+    }
+  });
+
+  test('iOS has every push text of Android, in both languages', () {
+    for (final (lang, values) in [('ru', 'values'), ('kk', 'values-kk')]) {
+      final ios = _texts(
+        'ios/Runner/$lang.lproj/Localizable.strings',
+        r'"(push_\w+)" = "([^"]+)";',
+      );
+      final android = _texts(
+        'android/app/src/main/res/$values/strings.xml',
+        r'name="(push_\w+)">([^<]+)<',
+      );
+      expect(android, isNotEmpty);
+      for (final MapEntry(:key, :value) in android.entries) {
+        expect(ios, containsPair(key, value));
+      }
+      // Sent by the server too; iOS shows the bare key when there is no text.
+      for (final type in ['payment_failed', 'station_offline']) {
+        expect(
+          ios.keys,
+          containsAll(['push_${type}_title', 'push_${type}_body']),
+        );
+      }
+    }
   });
 
   test('support reply opens the chat of the signed-in role', () async {

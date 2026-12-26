@@ -12,7 +12,7 @@ definitions:
     xcode: latest
     cocoapods: default
     groups:
-      - zeus_ios # APP_STORE_APPLE_ID, DGIS_KEY
+      - zeus_ios # APP_STORE_APPLE_ID, DGIS_KEY, GOOGLE_SERVICE_INFO_PLIST
     ios_signing:
       distribution_type: app_store
       bundle_identifier: kz.zeus.app
@@ -65,6 +65,7 @@ workflows:
           mkdir -p /tmp/xcodebuild_logs
           cd apps/mobile
           printf %s "${DGIS_KEY:?add DGIS_KEY to the zeus_ios group}" > assets/dgissdk.key
+          printf %s "${GOOGLE_SERVICE_INFO_PLIST:?no pushes without it}" > ios/Runner/GoogleService-Info.plist
           set -o pipefail
           # Full log as an artifact; on failure print Xcode's own errors (flutter hides them).
           flutter build ipa -v --release -t lib/main_staging.dart \
@@ -97,6 +98,7 @@ workflows:
           mkdir -p /tmp/xcodebuild_logs
           cd apps/mobile
           printf %s "${DGIS_KEY:?add DGIS_KEY to the zeus_ios group}" > assets/dgissdk.key
+          printf %s "${GOOGLE_SERVICE_INFO_PLIST:?no pushes without it}" > ios/Runner/GoogleService-Info.plist
           set -o pipefail
           # Full log as an artifact; on failure print Xcode's own errors (flutter hides them).
           flutter build ipa -v --release -t lib/main_prod.dart \

@@ -147,4 +147,52 @@ void main() {
     await settle(tester);
     expect(server.stored.single.hasPhoto, isTrue);
   });
+
+  group('keyboard', () {
+    testWidgets('hidden before the gallery opens, not back after it', (
+      tester,
+    ) async {
+      bool? shownInGallery;
+      await pump(
+        tester,
+        pick: () async {
+          shownInGallery = tester.testTextInput.isVisible;
+          return XFile.fromData(_png, name: 'p.jpg');
+        },
+      );
+      await tester.showKeyboard(find.byType(TextField));
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.byTooltip('Фото'));
+      await settle(tester);
+      expect(shownInGallery, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(server.stored.single.hasPhoto, isTrue);
+
+      // The field works again after a tap.
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
+    testWidgets('a tap outside hides it, the draft stays', (tester) async {
+      await pump(tester);
+      await tester.enterText(find.byType(TextField), 'Черновик');
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.textContaining('Поможем с зарядкой'));
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text('Черновик'), findsOneWidget);
+    });
+
+    testWidgets('sending keeps it open', (tester) async {
+      await pump(tester);
+      await tester.enterText(find.byType(TextField), 'Алло');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Отправить'));
+      await settle(tester);
+      expect(server.stored.single.text, 'Алло');
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+  });
 }

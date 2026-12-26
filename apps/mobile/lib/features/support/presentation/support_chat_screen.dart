@@ -56,10 +56,16 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     unawaited(_chat.send(text: text));
   }
 
+  /// The keyboard goes first: iOS brings it back by itself after the gallery
+  /// if the field was still active, but no longer connected to Flutter — it
+  /// stays over the next screens and typing does nothing.
   Future<void> _attach() async {
-    final file = await widget.pickPhoto();
-    if (file == null) return;
-    await _chat.send(photo: await file.readAsBytes());
+    FocusScope.of(context).unfocus();
+    // The focus change and «hide the keyboard» are sent by the end of a frame.
+    await WidgetsBinding.instance.endOfFrame;
+    final bytes = await (await widget.pickPhoto())?.readAsBytes();
+    if (bytes == null || !mounted) return;
+    await _chat.send(photo: bytes);
   }
 
   /// Close and rate fail rarely; a snackbar is enough.

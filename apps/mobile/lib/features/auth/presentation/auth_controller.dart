@@ -17,8 +17,8 @@ class AuthController extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 
-  Future<AppFailure?> requestOtp(String phone) =>
-      _run(() => _repo.requestOtp(phone));
+  Future<AppFailure?> requestOtp(String phone, String language) =>
+      _run(() => _repo.requestOtp(phone, language));
 
   Future<AppFailure?> verify(String phone, String code) => _run(() async {
     final role = await _repo.verify(phone, code);

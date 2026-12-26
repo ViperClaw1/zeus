@@ -32,8 +32,8 @@ class FakeAuthRepository implements AuthRepository {
   final calls = <String>[];
 
   @override
-  Future<void> requestOtp(String phone) async {
-    calls.add('otp $phone');
+  Future<void> requestOtp(String phone, String language) async {
+    calls.add('otp $phone $language');
     if (otpFailure case final f?) throw f;
   }
 

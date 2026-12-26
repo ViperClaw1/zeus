@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zeus_api/zeus_api.dart' as api;
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/router.dart';
 import 'package:zeus_mobile/features/auth/data/auth_repository.dart';
@@ -8,7 +9,26 @@ import 'package:zeus_mobile/features/auth/presentation/session_controller.dart';
 
 import '../../helpers.dart';
 
+class _AuthApi implements api.AuthApi {
+  api.OtpRequest? sent;
+
+  @override
+  dynamic noSuchMethod(Invocation i) {
+    sent = i.namedArguments[#otpRequest] as api.OtpRequest;
+    return Future<Never>.error(const NetworkFailure());
+  }
+}
+
 void main() {
+  test('AuthRepository sends the language of the SMS', () async {
+    final authApi = _AuthApi();
+    await expectLater(
+      AuthRepository(authApi, TokenStorage()).requestOtp('+77001234567', 'kk'),
+      throwsA(isA<AppFailure>()),
+    );
+    expect(authApi.sent!.toJson(), {'phone': '+77001234567', 'language': 'kk'});
+  });
+
   late FakeAuthRepository repo;
   late ProviderContainer container;
 
@@ -42,7 +62,7 @@ void main() {
 
     test('requestOtp passes rate limit through', () async {
       repo.otpFailure = const RateLimitedFailure(Duration(seconds: 42));
-      final failure = await auth().requestOtp('+77001234567');
+      final failure = await auth().requestOtp('+77001234567', 'ru');
       expect((failure! as RateLimitedFailure).retryAfter.inSeconds, 42);
     });
 

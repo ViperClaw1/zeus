@@ -42,7 +42,7 @@ void main() {
     expect(nextEnabled(tester), isFalse, reason: 'unchecking blocks again');
 
     await enterPhone(tester);
-    expect(repo.calls, ['otp +77001234567']);
+    expect(repo.calls, ['otp +77001234567 ru']);
     expect(find.text('Введите код подтверждения'), findsOneWidget);
     expect(find.text('Повторная отправка смс через 60 сек'), findsOneWidget);
 
@@ -51,6 +51,17 @@ void main() {
     expect(repo.calls.last, 'verify +77001234567 000000');
     expect(container.read(sessionProvider), Role.client);
     expect(find.byType(ClientHomeScreen), findsOneWidget);
+  });
+
+  testWidgets('the code comes in the language of the app, resent too', (
+    tester,
+  ) async {
+    await pumpZeusApp(tester, repo: repo, locale: const Locale('kk'));
+    await enterPhone(tester);
+    await tester.pump(const Duration(seconds: 61));
+    await tester.tap(find.text('Қайта жіберу'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['otp +77001234567 kk', 'otp +77001234567 kk']);
   });
 
   testWidgets('phone input keeps focus (keyboard stays) on taps elsewhere', (
@@ -252,7 +263,7 @@ void main() {
     expect(nextEnabled(tester), isTrue);
     await tester.tap(find.byType(ZeusButton));
     await tester.pumpAndSettle();
-    expect(repo.calls, ['otp +996700123456']);
+    expect(repo.calls, ['otp +996700123456 ru']);
     expect(find.textContaining('+996 ••• ••• •• 56'), findsOneWidget);
   });
 

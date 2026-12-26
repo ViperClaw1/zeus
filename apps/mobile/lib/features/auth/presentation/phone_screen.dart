@@ -50,7 +50,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   Future<void> _submit() async {
     final failure = await ref
         .read(authControllerProvider.notifier)
-        .requestOtp(_phone);
+        .requestOtp(_phone, AppLocalizations.of(context).localeName);
     if (!mounted) return;
     setState(() => _failure = failure);
     if (failure != null) return;

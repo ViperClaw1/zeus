@@ -17,8 +17,15 @@ class AuthRepository {
   final api.AuthApi _api;
   final TokenStorage _storage;
 
-  Future<void> requestOtp(String phone) =>
-      _guard(() => _api.requestOtp(otpRequest: api.OtpRequest(phone: phone)));
+  /// [language] — of the SMS text: `ru` or `kk`.
+  Future<void> requestOtp(String phone, String language) => _guard(
+    () => _api.requestOtp(
+      otpRequest: api.OtpRequest(
+        phone: phone,
+        language: api.OtpRequestLanguageEnum.values.byName(language),
+      ),
+    ),
+  );
 
   /// One login for everyone: the server picks the role (partner numbers are
   /// bound by the admin), returned in the tokens.

@@ -62,7 +62,10 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   }
 
   Future<void> _resend() async {
-    final failure = await _auth.requestOtp(widget.phone);
+    final failure = await _auth.requestOtp(
+      widget.phone,
+      AppLocalizations.of(context).localeName,
+    );
     if (!mounted) return;
     setState(() => _failure = failure);
     _startCountdown(switch (failure) {

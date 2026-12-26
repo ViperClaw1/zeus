@@ -15,6 +15,7 @@ class WalletTransaction {
     required this.createdAt,
     this.sessionId,
     this.method,
+    this.receiptUrl,
   });
 
   final String id;
@@ -29,4 +30,7 @@ class WalletTransaction {
 
   /// For `topup`.
   final TopupMethod? method;
+
+  /// Fiscal receipt, for `charging`; `null` until it is issued.
+  final String? receiptUrl;
 }

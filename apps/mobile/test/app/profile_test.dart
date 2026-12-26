@@ -110,12 +110,14 @@ void main() {
       WalletTransactionType type,
       int amount, {
       TopupMethod? method,
+      String? receipt,
     }) => WalletTransaction(
       id: id,
       type: type,
       amount: amount,
       createdAt: DateTime(2026, 12, 14, 9, 5),
       method: method,
+      receiptUrl: receipt,
       sessionId: type == WalletTransactionType.charging ? 'sess-1' : null,
     );
 
@@ -131,7 +133,12 @@ void main() {
               500000,
               method: TopupMethod.kaspi,
             ),
-            op('t1', WalletTransactionType.charging, -26664),
+            op(
+              't1',
+              WalletTransactionType.charging,
+              -26664,
+              receipt: 'https://zeus.kz/r/1.pdf',
+            ),
             op('t2', WalletTransactionType.refund, 10000),
             op('t3', WalletTransactionType.adjustment, -100),
             for (var i = 4; i < 20; i++)
@@ -157,6 +164,7 @@ void main() {
       expect(find.text('+5${nb}000$nb₸'), findsOneWidget);
       expect(find.text('Зарядка'), findsOneWidget);
       expect(find.text('−266$nb₸'), findsOneWidget);
+      expect(find.text('Чек'), findsOneWidget, reason: 'only with a receipt');
       expect(find.text('Возврат'), findsOneWidget);
       expect(find.text('Корректировка'), findsOneWidget);
       expect(find.text('14 декабря, 09:05'), findsWidgets);

@@ -7,6 +7,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/realtime/session_socket.dart';
 import 'package:zeus_mobile/app/session_screen.dart';
 import 'package:zeus_mobile/app/widgets/energy_pulse.dart';
+import 'package:zeus_mobile/app/widgets/receipt.dart';
 import 'package:zeus_mobile/features/charging/data/sessions_repository.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
@@ -283,6 +284,81 @@ void main() {
       await pumpSession(tester, done());
       final pending = tester.widget<FilledButton>(button('Чек формируется'));
       expect(pending.onPressed, isNull);
+      await unmount(tester);
+    });
+
+    testWidgets('the receipt issued later enables the button by itself', (
+      tester,
+    ) async {
+      await pumpSession(
+        tester,
+        done(),
+        then: [
+          done(),
+          done(receipt: 'https://zeus.kz/r/1.pdf'),
+        ],
+      );
+      await tester.pump(receiptPollInterval);
+      await tester.pump();
+      expect(button('Чек формируется'), findsOneWidget);
+      await tester.pump(receiptPollInterval);
+      await tester.pump();
+      final pdf = tester.widget<FilledButton>(button('Скачать чек PDF'));
+      expect(pdf.onPressed, isNotNull);
+      await unmount(tester);
+    });
+
+    testWidgets('no receipt in 3 min → look in the history, polling stops', (
+      tester,
+    ) async {
+      await pumpSession(tester, done());
+      for (var i = 0; i < receiptPolls; i++) {
+        await tester.pump(receiptPollInterval);
+      }
+      expect(button('Чек формируется'), findsOneWidget);
+      await tester.pump(receiptPollInterval);
+      final late = tester.widget<FilledButton>(
+        button('Чек появится в истории зарядок'),
+      );
+      expect(late.onPressed, isNull);
+      expect(tester.takeException(), isNull, reason: 'fits the button');
+      // No unmount: a timer still running would fail the test.
+    });
+
+    testWidgets('a free session has no receipt button', (tester) async {
+      await pumpSession(
+        tester,
+        session(
+          status: SessionStatus.completed,
+          startedAt: start,
+          endedAt: start.add(const Duration(minutes: 1)),
+          cost: 0,
+        ),
+      );
+      expect(find.text('Зарядка завершена'), findsOneWidget);
+      expect(find.textContaining('Чек'), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('interrupted but paid: the receipt fits a small phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640) * 3;
+      addTearDown(tester.view.reset);
+      await pumpSession(
+        tester,
+        session(
+          status: SessionStatus.failed,
+          failure: 'station_reset',
+          startedAt: start,
+          endedAt: start.add(const Duration(minutes: 24)),
+          receiptUrl: 'https://zeus.kz/r/1.pdf',
+        ),
+      );
+      final pdf = tester.widget<FilledButton>(button('Скачать чек PDF'));
+      expect(pdf.onPressed, isNotNull);
+      expect(button('Начать зарядку'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'fits the screen');
       await unmount(tester);
     });
 

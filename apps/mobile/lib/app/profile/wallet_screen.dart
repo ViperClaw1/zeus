@@ -8,6 +8,7 @@ import 'package:zeus_mobile/app/profile/history_controller.dart';
 import 'package:zeus_mobile/app/profile/profile_cards.dart';
 import 'package:zeus_mobile/app/profile/profile_parts.dart';
 import 'package:zeus_mobile/app/widgets/failure_view.dart';
+import 'package:zeus_mobile/app/widgets/receipt.dart';
 import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -127,14 +128,23 @@ class WalletRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                '${income ? '+' : '−'}${formatTenge(t.amount.abs())}',
-                style: ZeusTextStyles.label.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: income
-                      ? ZeusColors.statusSuccessText
-                      : ZeusColors.textPrimary,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${income ? '+' : '−'}${formatTenge(t.amount.abs())}',
+                    style: ZeusTextStyles.label.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: income
+                          ? ZeusColors.statusSuccessText
+                          : ZeusColors.textPrimary,
+                    ),
+                  ),
+                  if (t.receiptUrl case final url?) ...[
+                    const SizedBox(height: 8),
+                    ReceiptChip(url: url),
+                  ],
+                ],
               ),
             ],
           ),

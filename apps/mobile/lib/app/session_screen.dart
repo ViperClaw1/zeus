@@ -6,6 +6,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/widgets/card_back_button.dart';
 import 'package:zeus_mobile/app/widgets/failure_view.dart';
+import 'package:zeus_mobile/app/widgets/receipt.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/app/widgets/session_summary.dart';
 import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
@@ -83,7 +84,7 @@ class _Body extends ConsumerWidget {
       );
     }
     const side = EdgeInsets.symmetric(horizontal: 20);
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
@@ -125,10 +126,25 @@ class _Body extends ConsumerWidget {
             children: [
               if (s.lowBalance) const LowBalanceBanner(),
               SessionTelemetry(session: s),
-              const SizedBox(height: 16),
-              _Action(session: s),
             ],
           ),
+        ),
+      ],
+    );
+    return Column(
+      children: [
+        // Fills the screen; scrolls when a short one has no room for it all.
+        Expanded(
+          child: CustomScrollView(
+            primary: false,
+            slivers: [
+              SliverFillRemaining(hasScrollBody: false, child: content),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: _Action(session: s),
         ),
       ],
     );
@@ -148,11 +164,14 @@ class _Action extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     if (!session.active) {
       return Column(
-        spacing: 12,
         children: [
+          // Interrupted, yet paid for what was charged.
+          ReceiptButton(session: session),
           // The same connector: the cable may still be in the car.
-          if (session.interrupted)
+          if (session.interrupted) ...[
             StartChargeButton(connectorId: session.connectorId),
+            const SizedBox(height: 12),
+          ],
           ZeusButton(
             label: l10n.toHome,
             onPressed: () {

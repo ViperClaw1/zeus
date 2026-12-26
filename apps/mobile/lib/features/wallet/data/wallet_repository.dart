@@ -104,6 +104,7 @@ WalletTransaction walletTransactionFromApi(api.WalletTransaction t) =>
       amount: t.amount,
       createdAt: t.createdAt,
       sessionId: t.sessionId,
+      receiptUrl: t.receiptUrl,
       method: switch (t.method?.value) {
         'kaspi' => TopupMethod.kaspi,
         'card' => TopupMethod.card,

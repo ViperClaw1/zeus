@@ -23,11 +23,18 @@ void main() {
     expect(topup.method, TopupMethod.kaspi);
 
     final charging = walletTransactionFromApi(
-      from({'type': 'charging', 'amount': -26664, 'sessionId': 'sess-1'}),
+      from({
+        'type': 'charging',
+        'amount': -26664,
+        'sessionId': 'sess-1',
+        'receiptUrl': 'https://zeus.kz/r/1.pdf',
+      }),
     );
     expect(charging.amount, -26664);
     expect(charging.sessionId, 'sess-1');
     expect(charging.method, isNull);
+    expect(charging.receiptUrl, 'https://zeus.kz/r/1.pdf');
+    expect(topup.receiptUrl, isNull);
   });
 
   test('every API type has a domain value', () {

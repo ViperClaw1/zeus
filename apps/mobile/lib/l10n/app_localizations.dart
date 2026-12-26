@@ -992,6 +992,12 @@ abstract class AppLocalizations {
   /// **'Чек формируется'**
   String get receiptPending;
 
+  /// No description provided for @receiptLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек появится в истории зарядок'**
+  String get receiptLater;
+
   /// No description provided for @lowBalanceStopped.
   ///
   /// In ru, this message translates to:

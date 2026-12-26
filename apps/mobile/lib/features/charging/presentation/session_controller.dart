@@ -31,7 +31,7 @@ class SessionController
     if (socket != null) {
       final subs = [
         socket.events.listen(_onEvent),
-        socket.ready.listen((_) => unawaited(_reload())),
+        socket.ready.listen((_) => unawaited(refresh())),
       ];
       // Closed in the background, reopened on resume (then `ready` reloads).
       final lifecycle = AppLifecycleListener(
@@ -68,7 +68,8 @@ class SessionController
     if (!s.active) _socket?.stop(); // final: nothing changes now
   }
 
-  Future<void> _reload() async {
+  /// Reads the snapshot again; an error keeps the last one.
+  Future<void> refresh() async {
     try {
       _set(await ref.read(sessionsRepositoryProvider).get(arg));
     } on AppFailure {
@@ -85,7 +86,7 @@ class SessionController
     } on AppFailure catch (e) {
       failure = e;
     }
-    await _reload();
+    await refresh();
     return state.valueOrNull?.active == false ? null : failure;
   }
 }

@@ -507,6 +507,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get receiptPending => 'Чек дайындалуда';
 
   @override
+  String get receiptLater => 'Чек зарядтау тарихында пайда болады';
+
+  @override
   String get lowBalanceStopped =>
       'Зарядтау тоқтатылды: баланста шамамен 100 ₸ қалды. Әрі қарай зарядтау үшін толтырыңыз.';
 

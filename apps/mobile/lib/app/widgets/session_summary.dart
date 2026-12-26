@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/widgets/receipt.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/app/widgets/start_charge_button.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
@@ -33,7 +33,6 @@ class SessionSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final receipt = session.receiptUrl;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
       child: Column(
@@ -66,26 +65,7 @@ class SessionSummary extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // Webkassa issues the receipt after the end (Н7): until then the
-          // button says it is on its way; history has it later too.
-          ZeusButton(
-            label: receipt == null ? l10n.receiptPending : l10n.receiptPdf,
-            type: ZeusButtonType.light,
-            trailing: receipt == null
-                ? null
-                : const ZeusIcon(
-                    ZeusIcons.download,
-                    size: 13,
-                    color: ZeusColors.brandCyan,
-                  ),
-            onPressed: receipt == null
-                ? null
-                : () => launchUrl(
-                    Uri.parse(receipt),
-                    mode: LaunchMode.externalApplication,
-                  ),
-          ),
-          const SizedBox(height: 12),
+          ReceiptButton(session: session),
           if (session.lowBalance) ...[
             // The same connector: the cable may still be in the car.
             StartChargeButton(connectorId: session.connectorId),

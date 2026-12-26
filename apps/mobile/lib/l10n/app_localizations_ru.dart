@@ -506,6 +506,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get receiptPending => 'Чек формируется';
 
   @override
+  String get receiptLater => 'Чек появится в истории зарядок';
+
+  @override
   String get lowBalanceStopped =>
       'Зарядка остановлена: на балансе осталось около 100 ₸. Пополните его, чтобы заряжать дальше.';
 

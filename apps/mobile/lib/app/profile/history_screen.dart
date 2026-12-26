@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/profile/history_controller.dart';
 import 'package:zeus_mobile/app/profile/profile_parts.dart';
 import 'package:zeus_mobile/app/widgets/failure_view.dart';
+import 'package:zeus_mobile/app/widgets/receipt.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
@@ -123,7 +123,7 @@ class HistoryRow extends StatelessWidget {
               ),
               if (receipt != null) ...[
                 const SizedBox(height: 8),
-                _ReceiptChip(url: receipt, label: l10n.receipt),
+                ReceiptChip(url: receipt),
               ],
             ],
           ),
@@ -131,39 +131,4 @@ class HistoryRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// «Скачать чек»: opens the fiscal receipt outside the app.
-class _ReceiptChip extends StatelessWidget {
-  const _ReceiptChip({required this.url, required this.label});
-
-  final String url;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: ZeusColors.backgroundApp,
-    borderRadius: BorderRadius.circular(12),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () =>
-          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 5, 11, 5),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ZeusIcon(ZeusIcons.download, size: 13),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: ZeusTextStyles.captionSmall.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

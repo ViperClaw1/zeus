@@ -52,7 +52,7 @@
 - [ ] **З:** доступы Apple Developer (D-U-N-S), Google Play Console, домен; контакты Kaspi и эквайера; модель станций и OCPP-документация вендора; подписанный список упрощений.
 - [x] **F 20 ч** · монорепо (melos), пакеты `zeus_ui`, `zeus_core`, `zeus_api`; дизайн-токены из Figma.
 - [x] **F 14 ч** · CI/CD мобайла: GitHub Actions (Android, Web), Codemagic (iOS → TestFlight), флейворы `dev | staging | prod`. 2026-12-23: Codemagic `ios-staging`, `ios-release`, `ios-pr` → TestFlight ([ios-testflight](runbooks/ios-testflight.md)); 2026-12-24: `mobile-release.yml` — AAB в Google Play, треки internal / alpha / production ([google-play](runbooks/google-play.md)).
-- [x] **F 6 ч** · онбординг: 4 экрана. Фактически сделан 2026-12-12 (в Н1 был отмечен, но в код не попал): 3 слайда + флаг «показан»; экран с логотипом — нативный launch screen, при подготовке релиза ([auth](specs/auth.md#онбординг)).
+- [x] **F 6 ч** · онбординг: 4 экрана. Фактически сделан 2026-12-12 (в Н1 был отмечен, но в код не попал): 3 слайда + флаг «показан»; экран с логотипом — нативный launch screen, вместе с иконкой приложения сделан 2026-12-26 ([auth](specs/auth.md#онбординг)).
 - [x] **B 16 ч** · спайк CSMS: CitrineOS и SteVe + симулятор OCPP 1.6J; сценарий Boot → Status → RemoteStart/Stop → MeterValues. Итог — ADR-0005 «Accepted».
 - [x] **B 24 ч** · каркас: NestJS `backend/api`, Postgres 16, Redis 7, Docker Compose, миграции, health-check.
 

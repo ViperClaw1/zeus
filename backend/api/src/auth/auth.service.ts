@@ -1,8 +1,9 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Role, User } from '@prisma/client';
 import { ProblemException } from '../common/problem';
+import { ENV, Env } from '../config/env';
 import { AuthRepository } from './auth.repository';
 import { OtpService } from './otp.service';
 import type { SmsLanguage } from './sms-templates';
@@ -32,6 +33,7 @@ export class AuthService {
     private readonly repo: AuthRepository,
     private readonly otp: OtpService,
     private readonly jwt: JwtService,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   requestOtp(phone: string, language: SmsLanguage): Promise<void> {
@@ -44,12 +46,16 @@ export class AuthService {
    * as an admin or else an accountant. A blocked account never logs in.
    */
   async verify(phone: string, code: string, mode: AuthMode): Promise<AuthTokens> {
+    // The review number's code is public: it may never open the admin panel or a partner account.
+    if (phone === this.env.otpReviewPhone && mode !== Role.client)
+      throw new ProblemException(HttpStatus.FORBIDDEN, 'role_mismatch');
     await this.otp.verify(phone, code);
     const user =
       mode === Role.admin
         ? ((await this.repo.findUser(phone, Role.admin)) ?? (await this.repo.findUser(phone, Role.accountant)))
         : ((await this.repo.findUser(phone, Role.partner)) ?? (await this.repo.upsertClient(phone)));
-    if (!user) throw new ProblemException(HttpStatus.FORBIDDEN, 'role_mismatch');
+    if (!user || (phone === this.env.otpReviewPhone && user.role !== Role.client))
+      throw new ProblemException(HttpStatus.FORBIDDEN, 'role_mismatch');
     if (user.blockedAt) throw new ProblemException(HttpStatus.FORBIDDEN, 'account_blocked');
     return this.issue(user, randomUUID());
   }

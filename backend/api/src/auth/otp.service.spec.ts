@@ -63,6 +63,7 @@ class FakeRedis {
 }
 
 const PHONE = '+77001110000';
+const REVIEW = '+77009990000';
 
 async function codeOf(promise: Promise<unknown>): Promise<string> {
   const error: unknown = await promise.then(
@@ -141,6 +142,19 @@ describe('OtpService', () => {
     jest.advanceTimersByTime(OTP.lockSec * 1000);
     await otp.send(PHONE);
     await expect(otp.verify(PHONE, OTP.testCode)).resolves.toBeUndefined();
+  });
+
+  it('review number: 000000 without SMS, limits or lock, even outside test mode', async () => {
+    const env = { otpTestMode: false, otpReviewPhone: REVIEW } as Env;
+    const review = new OtpService(new FakeRedis() as unknown as Redis, env, sms as unknown as SmsService);
+    for (let i = 0; i < OTP.perHour + 2; i++) await review.send(REVIEW); // no resend pause, no hourly cap
+    expect(sms.send).not.toHaveBeenCalled();
+    for (let i = 0; i < OTP.maxAttempts + 2; i++)
+      expect(await codeOf(review.verify(REVIEW, '111111'))).toBe('otp_invalid');
+    await expect(review.verify(REVIEW, OTP.testCode)).resolves.toBeUndefined();
+    // Any other number still gets a random code by SMS.
+    await review.send(PHONE);
+    expect(sms.send).toHaveBeenCalledWith(PHONE, expect.not.stringContaining(OTP.testCode), OTP.ttlSec);
   });
 
   it('a new code resets the wrong-attempt counter', async () => {

@@ -38,6 +38,11 @@ export class OtpService {
   ) {}
 
   async send(phone: string, language: SmsLanguage = 'ru'): Promise<void> {
+    if (phone === this.env.otpReviewPhone) {
+      // Store review: the code is public (000000), so limits protect nothing and would only lock the reviewer out.
+      await this.redis.set(key.code(phone), hash(phone, OTP.testCode), 'EX', OTP.ttlSec);
+      return;
+    }
     await this.assertNotLocked(phone);
 
     if (!(await this.redis.set(key.resend(phone), '1', 'EX', OTP.resendSec, 'NX'))) {
@@ -60,6 +65,7 @@ export class OtpService {
     if (!stored) throw new ProblemException(HttpStatus.UNAUTHORIZED, 'otp_expired');
 
     if (!timingSafeEqual(stored, hash(phone, code))) {
+      if (phone === this.env.otpReviewPhone) throw new ProblemException(HttpStatus.UNAUTHORIZED, 'otp_invalid');
       const attempts = await this.redis.incr(key.attempts(phone));
       await this.redis.expire(key.attempts(phone), OTP.lockSec);
       if (attempts >= OTP.maxAttempts) {

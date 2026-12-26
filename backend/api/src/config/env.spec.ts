@@ -71,6 +71,24 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...base, PUBLIC_API_URL: 'https://zeus.kz/api/' }).publicApiUrl).toBe('https://zeus.kz/api');
   });
 
+  it('review phone: optional, validated, the only fixed code allowed in production', () => {
+    expect(loadEnv(base).otpReviewPhone).toBeUndefined();
+    expect(loadEnv({ ...base, OTP_REVIEW_PHONE: '+77009990000' }).otpReviewPhone).toBe('+77009990000');
+    expect(() => loadEnv({ ...base, OTP_REVIEW_PHONE: '87009990000' })).toThrow(/OTP_REVIEW_PHONE/);
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      OTP_TEST_MODE: 'false',
+      JWT_ACCESS_SECRET: 'x'.repeat(32),
+      S3_ENDPOINT: 'http://s3',
+      S3_ACCESS_KEY: 'k',
+      S3_SECRET_KEY: 's',
+      OTP_REVIEW_PHONE: '+77009990000',
+    };
+    // Past every production check; stops only at the missing SMS provider (ADR-0014).
+    expect(() => loadEnv(prod)).toThrow(/Real SMS provider/);
+  });
+
   it('S3: optional outside production, defaults bucket and public URL', () => {
     expect(loadEnv(base).s3).toBeUndefined();
     const s3 = { S3_ENDPOINT: 'http://localhost:9000/', S3_ACCESS_KEY: 'k', S3_SECRET_KEY: 's' };

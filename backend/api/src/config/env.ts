@@ -7,6 +7,11 @@ export interface Env {
   jwtAccessSecret: string;
   /** SMS is not sent; the code is always 000000 (ADR-0014). */
   otpTestMode: boolean;
+  /**
+   * App Store / Google Play review account: this one number logs in with 000000, no SMS, no OTP limits,
+   * as a client only. Allowed in production (ADR-0014).
+   */
+  otpReviewPhone: string | undefined;
   corsOrigins: string[];
   /** Admin refresh cookie `zeus_rt` (ADR-0015): path as the browser sees it, behind the proxy prefix. */
   authCookie: { path: string; secure: boolean };
@@ -58,6 +63,7 @@ export function loadEnv(source: NodeJS.ProcessEnv): Env {
     redisUrl: req('REDIS_URL'),
     jwtAccessSecret: req('JWT_ACCESS_SECRET'),
     otpTestMode: source['OTP_TEST_MODE'] === 'true',
+    otpReviewPhone: reviewPhone(source['OTP_REVIEW_PHONE']),
     corsOrigins: (source['CORS_ORIGINS'] ?? '')
       .split(',')
       .map((o) => o.trim())
@@ -109,6 +115,13 @@ function loadS3(source: NodeJS.ProcessEnv): S3Env | undefined {
     bucket,
     publicUrl: (source['S3_PUBLIC_URL'] ?? `${endpoint}/${bucket}`).replace(/\/$/, ''),
   };
+}
+
+/** The `Phone` schema (same as `PHONE_PATTERN` in auth): a typo must stop the start, not silently disable the account. */
+function reviewPhone(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (!/^(\+7\d{10}|\+996\d{9})$/.test(value)) throw new Error('OTP_REVIEW_PHONE: expected +7XXXXXXXXXX');
+  return value;
 }
 
 /** Providers without a contract yet: unset or `fake`, anything else is a typo. */

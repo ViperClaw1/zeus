@@ -2,11 +2,13 @@ import { createHash } from 'node:crypto';
 import type { JwtService } from '@nestjs/jwt';
 import { Role, type User } from '@prisma/client';
 import { ProblemException } from '../common/problem';
+import type { Env } from '../config/env';
 import type { AuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
 import type { OtpService } from './otp.service';
 
 const PHONE = '+77001110000';
+const REVIEW = '+77009990000';
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 const user = (role: Role, blockedAt: Date | null = null): User => ({
   id: `id-${role}`,
@@ -39,7 +41,17 @@ describe('AuthService', () => {
       repo as unknown as AuthRepository,
       otp as unknown as OtpService,
       jwt as unknown as JwtService,
+      { otpReviewPhone: REVIEW } as Env,
     );
+  });
+
+  it('review number: client only — never the admin panel, never a partner account', async () => {
+    expect(await problemCode(auth.verify(REVIEW, '000000', Role.admin))).toBe('role_mismatch');
+    expect(otp.verify).not.toHaveBeenCalled();
+    repo.findUser.mockResolvedValue({ ...user(Role.partner), phone: REVIEW });
+    expect(await problemCode(auth.verify(REVIEW, '000000', Role.client))).toBe('role_mismatch');
+    repo.findUser.mockResolvedValue(null);
+    expect((await auth.verify(REVIEW, '000000', Role.client)).role).toBe(Role.client);
   });
 
   const problemCode = (p: Promise<unknown>) => p.catch((e: ProblemException) => e.code);

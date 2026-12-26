@@ -5,6 +5,7 @@ import { Role, User } from '@prisma/client';
 import { ProblemException } from '../common/problem';
 import { AuthRepository } from './auth.repository';
 import { OtpService } from './otp.service';
+import type { SmsLanguage } from './sms-templates';
 
 /** Token lifetimes are fixed by the spec, not configurable. */
 export const ACCESS_TTL_SEC = 15 * 60;
@@ -33,8 +34,8 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  requestOtp(phone: string): Promise<void> {
-    return this.otp.send(phone);
+  requestOtp(phone: string, language: SmsLanguage): Promise<void> {
+    return this.otp.send(phone, language);
   }
 
   /**

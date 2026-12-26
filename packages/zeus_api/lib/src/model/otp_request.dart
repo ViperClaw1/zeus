@@ -21,6 +21,8 @@ class OtpRequest {
   OtpRequest({
 
     required  this.phone,
+
+     this.language,
   });
 
       /// `+7` (Казахстан) и 10 цифр или `+996` (Кыргызстан) и 9 цифр
@@ -36,15 +38,30 @@ class OtpRequest {
 
 
 
+      /// Язык текста SMS — язык приложения; если не передан — `ru`.
+  @JsonKey(
+    
+    name: r'language',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final OtpRequestLanguageEnum? language;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is OtpRequest &&
-      other.phone == phone;
+      other.phone == phone &&
+      other.language == language;
 
     @override
     int get hashCode =>
-        phone.hashCode;
+        phone.hashCode +
+        language.hashCode;
 
   factory OtpRequest.fromJson(Map<String, dynamic> json) => _$OtpRequestFromJson(json);
 
@@ -56,4 +73,20 @@ class OtpRequest {
   }
 
 }
+
+/// Язык текста SMS — язык приложения; если не передан — `ru`.
+enum OtpRequestLanguageEnum {
+@JsonValue(r'ru')
+ru(r'ru'),
+@JsonValue(r'kk')
+kk(r'kk');
+
+const OtpRequestLanguageEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

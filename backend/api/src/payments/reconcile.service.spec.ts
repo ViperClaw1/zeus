@@ -1,4 +1,5 @@
 import type { Topup } from '@prisma/client';
+import type { PushService } from '../push/push.service';
 import type { AcquirerProvider, ChargeResult } from './providers/acquirer.provider';
 import type { Mismatch, ReconcileRepository } from './reconcile.repository';
 import { ReconcileService, STALE_AFTER_MS } from './reconcile.service';
@@ -11,12 +12,13 @@ describe('ReconcileService', () => {
   it('asks the acquirer about each stale topup, settles it; a failing one does not stop the rest', async () => {
     let before: Date | undefined;
     const repo = {
-      stalePending: async (b: Date) => ((before = b), [row('a'), row('b'), row('c')]),
+      stalePending: async (b: Date) => ((before = b), [row('a'), row('b'), row('c'), row('d')]),
     } as unknown as ReconcileRepository;
     const answers: Record<string, ChargeResult | Error> = {
       a: { status: 'succeeded', providerRef: 'r-a' },
       b: new Error('acquirer down'),
       c: { status: 'pending', providerRef: 'r-c', redirectUrl: 'https://3ds' },
+      d: { status: 'failed', providerRef: 'r-d', failureCode: 'card_declined' },
     };
     const acquirer = {
       status: async ({ topupId }: { topupId: string }) => {
@@ -27,12 +29,18 @@ describe('ReconcileService', () => {
     } as unknown as AcquirerProvider;
     const settled: string[] = [];
     const topups = {
-      settle: async (r: Topup, o: ChargeResult) => (settled.push(r.id), { ...r, status: o.status }),
+      settle: async (r: Topup, o: ChargeResult) => (settled.push(r.id), { ...r, userId: 'u1', status: o.status }),
     } as unknown as TopupsService;
+    const push = { notify: jest.fn().mockResolvedValue(undefined) };
 
-    expect(await new ReconcileService(repo, topups, acquirer).settlePending(now)).toBe(1);
+    expect(await new ReconcileService(repo, topups, push as unknown as PushService, acquirer).settlePending(now)).toBe(
+      2,
+    );
     expect(before).toEqual(new Date(now.getTime() - STALE_AFTER_MS));
-    expect(settled).toEqual(['a', 'c']);
+    expect(settled).toEqual(['a', 'c', 'd']);
+    // Only the failed one: «ошибка оплаты», once per topup.
+    expect(push.notify).toHaveBeenCalledTimes(1);
+    expect(push.notify).toHaveBeenCalledWith('u1', { kind: 'payment_failed', topupId: 'd' }, 'topup.d.failed');
   });
 
   it('no acquirer → nothing asked; counts every kind, zero included', async () => {
@@ -45,7 +53,7 @@ describe('ReconcileService', () => {
       stalePending: () => Promise.reject(new Error('must not be called')),
       mismatches: async () => found,
     } as unknown as ReconcileRepository;
-    const service = new ReconcileService(repo, {} as TopupsService, null);
+    const service = new ReconcileService(repo, {} as TopupsService, {} as PushService, null);
     expect(await service.settlePending(now)).toBe(0);
     expect(await service.counts(now)).toEqual({
       unbalanced: 0,

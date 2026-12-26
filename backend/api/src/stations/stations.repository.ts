@@ -39,6 +39,14 @@ export class StationsRepository {
     return n > 0;
   }
 
+  /** Partner stations (enabled) that went offline inside [from, to): candidates for the owner's push. */
+  offlineBetween(from: Date, to: Date): Promise<{ id: string; partnerId: string; offlineSince: Date }[]> {
+    return this.prisma.station.findMany({
+      where: { online: false, enabled: true, partnerId: { not: null }, offlineSince: { gte: from, lt: to } },
+      select: { id: true, partnerId: true, offlineSince: true },
+    }) as Promise<{ id: string; partnerId: string; offlineSince: Date }[]>;
+  }
+
   /** `status_at` moves only on a change: a repeated status keeps its age (`station_reset` waits on it). */
   async setConnectorStatus(ocppId: string, ocppConnectorId: number, status: ConnectorStatus): Promise<boolean> {
     const count = await this.prisma.$executeRaw`

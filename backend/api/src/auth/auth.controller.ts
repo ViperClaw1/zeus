@@ -26,7 +26,7 @@ export class AuthController {
   @Post('otp')
   @HttpCode(204)
   requestOtp(@Body() dto: OtpRequestDto): Promise<void> {
-    return this.auth.requestOtp(dto.phone);
+    return this.auth.requestOtp(dto.phone, dto.language ?? 'ru');
   }
 
   @Post('verify')

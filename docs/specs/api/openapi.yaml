@@ -1795,6 +1795,10 @@ components:
       required: [phone]
       properties:
         phone: { $ref: '#/components/schemas/Phone' }
+        language:
+          type: string
+          enum: [ru, kk]
+          description: Язык текста SMS — язык приложения; если не передан — `ru`.
     OtpVerifyRequest:
       type: object
       required: [phone, code]

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ENV, type Env } from '../config/env';
 import { LedgerModule } from '../ledger/ledger.module';
+import { PushModule } from '../push/push.module';
 import { KaspiController } from './kaspi.controller';
 import { KaspiRepository } from './kaspi.repository';
 import { KaspiService } from './kaspi.service';
@@ -16,7 +17,7 @@ import { TopupsService } from './topups.service';
 
 /** Spec wallet-payments: card top-ups (ADR-0018), Kaspi check/pay, manual refunds and the reconciliation. */
 @Module({
-  imports: [LedgerModule],
+  imports: [LedgerModule, PushModule],
   controllers: [TopupsController, RefundsController, KaspiController],
   providers: [
     KaspiService,

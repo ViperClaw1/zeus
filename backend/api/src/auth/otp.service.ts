@@ -4,7 +4,8 @@ import type Redis from 'ioredis';
 import { ProblemException } from '../common/problem';
 import { ENV, Env } from '../config/env';
 import { REDIS } from '../infra/infra.module';
-import { SmsProvider } from './providers/sms.provider';
+import { otpText, type SmsLanguage } from './sms-templates';
+import { SmsService } from './sms.service';
 
 /** Limits from docs/specs/auth.md and architecture.md §8. */
 export const OTP = {
@@ -33,10 +34,10 @@ export class OtpService {
   constructor(
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(ENV) private readonly env: Env,
-    private readonly sms: SmsProvider,
+    private readonly sms: SmsService,
   ) {}
 
-  async send(phone: string): Promise<void> {
+  async send(phone: string, language: SmsLanguage = 'ru'): Promise<void> {
     await this.assertNotLocked(phone);
 
     if (!(await this.redis.set(key.resend(phone), '1', 'EX', OTP.resendSec, 'NX'))) {
@@ -48,7 +49,7 @@ export class OtpService {
 
     const code = this.env.otpTestMode ? OTP.testCode : String(randomInt(0, 1_000_000)).padStart(6, '0');
     await this.redis.multi().set(key.code(phone), hash(phone, code), 'EX', OTP.ttlSec).del(key.attempts(phone)).exec();
-    await this.sms.send(phone, `ZEUS: код входа ${code}`);
+    await this.sms.send(phone, otpText(language, code), OTP.ttlSec);
   }
 
   /** Throws `otp_expired` / `otp_invalid` / `otp_locked`; on success the code is spent. */

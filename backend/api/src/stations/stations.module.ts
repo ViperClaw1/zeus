@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ENV, type Env } from '../config/env';
+import { PushModule } from '../push/push.module';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { SessionsModule } from '../sessions/sessions.module';
 import { DisabledPhotoStorage, PHOTO_STORAGE, S3PhotoStorage } from './providers/photo-storage';
@@ -10,17 +11,19 @@ import { AdminStationsRepository } from './admin-stations.repository';
 import { AdminStationsService } from './admin-stations.service';
 import { AdminTariffsController } from './admin-tariffs.controller';
 import { StationEventsConsumer } from './station-events.consumer';
+import { StationOfflineService } from './station-offline.service';
 import { PartnerStationsController, StationsController } from './stations.controller';
 import { StationsRepository } from './stations.repository';
 import { StationsService } from './stations.service';
 
 @Module({
-  imports: [SessionsModule, RealtimeModule],
+  imports: [SessionsModule, RealtimeModule, PushModule],
   controllers: [StationsController, PartnerStationsController, AdminStationsController, AdminTariffsController],
   providers: [
     StationsService,
     StationsRepository,
     StationEventsConsumer,
+    StationOfflineService,
     AdminStationsService,
     AdminStationsRepository,
     StationPhotosService,

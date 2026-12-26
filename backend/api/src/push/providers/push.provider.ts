@@ -6,13 +6,17 @@ export type PushKind =
   | 'charging_completed'
   | 'charging_low_balance'
   | 'charging_failed'
-  | 'support_reply';
+  | 'support_reply'
+  | 'payment_failed'
+  | 'station_offline';
 
 /** No personal data: FCM is outside KZ, it may get the token, the kind and ids only (CLAUDE.md rule 5). */
 export interface PushMessage {
   kind: PushKind;
   sessionId?: string;
   ticketId?: string;
+  topupId?: string;
+  stationId?: string;
 }
 
 /**
@@ -31,7 +35,8 @@ export class FakePushProvider extends PushProvider {
 
   async send(token: string, msg: PushMessage): Promise<'sent'> {
     this.sent.push({ token, msg });
-    this.logger.log(`push ${msg.kind} for ${msg.sessionId ?? msg.ticketId ?? ''} not sent: no FCM credentials`);
+    const id = msg.sessionId ?? msg.ticketId ?? msg.topupId ?? msg.stationId ?? '';
+    this.logger.log(`push ${msg.kind} for ${id} not sent: no FCM credentials`);
     return 'sent';
   }
 }

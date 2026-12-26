@@ -9,6 +9,7 @@ import { AuthRepository } from './auth.repository';
 import { ACCESS_TTL_SEC, AuthService } from './auth.service';
 import { OtpService } from './otp.service';
 import { FakeSmsProvider, SmsProvider } from './providers/sms.provider';
+import { SmsService } from './sms.service';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { FakeSmsProvider, SmsProvider } from './providers/sms.provider';
     AuthService,
     AuthRepository,
     OtpService,
+    SmsService,
     // Real provider is chosen here once it exists (ADR-0014); env.ts refuses
     // to start without OTP_TEST_MODE until then.
     { provide: SmsProvider, useClass: FakeSmsProvider },

@@ -2,7 +2,7 @@ import type Redis from 'ioredis';
 import type { Env } from '../config/env';
 import { ProblemException } from '../common/problem';
 import { OTP, OtpService } from './otp.service';
-import type { SmsProvider } from './providers/sms.provider';
+import type { SmsService } from './sms.service';
 
 /** Just the ioredis calls OtpService makes; TTLs follow Date.now (fake timers). */
 class FakeRedis {
@@ -81,7 +81,7 @@ describe('OtpService', () => {
     jest.useFakeTimers();
     sms = { send: jest.fn().mockResolvedValue(undefined) };
     const env = { otpTestMode: true } as Env;
-    otp = new OtpService(new FakeRedis() as unknown as Redis, env, sms as unknown as SmsProvider);
+    otp = new OtpService(new FakeRedis() as unknown as Redis, env, sms as unknown as SmsService);
   });
 
   afterEach(() => jest.useRealTimers());
@@ -90,10 +90,15 @@ describe('OtpService', () => {
 
   it('sends the test code and accepts it once', async () => {
     await otp.send(PHONE);
-    expect(sms.send).toHaveBeenCalledWith(PHONE, expect.stringContaining(OTP.testCode));
+    expect(sms.send).toHaveBeenCalledWith(PHONE, `ZEUS: код входа ${OTP.testCode}`, OTP.ttlSec);
 
     await expect(otp.verify(PHONE, OTP.testCode)).resolves.toBeUndefined();
     expect(await codeOf(otp.verify(PHONE, OTP.testCode))).toBe('otp_expired');
+  });
+
+  it('Kazakh text when the app asks for it', async () => {
+    await otp.send(PHONE, 'kk');
+    expect(sms.send).toHaveBeenCalledWith(PHONE, `ZEUS: кіру коды ${OTP.testCode}`, OTP.ttlSec);
   });
 
   it('code expires after 3 minutes', async () => {

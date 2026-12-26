@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+import { PushService } from '../push/push.service';
 import { AcquirerProvider } from './providers/acquirer.provider';
 import { MISMATCH_KINDS, type Mismatch, type MismatchKind, ReconcileRepository } from './reconcile.repository';
 import { TopupsService } from './topups.service';
@@ -23,6 +24,7 @@ export class ReconcileService implements OnApplicationBootstrap, OnModuleDestroy
   constructor(
     private readonly repo: ReconcileRepository,
     private readonly topups: TopupsService,
+    private readonly push: PushService,
     @Inject(AcquirerProvider) private readonly acquirer: AcquirerProvider | null,
   ) {}
 
@@ -42,7 +44,16 @@ export class ReconcileService implements OnApplicationBootstrap, OnModuleDestroy
     for (const row of await this.repo.stalePending(new Date(now.getTime() - STALE_AFTER_MS), BATCH)) {
       try {
         const outcome = await this.acquirer.status({ topupId: row.id, amount: row.amount });
-        if ((await this.topups.settle(row, outcome)).status !== 'pending') settled++;
+        const after = await this.topups.settle(row, outcome);
+        if (after.status !== 'pending') settled++;
+        // Spec notifications «Ошибка оплаты»: the client left the screen long ago, only a push tells them.
+        // A failure answered in the request itself is shown on the screen, no push.
+        if (after.status === 'failed' && after.userId)
+          await this.push.notify(
+            after.userId,
+            { kind: 'payment_failed', topupId: after.id },
+            `topup.${after.id}.failed`,
+          );
       } catch (e) {
         this.logger.warn(`topup ${row.id} not reconciled: ${e instanceof Error ? e.message : String(e)}`);
       }

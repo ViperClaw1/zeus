@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type Redis from 'ioredis';
+import request from 'supertest';
 import { WebSocket } from 'ws';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
@@ -34,7 +35,7 @@ describe('WS /v1/ws/stations (e2e, spec stations-map)', () => {
       }
       throw new Error(`no ${type}`);
     };
-    return { ws, opened, closed, next };
+    return { ws, opened, closed, next, messages };
   };
 
   beforeAll(async () => {
@@ -128,6 +129,36 @@ describe('WS /v1/ws/stations (e2e, spec stations-map)', () => {
       expect(msg.session).toMatchObject({ id: sessionId, status: 'charging', cost: 20_000 });
       c.ws.close();
     });
+  });
+
+  it('Kaspi pay → wallet.changed on the owner’s /ws/stations only', async () => {
+    const user = await app.get(PrismaService).user.create({ data: { phone: '+77005550102', role: 'client' } });
+    const owner = connect();
+    const stranger = connect();
+    await Promise.all([owner.opened, stranger.opened]);
+    const ownerToken = await app.get(JwtService).signAsync({ sub: user.id, role: 'client' });
+    owner.ws.send(JSON.stringify({ type: 'auth', token: ownerToken }));
+    stranger.ws.send(JSON.stringify({ type: 'auth', token }));
+    await Promise.all([owner.next('ready'), stranger.next('ready')]);
+    await request(app.getHttpServer())
+      .get('/v1/payments/kaspi')
+      .query({
+        command: 'pay',
+        txn_id: String(Date.now()),
+        account: '77005550102',
+        sum: '500.00',
+        txn_date: '20261226120000',
+      })
+      .expect(200);
+    expect(await owner.next('wallet.changed')).toEqual({ type: 'wallet.changed' });
+    const { body } = await request(app.getHttpServer())
+      .get('/v1/wallet')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .expect(200);
+    expect(body).toEqual({ balance: 50_000 }); // posted before the hint
+    expect(stranger.messages.map((m) => m.type)).not.toContain('wallet.changed');
+    owner.ws.close();
+    stranger.ws.close();
   });
 
   it('bad token → close 4401', async () => {

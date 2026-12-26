@@ -4,6 +4,7 @@ import { isUUID } from 'class-validator';
 import { ProblemException } from '../common/problem';
 import { LedgerService } from '../ledger/ledger.service';
 import { refund as refundEntries } from '../ledger/postings';
+import { RealtimeService } from '../realtime/realtime.service';
 import { refundKey } from '../sessions/session-revenue';
 import type { RefundInputDto } from './dto/refund-input.dto';
 import { RefundsRepository } from './refunds.repository';
@@ -29,6 +30,7 @@ export class RefundsService {
   constructor(
     private readonly repo: RefundsRepository,
     private readonly ledger: LedgerService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async create(actorId: string, key: string | undefined, input: RefundInputDto): Promise<Refund> {
@@ -38,13 +40,16 @@ export class RefundsService {
     if (retried) return this.replay(retried, input);
     const req = { sessionId: input.sessionId, amount: BigInt(input.amount), reason, actorId, idempotencyKey: key };
     try {
-      const out = await this.repo.refund(req, (tx, userId, id) =>
-        this.ledger.post(
+      let client: string | undefined;
+      const out = await this.repo.refund(req, (tx, userId, id) => {
+        client = userId;
+        return this.ledger.post(
           { idempotencyKey: refundKey(id), kind: 'refund', entries: refundEntries(userId, req.amount) },
           tx,
-        ),
-      );
+        );
+      });
       if (!out.ok) throw new ProblemException(STATUS[out.code], out.code);
+      if (client) this.realtime.walletChanged(client);
       return toApi(out.row, out.refunded);
     } catch (e) {
       if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;

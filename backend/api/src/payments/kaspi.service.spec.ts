@@ -1,5 +1,6 @@
 import type { KaspiPayment, Prisma } from '@prisma/client';
 import type { LedgerService } from '../ledger/ledger.service';
+import type { RealtimeService } from '../realtime/realtime.service';
 import { toXml } from './kaspi.controller';
 import type { KaspiRepository } from './kaspi.repository';
 import { KaspiService, tiyn } from './kaspi.service';
@@ -29,8 +30,13 @@ function setup({ raceLost = false } = {}) {
   const ledger = {
     post: jest.fn(async (p: (typeof posted)[0]) => (posted.push(p), { transactionId: 'x', created: true })),
   };
-  const service = new KaspiService(repo as unknown as KaspiRepository, ledger as unknown as LedgerService);
-  return { service, rows, posted };
+  const walletChanged = jest.fn();
+  const service = new KaspiService(
+    repo as unknown as KaspiRepository,
+    ledger as unknown as LedgerService,
+    { walletChanged } as unknown as RealtimeService,
+  );
+  return { service, rows, posted, walletChanged };
 }
 
 const pay = (txn_id: string, sum = '500.00', account = PHONE) => ({
@@ -51,7 +57,7 @@ describe('KaspiService (spec wallet-payments «Kaspi»)', () => {
   });
 
   it('pay: one row and one topup posting kaspi_clearing → wallet with key kaspi:<txn_id>', async () => {
-    const { service, posted } = setup();
+    const { service, posted, walletChanged } = setup();
     expect(await service.handle(pay('42'))).toEqual({
       txnId: '42',
       result: 0,
@@ -59,6 +65,7 @@ describe('KaspiService (spec wallet-payments «Kaspi»)', () => {
       sum: '500.00',
       comment: 'OK',
     });
+    expect(walletChanged).toHaveBeenCalledWith(USER);
     expect(posted).toEqual([
       {
         idempotencyKey: 'kaspi:42',

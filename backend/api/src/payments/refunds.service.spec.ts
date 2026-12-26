@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { SessionRefund } from '@prisma/client';
 import type { LedgerService } from '../ledger/ledger.service';
+import type { RealtimeService } from '../realtime/realtime.service';
 import type { RefundOutcome, RefundsRepository } from './refunds.repository';
 import { RefundsService } from './refunds.service';
 
@@ -26,7 +27,9 @@ function setup(outcome: RefundOutcome, existing: SessionRefund | null = null) {
     }),
   } as unknown as RefundsRepository;
   const ledger = { post: jest.fn(async (p: unknown) => posted.push(p)) } as unknown as LedgerService;
-  return { service: new RefundsService(repo, ledger), repo, posted };
+  const walletChanged = jest.fn();
+  const service = new RefundsService(repo, ledger, { walletChanged } as unknown as RealtimeService);
+  return { service, repo, posted, walletChanged };
 }
 
 describe('RefundsService', () => {
@@ -34,12 +37,13 @@ describe('RefundsService', () => {
 
   it('posts revenue → wallet under `refund:<id>` with the trimmed reason', async () => {
     const done = row(1_000n);
-    const { service, repo, posted } = setup({ ok: true, row: done, refunded: 1_000n });
+    const { service, repo, posted, walletChanged } = setup({ ok: true, row: done, refunded: 1_000n });
     expect(await service.create('a', randomUUID(), input)).toMatchObject({
       id: done.id,
       amount: 1_000,
       refunded: 1_000,
     });
+    expect(walletChanged).toHaveBeenCalledWith('u1');
     expect(jest.mocked(repo.refund).mock.calls[0]![0]).toMatchObject({ reason: 'причина', amount: 1_000n });
     expect(posted).toEqual([
       {

@@ -3,6 +3,7 @@ import type { KaspiPayment } from '@prisma/client';
 import { tenge } from '../common/xlsx';
 import { LedgerService } from '../ledger/ledger.service';
 import { topup } from '../ledger/postings';
+import { RealtimeService } from '../realtime/realtime.service';
 import { TOPUP_MAX, TOPUP_MIN } from './dto/topup-input.dto';
 import { KaspiRepository } from './kaspi.repository';
 
@@ -41,6 +42,7 @@ export class KaspiService {
   constructor(
     private readonly repo: KaspiRepository,
     private readonly ledger: LedgerService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   async handle(q: Query): Promise<KaspiAnswer> {
@@ -76,6 +78,7 @@ export class KaspiService {
       (await this.repo.create({ txnId, userId, account, amount, txnDate }, (tx) => this.ledger.post(posting, tx))) ??
       (await this.repo.findByTxn(txnId)); // a concurrent pay with this txn_id won
     if (!row) throw new Error(`kaspi payment ${txnId} vanished after a unique conflict`);
+    this.realtime.walletChanged(userId);
     return paid(row);
   }
 

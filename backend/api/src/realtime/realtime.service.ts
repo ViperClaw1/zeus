@@ -27,6 +27,8 @@ interface Route {
   path: RegExp;
   channel: (match: RegExpMatchArray) => string;
   allow: (user: WsUser, match: RegExpMatchArray) => Promise<boolean>;
+  /** Also gets the user's own events (`user:<id>`, e.g. `wallet.changed`). */
+  personal?: boolean;
   /** Client → server after auth (e.g. support `typing`); without it the server ignores them. */
   onMessage?: (user: WsUser, match: RegExpMatchArray, msg: { type?: unknown }) => void;
 }
@@ -61,7 +63,8 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
   private readonly alive = new WeakSet<WebSocket>();
   private readonly routes: Route[] = [
     // Statuses are public to every signed-in role (spec stations-map).
-    { path: /^\/v1\/ws\/stations$/, channel: () => 'stations', allow: () => Promise.resolve(true) },
+    // The apps keep this socket open all the time, so it carries the user's own events too.
+    { path: /^\/v1\/ws\/stations$/, channel: () => 'stations', allow: () => Promise.resolve(true), personal: true },
   ];
   private sub?: Redis;
   private ping?: NodeJS.Timeout;
@@ -113,29 +116,28 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     await this.redis.publish(`${PREFIX}${channel}`, JSON.stringify(msg));
   }
 
+  /**
+   * `wallet.changed` to the owner's open apps (spec wallet-payments): a hint to
+   * reread GET /wallet. Call it after COMMIT. Never awaited and never throws:
+   * the money is already posted, Redis being down must not fail or delay it.
+   */
+  walletChanged(userId: string): void {
+    this.publish(`user:${userId}`, { type: 'wallet.changed' }).catch((e: unknown) => this.logger.warn(e));
+  }
+
   private accept(ws: WebSocket, route: Route, match: RegExpMatchArray): void {
-    const channel = route.channel(match);
     this.alive.add(ws);
     ws.on('pong', () => this.alive.add(ws));
     const timer = setTimeout(() => ws.close(4401, 'unauthorized'), AUTH_TIMEOUT_MS);
-    ws.on('close', () => {
-      clearTimeout(timer);
-      this.channels.get(channel)?.delete(ws);
-    });
+    ws.on('close', () => clearTimeout(timer));
     ws.once('message', (data) => {
       clearTimeout(timer);
-      void this.authorize(ws, data, route, match, channel);
+      void this.authorize(ws, data, route, match);
     });
     ws.on('error', (e) => this.logger.warn(`ws: ${e.message}`));
   }
 
-  private async authorize(
-    ws: WebSocket,
-    data: RawData,
-    route: Route,
-    match: RegExpMatchArray,
-    channel: string,
-  ): Promise<void> {
+  private async authorize(ws: WebSocket, data: RawData, route: Route, match: RegExpMatchArray): Promise<void> {
     let user: WsUser;
     try {
       user = await this.jwt.verifyAsync<WsUser>(tokenOf(data));
@@ -144,8 +146,8 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
     }
     if (!(await route.allow(user, match).catch(() => false))) return ws.close(4403, 'forbidden');
     if (ws.readyState !== WebSocket.OPEN) return;
-    const set = this.channels.get(channel) ?? new Set<WebSocket>();
-    this.channels.set(channel, set.add(ws));
+    this.join(ws, route.channel(match));
+    if (route.personal) this.join(ws, `user:${user.sub}`);
     ws.send(JSON.stringify({ type: 'ready' }));
     const { onMessage } = route;
     if (onMessage)
@@ -153,5 +155,14 @@ export class RealtimeService implements OnApplicationBootstrap, OnModuleDestroy 
         const msg = parse(raw);
         if (msg) onMessage(user, match, msg);
       });
+  }
+
+  private join(ws: WebSocket, channel: string): void {
+    const set = this.channels.get(channel) ?? new Set<WebSocket>();
+    this.channels.set(channel, set.add(ws));
+    ws.on('close', () => {
+      set.delete(ws);
+      if (!set.size && this.channels.get(channel) === set) this.channels.delete(channel);
+    });
   }
 }

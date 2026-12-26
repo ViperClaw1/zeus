@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/live_balance.dart';
 import 'package:zeus_mobile/app/widgets/failure_view.dart';
 import 'package:zeus_mobile/app/widgets/session_parts.dart';
 import 'package:zeus_mobile/features/charging/domain/charging_session.dart';
@@ -12,7 +13,6 @@ import 'package:zeus_mobile/features/stations/domain/geo.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/distance.dart';
 import 'package:zeus_mobile/features/stations/presentation/widgets/stations_map.dart';
-import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -148,7 +148,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final balance = ref.watch(balanceProvider).valueOrNull;
+    final balance = ref.watch(liveBalanceProvider);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

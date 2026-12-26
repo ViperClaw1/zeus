@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/failure_message.dart';
+import 'package:zeus_mobile/app/live_balance.dart';
 import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/features/wallet/domain/topup.dart';
 import 'package:zeus_mobile/features/wallet/presentation/topup_controller.dart';
@@ -87,7 +88,7 @@ class _TopupSheetState extends ConsumerState<TopupSheet> {
   Widget build(BuildContext context) {
     ref.listen(topupProvider, _onResult);
     final l10n = AppLocalizations.of(context);
-    final balance = ref.watch(balanceProvider).valueOrNull;
+    final balance = ref.watch(liveBalanceProvider);
     final enabled = _tiyn != null && _paying == null;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

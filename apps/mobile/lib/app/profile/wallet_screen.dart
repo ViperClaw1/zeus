@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/live_balance.dart';
 import 'package:zeus_mobile/app/profile/history_controller.dart';
 import 'package:zeus_mobile/app/profile/profile_cards.dart';
 import 'package:zeus_mobile/app/profile/profile_parts.dart';
 import 'package:zeus_mobile/app/widgets/failure_view.dart';
-import 'package:zeus_mobile/features/wallet/data/wallet_repository.dart';
 import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -27,7 +27,7 @@ class WalletScreen extends ConsumerWidget {
       title: l10n.wallet,
       children: [
         BalanceCard(
-          balance: ref.watch(balanceProvider).valueOrNull,
+          balance: ref.watch(liveBalanceProvider),
           onTopUp: () => context.push('/client/topup'),
         ),
         Text(l10n.walletOperations, style: ZeusTextStyles.heading3),

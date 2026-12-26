@@ -4,6 +4,7 @@ import { isUUID } from 'class-validator';
 import { ProblemException } from '../common/problem';
 import { LedgerService } from '../ledger/ledger.service';
 import { topup as topupEntries } from '../ledger/postings';
+import { RealtimeService } from '../realtime/realtime.service';
 import { TOPUP_MAX, TOPUP_MIN, type TopupInputDto } from './dto/topup-input.dto';
 import { AcquirerProvider, type ChargeResult } from './providers/acquirer.provider';
 import { TopupsRepository } from './topups.repository';
@@ -35,6 +36,7 @@ export class TopupsService {
   constructor(
     private readonly repo: TopupsRepository,
     private readonly ledger: LedgerService,
+    private readonly realtime: RealtimeService,
     /** null: no acquirer configured — top-ups answer 503. */
     @Inject(AcquirerProvider) private readonly acquirer: AcquirerProvider | null,
   ) {}
@@ -67,13 +69,15 @@ export class TopupsService {
   }
 
   /** The acquirer's outcome → the row; `succeeded` posts the money once (also from reconciliation). */
-  settle(row: Row, outcome: ChargeResult): Promise<Row> {
-    return this.repo.complete(row, outcome, (tx) => {
+  async settle(row: Row, outcome: ChargeResult): Promise<Row> {
+    const done = await this.repo.complete(row, outcome, (tx) => {
       // The user was deleted meanwhile: nobody to credit, the row stays `pending` in the reconciliation report.
       if (!row.userId) throw new Error(`topup ${row.id} has no user`);
       const entries = topupEntries(row.userId, row.amount, 'acquirer');
       return this.ledger.post({ idempotencyKey: topupKey(row.id), kind: 'topup', entries }, tx);
     });
+    if (done.status === 'succeeded' && done.userId) this.realtime.walletChanged(done.userId);
+    return done;
   }
 
   /** Range, own card, configured acquirer — before any row is written. */

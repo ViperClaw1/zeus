@@ -29,7 +29,7 @@ class SessionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider(id));
-    // The wallet changes with the session: the settlement at the end. `balanceProvider` is cached app-wide.
+    // The wallet changes with the session: the settlement at the end.
     ref.listen(
       sessionProvider(id).select((s) => s.valueOrNull?.status),
       (_, _) {

@@ -332,8 +332,9 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
    * the wallet cannot cover is not charged (customer, 2026-12-19) and is logged.
    */
   async settle(id: string): Promise<void> {
-    await this.repo.settle(id, async (tx, row) => {
-      const userId = row.userId!; // settleable: userId not null
+    let owner: string | undefined;
+    const settled = await this.repo.settle(id, async (tx, row) => {
+      const userId = (owner = row.userId!); // settleable: userId not null
       const post = (kind: 'capture' | 'release', entries: Entry[]) =>
         this.ledger.post({ idempotencyKey: `session:${row.id}:settle`, kind, entries }, tx);
       if (row.holdAmount > 0n) {
@@ -349,6 +350,7 @@ export class SessionsService implements OnModuleInit, OnApplicationBootstrap, On
         this.logger.warn(`session ${row.id}: ${row.cost - charged} tiyn not covered by the wallet`);
       return charged;
     });
+    if (settled && owner) this.realtime.walletChanged(owner);
   }
 
   /** Time-based transitions: no start within 60 s; station offline > 10 min; transaction lost by the station. */

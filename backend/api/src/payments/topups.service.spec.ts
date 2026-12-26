@@ -1,6 +1,7 @@
 import type { Prisma, SavedCard, Topup } from '@prisma/client';
 import { ProblemException } from '../common/problem';
 import type { LedgerService } from '../ledger/ledger.service';
+import type { RealtimeService } from '../realtime/realtime.service';
 import { type AcquirerProvider, type ChargeResult, FakeAcquirer } from './providers/acquirer.provider';
 import type { TopupsRepository } from './topups.repository';
 import { TopupsService } from './topups.service';
@@ -55,8 +56,14 @@ function setup(acquirer: AcquirerProvider | null = new FakeAcquirer()) {
   const ledger = {
     post: jest.fn(async (p: (typeof posted)[0]) => (posted.push(p), { transactionId: 'x', created: true })),
   };
-  const service = new TopupsService(repo as unknown as TopupsRepository, ledger as unknown as LedgerService, acquirer);
-  return { service, rows, posted, repo };
+  const walletChanged = jest.fn();
+  const service = new TopupsService(
+    repo as unknown as TopupsRepository,
+    ledger as unknown as LedgerService,
+    { walletChanged } as unknown as RealtimeService,
+    acquirer,
+  );
+  return { service, rows, posted, repo, walletChanged };
 }
 
 const code = async (p: Promise<unknown>) => {
@@ -70,9 +77,10 @@ const code = async (p: Promise<unknown>) => {
 
 describe('TopupsService.create', () => {
   it('fake acquirer: succeeded, one balanced ledger posting with key acq:<id>', async () => {
-    const { service, posted } = setup();
+    const { service, posted, walletChanged } = setup();
     const t = await service.create(USER, KEY, { amount: 500_000 });
     expect(t).toMatchObject({ status: 'succeeded', amount: 500_000 });
+    expect(walletChanged).toHaveBeenCalledWith(USER);
     expect(posted).toHaveLength(1);
     expect(posted[0]).toMatchObject({ idempotencyKey: `acq:${t.topupId}`, kind: 'topup' });
     expect(posted[0]!.entries.reduce((s, e) => s + e.amount, 0n)).toBe(0n);

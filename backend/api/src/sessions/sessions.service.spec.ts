@@ -29,7 +29,7 @@ function setup(over: Partial<Record<keyof SessionsRepository, jest.Mock>> = {}) 
     repo as unknown as SessionsRepository,
     commands as unknown as OcppCommands,
     ledger as unknown as LedgerService,
-    { publish: jest.fn(async () => undefined) } as unknown as RealtimeService,
+    { publish: jest.fn(async () => undefined), walletChanged: jest.fn() } as unknown as RealtimeService,
     notifications as unknown as PushService,
     {} as Redis,
   );

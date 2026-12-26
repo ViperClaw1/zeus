@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zeus_api/zeus_api.dart' as api;
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/providers.dart';
+import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/wallet/domain/topup.dart';
 import 'package:zeus_mobile/features/wallet/domain/wallet_transaction.dart';
 
@@ -110,9 +111,14 @@ WalletTransaction walletTransactionFromApi(api.WalletTransaction t) =>
       },
     );
 
-final balanceProvider = FutureProvider<int>(
-  (ref) => ref.watch(walletRepositoryProvider).balance(),
-);
+/// `GET /wallet`, read again on `wallet.changed` and on every socket
+/// (re)connect. Auto-disposed: the next account must not see this one's money.
+/// Screens show `liveBalanceProvider`, which also counts the running session.
+final AutoDisposeFutureProvider<int> balanceProvider =
+    FutureProvider.autoDispose<int>((ref) {
+      refreshFromSocket(ref, event: 'wallet.changed');
+      return ref.watch(walletRepositoryProvider).balance();
+    });
 
 /// Saved cards for the top-up sheet; reread each time it opens.
 final AutoDisposeFutureProvider<List<SavedCard>> savedCardsProvider =

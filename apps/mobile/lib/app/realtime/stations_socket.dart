@@ -31,3 +31,23 @@ final stationsSocketProvider = Provider<RealtimeSocket?>((ref) {
   });
   return socket;
 });
+
+/// For a provider that shows a REST snapshot: reads it again on every socket
+/// (re)connect — start, back online, back from the background — and on each
+/// [event] message. The last value stays on screen meanwhile, and if it fails.
+void refreshFromSocket(Ref ref, {String? event}) {
+  final socket = ref.watch(stationsSocketProvider);
+  if (socket == null) return;
+  final subs = [
+    socket.ready.listen((_) => ref.invalidateSelf()),
+    if (event != null)
+      socket.events
+          .where((msg) => msg['type'] == event)
+          .listen((_) => ref.invalidateSelf()),
+  ];
+  ref.onDispose(() {
+    for (final sub in subs) {
+      unawaited(sub.cancel());
+    }
+  });
+}

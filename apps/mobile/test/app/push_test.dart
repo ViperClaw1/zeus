@@ -133,7 +133,7 @@ void main() {
     devices.offline = false;
     c.read(sessionProvider.notifier).state = Role.partner;
     await pumpEventQueue();
-    expect(calls.last, 'put T1');
+    expect(calls, containsAllInOrder(['logout', 'put T1']));
   });
 
   test('expired session → the token dies on the phone', () async {
@@ -169,6 +169,36 @@ void main() {
     expect(path(p), '/login');
   });
 
+  test('a partner is asked on entry, a client only on a charge', () async {
+    final c = start(null);
+    c.read(sessionProvider.notifier).state = Role.partner;
+    await pumpEventQueue();
+    expect(calls, ['put T1', 'permission']);
+
+    start(Role.client);
+    await pumpEventQueue();
+    expect(calls, ['put T1']);
+  });
+
+  test('failed payment → wallet; station offline → its card', () async {
+    String path(ProviderContainer c) =>
+        c.read(routerProvider).routeInformationProvider.value.uri.toString();
+    const payment = {'type': 'payment_failed', 'topupId': 't1'};
+    const station = {'type': 'station_offline', 'stationId': 's1'};
+    for (final (role, data, expected) in [
+      (Role.client, payment, '/client/profile/wallet'),
+      (Role.partner, station, '/partner/stations/s1'),
+      // Not for this role: stays where it was.
+      (Role.partner, payment, '/login'),
+      (Role.client, station, '/login'),
+    ]) {
+      final c = start(role);
+      fcm.tapped.add(data);
+      await pumpEventQueue();
+      expect(path(c), expected);
+    }
+  });
+
   test('the phone is registered with its own platform', () async {
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     for (final p in [TargetPlatform.iOS, TargetPlatform.android]) {
@@ -179,7 +209,7 @@ void main() {
     }
   });
 
-  test('iOS has every push text of Android, in both languages', () {
+  test('every push has a text on both platforms, in both languages', () {
     for (final (lang, values) in [('ru', 'values'), ('kk', 'values-kk')]) {
       final ios = _texts(
         'ios/Runner/$lang.lproj/Localizable.strings',
@@ -189,17 +219,20 @@ void main() {
         'android/app/src/main/res/$values/strings.xml',
         r'name="(push_\w+)">([^<]+)<',
       );
-      expect(android, isNotEmpty);
-      for (final MapEntry(:key, :value) in android.entries) {
-        expect(ios, containsPair(key, value));
-      }
-      // Sent by the server too; iOS shows the bare key when there is no text.
-      for (final type in ['payment_failed', 'station_offline']) {
-        expect(
-          ios.keys,
-          containsAll(['push_${type}_title', 'push_${type}_body']),
-        );
-      }
+      expect(ios, android);
+      // Every type the server sends (spec notifications): iOS shows the bare
+      // key when there is no text.
+      expect(ios.keys, {
+        for (final type in [
+          'charging_started',
+          'charging_low_balance',
+          'charging_completed',
+          'charging_failed',
+          'support_reply',
+          'payment_failed',
+          'station_offline',
+        ]) ...['push_${type}_title', 'push_${type}_body'],
+      });
     }
   });
 

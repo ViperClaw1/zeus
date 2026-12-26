@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:zeus_mobile/app/widgets/card_back_button.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -20,7 +20,7 @@ class ChatHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => context.pop(),
+            onPressed: () => goBack(context),
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             visualDensity: VisualDensity.compact,
             icon: const ZeusIcon(ZeusIcons.chevronLeft, size: 24),

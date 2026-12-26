@@ -12,4 +12,8 @@
     <string name="push_charging_failed_body">Станция потеряла связь. Откройте подробности</string>
     <string name="push_support_reply_title">Ответ поддержки</string>
     <string name="push_support_reply_body">Оператор ответил в чате. Откройте, чтобы прочитать</string>
+    <string name="push_payment_failed_title">Оплата не прошла</string>
+    <string name="push_payment_failed_body">Баланс не пополнен. Попробуйте ещё раз</string>
+    <string name="push_station_offline_title">Станция офлайн</string>
+    <string name="push_station_offline_body">Нет связи больше 5 минут. Проверьте станцию</string>
 </resources>

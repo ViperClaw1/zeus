@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/router.dart';
+import 'package:zeus_mobile/app/widgets/card_back_button.dart';
 import 'package:zeus_mobile/features/partner/domain/partner_station.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -86,6 +87,20 @@ void main() {
     await tester.enterText(find.byType(TextField), '24');
     await tester.pumpAndSettle();
     expect(find.text('Ничего не нашлось'), findsOneWidget);
+  });
+
+  testWidgets('opened by a push: «Назад» leads home', (tester) async {
+    final router = await open(tester);
+    for (final (path, back) in [
+      ('/partner/stations/24', find.byType(CardBackButton)),
+      ('/partner/support', find.byTooltip('Назад')),
+    ]) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(find.text('Добрый день, Данияр'), findsOneWidget);
+    }
   });
 
   testWidgets('station: today, connectors, latest charges', (tester) async {

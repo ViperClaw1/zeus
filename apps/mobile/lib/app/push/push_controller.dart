@@ -39,7 +39,7 @@ final pushControllerProvider = Provider<PushController>((ref) {
 });
 
 /// Keeps the FCM token of this phone on the server while someone is signed in
-/// and opens the charging screen or the support chat from a notification (spec notifications).
+/// and opens the screen a notification is about (spec notifications).
 /// Pushes are an extra: no failure here ever reaches the user.
 class PushController {
   PushController(this._ref, this._messaging);
@@ -57,6 +57,8 @@ class PushController {
     _ref.listen<Role?>(sessionProvider, (before, role) {
       if (role != null) {
         _enqueue(_register);
+        // A partner never starts a charge. The system asks only once.
+        if (role == Role.partner) askPermission();
       } else if (before != null) {
         // Also covers an expired session, where DELETE would get 401.
         _enqueue(messaging.deleteToken);
@@ -90,7 +92,8 @@ class PushController {
     }
   }
 
-  /// Asked on the first charge, when it is clear what the pushes are for.
+  /// Asked on the first charge, when it is clear what the pushes are for;
+  /// a partner — on entering the partner mode.
   void askPermission() {
     if (_messaging case final m?) _enqueue(m.requestPermission);
   }
@@ -105,9 +108,16 @@ class PushController {
       }
       return;
     }
-    final id = data['sessionId'];
-    if (id is! String || role != Role.client) return;
-    router.go('/client/session/${Uri.encodeComponent(id)}');
+    if (data['type'] == 'payment_failed') {
+      if (role == Role.client) router.go('/client/profile/wallet');
+      return;
+    }
+    if (data['stationId'] case final String id when role == Role.partner) {
+      router.go('/partner/stations/${Uri.encodeComponent(id)}');
+    }
+    if (data['sessionId'] case final String id when role == Role.client) {
+      router.go('/client/session/${Uri.encodeComponent(id)}');
+    }
   }
 
   void _enqueue(Future<void> Function() action) =>

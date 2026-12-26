@@ -12,4 +12,8 @@
     <string name="push_charging_failed_body">Станциямен байланыс үзілді. Толығырақ ашыңыз</string>
     <string name="push_support_reply_title">Қолдау жауабы</string>
     <string name="push_support_reply_body">Оператор чатта жауап берді. Оқу үшін ашыңыз</string>
+    <string name="push_payment_failed_title">Төлем өтпеді</string>
+    <string name="push_payment_failed_body">Баланс толықтырылмады. Қайталап көріңіз</string>
+    <string name="push_station_offline_title">Станция офлайн</string>
+    <string name="push_station_offline_body">5 минуттан астам байланыс жоқ. Станцияны тексеріңіз</string>
 </resources>

@@ -43,7 +43,7 @@
 - Пока приложение открыто, система уведомление не показывает: состояние видно на экране зарядки и на карте.
 - Тексты берутся по языку телефона, а не по языку, выбранному в приложении: их подставляет система.
 - Настройки Firebase — `android/app/google-services.json` (не в git, [ci](../ci.md)). Без файла приложение работает без push.
-- iOS: `ios/Runner/GoogleService-Info.plist` (не в git; без файла — тоже без push), тексты — `ios/Runner/{ru,kk}.lproj/Localizable.strings`, для других языков телефона — русский. FCM-токен выдаётся только после токена APNs: приложение ждёт его до 10 с, позже он придёт через `onTokenRefresh`. Настройка Apple, Firebase и Codemagic — [ios-testflight](../runbooks/ios-testflight.md#10-push). Доставка на iPhone ещё не проверена.
+- iOS: `ios/Runner/GoogleService-Info.plist` (не в git; без файла — тоже без push), тексты — `ios/Runner/{ru,kk}.lproj/Localizable.strings`, для других языков телефона — русский. FCM-токен выдаётся только после токена APNs: приложение ждёт его до 10 с, позже он придёт через `onTokenRefresh`. Настройка Apple, Firebase и Codemagic — [ios-testflight](../runbooks/ios-testflight.md#10-push). Доставка на iPhone проверена на staging 2026-12-27.
 
 ## SMS (B, сделано 2026-12-26)
 

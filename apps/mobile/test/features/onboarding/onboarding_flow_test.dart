@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_screen.dart';
@@ -35,6 +36,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Введите номер телефона'), findsOneWidget);
     expect(flags.onboardingSeen, isTrue);
+  });
+
+  group('gap under «Пропустить»', () {
+    Future<double> gap(WidgetTester tester, {required bool gestureNav}) async {
+      final ratio = tester.view.devicePixelRatio;
+      tester.view.viewPadding = FakeViewPadding(bottom: 48 * ratio);
+      tester.view.systemGestureInsets = FakeViewPadding(
+        left: gestureNav ? 24 * ratio : 0,
+        bottom: gestureNav ? 24 * ratio : 0,
+      );
+      addTearDown(() {
+        tester.view.resetViewPadding();
+        tester.view.resetSystemGestureInsets();
+      });
+      await pumpZeusApp(tester, repo: FakeAuthRepository(), flags: flags);
+      final screen = tester.getSize(find.byType(OnboardingScreen)).height;
+      return screen - tester.getBottomLeft(find.text('Пропустить')).dy;
+    }
+
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+    testWidgets(
+      'Android three-button bar adds a gap over the inset',
+      (tester) async =>
+          expect(await gap(tester, gestureNav: false), greaterThan(48 + 18)),
+      variant: android,
+    );
+
+    testWidgets(
+      'Android gesture nav keeps the inset only',
+      (tester) async =>
+          expect(await gap(tester, gestureNav: true), lessThan(48 + 18)),
+      variant: android,
+    );
+
+    testWidgets(
+      'iOS keeps the inset only',
+      (tester) async =>
+          expect(await gap(tester, gestureNav: false), lessThan(48 + 18)),
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
   });
 
   testWidgets('seen once → not shown on the next start', (tester) async {

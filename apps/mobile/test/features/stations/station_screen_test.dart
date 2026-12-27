@@ -8,6 +8,7 @@ import 'package:zeus_mobile/features/stations/data/location_repository.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
 import 'package:zeus_mobile/features/stations/presentation/station_screen.dart';
+import 'package:zeus_mobile/features/stations/presentation/widgets/station_card_parts.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 
 import '../../helpers.dart';
@@ -67,6 +68,7 @@ Future<LiveStations> pumpCard(
   WidgetTester tester,
   Object result, {
   int? connector,
+  Locale locale = const Locale('ru'),
 }) async {
   final live = LiveStations([
     if (result is StationDetails) result.station,
@@ -80,7 +82,7 @@ Future<LiveStations> pumpCard(
         locationRepositoryProvider.overrideWithValue(FakeLocation()),
       ],
       child: MaterialApp.router(
-        locale: const Locale('ru'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: GoRouter(
@@ -121,6 +123,27 @@ bool enabled(WidgetTester tester, Finder button) =>
     tester.widget<FilledButton>(button).onPressed != null;
 
 void main() {
+  testWidgets('Kazakh: a two-line price caption keeps the tiles equal', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(720, 1640)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await pumpCard(
+      tester,
+      details(twoFree()),
+      locale: const Locale('kk'),
+    );
+    final tiles = find.byType(StationStatTile);
+    expect(tiles, findsNWidgets(2));
+    expect(tester.getSize(tiles.first).height, greaterThan(70));
+    expect(
+      tester.getSize(tiles.first).height,
+      tester.getSize(tiles.last).height,
+    );
+  });
+
   testWidgets('shows power, tariff with tiyn, status and connectors', (
     tester,
   ) async {

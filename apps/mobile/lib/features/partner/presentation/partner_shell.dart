@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zeus_mobile/app/widgets/bottom_gap.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -23,7 +24,7 @@ class PartnerShell extends StatelessWidget {
       extendBody: true,
       body: shell,
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        minimum: EdgeInsets.fromLTRB(20, 0, 20, bottomGap(context, 16)),
         child: Container(
           height: 64,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

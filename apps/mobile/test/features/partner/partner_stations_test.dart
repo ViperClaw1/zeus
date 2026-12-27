@@ -35,6 +35,32 @@ void main() {
     return router;
   }
 
+  // Bottom edge of the menu above the screen edge, with a 48 px system inset.
+  for (final (name, platform, side, gap) in [
+    ('three buttons', TargetPlatform.android, 0.0, 48.0 + 16),
+    ('gestures', TargetPlatform.android, 24.0, 48.0),
+    ('iOS', TargetPlatform.iOS, 0.0, 48.0),
+  ]) {
+    testWidgets(
+      'menu above the system bar: $name',
+      (tester) async {
+        tester.view
+          ..padding = const FakeViewPadding(bottom: 48)
+          ..viewPadding = const FakeViewPadding(bottom: 48)
+          ..systemGestureInsets = FakeViewPadding(left: side, bottom: 48);
+        await open(tester);
+        final menu = find
+            .ancestor(
+              of: find.text('Финансы'),
+              matching: find.byType(Container),
+            )
+            .last;
+        expect(2400 - tester.getRect(menu).bottom, gap);
+      },
+      variant: TargetPlatformVariant.only(platform),
+    );
+  }
+
   group('home', () {
     testWidgets('closed month, debt, income of the chosen period', (
       tester,

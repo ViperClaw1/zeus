@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zeus_mobile/app/widgets/bottom_gap.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/onboarding_controller.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/widgets/charge_stats_illustration.dart';
 import 'package:zeus_mobile/features/onboarding/presentation/widgets/onboarding_illustrations.dart';
@@ -44,19 +44,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ),
   );
 
-  /// The Android three-button bar fills its inset edge to edge, so the
-  /// buttons need a gap above it; the gesture handle and the iOS home
-  /// indicator already leave one. Three-button mode has no side back-gesture
-  /// insets.
-  static double _bottomGap(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final threeButtonBar =
-        defaultTargetPlatform == TargetPlatform.android &&
-        media.viewPadding.bottom > 0 &&
-        media.systemGestureInsets.left == 0;
-    return threeButtonBar ? media.viewPadding.bottom + 18 : 18;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -88,7 +75,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Align(
             alignment: Alignment.bottomCenter,
             child: SafeArea(
-              minimum: EdgeInsets.fromLTRB(26, 0, 26, _bottomGap(context)),
+              minimum: EdgeInsets.fromLTRB(26, 0, 26, bottomGap(context, 18)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

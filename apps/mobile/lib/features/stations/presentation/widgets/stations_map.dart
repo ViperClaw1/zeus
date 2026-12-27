@@ -75,6 +75,7 @@ class _StationsMapState extends State<StationsMap> {
   /// Bumped by every redraw; a slower, older one drops its result.
   int _generation = 0;
   bool _dotShown = false;
+  Locale? _locale;
 
   @override
   void initState() {
@@ -166,6 +167,19 @@ class _StationsMapState extends State<StationsMap> {
     widget.controller._map = null;
     unawaited(_camera?.cancel());
     super.dispose();
+  }
+
+  /// Pins are pictures with text: a new language needs new ones.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_locale != null && _locale != locale) {
+      _pins.clear();
+      _clusters.clear();
+      unawaited(_showStations());
+    }
+    _locale = locale;
   }
 
   @override

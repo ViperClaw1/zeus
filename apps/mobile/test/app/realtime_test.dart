@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/testing.dart';
 import 'package:zeus_core/zeus_core.dart';
+import 'package:zeus_mobile/app/connection.dart';
 import 'package:zeus_mobile/app/realtime/stations_socket.dart';
 import 'package:zeus_mobile/features/stations/data/stations_repository.dart';
 import 'package:zeus_mobile/features/stations/domain/station.dart';
@@ -77,6 +78,36 @@ void main() {
   });
 
   tearDown(() => socket.dispose());
+
+  group('reconnectWhenOffline', () {
+    late ProviderContainer container;
+
+    setUp(() {
+      final wired = Provider<void>((ref) => reconnectWhenOffline(ref, socket));
+      container = ProviderContainer()..listen(wired, (_, _) {});
+      addTearDown(container.dispose);
+      socket.start();
+    });
+
+    test(
+      'a failed request → a fresh connect while the old one lives',
+      () async {
+        await pumpEventQueue();
+        expect(channels, hasLength(1));
+        container.read(onlineProvider.notifier).lost();
+        await pumpEventQueue();
+        expect(channels, hasLength(2));
+      },
+    );
+
+    test('in the background the socket stays closed', () async {
+      await pumpEventQueue();
+      socket.stop();
+      container.read(onlineProvider.notifier).lost();
+      await pumpEventQueue();
+      expect(channels, hasLength(1));
+    });
+  });
 
   group('StationsController', () {
     late ScriptedStations repo;

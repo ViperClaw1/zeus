@@ -64,24 +64,28 @@ class StationFacts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: StationStatTile(
-            icon: const ZeusIcon(ZeusIcons.bolt),
-            value: l10n.powerKw(maxPowerKw),
-            caption: l10n.power,
+    // Equal height: the Kazakh caption of the price takes two lines.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: StationStatTile(
+              icon: const ZeusIcon(ZeusIcons.bolt),
+              value: l10n.powerKw(maxPowerKw),
+              caption: l10n.power,
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: StationStatTile(
-            icon: const ZeusIcon(ZeusIcons.tariff, size: 26),
-            value: formatTenge(pricePerKwh, withTiyn: true),
-            caption: l10n.perKwh,
+          const SizedBox(width: 12),
+          Expanded(
+            child: StationStatTile(
+              icon: const ZeusIcon(ZeusIcons.tariff, size: 26),
+              value: formatTenge(pricePerKwh, withTiyn: true),
+              caption: l10n.perKwh,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

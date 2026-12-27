@@ -19,6 +19,7 @@ final stationsSocketProvider = Provider<RealtimeSocket?>((ref) {
   final online = ref.read(onlineProvider.notifier);
   final up = socket.ready.listen((_) => online.reached());
   final down = socket.lost.listen((_) => online.lost());
+  reconnectWhenOffline(ref, socket);
   final lifecycle = AppLifecycleListener(
     onResume: socket.start,
     onPause: socket.stop,
@@ -31,6 +32,17 @@ final stationsSocketProvider = Provider<RealtimeSocket?>((ref) {
   });
   return socket;
 });
+
+/// One request can fail while the socket is still alive: then nothing would
+/// take the «offline» banner away. A fresh connect answers it — `ready`, or
+/// the usual retries. Not in the background, where the socket is stopped.
+void reconnectWhenOffline(Ref ref, RealtimeSocket socket) =>
+    ref.listen(onlineProvider, (_, online) {
+      if (online || !socket.running) return;
+      socket
+        ..stop()
+        ..start();
+    });
 
 /// For a provider that shows a REST snapshot: reads it again on every socket
 /// (re)connect — start, back online, back from the background — and on each

@@ -141,8 +141,9 @@ tmp/
 # station docs
 EVMS*
 
-# runbooks
-runbooks
+# runbooks kept out of the public repo: local test notes, staging access details
+docs/runbooks/manual-*
+docs/runbooks/staging-setup.md
 
 # firebase
 google-services.json

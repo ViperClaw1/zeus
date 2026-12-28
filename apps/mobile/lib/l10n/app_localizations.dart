@@ -1550,12 +1550,6 @@ abstract class AppLocalizations {
   /// **'{unit, select, hour{Потребление по часам} day{Потребление по дням} month{Потребление по месяцам} other{}}'**
   String partnerConsumption(String unit);
 
-  /// No description provided for @partnerTrend.
-  ///
-  /// In ru, this message translates to:
-  /// **'{p, select, day{{percent}% к вчера} week{{percent}% к прошлой неделе} month{{percent}% к прошлому месяцу} year{{percent}% к прошлому году} other{}}'**
-  String partnerTrend(String percent, String p);
-
   /// No description provided for @partnerByConnector.
   ///
   /// In ru, this message translates to:

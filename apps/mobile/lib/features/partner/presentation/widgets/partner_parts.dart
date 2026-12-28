@@ -168,7 +168,8 @@ class PartnerCard extends StatelessWidget {
   );
 }
 
-/// «Партнёр / Строка» (458:1462): a long value wraps.
+/// «Партнёр / Строка» (458:1462): the value goes to the next line when both do
+/// not fit.
 class InfoRow extends StatelessWidget {
   const InfoRow(this.label, this.value, {this.color, super.key});
 
@@ -178,29 +179,23 @@ class InfoRow extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
     spacing: 12,
     children: [
-      Flexible(
-        child: Text(
-          '$label:',
-          style: ZeusTextStyles.body.copyWith(
-            fontSize: 13,
-            height: 20 / 13,
-            color: ZeusColors.textSecondary,
-          ),
+      Text(
+        '$label:',
+        style: ZeusTextStyles.body.copyWith(
+          fontSize: 13,
+          height: 20 / 13,
+          color: ZeusColors.textSecondary,
         ),
       ),
-      Flexible(
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          style: ZeusTextStyles.body.copyWith(
-            fontWeight: FontWeight.w500,
-            color: color,
-          ),
+      Text(
+        value,
+        style: ZeusTextStyles.body.copyWith(
+          fontWeight: FontWeight.w500,
+          color: color,
         ),
       ),
     ],

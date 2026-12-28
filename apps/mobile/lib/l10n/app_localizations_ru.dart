@@ -877,21 +877,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String partnerTrend(String percent, String p) {
-    String _temp0 = intl.Intl.selectLogic(
-      p,
-      {
-        'day': '$percent% к вчера',
-        'week': '$percent% к прошлой неделе',
-        'month': '$percent% к прошлому месяцу',
-        'year': '$percent% к прошлому году',
-        'other': '',
-      },
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get partnerByConnector => 'По коннекторам';
 
   @override

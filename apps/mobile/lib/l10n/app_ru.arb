@@ -286,8 +286,6 @@
   "partnerStats": "Статистика",
   "partnerConsumption": "{unit, select, hour{Потребление по часам} day{Потребление по дням} month{Потребление по месяцам} other{}}",
   "@partnerConsumption": {"placeholders":{"unit":{"type":"String"}}},
-  "partnerTrend": "{p, select, day{{percent}% к вчера} week{{percent}% к прошлой неделе} month{{percent}% к прошлому месяцу} year{{percent}% к прошлому году} other{}}",
-  "@partnerTrend": {"placeholders":{"percent":{"type":"String"},"p":{"type":"String"}}},
   "partnerByConnector": "По коннекторам",
   "partnerSessionsCount": "{n, plural, one{{n} сессия} few{{n} сессии} other{{n} сессий}}",
   "@partnerSessionsCount": {"placeholders":{"n":{"type":"int"}}},

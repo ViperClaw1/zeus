@@ -854,21 +854,6 @@ class AppLocalizationsKk extends AppLocalizations {
   }
 
   @override
-  String partnerTrend(String percent, String p) {
-    String _temp0 = intl.Intl.selectLogic(
-      p,
-      {
-        'day': 'Кешеге қарағанда $percent%',
-        'week': 'Өткен аптаға қарағанда $percent%',
-        'month': 'Өткен айға қарағанда $percent%',
-        'year': 'Өткен жылға қарағанда $percent%',
-        'other': '',
-      },
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get partnerByConnector => 'Коннекторлар бойынша';
 
   @override

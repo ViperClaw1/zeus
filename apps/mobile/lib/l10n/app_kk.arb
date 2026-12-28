@@ -253,7 +253,6 @@
   "partnerBackToStation": "Станцияға оралу",
   "partnerStats": "Статистика",
   "partnerConsumption": "{unit, select, hour{Сағат бойынша тұтыну} day{Күн бойынша тұтыну} month{Ай бойынша тұтыну} other{}}",
-  "partnerTrend": "{p, select, day{Кешеге қарағанда {percent}%} week{Өткен аптаға қарағанда {percent}%} month{Өткен айға қарағанда {percent}%} year{Өткен жылға қарағанда {percent}%} other{}}",
   "partnerByConnector": "Коннекторлар бойынша",
   "partnerSessionsCount": "{n} сессия",
   "partnerLoad": "Жүктеме",

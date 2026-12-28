@@ -11,7 +11,8 @@ import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 /// «Статистика · ZEUS #24» (496:23401). Revenue instead of a daily share, no
-/// uptime: the history of the link is not kept (spec partner-mode).
+/// uptime: the history of the link is not kept. No «+8 % к вчера»: only the
+/// current period is shown, and it is not over yet (spec partner-mode).
 class PartnerStatsScreen extends ConsumerStatefulWidget {
   const PartnerStatsScreen({required this.id, super.key});
 
@@ -103,27 +104,8 @@ class _Stats extends StatelessWidget {
 
   Widget _chart(AppLocalizations l10n) {
     final period = stats.period;
-    final trend = growthPercent(
-      stats.totals.energyWh,
-      stats.previous.energyWh,
-    );
     return PartnerCard(
       title: l10n.partnerConsumption(period.unit),
-      trailing: trend == null
-          ? null
-          : StatusPill(
-              l10n.partnerTrend(
-                '${trend > 0
-                    ? '+'
-                    : trend < 0
-                    ? '−'
-                    : ''}${trend.abs()}',
-                period.name,
-              ),
-              color: trend < 0
-                  ? ZeusColors.statusError
-                  : ZeusColors.statusSuccessText,
-            ),
       children: [
         Text(l10n.kwh(stats.totals.energyWh), style: ZeusTextStyles.heading1),
         const SizedBox(height: 4),

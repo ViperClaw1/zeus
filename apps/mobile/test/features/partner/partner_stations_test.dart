@@ -7,6 +7,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/router.dart';
 import 'package:zeus_mobile/app/widgets/card_back_button.dart';
 import 'package:zeus_mobile/features/partner/domain/partner_station.dart';
+import 'package:zeus_mobile/features/partner/presentation/widgets/partner_parts.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
 import '../../helpers.dart';
@@ -127,6 +128,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Добрый день, Данияр'), findsOneWidget);
     }
+  });
+
+  testWidgets('a row wraps only when both parts do not fit', (tester) async {
+    Future<double> valueTop(double width) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(width: width, child: const InfoRow('Label', '1')),
+          ),
+        ),
+      );
+      return tester.getTopLeft(find.text('1')).dy -
+          tester.getTopLeft(find.text('Label:')).dy;
+    }
+
+    // The label is wider than half of the row, yet there is room for both.
+    await valueTop(400);
+    final label = tester.getSize(find.text('Label:')).width;
+    final value = tester.getSize(find.text('1')).width;
+    expect(await valueTop(label + value + 12), 0);
+    expect(tester.getSize(find.text('Label:')).height, 20);
+    expect(await valueTop(label + value), greaterThan(0));
   });
 
   testWidgets('station: today, connectors, latest charges', (tester) async {
@@ -251,11 +274,12 @@ void main() {
     expect(find.text('10:00 · без зарядки'), findsNWidgets(2));
   });
 
-  testWidgets('statistics: trend, connectors, load; the period switches', (
+  testWidgets('statistics: connectors, load; the period switches', (
     tester,
   ) async {
     await open(tester, '/partner/stations/24/stats');
-    expect(find.text('+50% к вчера'), findsOneWidget);
+    // The current period is not over: no comparison with a full one.
+    expect(find.textContaining('к вчера'), findsNothing);
     expect(find.text('1 · CCS2 · 2 сессии:'), findsOneWidget);
     expect(find.text('2 · CCS2 · 0 сессий:'), findsOneWidget);
     expect(find.text('14:00 · 50 кВт·ч'), findsOneWidget);

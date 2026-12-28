@@ -18,7 +18,7 @@
    - `ufw allow 22,80,443/tcp && ufw enable`;
    - Docker Engine + compose plugin по инструкции docs.docker.com, `usermod -aG docker deploy`;
    - swap 2 ГБ: `fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`, строка в `/etc/fstab`;
-   - `mkdir -p /srv/zeus/admin-web && chown -R deploy: /srv/zeus`.
+   - `mkdir -p /srv/zeus/admin-web /srv/zeus/site && chown -R deploy: /srv/zeus`. В `site/` workflow кладёт страницы из `infra/site/` (политика конфиденциальности, удаление аккаунта).
 3. Ключ деплоя: `ssh-keygen -t ed25519 -f zeus-deploy` (локально); `zeus-deploy.pub` → `~deploy/.ssh/authorized_keys`; приватный — в секрет GitHub (ниже), локальную копию удалить.
 4. `/srv/zeus/.env` (`chmod 600`, владелец `deploy`) — переменные ниже. Его же compose читает для подстановок в `compose.yml`.
 5. GitHub → Settings:

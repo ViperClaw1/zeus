@@ -4,6 +4,7 @@
 #   https://$DOMAIN/steve/*          → 404: SteVe's UI and REST API only via SSH tunnel
 #   https://$DOMAIN/media/webrtc/*   → MediaMTX: WebRTC signalling (WHEP), /media/hls/* → LL-HLS (ADR-0009)
 #   https://$DOMAIN/media/stations/* → MinIO: station photos; the rest of the bucket (contracts) is not routed
+#   https://$DOMAIN/privacy-policy, /delete-account → static pages from infra/site (store links)
 #   https://$DOMAIN/*                → admin web (Flutter build), SPA fallback to index.html
 {$DOMAIN} {
 	encode zstd gzip
@@ -45,6 +46,14 @@
 
 	handle /media/* {
 		respond 404
+	}
+
+	# The stores link to these; they are not part of the admin web.
+	@site path /privacy-policy /delete-account
+	handle @site {
+		root * /srv/site
+		rewrite * {path}.html
+		file_server
 	}
 
 	handle {

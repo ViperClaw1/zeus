@@ -16,6 +16,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./admin-web:/srv/admin:ro
+      - ./site:/srv/site:ro
       - caddy:/data
     logging: *logging
     deploy: { resources: { limits: { memory: 64m } } }

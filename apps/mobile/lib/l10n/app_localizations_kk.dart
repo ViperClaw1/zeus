@@ -115,6 +115,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get termsTitle => 'Пайдалану шарттары';
 
   @override
+  String get privacyPolicy => 'Құпиялық саясаты';
+
+  @override
   String get comingSoon => 'Coming soon...';
 
   @override

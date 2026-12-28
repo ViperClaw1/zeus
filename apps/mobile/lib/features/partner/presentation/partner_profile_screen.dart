@@ -7,6 +7,7 @@ import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/features/partner/domain/partner_profile.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_controllers.dart';
 import 'package:zeus_mobile/features/partner/presentation/partner_text.dart';
+import 'package:zeus_mobile/features/partner/presentation/widgets/logout_sheet.dart';
 import 'package:zeus_mobile/features/partner/presentation/widgets/partner_item.dart';
 import 'package:zeus_mobile/features/partner/presentation/widgets/partner_page.dart';
 import 'package:zeus_mobile/features/partner/presentation/widgets/partner_parts.dart';
@@ -82,39 +83,8 @@ class PartnerProfileScreen extends ConsumerWidget {
     );
   }
 
-  /// «Выйти из аккаунта?» (496:24166).
-  Future<void> _logout(
-    BuildContext context,
-    String? phone,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final sure = await PartnerSheet.show<bool>(
-      context,
-      (sheet) => PartnerSheet(
-        danger: true,
-        icon: const ZeusIcon(
-          ZeusIcons.logout,
-          size: 28,
-          color: ZeusColors.statusError,
-        ),
-        title: l10n.partnerLogoutTitle,
-        text: phone == null
-            ? l10n.partnerLogoutText
-            : l10n.partnerLogoutPhone(formatPhone(phone)),
-        actions: [
-          ZeusButton(
-            label: l10n.logout,
-            onPressed: () => Navigator.of(sheet).pop(true),
-          ),
-          ZeusButton(
-            label: l10n.cancel,
-            type: ZeusButtonType.outline,
-            onPressed: () => Navigator.of(sheet).pop(false),
-          ),
-        ],
-      ),
-    );
-    if (sure ?? false) await onLogout();
+  Future<void> _logout(BuildContext context, String? phone) async {
+    if (await confirmLogout(context, phone)) await onLogout();
   }
 }
 

@@ -115,6 +115,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get termsTitle => 'Условия использования';
 
   @override
+  String get privacyPolicy => 'Политика конфиденциальности';
+
+  @override
   String get comingSoon => 'Coming soon...';
 
   @override

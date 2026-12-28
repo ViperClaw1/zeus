@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeus_core/zeus_core.dart';
 import 'package:zeus_mobile/app/profile/history_controller.dart';
@@ -262,6 +263,23 @@ void main() {
     await tester.tap(find.text('Условия использования'));
     await tester.pumpAndSettle();
     expect(find.text('Coming soon...'), findsOneWidget);
+  });
+
+  testWidgets('about → privacy policy opens in the browser', (tester) async {
+    final urls = <Object?>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      urls.add((call.arguments as Map)['url']);
+      return true;
+    });
+    await pumpZeusApp(tester, repo: auth, initialRole: Role.client);
+    await openProfile(tester);
+    await open(tester, 'О приложении');
+    await tester.tap(find.text('Политика конфиденциальности'));
+    await tester.pumpAndSettle();
+    expect(urls, contains('https://zeus-energy.kz/privacy-policy'));
   });
 
   testWidgets('CO₂ placeholder; «Начать чат» opens the chat', (

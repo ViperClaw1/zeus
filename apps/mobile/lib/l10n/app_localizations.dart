@@ -296,6 +296,12 @@ abstract class AppLocalizations {
   /// **'Условия использования'**
   String get termsTitle;
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Политика конфиденциальности'**
+  String get privacyPolicy;
+
   /// No description provided for @comingSoon.
   ///
   /// In ru, this message translates to:

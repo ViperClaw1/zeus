@@ -5,6 +5,7 @@ import 'package:zeus_mobile/app/failure_message.dart';
 import 'package:zeus_mobile/app/profile/language_row.dart';
 import 'package:zeus_mobile/app/profile/profile_parts.dart';
 import 'package:zeus_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:zeus_mobile/features/partner/presentation/widgets/logout_sheet.dart';
 import 'package:zeus_mobile/features/profile/data/profile_repository.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
@@ -30,7 +31,7 @@ class SettingsScreen extends ConsumerWidget {
               SettingsRow(
                 title: l10n.logout,
                 trailing: const ZeusIcon(ZeusIcons.logout, size: 14.4),
-                onTap: () => ref.read(authControllerProvider.notifier).logout(),
+                onTap: () => _logout(context, ref),
               ),
             ],
           ),
@@ -46,6 +47,13 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final phone = ref.read(phoneProvider).valueOrNull;
+    if (await confirmLogout(context, phone)) {
+      await ref.read(authControllerProvider.notifier).logout();
+    }
   }
 
   /// Confirm → `DELETE /me` → local sign-out. 409 (money on the wallet)

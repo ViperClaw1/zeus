@@ -248,6 +248,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Выйти'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Отмена'));
+    await tester.pumpAndSettle();
+    expect(auth.calls, isNot(contains('logout')), reason: 'asked first');
+
+    await tester.tap(find.text('Выйти'));
+    await tester.pumpAndSettle();
+    expect(find.text('Выйти из аккаунта?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ZeusButton, 'Выйти'));
+    await tester.pumpAndSettle();
     expect(auth.calls, contains('logout'));
     expect(find.text('Введите номер телефона'), findsOneWidget);
   });

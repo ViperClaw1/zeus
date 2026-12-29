@@ -166,10 +166,12 @@ void main() {
         await tester.enterText(find.byType(TextField), 'Черновик');
         await tester.longPress(find.text('Станция 12'));
         await settle(tester);
-        await tester.tap(find.text('Изменить'));
+        await tester.tap(find.byTooltip('Изменить'));
         await settle(tester);
         expect(find.text('Редактирование'), findsOneWidget);
         expect(find.byTooltip('Фото'), findsNothing);
+        expect(find.byTooltip('Изменить'), findsNothing);
+        expect(tester.testTextInput.isVisible, isTrue);
 
         await tester.tap(find.byTooltip('Отмена'));
         await settle(tester);
@@ -178,7 +180,7 @@ void main() {
 
         await tester.longPress(find.text('Станция 12'));
         await settle(tester);
-        await tester.tap(find.text('Изменить'));
+        await tester.tap(find.byTooltip('Изменить'));
         await settle(tester);
         await tester.enterText(find.byType(TextField), 'Станция 21');
         await tester.pump();
@@ -188,6 +190,7 @@ void main() {
         expect(find.text('Станция 21'), findsOneWidget);
         expect(find.textContaining('изменено'), findsOneWidget);
         expect(find.text('Черновик'), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isFalse);
         expect(server.sends, hasLength(1)); // an edit, not a new message
       },
     );
@@ -199,16 +202,17 @@ void main() {
       await sent(tester, 'Ошибся чатом');
       await tester.longPress(find.text('Ошибся чатом'));
       await settle(tester);
-      await tester.tap(find.text('Удалить'));
+      await tester.tap(find.byTooltip('Удалить'));
       await settle(tester);
       expect(find.text('Удалить сообщение?'), findsOneWidget);
       await tester.tap(find.text('Отмена'));
       await settle(tester);
       expect(server.stored.single.deleted, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
 
       await tester.longPress(find.text('Ошибся чатом'));
       await settle(tester);
-      await tester.tap(find.text('Удалить'));
+      await tester.tap(find.byTooltip('Удалить'));
       await settle(tester);
       await tester.tap(find.text('Удалить')); // the confirm button
       await settle(tester);
@@ -219,7 +223,7 @@ void main() {
       // A deleted message has no menu.
       await tester.longPress(find.text('Сообщение удалено'));
       await settle(tester);
-      expect(find.text('Изменить'), findsNothing);
+      expect(find.byTooltip('Изменить'), findsNothing);
     });
 
     testWidgets('a photo: only «Удалить»; the operator’s message: no menu', (
@@ -233,14 +237,28 @@ void main() {
       await settle(tester);
       await tester.longPress(find.byType(Image));
       await settle(tester);
-      expect(find.text('Удалить'), findsOneWidget);
-      expect(find.text('Изменить'), findsNothing);
+      expect(find.byTooltip('Удалить'), findsOneWidget);
+      expect(find.byTooltip('Изменить'), findsNothing);
       await tester.tapAt(const Offset(20, 20));
       await settle(tester);
 
       await tester.longPress(find.text('Перезапустили станцию'));
       await settle(tester);
-      expect(find.text('Удалить'), findsNothing);
+      expect(find.byTooltip('Удалить'), findsNothing);
+    });
+
+    testWidgets('a tap outside hides the icons, the keyboard stays closed', (
+      tester,
+    ) async {
+      await pump(tester);
+      await sent(tester, 'Станция 12');
+      await tester.longPress(find.text('Станция 12'));
+      await settle(tester);
+      expect(find.byTooltip('Изменить'), findsOneWidget);
+      await tester.tap(find.textContaining('Поможем с зарядкой'));
+      await settle(tester);
+      expect(find.byTooltip('Изменить'), findsNothing);
+      expect(tester.testTextInput.isVisible, isFalse);
     });
   });
 

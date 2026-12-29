@@ -9,6 +9,7 @@ import 'package:zeus_ui/zeus_ui.dart';
 class ChatInput extends StatelessWidget {
   const ChatInput({
     required this.controller,
+    required this.focusNode,
     required this.onSend,
     required this.onAttach,
     required this.onTyping,
@@ -18,6 +19,7 @@ class ChatInput extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final VoidCallback onSend;
   final VoidCallback onAttach;
   final VoidCallback onTyping;
@@ -55,8 +57,9 @@ class ChatInput extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    focusNode: focusNode,
                     onChanged: (_) => onTyping(),
-                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                    onTapOutside: (_) => focusNode.unfocus(),
                     minLines: 1,
                     maxLines: 5,
                     maxLength: 4000,

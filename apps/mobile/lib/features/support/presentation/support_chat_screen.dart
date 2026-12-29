@@ -11,7 +11,7 @@ import 'package:zeus_mobile/features/support/presentation/widgets/chat_cards.dar
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_header.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_input.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_thread.dart';
-import 'package:zeus_mobile/features/support/presentation/widgets/message_menu.dart';
+import 'package:zeus_mobile/features/support/presentation/widgets/delete_confirm.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -42,6 +42,10 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   /// in the message itself.
   final _draft = TextEditingController();
 
+  /// Unfocus through it, not through FocusScope.of(context): the scope would
+  /// remember the field and reopen the keyboard when a sheet closes.
+  final _focus = FocusNode();
+
   /// The own message being edited; the draft waits in [_keptDraft].
   SupportMessage? _editing;
   String _keptDraft = '';
@@ -51,6 +55,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   @override
   void dispose() {
     _draft.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -64,30 +69,30 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
       return;
     }
     _stopEditing();
+    _focus.unfocus();
     if (text != edited.text) {
       unawaited(_guard(() => _chat.edit(edited.id, text)));
     }
   }
 
-  /// The menu of a long press: edit in the input, or delete after a confirm.
-  Future<void> _hold(SupportMessage m) async {
-    FocusScope.of(context).unfocus();
-    final action = await showMessageMenu(context, m);
-    if (!mounted) return;
-    switch (action) {
-      case MessageAction.edit:
-        setState(() {
-          if (_editing == null) _keptDraft = _draft.text;
-          _editing = m;
-        });
-        _draft.text = m.text!;
-      case MessageAction.delete:
-        if (!await confirmDelete(context)) return;
-        if (_editing?.id == m.id) _stopEditing();
-        await _guard(() => _chat.delete(m.id));
-      case null:
-        return;
-    }
+  /// The text goes to the input and the keyboard opens.
+  void _edit(SupportMessage m) {
+    setState(() {
+      if (_editing == null) _keptDraft = _draft.text;
+      _editing = m;
+    });
+    _draft.value = TextEditingValue(
+      text: m.text!,
+      selection: TextSelection.collapsed(offset: m.text!.length),
+    );
+    _focus.requestFocus();
+  }
+
+  Future<void> _delete(SupportMessage m) async {
+    _focus.unfocus();
+    if (!await confirmDelete(context) || !mounted) return;
+    if (_editing?.id == m.id) _stopEditing();
+    await _guard(() => _chat.delete(m.id));
   }
 
   void _stopEditing() {
@@ -100,7 +105,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   /// if the field was still active, but no longer connected to Flutter — it
   /// stays over the next screens and typing does nothing.
   Future<void> _attach() async {
-    FocusScope.of(context).unfocus();
+    _focus.unfocus();
     // The focus change and «hide the keyboard» are sent by the end of a frame.
     await WidgetsBinding.instance.endOfFrame;
     final bytes = await (await widget.pickPhoto())?.readAsBytes();
@@ -165,7 +170,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     onRetry: (clientId) => unawaited(_chat.retry(clientId)),
     onCancelQueue: () => unawaited(_guard(_chat.close)),
     onRate: (rating) => _guard(() => _chat.rate(rating)),
-    onHold: (m) => unawaited(_hold(m)),
+    onEdit: _edit,
+    onDelete: (m) => unawaited(_delete(m)),
   );
 
   /// Closed — «Задать новый вопрос»; else the input, with quick replies under
@@ -196,6 +202,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
         ],
         ChatInput(
           controller: _draft,
+          focusNode: _focus,
           onSend: _send,
           onAttach: () => unawaited(_attach()),
           onTyping: _chat.typing,

@@ -40,18 +40,21 @@ class DayLabel extends StatelessWidget {
 
 /// Operator — white on the left with «Команда ZEUS»; own — dark on the right
 /// with «✓» once on the server. System messages are not shown as bubbles.
-/// [onHold] — a long press: the menu of an own message.
+/// [onHold] — a long press on an own message; [actions] — the icons it brings
+/// to the bottom line of the bubble.
 class MessageBubble extends StatelessWidget {
   const MessageBubble({
     required this.message,
     required this.ticketId,
     this.onHold,
+    this.actions,
     super.key,
   });
 
   final SupportMessage message;
   final String? ticketId;
   final VoidCallback? onHold;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -116,10 +119,17 @@ class MessageBubble extends StatelessWidget {
               else if (m.text != null)
                 Text(m.text!, style: ZeusTextStyles.body.copyWith(color: ink)),
               const SizedBox(height: 5),
-              Text(
-                time,
-                textAlign: TextAlign.right,
-                style: ZeusTextStyles.micro.copyWith(color: muted),
+              Row(
+                children: [
+                  ?actions,
+                  Expanded(
+                    child: Text(
+                      time,
+                      textAlign: TextAlign.right,
+                      style: ZeusTextStyles.micro.copyWith(color: muted),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

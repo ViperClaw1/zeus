@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zeus_mobile/features/support/domain/support.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_cards.dart';
+import 'package:zeus_mobile/features/support/presentation/widgets/message_actions.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/message_bubble.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/rating_cards.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
@@ -13,7 +14,8 @@ class ThreadActions {
     required this.onRetry,
     required this.onCancelQueue,
     required this.onRate,
-    required this.onHold,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final void Function(SupportTopic topic, String label) onTopic;
@@ -21,18 +23,55 @@ class ThreadActions {
   final VoidCallback onCancelQueue;
   final Future<void> Function(int rating) onRate;
 
-  /// A long press on an own message: «Изменить», «Удалить».
-  final void Function(SupportMessage message) onHold;
+  /// The icons of an own message after a long press.
+  final void Function(SupportMessage message) onEdit;
+  final void Function(SupportMessage message) onDelete;
 }
 
 /// «Переписка»: the greeting, then messages by day; the state card at the
 /// end — topics (01), queue (03), rating (09) or thanks (10). Starts at the
 /// bottom: a reversed list, built from the newest.
-class ChatThread extends StatelessWidget {
+class ChatThread extends StatefulWidget {
   const ChatThread({required this.chat, required this.actions, super.key});
 
   final SupportChat chat;
   final ThreadActions actions;
+
+  @override
+  State<ChatThread> createState() => _ChatThreadState();
+}
+
+class _ChatThreadState extends State<ChatThread> {
+  /// The own message with the icons on: one at a time.
+  String? _held;
+
+  SupportChat get chat => widget.chat;
+  ThreadActions get actions => widget.actions;
+
+  void _hold(String? id) => setState(() => _held = id);
+
+  Widget _bubble(SupportMessage m) {
+    final can = _canChange(m);
+    void act(void Function(SupportMessage) action) {
+      _hold(null);
+      action(m);
+    }
+
+    return MessageBubble(
+      message: m,
+      ticketId: chat.ticket?.id,
+      onHold: can ? () => _hold(m.id) : null,
+      actions: can && _held == m.id
+          ? MessageActions(
+              onEdit: m.text != null && !m.hasPhoto
+                  ? () => act(actions.onEdit)
+                  : null,
+              onDelete: () => act(actions.onDelete),
+              onDismiss: () => _hold(null),
+            )
+          : null,
+    );
+  }
 
   /// Own, on the server, not deleted, and the ticket still open.
   bool _canChange(SupportMessage m) =>
@@ -85,11 +124,7 @@ class ChatThread extends StatelessWidget {
       for (var i = 0; i < ms.length; i++) ...[
         if (ms[i].delivery == Delivery.failed && !ms[i].offline)
           SendFailed(onRetry: () => actions.onRetry(ms[i].clientId!)),
-        MessageBubble(
-          message: ms[i],
-          ticketId: chat.ticket?.id,
-          onHold: _canChange(ms[i]) ? () => actions.onHold(ms[i]) : null,
-        ),
+        _bubble(ms[i]),
         if (i < ms.length - 1 &&
             !DateUtils.isSameDay(ms[i].createdAt, ms[i + 1].createdAt))
           DayLabel(ms[i].createdAt),

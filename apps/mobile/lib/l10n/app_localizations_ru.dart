@@ -1165,6 +1165,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get supportTextSaved => 'Текст сохранён. Попробуйте ещё раз.';
 
   @override
+  String get supportEdited => 'изменено';
+
+  @override
+  String get supportDeleted => 'Сообщение удалено';
+
+  @override
+  String get supportEdit => 'Изменить';
+
+  @override
+  String get supportDelete => 'Удалить';
+
+  @override
+  String get supportEditing => 'Редактирование';
+
+  @override
+  String get supportDeleteTitle => 'Удалить сообщение?';
+
+  @override
+  String get supportDeleteText =>
+      'Оно исчезнет у вас и у оператора, в чате останется «Сообщение удалено».';
+
+  @override
   String get supportInputHint => 'Сообщение';
 
   @override

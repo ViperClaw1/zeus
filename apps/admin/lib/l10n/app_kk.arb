@@ -380,6 +380,8 @@
   "replyHint": "Жауап жазыңыз…",
   "attachPhoto": "Фото тіркеу",
   "send": "Жіберу",
+  "supportEdited": "өзгертілді",
+  "supportDeleted": "Хабарлама жойылды",
   "notSentRetry": "Жіберілмеді · Қайталау",
   "userTyping": "жазып жатыр…",
   "today": "Бүгін",

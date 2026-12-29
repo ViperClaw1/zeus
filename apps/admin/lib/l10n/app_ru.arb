@@ -859,6 +859,8 @@
   "replyHint": "Напишите ответ…",
   "attachPhoto": "Прикрепить фото",
   "send": "Отправить",
+  "supportEdited": "изменено",
+  "supportDeleted": "Сообщение удалено",
   "notSentRetry": "Не отправлено · Повторить",
   "userTyping": "печатает…",
   "today": "Сегодня",

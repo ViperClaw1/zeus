@@ -42,6 +42,7 @@ lib/src/model/connector_status.dart
 lib/src/model/connector_type.dart
 lib/src/model/create_refund_request.dart
 lib/src/model/device_registration.dart
+lib/src/model/edit_support_message_request.dart
 lib/src/model/list_admin_support_tickets200_response.dart
 lib/src/model/list_support_messages200_response.dart
 lib/src/model/list_support_tickets200_response.dart

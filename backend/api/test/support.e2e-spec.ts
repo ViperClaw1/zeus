@@ -121,6 +121,45 @@ describe('/support/tickets (e2e)', () => {
       .expect(400);
   });
 
+  it('edit and delete own messages: text only, deleted stays as a stub, photo object removed, WS told', async () => {
+    const [ticket] = (await http().get('/v1/support/tickets').set(auth(alice)).expect(200)).body.items;
+    const m = (path: string) => `/v1/support/tickets/${ticket.id}/messages/${path}`;
+    const owner = await connect(alice, ticket.id);
+    await owner.next('ready');
+    const text = (await send(alice, ticket.id, { clientId: id(), text: 'Станция 12' }).expect(201)).body;
+    const edited = (await http().patch(m(text.id)).set(auth(alice)).send({ text: 'Станция 21' }).expect(200)).body;
+    expect(edited).toMatchObject({ id: text.id, text: 'Станция 21', editedAt: expect.any(String), deletedAt: null });
+    expect((await owner.next('message.updated')).message?.text).toBe('Станция 21');
+    await http().patch(m(text.id)).set(auth(alice)).send({ text: '' }).expect(400);
+
+    const operatorReply = (await send(admin, ticket.id, { clientId: id(), text: 'Смотрим' }).expect(201)).body;
+    await http().patch(m(operatorReply.id)).set(auth(alice)).send({ text: 'x' }).expect(404);
+    await http().delete(m(operatorReply.id)).set(auth(alice)).expect(404);
+    await http().patch(m(text.id)).set(auth(partner)).send({ text: 'x' }).expect(404);
+    await http().delete(m(text.id)).set(auth(partner)).expect(404);
+    await http().delete(m(id())).set(auth(alice)).expect(404);
+
+    const photo = (await send(alice, ticket.id, { clientId: id() }, Buffer.from([0xff, 0xd8, 0xff])).expect(201)).body;
+    const key = [...storage.objects.keys()].at(-1)!;
+    expect((await http().patch(m(photo.id)).set(auth(alice)).send({ text: 'x' }).expect(409)).body.code).toBe(
+      'not_editable',
+    );
+    const deleted = (await http().delete(m(photo.id)).set(auth(alice)).expect(200)).body;
+    expect(deleted).toMatchObject({ text: null, hasPhoto: false, deletedAt: expect.any(String) });
+    expect(storage.objects.has(key)).toBe(false);
+    await http()
+      .get(m(`${photo.id}/photo`))
+      .set(auth(alice))
+      .expect(404);
+    expect((await http().delete(m(photo.id)).set(auth(alice)).expect(200)).body).toEqual(deleted);
+    expect((await http().patch(m(photo.id)).set(auth(alice)).send({ text: 'x' }).expect(409)).body.code).toBe(
+      'not_editable',
+    );
+    const page = (await http().get(`/v1/support/tickets/${ticket.id}/messages`).set(auth(admin)).expect(200)).body;
+    expect(page.items.find((x: { id: string }) => x.id === photo.id)).toEqual(deleted);
+    owner.ws.close();
+  });
+
   it("partner isolation: someone else's ticket is 404 everywhere; lists are own, admin sees all", async () => {
     const [ticket] = (await http().get('/v1/support/tickets').set(auth(alice)).expect(200)).body.items;
     const t = `/v1/support/tickets/${ticket.id}`;
@@ -169,6 +208,9 @@ describe('/support/tickets (e2e)', () => {
     const user = messages.find((m: { author: string; clientId: string }) => m.author === 'user' && m.clientId);
     await send(alice, ticket.id, { clientId: user.clientId, text: 'повтор' }).expect(201);
     expect((await send(alice, ticket.id, { clientId: id(), text: 'ещё' }).expect(409)).body.code).toBe('ticket_closed');
+    const own = `${t}/messages/${user.id}`;
+    expect((await http().patch(own).set(auth(alice)).send({ text: 'x' }).expect(409)).body.code).toBe('ticket_closed');
+    expect((await http().delete(own).set(auth(alice)).expect(409)).body.code).toBe('ticket_closed');
 
     await http().put(`${t}/rating`).set(auth(alice)).send({ rating: 6 }).expect(400);
     expect((await http().put(`${t}/rating`).set(auth(alice)).send({ rating: 4 }).expect(200)).body.rating).toBe(4);

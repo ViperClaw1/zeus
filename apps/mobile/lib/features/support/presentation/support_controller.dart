@@ -100,6 +100,18 @@ class SupportController extends AutoDisposeAsyncNotifier<SupportChat> {
     return ticket;
   }
 
+  /// New text of an own message. Throws [AppFailure].
+  Future<void> edit(String messageId, String text) async {
+    final m = await _repo.edit(_chat.ticket!.id, messageId, text);
+    _set(_chat.copyWith(messages: upsert(_chat.messages, m)));
+  }
+
+  /// «Сообщение удалено» stays in place. Throws [AppFailure].
+  Future<void> delete(String messageId) async {
+    final m = await _repo.delete(_chat.ticket!.id, messageId);
+    _set(_chat.copyWith(messages: upsert(_chat.messages, m)));
+  }
+
   /// «Всё получилось», «Отменить ожидание». Throws [AppFailure].
   Future<void> close() async =>
       _set(_chat.copyWith(ticket: await _repo.close(_chat.ticket!.id)));
@@ -154,6 +166,9 @@ class SupportController extends AutoDisposeAsyncNotifier<SupportChat> {
         final m = messageFromJson(e['message'] as Map<String, dynamic>);
         final typing = chat.typing && m.author != MessageAuthor.operator;
         _set(chat.copyWith(messages: upsert(chat.messages, m), typing: typing));
+      case 'message.updated':
+        final m = messageFromJson(e['message'] as Map<String, dynamic>);
+        _set(chat.copyWith(messages: upsert(chat.messages, m)));
       case 'typing' when e['author'] == 'operator':
         _typingOff?.cancel();
         _typingOff = Timer(

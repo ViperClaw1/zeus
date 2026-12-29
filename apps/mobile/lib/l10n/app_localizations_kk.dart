@@ -1136,6 +1136,28 @@ class AppLocalizationsKk extends AppLocalizations {
   String get supportTextSaved => 'Мәтін сақталды. Қайталап көріңіз.';
 
   @override
+  String get supportEdited => 'өзгертілді';
+
+  @override
+  String get supportDeleted => 'Хабарлама жойылды';
+
+  @override
+  String get supportEdit => 'Өзгерту';
+
+  @override
+  String get supportDelete => 'Жою';
+
+  @override
+  String get supportEditing => 'Өңдеу';
+
+  @override
+  String get supportDeleteTitle => 'Хабарламаны жою керек пе?';
+
+  @override
+  String get supportDeleteText =>
+      'Ол сізде де, операторда да жойылады, чатта «Хабарлама жойылды» қалады.';
+
+  @override
   String get supportInputHint => 'Хабарлама';
 
   @override

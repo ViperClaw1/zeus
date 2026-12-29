@@ -45,6 +45,7 @@ export 'package:zeus_api/src/model/connector_status.dart';
 export 'package:zeus_api/src/model/connector_type.dart';
 export 'package:zeus_api/src/model/create_refund_request.dart';
 export 'package:zeus_api/src/model/device_registration.dart';
+export 'package:zeus_api/src/model/edit_support_message_request.dart';
 export 'package:zeus_api/src/model/list_admin_support_tickets200_response.dart';
 export 'package:zeus_api/src/model/list_support_messages200_response.dart';
 export 'package:zeus_api/src/model/list_support_tickets200_response.dart';

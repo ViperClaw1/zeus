@@ -2383,6 +2383,18 @@ abstract class AppLocalizations {
   /// **'Отправить'**
   String get send;
 
+  /// No description provided for @supportEdited.
+  ///
+  /// In ru, this message translates to:
+  /// **'изменено'**
+  String get supportEdited;
+
+  /// No description provided for @supportDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение удалено'**
+  String get supportDeleted;
+
   /// No description provided for @notSentRetry.
   ///
   /// In ru, this message translates to:

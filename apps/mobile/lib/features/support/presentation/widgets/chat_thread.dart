@@ -13,12 +13,16 @@ class ThreadActions {
     required this.onRetry,
     required this.onCancelQueue,
     required this.onRate,
+    required this.onHold,
   });
 
   final void Function(SupportTopic topic, String label) onTopic;
   final void Function(String clientId) onRetry;
   final VoidCallback onCancelQueue;
   final Future<void> Function(int rating) onRate;
+
+  /// A long press on an own message: «Изменить», «Удалить».
+  final void Function(SupportMessage message) onHold;
 }
 
 /// «Переписка»: the greeting, then messages by day; the state card at the
@@ -29,6 +33,13 @@ class ChatThread extends StatelessWidget {
 
   final SupportChat chat;
   final ThreadActions actions;
+
+  /// Own, on the server, not deleted, and the ticket still open.
+  bool _canChange(SupportMessage m) =>
+      m.author == MessageAuthor.user &&
+      m.delivery == Delivery.sent &&
+      !m.deleted &&
+      !(chat.ticket?.closed ?? true);
 
   /// Bottom first (the list is reversed).
   List<Widget> _tail(BuildContext context) {
@@ -74,7 +85,11 @@ class ChatThread extends StatelessWidget {
       for (var i = 0; i < ms.length; i++) ...[
         if (ms[i].delivery == Delivery.failed && !ms[i].offline)
           SendFailed(onRetry: () => actions.onRetry(ms[i].clientId!)),
-        MessageBubble(message: ms[i], ticketId: chat.ticket?.id),
+        MessageBubble(
+          message: ms[i],
+          ticketId: chat.ticket?.id,
+          onHold: _canChange(ms[i]) ? () => actions.onHold(ms[i]) : null,
+        ),
         if (i < ms.length - 1 &&
             !DateUtils.isSameDay(ms[i].createdAt, ms[i + 1].createdAt))
           DayLabel(ms[i].createdAt),

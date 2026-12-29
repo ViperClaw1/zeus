@@ -148,6 +148,102 @@ void main() {
     expect(server.stored.single.hasPhoto, isTrue);
   });
 
+  group('hold an own message', () {
+    Future<void> sent(WidgetTester tester, String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Отправить'));
+      await settle(tester);
+    }
+
+    testWidgets(
+      '«Изменить»: the text goes to the input, ✕ brings the draft back',
+      (
+        tester,
+      ) async {
+        await pump(tester);
+        await sent(tester, 'Станция 12');
+        await tester.enterText(find.byType(TextField), 'Черновик');
+        await tester.longPress(find.text('Станция 12'));
+        await settle(tester);
+        await tester.tap(find.text('Изменить'));
+        await settle(tester);
+        expect(find.text('Редактирование'), findsOneWidget);
+        expect(find.byTooltip('Фото'), findsNothing);
+
+        await tester.tap(find.byTooltip('Отмена'));
+        await settle(tester);
+        expect(find.text('Редактирование'), findsNothing);
+        expect(find.text('Черновик'), findsOneWidget);
+
+        await tester.longPress(find.text('Станция 12'));
+        await settle(tester);
+        await tester.tap(find.text('Изменить'));
+        await settle(tester);
+        await tester.enterText(find.byType(TextField), 'Станция 21');
+        await tester.pump();
+        await tester.tap(find.bySemanticsLabel('Отправить'));
+        await settle(tester);
+        expect(server.stored.single.text, 'Станция 21');
+        expect(find.text('Станция 21'), findsOneWidget);
+        expect(find.textContaining('изменено'), findsOneWidget);
+        expect(find.text('Черновик'), findsOneWidget);
+        expect(server.sends, hasLength(1)); // an edit, not a new message
+      },
+    );
+
+    testWidgets('«Удалить» after the confirm leaves «Сообщение удалено»', (
+      tester,
+    ) async {
+      await pump(tester);
+      await sent(tester, 'Ошибся чатом');
+      await tester.longPress(find.text('Ошибся чатом'));
+      await settle(tester);
+      await tester.tap(find.text('Удалить'));
+      await settle(tester);
+      expect(find.text('Удалить сообщение?'), findsOneWidget);
+      await tester.tap(find.text('Отмена'));
+      await settle(tester);
+      expect(server.stored.single.deleted, isFalse);
+
+      await tester.longPress(find.text('Ошибся чатом'));
+      await settle(tester);
+      await tester.tap(find.text('Удалить'));
+      await settle(tester);
+      await tester.tap(find.text('Удалить')); // the confirm button
+      await settle(tester);
+      expect(server.stored.single.deleted, isTrue);
+      expect(find.text('Сообщение удалено'), findsOneWidget);
+      expect(find.text('Ошибся чатом'), findsNothing);
+
+      // A deleted message has no menu.
+      await tester.longPress(find.text('Сообщение удалено'));
+      await settle(tester);
+      expect(find.text('Изменить'), findsNothing);
+    });
+
+    testWidgets('a photo: only «Удалить»; the operator’s message: no menu', (
+      tester,
+    ) async {
+      server
+        ..current = const SupportTicket(id: 't1', closed: false, rating: null)
+        ..operator('Перезапустили станцию');
+      await pump(tester, pick: () async => XFile.fromData(_png, name: 'p.jpg'));
+      await tester.tap(find.byTooltip('Фото'));
+      await settle(tester);
+      await tester.longPress(find.byType(Image));
+      await settle(tester);
+      expect(find.text('Удалить'), findsOneWidget);
+      expect(find.text('Изменить'), findsNothing);
+      await tester.tapAt(const Offset(20, 20));
+      await settle(tester);
+
+      await tester.longPress(find.text('Перезапустили станцию'));
+      await settle(tester);
+      expect(find.text('Удалить'), findsNothing);
+    });
+  });
+
   group('keyboard', () {
     testWidgets('hidden before the gallery opens, not back after it', (
       tester,

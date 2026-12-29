@@ -2030,6 +2030,48 @@ abstract class AppLocalizations {
   /// **'Текст сохранён. Попробуйте ещё раз.'**
   String get supportTextSaved;
 
+  /// No description provided for @supportEdited.
+  ///
+  /// In ru, this message translates to:
+  /// **'изменено'**
+  String get supportEdited;
+
+  /// No description provided for @supportDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщение удалено'**
+  String get supportDeleted;
+
+  /// No description provided for @supportEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get supportEdit;
+
+  /// No description provided for @supportDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get supportDelete;
+
+  /// No description provided for @supportEditing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактирование'**
+  String get supportEditing;
+
+  /// No description provided for @supportDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить сообщение?'**
+  String get supportDeleteTitle;
+
+  /// No description provided for @supportDeleteText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оно исчезнет у вас и у оператора, в чате останется «Сообщение удалено».'**
+  String get supportDeleteText;
+
   /// No description provided for @supportInputHint.
   ///
   /// In ru, this message translates to:

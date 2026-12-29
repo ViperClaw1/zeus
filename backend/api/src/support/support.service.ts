@@ -30,6 +30,8 @@ export interface SupportMessage {
   text: string | null;
   hasPhoto: boolean;
   createdAt: string;
+  editedAt: string | null;
+  deletedAt: string | null;
 }
 
 export interface Page<T> {
@@ -55,6 +57,8 @@ const messageView = (r: MessageRow): SupportMessage => ({
   text: r.text,
   hasPhoto: r.photoKey !== null,
   createdAt: r.createdAt.toISOString(),
+  editedAt: r.editedAt?.toISOString() ?? null,
+  deletedAt: r.deletedAt?.toISOString() ?? null,
 });
 
 export const notFound = () => new ProblemException(HttpStatus.NOT_FOUND, 'not_found');
@@ -170,6 +174,50 @@ export class SupportService implements OnModuleInit {
     const ext = key.slice(key.lastIndexOf('.') + 1);
     const type = Object.entries(PHOTO_TYPES).find(([, e]) => e === ext)?.[0] ?? 'application/octet-stream';
     return { body, type };
+  }
+
+  /** Own text-only message of an open ticket; `editedAt` set, the channel told. */
+  async edit(user: AuthUser, ticketId: string, messageId: string, text: string): Promise<SupportMessage> {
+    const row = await this.own(user, ticketId, messageId);
+    if (row.deletedAt || row.photoKey) throw new ProblemException(HttpStatus.CONFLICT, 'not_editable');
+    const edited = await this.repo.change(ticketId, messageId, { text, editedAt: new Date() });
+    if (!edited) throw await this.changeFailed(ticketId, messageId);
+    return this.updated(ticketId, edited);
+  }
+
+  /** Text and photo go (the object too), the message stays as «удалено»; a repeat answers the same. */
+  async delete(user: AuthUser, ticketId: string, messageId: string): Promise<SupportMessage> {
+    const row = await this.own(user, ticketId, messageId);
+    if (row.deletedAt) return messageView(row);
+    const deleted = await this.repo.change(ticketId, messageId, { text: null, photoKey: null, deletedAt: new Date() });
+    if (!deleted) {
+      const now = await this.repo.message(ticketId, messageId);
+      if (now?.deletedAt) return messageView(now); // a parallel delete won
+      throw await this.changeFailed(ticketId, messageId);
+    }
+    await this.dropPhoto(row.photoKey);
+    return this.updated(ticketId, deleted);
+  }
+
+  /** The message of a ticket the user sees, written in the user's role; else 404. */
+  private async own(user: AuthUser, ticketId: string, messageId: string): Promise<MessageRow> {
+    const ticket = await this.ticket(user, ticketId);
+    const row = await this.repo.message(ticketId, messageId);
+    if (!row || row.author !== (user.role === 'admin' ? 'operator' : 'user')) throw notFound();
+    if (ticket.status === 'closed') throw new ProblemException(HttpStatus.CONFLICT, 'ticket_closed');
+    return row;
+  }
+
+  /** Why a conditional change did nothing: the ticket closed or the message was deleted meanwhile. */
+  private async changeFailed(ticketId: string, messageId: string): Promise<ProblemException> {
+    const deleted = (await this.repo.message(ticketId, messageId))?.deletedAt;
+    return new ProblemException(HttpStatus.CONFLICT, deleted ? 'not_editable' : 'ticket_closed');
+  }
+
+  private async updated(ticketId: string, row: MessageRow): Promise<SupportMessage> {
+    const message = messageView(row);
+    await this.publish(ticketId, { type: 'message.updated', message });
+    return message;
   }
 
   /** Already closed → the same ticket, nothing new in the conversation. */

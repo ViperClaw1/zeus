@@ -31,6 +31,10 @@ class SupportMessage {
     required  this.hasPhoto,
 
     required  this.createdAt,
+
+     this.editedAt,
+
+     this.deletedAt,
   });
 
   @JsonKey(
@@ -108,6 +112,32 @@ class SupportMessage {
 
 
 
+      /// Когда автор последний раз изменил текст
+  @JsonKey(
+    
+    name: r'editedAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? editedAt;
+
+
+
+      /// Удалено автором: `text` null, `hasPhoto` false — «Сообщение удалено»
+  @JsonKey(
+    
+    name: r'deletedAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? deletedAt;
+
+
+
 
 
     @override
@@ -117,7 +147,9 @@ class SupportMessage {
       other.author == author &&
       other.text == text &&
       other.hasPhoto == hasPhoto &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.editedAt == editedAt &&
+      other.deletedAt == deletedAt;
 
     @override
     int get hashCode =>
@@ -126,7 +158,9 @@ class SupportMessage {
         author.hashCode +
         (text == null ? 0 : text.hashCode) +
         hasPhoto.hashCode +
-        createdAt.hashCode;
+        createdAt.hashCode +
+        (editedAt == null ? 0 : editedAt.hashCode) +
+        (deletedAt == null ? 0 : deletedAt.hashCode);
 
   factory SupportMessage.fromJson(Map<String, dynamic> json) => _$SupportMessageFromJson(json);
 

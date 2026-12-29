@@ -22,6 +22,7 @@ import 'package:zeus_api/src/model/connector.dart';
 import 'package:zeus_api/src/model/connector_input.dart';
 import 'package:zeus_api/src/model/create_refund_request.dart';
 import 'package:zeus_api/src/model/device_registration.dart';
+import 'package:zeus_api/src/model/edit_support_message_request.dart';
 import 'package:zeus_api/src/model/list_admin_support_tickets200_response.dart';
 import 'package:zeus_api/src/model/list_support_messages200_response.dart';
 import 'package:zeus_api/src/model/list_support_tickets200_response.dart';
@@ -139,6 +140,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateRefundRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DeviceRegistration':
           return DeviceRegistration.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'EditSupportMessageRequest':
+          return EditSupportMessageRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListAdminSupportTickets200Response':
           return ListAdminSupportTickets200Response.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ListSupportMessages200Response':

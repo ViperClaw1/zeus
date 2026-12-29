@@ -156,6 +156,44 @@ void main() {
     },
   );
 
+  test(
+    'edit and delete: the answer and message.updated replace it in place',
+    () async {
+      server.current = const SupportTicket(
+        id: 't1',
+        closed: false,
+        rating: null,
+      );
+      await load();
+      await ctl().send(text: 'Станция 12');
+      final id = chat().messages.single.id;
+      await ctl().edit(id, 'Станция 21');
+      expect(chat().messages.single.text, 'Станция 21');
+      expect(chat().messages.single.edited, isTrue);
+
+      await pumpEventQueue();
+      ws.channels.last.send({
+        'type': 'message.updated',
+        'message': {
+          'id': id,
+          'clientId': chat().messages.single.clientId,
+          'author': 'user',
+          'text': null,
+          'hasPhoto': false,
+          'createdAt': '2026-12-22T04:41:00Z',
+          'editedAt': '2026-12-22T04:42:00Z',
+          'deletedAt': '2026-12-22T04:43:00Z',
+        },
+      });
+      await pumpEventQueue();
+      expect(chat().messages.single.deleted, isTrue);
+      expect(chat().messages.single.text, isNull);
+
+      await ctl().delete(id);
+      expect(chat().messages, hasLength(1));
+    },
+  );
+
   test('typing is sent at most once per 3 s, after ready', () async {
     server.current = const SupportTicket(id: 't1', closed: false, rating: null);
     await load();

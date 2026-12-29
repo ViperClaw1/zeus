@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -17,7 +19,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { CurrentUser, Roles, type AuthUser } from '../auth/auth.decorators';
 import { MAX_PHOTO_BYTES, type Upload } from '../stations/station-photos.service';
-import { SupportMessageInputDto, SupportRatingDto, SupportTicketInputDto } from './dto/support.dto';
+import {
+  SupportMessageEditDto,
+  SupportMessageInputDto,
+  SupportRatingDto,
+  SupportTicketInputDto,
+} from './dto/support.dto';
 import { type Page, type SupportMessage, SupportService, type SupportTicket } from './support.service';
 
 /** Spec support-chat. Clients and partners — own tickets only (id from the JWT, foreign → 404); admins — all. */
@@ -68,6 +75,26 @@ export class SupportController {
     @UploadedFile() photo: Upload | undefined,
   ): Promise<SupportMessage> {
     return this.support.send(user, id, body, photo);
+  }
+
+  /** Own messages only, while the ticket is open. */
+  @Patch(':ticketId/messages/:messageId')
+  edit(
+    @CurrentUser() user: AuthUser,
+    @Param('ticketId', ParseUUIDPipe) id: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Body() body: SupportMessageEditDto,
+  ): Promise<SupportMessage> {
+    return this.support.edit(user, id, messageId, body.text);
+  }
+
+  @Delete(':ticketId/messages/:messageId')
+  delete(
+    @CurrentUser() user: AuthUser,
+    @Param('ticketId', ParseUUIDPipe) id: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+  ): Promise<SupportMessage> {
+    return this.support.delete(user, id, messageId);
   }
 
   @Get(':ticketId/messages/:messageId/photo')

@@ -1538,6 +1538,62 @@ paths:
         '503':
           description: '`storage_unavailable` — хранилище не настроено (только для фото)'
           content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  /support/tickets/{ticketId}/messages/{messageId}:
+    parameters:
+      - $ref: '#/components/parameters/TicketId'
+      - { name: messageId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [support]
+      operationId: editSupportMessage
+      summary: Изменить текст своего сообщения, пока обращение открыто
+      description: >-
+        Только своё (клиент/партнёр — `user`, админ — `operator`) и только
+        текстовое: у сообщения с фото текст не меняется. Ставит `editedAt`;
+        всем открытым WS — `message.updated`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        '200':
+          description: Изменённое сообщение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportMessage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+          description: '`not_found` — чужое обращение, нет такого сообщения или оно не своё'
+        '409':
+          description: '`ticket_closed` — обращение завершено; `not_editable` — сообщение с фото или удалено'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    delete:
+      tags: [support]
+      operationId: deleteSupportMessage
+      summary: Удалить своё сообщение, пока обращение открыто
+      description: >-
+        Текст и фото стираются (фото — и из хранилища), сообщение остаётся в
+        ленте с `deletedAt` — «Сообщение удалено». Повтор отвечает тем же
+        удалённым сообщением. Всем открытым WS — `message.updated`.
+      responses:
+        '200':
+          description: Удалённое сообщение
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupportMessage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+          description: '`not_found` — чужое обращение, нет такого сообщения или оно не своё'
+        '409':
+          description: '`ticket_closed` — обращение завершено'
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
   /support/tickets/{ticketId}/messages/{messageId}/photo:
     get:
       tags: [support]
@@ -2523,3 +2579,10 @@ components:
         text: { type: [string, 'null'] }
         hasPhoto: { type: boolean, description: 'Фото — `GET /support/tickets/{ticketId}/messages/{messageId}/photo`' }
         createdAt: { type: string, format: date-time }
+        editedAt: { type: [string, 'null'], format: date-time, description: 'Когда автор последний раз изменил текст' }
+        deletedAt:
+          {
+            type: [string, 'null'],
+            format: date-time,
+            description: 'Удалено автором: `text` null, `hasPhoto` false — «Сообщение удалено»',
+          }

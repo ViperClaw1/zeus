@@ -91,6 +91,8 @@ class SupportMessage {
     this.hasPhoto = false,
     this.localPhoto,
     this.delivery = Delivery.sent,
+    this.edited = false,
+    this.deleted = false,
   });
 
   /// Server id; `clientId` until the server answers.
@@ -104,6 +106,10 @@ class SupportMessage {
   final Uint8List? localPhoto;
   final DateTime createdAt;
   final Delivery delivery;
+
+  /// The user changed or deleted it (spec support-chat); deleted — no text, no photo.
+  final bool edited;
+  final bool deleted;
 
   SupportMessage withDelivery(Delivery d) => SupportMessage(
     id: id,

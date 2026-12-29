@@ -100,10 +100,13 @@ class ChatBubble extends StatelessWidget {
     final meta = own ? ZeusColors.textMuted : ZeusColors.textSecondary;
     final text = m.text;
     final failed = m.delivery == Delivery.failed;
+    final at = m.edited && !m.deleted
+        ? '${l.supportEdited} ${hhmm(m.createdAt)}'
+        : hhmm(m.createdAt);
     final time = switch (m.delivery) {
-      Delivery.failed => '${hhmm(m.createdAt)} · ${l.notSentRetry}',
-      Delivery.sending => hhmm(m.createdAt),
-      Delivery.sent => own ? '${hhmm(m.createdAt)} ✓' : hhmm(m.createdAt),
+      Delivery.failed => '$at · ${l.notSentRetry}',
+      Delivery.sending => at,
+      Delivery.sent => own ? '$at ✓' : at,
     };
     final bubble = Container(
       constraints: const BoxConstraints(maxWidth: 548),
@@ -119,7 +122,18 @@ class ChatBubble extends StatelessWidget {
         children: [
           if (m.hasPhoto || m.localPhoto != null)
             _Photo(message: m, ticketId: ticketId),
-          if (text != null)
+          if (m.deleted)
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                l.supportDeleted,
+                style: ZeusTextStyles.body.copyWith(
+                  color: meta,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            )
+          else if (text != null)
             SizedBox(
               width: double.infinity,
               child: SelectableText(

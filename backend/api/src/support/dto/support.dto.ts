@@ -13,6 +13,11 @@ export class SupportMessageInputDto {
   @IsOptional() @IsString() @Length(1, 4000) text?: string;
 }
 
+/** Body of `editSupportMessage`. */
+export class SupportMessageEditDto {
+  @IsString() @Length(1, 4000) text!: string;
+}
+
 export class SupportRatingDto {
   @IsInt() @Min(1) @Max(5) rating!: number;
 }

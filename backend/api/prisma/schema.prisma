@@ -537,6 +537,10 @@ model SupportMessage {
   /// Private object `support/<ticketId>/<uuid>.<ext>`.
   photoKey  String?       @map("photo_key")
   createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  /// The author changed the text.
+  editedAt  DateTime?     @map("edited_at") @db.Timestamptz
+  /// The author deleted it: text and photo are gone, «Сообщение удалено» stays.
+  deletedAt DateTime?     @map("deleted_at") @db.Timestamptz
 
   @@unique([ticketId, clientId])
   @@index([ticketId, createdAt])

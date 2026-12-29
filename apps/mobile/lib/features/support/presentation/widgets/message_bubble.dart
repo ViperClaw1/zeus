@@ -40,15 +40,18 @@ class DayLabel extends StatelessWidget {
 
 /// Operator — white on the left with «Команда ZEUS»; own — dark on the right
 /// with «✓» once on the server. System messages are not shown as bubbles.
+/// [onHold] — a long press: the menu of an own message.
 class MessageBubble extends StatelessWidget {
   const MessageBubble({
     required this.message,
     required this.ticketId,
+    this.onHold,
     super.key,
   });
 
   final SupportMessage message;
   final String? ticketId;
+  final VoidCallback? onHold;
 
   @override
   Widget build(BuildContext context) {
@@ -56,59 +59,70 @@ class MessageBubble extends StatelessWidget {
     final m = message;
     final own = m.author == MessageAuthor.user;
     final failed = m.delivery == Delivery.failed;
+    final at = m.edited && !m.deleted
+        ? '${l10n.supportEdited}  ${hhmm(m.createdAt)}'
+        : hhmm(m.createdAt);
     final time = switch (m.delivery) {
-      Delivery.failed => '${hhmm(m.createdAt)}  •  ${l10n.supportNotSent}',
-      Delivery.sending => hhmm(m.createdAt),
-      Delivery.sent => own ? '${hhmm(m.createdAt)}  ✓' : hhmm(m.createdAt),
+      Delivery.failed => '$at  •  ${l10n.supportNotSent}',
+      Delivery.sending => at,
+      Delivery.sent => own ? '$at  ✓' : at,
     };
     final ink = own ? ZeusColors.surfaceCard : ZeusColors.textPrimary;
+    final muted = own ? ZeusColors.textOnDarkMuted : ZeusColors.textSecondary;
     return Align(
       alignment: own ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(maxWidth: own ? 268 : 304),
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 9),
-        decoration: BoxDecoration(
-          color: own ? ZeusColors.textPrimary : ZeusColors.surfaceCard,
-          border: failed
-              ? Border.all(color: ZeusColors.statusError, width: 1.5)
-              : null,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: Radius.circular(own ? 18 : 5),
-            bottomRight: Radius.circular(own ? 5 : 18),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!own) ...[
-              Text(
-                l10n.supportTeam,
-                style: ZeusTextStyles.captionSmall.copyWith(
-                  color: ZeusColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-            ],
-            if (m.hasPhoto || m.localPhoto != null) ...[
-              _Photo(message: m, ticketId: ticketId),
-              const SizedBox(height: 6),
-            ],
-            if (m.text != null)
-              Text(m.text!, style: ZeusTextStyles.body.copyWith(color: ink)),
-            const SizedBox(height: 5),
-            Text(
-              time,
-              textAlign: TextAlign.right,
-              style: ZeusTextStyles.micro.copyWith(
-                color: own
-                    ? ZeusColors.textOnDarkMuted
-                    : ZeusColors.textSecondary,
-              ),
+      child: GestureDetector(
+        onLongPress: onHold,
+        child: Container(
+          constraints: BoxConstraints(maxWidth: own ? 268 : 304),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 9),
+          decoration: BoxDecoration(
+            color: own ? ZeusColors.textPrimary : ZeusColors.surfaceCard,
+            border: failed
+                ? Border.all(color: ZeusColors.statusError, width: 1.5)
+                : null,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(18),
+              topRight: const Radius.circular(18),
+              bottomLeft: Radius.circular(own ? 18 : 5),
+              bottomRight: Radius.circular(own ? 5 : 18),
             ),
-          ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!own) ...[
+                Text(
+                  l10n.supportTeam,
+                  style: ZeusTextStyles.captionSmall.copyWith(
+                    color: ZeusColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
+              if (m.hasPhoto || m.localPhoto != null) ...[
+                _Photo(message: m, ticketId: ticketId),
+                const SizedBox(height: 6),
+              ],
+              if (m.deleted)
+                Text(
+                  l10n.supportDeleted,
+                  style: ZeusTextStyles.body.copyWith(
+                    color: muted,
+                    fontStyle: FontStyle.italic,
+                  ),
+                )
+              else if (m.text != null)
+                Text(m.text!, style: ZeusTextStyles.body.copyWith(color: ink)),
+              const SizedBox(height: 5),
+              Text(
+                time,
+                textAlign: TextAlign.right,
+                style: ZeusTextStyles.micro.copyWith(color: muted),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -141,4 +141,6 @@ SupportMessage messageFromApi(api.SupportMessage m) => SupportMessage(
   text: m.text,
   hasPhoto: m.hasPhoto,
   createdAt: almatyTime(m.createdAt),
+  edited: m.editedAt != null,
+  deleted: m.deletedAt != null,
 );

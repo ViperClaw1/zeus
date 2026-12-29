@@ -1450,6 +1450,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get send => 'Отправить';
 
   @override
+  String get supportEdited => 'изменено';
+
+  @override
+  String get supportDeleted => 'Сообщение удалено';
+
+  @override
   String get notSentRetry => 'Не отправлено · Повторить';
 
   @override

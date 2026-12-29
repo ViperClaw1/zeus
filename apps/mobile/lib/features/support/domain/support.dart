@@ -32,6 +32,8 @@ class SupportMessage {
     this.localPhoto,
     this.delivery = Delivery.sent,
     this.offline = false,
+    this.edited = false,
+    this.deleted = false,
   });
 
   /// Server id; `clientId` until the server answers.
@@ -48,6 +50,10 @@ class SupportMessage {
 
   /// Failed for lack of network: sent again on its own once the socket is back.
   final bool offline;
+
+  /// «изменено» by the time; deleted — «Сообщение удалено», no text or photo.
+  final bool edited;
+  final bool deleted;
 
   SupportMessage failed({required bool offline}) => SupportMessage(
     id: id,

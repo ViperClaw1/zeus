@@ -75,6 +75,25 @@ class FakeSupport implements SupportRepository {
   }
 
   @override
+  Future<SupportMessage> edit(
+    String ticketId,
+    String messageId,
+    String text,
+  ) async => _replace(messageId, (m) => m.copy(text: text, edited: true));
+
+  @override
+  Future<SupportMessage> delete(String ticketId, String messageId) async =>
+      _replace(messageId, (m) => m.copy(deleted: true));
+
+  SupportMessage _replace(
+    String id,
+    SupportMessage Function(SupportMessage m) change,
+  ) {
+    final i = stored.indexWhere((m) => m.id == id);
+    return stored[i] = change(stored[i]);
+  }
+
+  @override
   Future<Uint8List> photo(String ticketId, String messageId) async =>
       lastPhoto ?? Uint8List(0);
 
@@ -85,6 +104,24 @@ class FakeSupport implements SupportRepository {
   @override
   Future<SupportTicket> rate(String id, int rating) async => current =
       SupportTicket(id: id, closed: true, rating: rating, closedAt: at);
+}
+
+extension on SupportMessage {
+  /// What the server answers to an edit or a delete.
+  SupportMessage copy({
+    String? text,
+    bool edited = false,
+    bool deleted = false,
+  }) => SupportMessage(
+    id: id,
+    clientId: clientId,
+    author: author,
+    text: deleted ? null : text ?? this.text,
+    hasPhoto: !deleted && hasPhoto,
+    createdAt: createdAt,
+    edited: edited || this.edited,
+    deleted: deleted,
+  );
 }
 
 /// The socket of a chat, with the fake server side of each connection.

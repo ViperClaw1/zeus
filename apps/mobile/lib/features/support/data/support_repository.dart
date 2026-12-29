@@ -74,6 +74,27 @@ class SupportRepository {
     return messageFromApi(r.data!);
   });
 
+  /// Own text message of an open ticket (spec support-chat).
+  Future<SupportMessage> edit(String ticketId, String messageId, String text) =>
+      _guard(() async {
+        final r = await _api.editSupportMessage(
+          ticketId: ticketId,
+          messageId: messageId,
+          editSupportMessageRequest: api.EditSupportMessageRequest(text: text),
+        );
+        return messageFromApi(r.data!);
+      });
+
+  /// The message stays as «Сообщение удалено»; a repeat answers the same.
+  Future<SupportMessage> delete(String ticketId, String messageId) => _guard(
+    () async => messageFromApi(
+      (await _api.deleteSupportMessage(
+        ticketId: ticketId,
+        messageId: messageId,
+      )).data!,
+    ),
+  );
+
   Future<Uint8List> photo(String ticketId, String messageId) => _guard(
     () async => (await _api.getSupportMessagePhoto(
       ticketId: ticketId,
@@ -118,6 +139,8 @@ SupportMessage messageFromApi(api.SupportMessage m) => SupportMessage(
   text: m.text,
   hasPhoto: m.hasPhoto,
   createdAt: m.createdAt.toLocal(),
+  edited: m.editedAt != null,
+  deleted: m.deletedAt != null,
 );
 
 /// Socket payloads have the REST shapes (spec support-chat).

@@ -1432,6 +1432,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get send => 'Жіберу';
 
   @override
+  String get supportEdited => 'өзгертілді';
+
+  @override
+  String get supportDeleted => 'Хабарлама жойылды';
+
+  @override
   String get notSentRetry => 'Жіберілмеді · Қайталау';
 
   @override

@@ -11,6 +11,7 @@ import 'package:zeus_mobile/features/support/presentation/widgets/chat_cards.dar
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_header.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_input.dart';
 import 'package:zeus_mobile/features/support/presentation/widgets/chat_thread.dart';
+import 'package:zeus_mobile/features/support/presentation/widgets/message_menu.dart';
 import 'package:zeus_mobile/l10n/app_localizations.dart';
 import 'package:zeus_ui/zeus_ui.dart';
 
@@ -41,6 +42,10 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   /// in the message itself.
   final _draft = TextEditingController();
 
+  /// The own message being edited; the draft waits in [_keptDraft].
+  SupportMessage? _editing;
+  String _keptDraft = '';
+
   SupportController get _chat => ref.read(supportChatProvider.notifier);
 
   @override
@@ -52,8 +57,43 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   void _send() {
     final text = _draft.text.trim();
     if (text.isEmpty) return;
-    _draft.clear();
-    unawaited(_chat.send(text: text));
+    final edited = _editing;
+    if (edited == null) {
+      _draft.clear();
+      unawaited(_chat.send(text: text));
+      return;
+    }
+    _stopEditing();
+    if (text != edited.text) {
+      unawaited(_guard(() => _chat.edit(edited.id, text)));
+    }
+  }
+
+  /// The menu of a long press: edit in the input, or delete after a confirm.
+  Future<void> _hold(SupportMessage m) async {
+    FocusScope.of(context).unfocus();
+    final action = await showMessageMenu(context, m);
+    if (!mounted) return;
+    switch (action) {
+      case MessageAction.edit:
+        setState(() {
+          if (_editing == null) _keptDraft = _draft.text;
+          _editing = m;
+        });
+        _draft.text = m.text!;
+      case MessageAction.delete:
+        if (!await confirmDelete(context)) return;
+        if (_editing?.id == m.id) _stopEditing();
+        await _guard(() => _chat.delete(m.id));
+      case null:
+        return;
+    }
+  }
+
+  void _stopEditing() {
+    if (_editing == null) return;
+    setState(() => _editing = null);
+    _draft.text = _keptDraft;
   }
 
   /// The keyboard goes first: iOS brings it back by itself after the gallery
@@ -68,7 +108,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     await _chat.send(photo: bytes);
   }
 
-  /// Close and rate fail rarely; a snackbar is enough.
+  /// Close, rate, edit and delete fail rarely; a snackbar is enough.
   Future<void> _guard(Future<void> Function() action) async {
     try {
       await action();
@@ -125,6 +165,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     onRetry: (clientId) => unawaited(_chat.retry(clientId)),
     onCancelQueue: () => unawaited(_guard(_chat.close)),
     onRate: (rating) => _guard(() => _chat.rate(rating)),
+    onHold: (m) => unawaited(_hold(m)),
   );
 
   /// Closed — «Задать новый вопрос»; else the input, with quick replies under
@@ -134,7 +175,10 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     if (chat.ticket?.closed ?? false) {
       return ZeusButton(
         label: l10n.supportNewQuestion,
-        onPressed: _chat.newQuestion,
+        onPressed: () {
+          _stopEditing(); // the ticket closed while editing
+          _chat.newQuestion();
+        },
       );
     }
     final answered =
@@ -155,6 +199,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
           onSend: _send,
           onAttach: () => unawaited(_attach()),
           onTyping: _chat.typing,
+          editing: _editing?.text,
+          onCancelEdit: _stopEditing,
         ),
       ],
     );

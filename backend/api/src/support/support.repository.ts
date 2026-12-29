@@ -93,6 +93,22 @@ export class SupportRepository {
     }
   }
 
+  /**
+   * New text or deletion of a live message while its ticket is open (checked
+   * in the same statement, so a close in between wins); null — nothing changed.
+   */
+  async change(
+    ticketId: string,
+    id: string,
+    data: Pick<Prisma.SupportMessageUpdateManyMutationInput, 'text' | 'editedAt' | 'photoKey' | 'deletedAt'>,
+  ): Promise<SupportMessage | null> {
+    const { count } = await this.prisma.supportMessage.updateMany({
+      where: { id, ticketId, deletedAt: null, ticket: { status: 'open' } },
+      data,
+    });
+    return count ? this.prisma.supportMessage.findUniqueOrThrow({ where: { id } }) : null;
+  }
+
   /** open → closed + system message; null when it was already closed. */
   close(id: string, text: string): Promise<{ ticket: SupportTicket; message: SupportMessage } | null> {
     return this.prisma.$transaction(async (tx) => {

@@ -19,6 +19,10 @@ abstract class _$SupportMessageCWProxy {
 
   SupportMessage createdAt(DateTime createdAt);
 
+  SupportMessage editedAt(DateTime? editedAt);
+
+  SupportMessage deletedAt(DateTime? deletedAt);
+
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `SupportMessage(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -32,6 +36,8 @@ abstract class _$SupportMessageCWProxy {
     String? text,
     bool hasPhoto,
     DateTime createdAt,
+    DateTime? editedAt,
+    DateTime? deletedAt,
   });
 }
 
@@ -61,6 +67,12 @@ class _$SupportMessageCWProxyImpl implements _$SupportMessageCWProxy {
   SupportMessage createdAt(DateTime createdAt) => this(createdAt: createdAt);
 
   @override
+  SupportMessage editedAt(DateTime? editedAt) => this(editedAt: editedAt);
+
+  @override
+  SupportMessage deletedAt(DateTime? deletedAt) => this(deletedAt: deletedAt);
+
+  @override
   /// This function **does support** nullification of nullable fields. All `null` values passed to `non-nullable` fields will be ignored. You can also use `SupportMessage(...).copyWith.fieldName(...)` to override fields one at a time with nullification support.
   ///
   /// Usage
@@ -74,6 +86,8 @@ class _$SupportMessageCWProxyImpl implements _$SupportMessageCWProxy {
     Object? text = const $CopyWithPlaceholder(),
     Object? hasPhoto = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
+    Object? editedAt = const $CopyWithPlaceholder(),
+    Object? deletedAt = const $CopyWithPlaceholder(),
   }) {
     return SupportMessage(
       id: id == const $CopyWithPlaceholder()
@@ -100,6 +114,14 @@ class _$SupportMessageCWProxyImpl implements _$SupportMessageCWProxy {
           ? _value.createdAt
           // ignore: cast_nullable_to_non_nullable
           : createdAt as DateTime,
+      editedAt: editedAt == const $CopyWithPlaceholder()
+          ? _value.editedAt
+          // ignore: cast_nullable_to_non_nullable
+          : editedAt as DateTime?,
+      deletedAt: deletedAt == const $CopyWithPlaceholder()
+          ? _value.deletedAt
+          // ignore: cast_nullable_to_non_nullable
+          : deletedAt as DateTime?,
     );
   }
 }
@@ -133,6 +155,14 @@ SupportMessage _$SupportMessageFromJson(Map<String, dynamic> json) =>
           'createdAt',
           (v) => DateTime.parse(v as String),
         ),
+        editedAt: $checkedConvert(
+          'editedAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
+        deletedAt: $checkedConvert(
+          'deletedAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
       );
       return val;
     });
@@ -145,6 +175,8 @@ Map<String, dynamic> _$SupportMessageToJson(SupportMessage instance) =>
       'text': ?instance.text,
       'hasPhoto': instance.hasPhoto,
       'createdAt': instance.createdAt.toIso8601String(),
+      'editedAt': ?instance.editedAt?.toIso8601String(),
+      'deletedAt': ?instance.deletedAt?.toIso8601String(),
     };
 
 const _$SupportMessageAuthorEnumEnumMap = {

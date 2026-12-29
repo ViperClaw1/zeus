@@ -133,6 +133,9 @@ class SupportChatController
         final m = messageFromJson(e['message'] as Map<String, dynamic>);
         final typing = chat.typing && m.author != MessageAuthor.user;
         _set(chat.copyWith(messages: upsert(chat.messages, m), typing: typing));
+      case 'message.updated':
+        final m = messageFromJson(e['message'] as Map<String, dynamic>);
+        _set(chat.copyWith(messages: upsert(chat.messages, m)));
       case 'typing' when e['author'] == 'user':
         _typingOff?.cancel();
         _typingOff = Timer(

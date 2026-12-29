@@ -27,12 +27,16 @@ const message = (over: Partial<SupportMessage> = {}): SupportMessage => ({
   text: 'hi',
   photoKey: null,
   createdAt: new Date(0),
+  editedAt: null,
+  deletedAt: null,
   ...over,
 });
 
 describe('SupportService', () => {
   const client = { id: 'u1', role: 'client' as const };
-  let repo: jest.Mocked<Pick<SupportRepository, 'find' | 'byClientId' | 'addMessage' | 'close' | 'rate'>>;
+  let repo: jest.Mocked<
+    Pick<SupportRepository, 'find' | 'byClientId' | 'addMessage' | 'close' | 'rate' | 'message' | 'change'>
+  >;
   let realtime: { publish: jest.Mock; route: jest.Mock };
   let push: { notify: jest.Mock };
   let storage: FakePhotoStorage;
@@ -45,6 +49,8 @@ describe('SupportService', () => {
       addMessage: jest.fn().mockResolvedValue(message()),
       close: jest.fn(),
       rate: jest.fn(),
+      message: jest.fn().mockResolvedValue(message()),
+      change: jest.fn(),
     };
     realtime = { publish: jest.fn().mockResolvedValue(undefined), route: jest.fn() };
     push = { notify: jest.fn().mockResolvedValue(undefined) };
@@ -129,5 +135,53 @@ describe('SupportService', () => {
     repo.find.mockResolvedValue(ticket({ status: 'closed' }));
     repo.rate.mockResolvedValue(ticket({ status: 'closed', rating: 5 }));
     expect((await service.rate(client, 't1', 5)).rating).toBe(5);
+  });
+
+  it('edit: own text message of an open ticket; the channel hears message.updated', async () => {
+    repo.change.mockResolvedValue(message({ text: 'new', editedAt: new Date(1) }));
+    expect(await service.edit(client, 't1', 'm1', 'new')).toMatchObject({
+      text: 'new',
+      editedAt: new Date(1).toISOString(),
+    });
+    expect(repo.change).toHaveBeenCalledWith('t1', 'm1', { text: 'new', editedAt: expect.any(Date) });
+    expect(realtime.publish).toHaveBeenCalledWith('support:t1', expect.objectContaining({ type: 'message.updated' }));
+  });
+
+  it('edit: not own → 404, a photo or deleted → not_editable, closed → ticket_closed', async () => {
+    const admin = { id: 'a1', role: 'admin' as const };
+    await expect(service.edit(admin, 't1', 'm1', 'x')).rejects.toMatchObject({ code: 'not_found' });
+    repo.message.mockResolvedValueOnce(null);
+    await expect(service.edit(client, 't1', 'm1', 'x')).rejects.toMatchObject({ code: 'not_found' });
+    repo.message.mockResolvedValueOnce(message({ photoKey: 'support/t1/p.jpg' }));
+    await expect(service.edit(client, 't1', 'm1', 'x')).rejects.toMatchObject({ code: 'not_editable' });
+    repo.message.mockResolvedValueOnce(message({ deletedAt: new Date(1) }));
+    await expect(service.edit(client, 't1', 'm1', 'x')).rejects.toMatchObject({ code: 'not_editable' });
+    repo.find.mockResolvedValueOnce(ticket({ status: 'closed' }));
+    await expect(service.edit(client, 't1', 'm1', 'x')).rejects.toMatchObject({ code: 'ticket_closed' });
+    repo.change.mockResolvedValueOnce(null); // closed between the check and the update
+    await expect(service.edit(client, 't1', 'm1', 'x')).rejects.toMatchObject({ code: 'ticket_closed' });
+    expect(realtime.publish).not.toHaveBeenCalled();
+  });
+
+  it('delete: text and photo go, the object too; a repeat answers the deleted message', async () => {
+    await storage.put('support/t1/p.jpg', Buffer.from([0xff]));
+    repo.message.mockResolvedValue(message({ photoKey: 'support/t1/p.jpg' }));
+    repo.change.mockResolvedValue(message({ text: null, deletedAt: new Date(1) }));
+    expect(await service.delete(client, 't1', 'm1')).toMatchObject({ text: null, hasPhoto: false });
+    expect(repo.change).toHaveBeenCalledWith('t1', 'm1', { text: null, photoKey: null, deletedAt: expect.any(Date) });
+    expect(storage.objects.size).toBe(0);
+    expect(realtime.publish).toHaveBeenCalledWith('support:t1', expect.objectContaining({ type: 'message.updated' }));
+
+    repo.message.mockResolvedValue(message({ text: null, deletedAt: new Date(1) }));
+    expect((await service.delete(client, 't1', 'm1')).deletedAt).toBe(new Date(1).toISOString());
+    expect(repo.change).toHaveBeenCalledTimes(1);
+  });
+
+  it('delete: closed meanwhile → ticket_closed, the photo stays', async () => {
+    await storage.put('support/t1/p.jpg', Buffer.from([0xff]));
+    repo.message.mockResolvedValue(message({ photoKey: 'support/t1/p.jpg' }));
+    repo.change.mockResolvedValue(null);
+    await expect(service.delete(client, 't1', 'm1')).rejects.toMatchObject({ code: 'ticket_closed' });
+    expect(storage.objects.size).toBe(1);
   });
 });
